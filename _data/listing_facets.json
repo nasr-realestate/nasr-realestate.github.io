@@ -2,16 +2,17 @@
   "_comment": "مولّد آليًا — لا تعدّله يدويًا. node scripts/build-listing-facets.mjs",
   "min_listings_for_index": 6,
   "totals": {
-    "all": 119,
-    "in_area": 107,
+    "all": 120,
+    "in_area": 108,
     "out_of_area": 12,
-    "in_area_sale": 88,
+    "in_area_sale": 89,
     "in_area_rent": 19
   },
   "catalog": {
     "per_page": 24,
     "total_pages": 5,
     "order": [
+      "koresh-hassanein-heikal-220m",
       "hay-sabe-moqadas-qabari-200m",
       "muqrafi-hassan-maamoun-150m",
       "gamal-eldin-afifi-220m",
@@ -137,12 +138,12 @@
   ],
   "segments": {
     "apartments-for-sale": {
-      "count": 77,
+      "count": 78,
       "indexable": true,
-      "sale": 77,
+      "sale": 78,
       "rent": 0,
       "by_type": {
-        "apartment": 74,
+        "apartment": 75,
         "villa": 3
       },
       "sale_price": {
@@ -751,9 +752,9 @@
         "apartments-for-sale"
       ],
       "related": [
+        "koresh-hassanein-heikal-220m",
         "hay-sabe-moqadas-qabari-200m",
-        "muqrafi-hassan-maamoun-150m",
-        "gamal-eldin-afifi-220m"
+        "muqrafi-hassan-maamoun-150m"
       ]
     },
     "shop-abbas-elakkad-60m-jan26": {
@@ -821,9 +822,9 @@
         "apartments-for-sale"
       ],
       "related": [
+        "koresh-hassanein-heikal-220m",
         "hay-sabe-moqadas-qabari-200m",
-        "muqrafi-hassan-maamoun-150m",
-        "apartment-sale-lusaka-6th-district-160m"
+        "muqrafi-hassan-maamoun-150m"
       ]
     },
     "shop-rent-makram-ebeid-67m": {
@@ -1126,9 +1127,9 @@
         "apartments-for-sale"
       ],
       "related": [
+        "koresh-hassanein-heikal-220m",
         "hay-sabe-moqadas-qabari-200m",
-        "muqrafi-hassan-maamoun-150m",
-        "apartment-sale-lusaka-6th-district-160m"
+        "muqrafi-hassan-maamoun-150m"
       ]
     },
     "commercial-shop-for-rent-nozha-street-nasr-city": {
@@ -1552,7 +1553,7 @@
       "related": [
         "gamal-eldin-afifi-220m",
         "apartment-sale-international-park-al-sharq-225m",
-        "hay-sabe-moqadas-qabari-200m"
+        "koresh-hassanein-heikal-220m"
       ]
     },
     "apartment-sale-bashar-ibn-burd-makram-ebeid-190m": {
@@ -1597,9 +1598,9 @@
         "apartments-for-sale"
       ],
       "related": [
+        "koresh-hassanein-heikal-220m",
         "hay-sabe-moqadas-qabari-200m",
-        "muqrafi-hassan-maamoun-150m",
-        "gamal-eldin-afifi-220m"
+        "muqrafi-hassan-maamoun-150m"
       ]
     },
     "apartment-sale-moussa-el-kazem-nasr-city-280m": {
@@ -1879,7 +1880,7 @@
       "related": [
         "apartment-sale-hassan-hassanein-heikal-200m",
         "apartment-sale-international-park-al-sharq-225m",
-        "hay-sabe-moqadas-qabari-200m"
+        "koresh-hassanein-heikal-220m"
       ]
     },
     "muqrafi-hassan-maamoun-150m": {
@@ -1900,9 +1901,32 @@
         "apartments-for-sale"
       ],
       "related": [
+        "koresh-hassanein-heikal-220m",
         "hay-sabe-moqadas-qabari-200m",
-        "apartment-sale-lusaka-6th-district-160m",
-        "makram-ebid-177m"
+        "apartment-sale-lusaka-6th-district-160m"
+      ]
+    },
+    "koresh-hassanein-heikal-220m": {
+      "id": "koresh-hassanein-heikal-220m",
+      "in_area": true,
+      "out_of_area_reasons": [],
+      "deal": "sale",
+      "type": "apartment",
+      "furnished": null,
+      "price": 6000000,
+      "area": 220,
+      "rooms": 3,
+      "baths": 2,
+      "date": "2026-11-21",
+      "card_image": "/assets/img/properties/cards/koresh-hassanein-heikal-220m.webp",
+      "image": "/assets/img/properties/koresh-hassanein-heikal-220m.webp",
+      "segments": [
+        "apartments-for-sale"
+      ],
+      "related": [
+        "hay-sabe-moqadas-qabari-200m",
+        "muqrafi-hassan-maamoun-150m",
+        "apartment-sale-lusaka-6th-district-160m"
       ]
     },
     "admin-hq-enppi": {
