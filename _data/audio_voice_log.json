@@ -36,16 +36,16 @@
   "measuredAt": "2026-11-21",
   "measurementTool": "scripts/audio/measure_voice_identity.py",
   "totals": {
-    "audioFiles": 133,
-    "linkedToPublishedPages": 130,
+    "audioFiles": 134,
+    "linkedToPublishedPages": 131,
     "retiredOrphans": 3,
     "ownerChosenReference": 1,
-    "producedUnderSpec": 129,
+    "producedUnderSpec": 130,
     "legacyGrandfathered": 1,
     "byClassification": {
       "reference": 1,
       "clear-difference": 27,
-      "compatible-with-reference": 103,
+      "compatible-with-reference": 104,
       "possible-deviation-review": 2
     }
   },
@@ -5062,6 +5062,41 @@
       "replacesPublishedFile": true,
       "originalSha256BeforeReplacement": "2aa4c2668bf5bd3979eb4f14a00bc3205183e24252840a67727b1fb7350ee5f5",
       "note": "استبدال 2026-11-21: السعر صار 6 مليون قابل للتفاوض بطلب المالك (رقم المالك 2026-11-21، سكربت العميل 2026-11-19: 6 مليون). الصوت السابق 2aa4c266… محفوظ بصمته هنا. نص v4 متوافق مع المواصفة، 56 كلمة، cos=0.9417."
+    },
+    {
+      "slug": "koresh-hassanein-heikal-220m",
+      "audioFile": "assets/audio/properties/koresh-hassanein-heikal-220m.mp3",
+      "propertySource": "_properties/2026-11-21-apartment-sale-koresh-hassanein-heikal-220m.md",
+      "origin": "produced-under-spec",
+      "productionSession": "unified-pipeline (2026-11-21) — listing koresh-hassanein-heikal-220m",
+      "producedAt": "2026-11-21",
+      "engine": "Arena built-in TTS",
+      "voiceId": "voice-06",
+      "voiceIdScope": "session-local",
+      "voiceIdPersistent": false,
+      "auditionRounds": 3,
+      "auditionLanguage": "ar-EG",
+      "auditionTextSource": "assets/audio/properties/apartment-sale-helmy-abdel-aaty-seraj-mall-230m.mp3",
+      "speakerCosineToReference": 0.9364,
+      "sameVoiceBandMin": 0.9116,
+      "sameVoiceBandP5": 0.9351,
+      "classification": "compatible-with-reference",
+      "approval": "owner-in-session",
+      "approvalReason": null,
+      "ownerOverride": false,
+      "ownerOverrideReason": null,
+      "ownerOverrideApprovedBy": null,
+      "identityLimit": null,
+      "durationSeconds": 24.384,
+      "durationLabel": "25 ثانية",
+      "bytes": 99700,
+      "sha256": "61d50ca52ba2036c42c505952776a9654852a1fd566f4fd78239513faf528f1d",
+      "script": "بتدور على شقة ميتين وعشرين متر في مدينة نصر؟ في شارع قورش، متفرع من حسنين هيكل. الدور الاتناشر، وفوقيها دورين. تلات غرف وريسبشن كبير، وحمامين. السعر ستة مليون جنيه، وفي تفاوض للجدية. يعني المتر بحوالي سبعة وعشرين ألف. لو عجبك، كلمني دلوقتي على واتساب سمسار طلبك ونحدد معاينة.",
+      "words": 48,
+      "linkedToPublishedPage": true,
+      "replacesPublishedFile": false,
+      "originalSha256BeforeReplacement": null,
+      "note": "نص v2: حذف «٣ قطع» من وصف الريسبشن (وصف العميل «٣ رسيبشن كبير» يحتمل معنيين) — إعادة توليد بنفس الصوت"
     }
   ]
 }

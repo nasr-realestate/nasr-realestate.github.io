@@ -1,6 +1,6 @@
 {
   "schema_version": "3.0",
-  "generated_at": "2026-11-21T17:12:54.384Z",
+  "generated_at": "2026-11-21T18:08:00.806Z",
   "rights": {
     "policy_version": "1.0",
     "updated_at": "2026-11-12",
@@ -27,21 +27,21 @@
     "scope_note": "تسري هذه السياسة على الأعمال الأصلية التي يملكها صاحب المشروع فقط. وتظل حقوق المكتبات والخطوط والأيقونات والمواد المرخّصة والوقائع العقارية وأصول العقارات وصورها لأصحابها الأصليين، ولا ينشئ هذا التوثيق ملكية لحقوق الغير أو سندًا لملكية عقار.",
     "citation": "سمسار طلبك — طارق طنطاوي، مع رابط الصفحة الأصلية"
   },
-  "total_count": 119,
+  "total_count": 120,
   "scope": {
     "name": "مدينة نصر",
-    "in_nasr_city": 107,
+    "in_nasr_city": 108,
     "out_of_nasr_city": 12
   },
   "base_url": "https://nasr-realestate.github.io",
   "facets": {
-    "total": 119,
+    "total": 120,
     "by_transaction": {
-      "sale": 97,
+      "sale": 98,
       "rent": 22
     },
     "by_property_type": {
-      "apartment": 92,
+      "apartment": 93,
       "office": 10,
       "shop": 10,
       "villa": 7
@@ -57,10 +57,10 @@
       "المنطقة الأولى": 5,
       "المنطقة التاسعة": 4,
       "النزهة": 4,
+      "حسنين هيكل": 3,
       "مصر الجديدة": 3,
       "التجمع الخامس": 2,
       "بجوار الحديقة الدولية": 2,
-      "حسنين هيكل": 2,
       "حي السفارات": 2,
       "رابعة العدوية": 2,
       "زهراء مدينة نصر": 2,
@@ -211,12 +211,12 @@
     },
     "price_by_type": {
       "apartment": {
-        "count": 92,
+        "count": 93,
         "sale": {
           "min": 1100000,
           "max": 13000000,
           "median": 5000000,
-          "count": 77
+          "count": 78
         },
         "rent": {
           "min": 9000,
@@ -275,7 +275,7 @@
       "min": 1100000,
       "max": 120000000,
       "median": 5500000,
-      "count": 93
+      "count": 94
     },
     "overall_rent_price": {
       "min": 9000,
@@ -285,6 +285,42 @@
     }
   },
   "properties": [
+    {
+      "id": "koresh-hassanein-heikal-220m",
+      "slug": "koresh-hassanein-heikal-220m",
+      "title": "شقة 220م للبيع بشارع قورش - متفرع من حسنين هيكل - مدينة نصر",
+      "metaTitle": "شقة 220م للبيع بشارع قورش من حسنين هيكل مدينة نصر - الدور 12 - 6 مليون قابل للتفاوض",
+      "url": "https://nasr-realestate.github.io/properties/koresh-hassanein-heikal-220m/",
+      "path": "/properties/koresh-hassanein-heikal-220m/",
+      "transaction": "sale",
+      "propertyType": "apartment",
+      "category": "apartments",
+      "location": "شارع قورش - متفرع من شارع حسنين هيكل - مدينة نصر",
+      "zone": "حسنين هيكل",
+      "price": "6,000,000 ج.م (قابل للتفاوض)",
+      "priceNumeric": 6000000,
+      "priceIsMonthly": false,
+      "currency": "EGP",
+      "area": "220 متر مربع",
+      "areaNumeric": 220,
+      "rooms": "3 غرف + ريسبشن كبير",
+      "roomsNumeric": 3,
+      "baths": "2 حمام",
+      "bathsNumeric": 2,
+      "floor": "الدور الثاني عشر (فوقه دوران)",
+      "finish": "",
+      "furnished": null,
+      "description": "شقة 220 متر للبيع في شارع قورش، متفرع من شارع حسنين هيكل بمدينة نصر. الدور الثاني عشر وفوقه دوران، 3 غرف وريسبشن كبير وحمامين. السعر 6,000,000 جنيه قابل للتفاوض، بإجمالي 27,273 جنيه للمتر تقريبًا. المعاينة بموعد مسبق.",
+      "image": "https://nasr-realestate.github.io/assets/img/properties/koresh-hassanein-heikal-220m.webp",
+      "imageFile": "koresh-hassanein-heikal-220m.webp",
+      "audioFile": "/assets/audio/properties/koresh-hassanein-heikal-220m.mp3",
+      "status": "available",
+      "last_confirmed_at": null,
+      "availability_status": "needs_confirmation",
+      "date": "2026-11-21T00:00:00.000Z",
+      "datePosted": "2026-11-21",
+      "scope": "city"
+    },
     {
       "id": "hay-sabe-moqadas-qabari-200m",
       "slug": "hay-sabe-moqadas-qabari-200m",
