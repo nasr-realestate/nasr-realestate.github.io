@@ -2,16 +2,17 @@
   "_comment": "مولّد آليًا — لا تعدّله يدويًا. node scripts/build-listing-facets.mjs",
   "min_listings_for_index": 6,
   "totals": {
-    "all": 120,
-    "in_area": 108,
+    "all": 121,
+    "in_area": 109,
     "out_of_area": 12,
     "in_area_sale": 89,
-    "in_area_rent": 19
+    "in_area_rent": 20
   },
   "catalog": {
     "per_page": 24,
     "total_pages": 5,
     "order": [
+      "apartment-rent-tawfik-buildings-25k",
       "koresh-hassanein-heikal-220m",
       "hay-sabe-moqadas-qabari-200m",
       "muqrafi-hassan-maamoun-150m",
@@ -157,12 +158,12 @@
       }
     },
     "apartments-for-rent": {
-      "count": 11,
+      "count": 12,
       "indexable": true,
       "sale": 0,
-      "rent": 11,
+      "rent": 12,
       "by_type": {
-        "apartment": 11
+        "apartment": 12
       },
       "sale_price": null,
       "rent_price": {
@@ -1410,9 +1411,9 @@
         "apartments-for-rent"
       ],
       "related": [
+        "apartment-rent-tawfik-buildings-25k",
         "apartment-rent-mostafa-nahas-main-25k",
-        "police-towers-rent-280m",
-        "rent-waha-50th-street-163m"
+        "police-towers-rent-280m"
       ]
     },
     "luxury-apartment-rent-al-azhar-street-nasr-city-200m": {
@@ -1785,9 +1786,9 @@
         "mostafa-el-nahas"
       ],
       "related": [
+        "apartment-rent-tawfik-buildings-25k",
         "police-towers-rent-280m",
-        "rent-furnished-batrawy-30k",
-        "degla-landmark-122m-rent"
+        "rent-furnished-batrawy-30k"
       ]
     },
     "apartment-sale-attiya-salwahi-180m": {
@@ -1904,6 +1905,29 @@
         "koresh-hassanein-heikal-220m",
         "hay-sabe-moqadas-qabari-200m",
         "apartment-sale-lusaka-6th-district-160m"
+      ]
+    },
+    "apartment-rent-tawfik-buildings-25k": {
+      "id": "tawfik-buildings-25k",
+      "in_area": true,
+      "out_of_area_reasons": [],
+      "deal": "rent",
+      "type": "apartment",
+      "furnished": "furnished",
+      "price": 25000,
+      "area": null,
+      "rooms": 2,
+      "baths": 1,
+      "date": "2026-11-21",
+      "card_image": "/assets/img/properties/cards/tawfik-buildings-rent-25k.webp",
+      "image": "/assets/img/properties/tawfik-buildings-rent-25k.webp",
+      "segments": [
+        "apartments-for-rent"
+      ],
+      "related": [
+        "apartment-rent-mostafa-nahas-main-25k",
+        "police-towers-rent-280m",
+        "rent-furnished-batrawy-30k"
       ]
     },
     "koresh-hassanein-heikal-220m": {
@@ -2778,7 +2802,7 @@
       "related": [
         "rent-abdel-hamid-lotfy-tayaran-150m",
         "apartment-rent-gamal-dewidar-enppi-nasr-city-160m",
-        "apartment-rent-mostafa-nahas-main-25k"
+        "apartment-rent-tawfik-buildings-25k"
       ]
     },
     "republican-guard-197m": {
@@ -2917,9 +2941,9 @@
       "image": "/assets/img/properties/sheraton-nozha.webp",
       "segments": [],
       "related": [
+        "apartment-rent-tawfik-buildings-25k",
         "apartment-rent-mostafa-nahas-main-25k",
-        "police-towers-rent-280m",
-        "rent-furnished-batrawy-30k"
+        "police-towers-rent-280m"
       ]
     },
     "shop-sale-abbas-akkad-invest": {

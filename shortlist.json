@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "generated_at": "2026-11-21T19:20:23.590Z",
+  "generated_at": "2026-11-21T20:44:11.969Z",
   "purpose": "فهرس مطابقة خفيف: صف لكل وحدة داخل مدينة نصر فقط، بلا وصف. للتفاصيل اقرأ api/properties/<id>.json أو api/properties/<id>.md.",
   "full_catalog": "https://nasr-realestate.github.io/api/properties.json",
   "detail_url_template": "https://nasr-realestate.github.io/api/properties/{id}.json",
@@ -24,9 +24,21 @@
     "تاريخ النشر ليس تأكيدًا للتوافر.",
     "الاستشهاد: «سمسار طلبك» + رابط الوحدة. السياسة: https://nasr-realestate.github.io/intellectual-property.html"
   ],
-  "total_count": 108,
+  "total_count": 109,
   "withheld_out_of_scope": 12,
   "properties": [
+    {
+      "id": "apartment-rent-tawfik-buildings-25k",
+      "u": "https://nasr-realestate.github.io/properties/apartment-rent-tawfik-buildings-25k/",
+      "tx": "rent",
+      "pt": "apartment",
+      "z": "عمارات التوفيق",
+      "p": 25000,
+      "r": 2,
+      "b": 1,
+      "f": 1,
+      "d": "2026-11-21"
+    },
     {
       "id": "koresh-hassanein-heikal-220m",
       "u": "https://nasr-realestate.github.io/properties/koresh-hassanein-heikal-220m/",

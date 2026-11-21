@@ -36,16 +36,16 @@
   "measuredAt": "2026-11-21",
   "measurementTool": "scripts/audio/measure_voice_identity.py",
   "totals": {
-    "audioFiles": 134,
-    "linkedToPublishedPages": 131,
+    "audioFiles": 135,
+    "linkedToPublishedPages": 132,
     "retiredOrphans": 3,
     "ownerChosenReference": 1,
-    "producedUnderSpec": 130,
+    "producedUnderSpec": 131,
     "legacyGrandfathered": 1,
     "byClassification": {
       "reference": 1,
       "clear-difference": 27,
-      "compatible-with-reference": 104,
+      "compatible-with-reference": 105,
       "possible-deviation-review": 2
     }
   },
@@ -5097,6 +5097,41 @@
       "replacesPublishedFile": false,
       "originalSha256BeforeReplacement": null,
       "note": "الرجوع لنص v2 المعتمد: حذف الأسانسير ووصف الشارع والمقارنة السعرية — كلها لم ترد من العميل. الملف هو نفسه المنشور في #254 بلا أي تغيير."
+    },
+    {
+      "slug": "apartment-rent-tawfik-buildings-25k",
+      "audioFile": "assets/audio/properties/apartment-rent-tawfik-buildings-25k.mp3",
+      "propertySource": "_properties/2026-11-21-apartment-rent-tawfik-buildings-25k.md",
+      "origin": "produced-under-spec",
+      "productionSession": "unified-pipeline (2026-11-21) — tawfik-buildings-25k furnished rent",
+      "producedAt": "2026-11-21",
+      "engine": "Arena built-in TTS",
+      "voiceId": "voice-09",
+      "voiceIdScope": "session-local",
+      "voiceIdPersistent": false,
+      "auditionRounds": 3,
+      "auditionLanguage": "ar-EG",
+      "auditionTextSource": "assets/audio/properties/apartment-sale-helmy-abdel-aaty-seraj-mall-230m.mp3",
+      "speakerCosineToReference": 0.9352,
+      "sameVoiceBandMin": 0.9116,
+      "sameVoiceBandP5": 0.9351,
+      "classification": "compatible-with-reference",
+      "approval": "measured-pass",
+      "approvalReason": null,
+      "ownerOverride": false,
+      "ownerOverrideReason": null,
+      "ownerOverrideApprovedBy": null,
+      "identityLimit": null,
+      "durationSeconds": 27.768,
+      "durationLabel": "28 ثانية",
+      "bytes": 113374,
+      "sha256": "0c3b73b0737bc5ef0d4a25faa284c4df00705073cb3925092da6c55ba3a9e6e9",
+      "script": "عايز شقة مفروشة تستلمها مفتاح في مدينة نصر؟ في عمارات التوفيق، أمام عمارة الوزراء. الدور الأول فوق الأرضي، وشقة بحري، ودقيقة من المونوريل والمترو. ريسبشن واتنين غرف وحمام ومطبخ، والتكييفات في غرف النوم جديدة. الإيجار خمسة وعشرين ألف جنيه شهريًا، والأفضلية لأسرة. لو عجبك، كلمني دلوقتي على واتساب سمسار طلبك ونحدد معاينة.",
+      "words": 52,
+      "linkedToPublishedPage": true,
+      "replacesPublishedFile": false,
+      "originalSha256BeforeReplacement": null,
+      "note": null
     }
   ]
 }
