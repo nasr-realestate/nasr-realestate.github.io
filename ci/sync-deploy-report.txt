@@ -1,244 +1,244 @@
 === Properties Sync Worker — deploy + verify ===
 ref:      master
-commit:   14b1b7c87ea3aa9f129cd0e36d6ceb0ae9092ec1
-run:      43949288216
-when:     2026-11-16T20:24:03Z
+commit:   ea58bf35f5fe6b64f4a180d9828ad4c6923c8942
+run:      44934426332
+when:     2026-11-21T18:14:52Z
 credential: PRESENT
 
 TAP version 13
-# (node:2202) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/runner/work/nasr-realestate.github.io/nasr-realestate.github.io/_worker/properties-sync-worker.js is not specified and it doesn't parse as CommonJS.
+# (node:2452) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/runner/work/nasr-realestate.github.io/nasr-realestate.github.io/_worker/properties-sync-worker.js is not specified and it doesn't parse as CommonJS.
 # Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
 # To eliminate this warning, add "type": "module" to /home/runner/work/nasr-realestate.github.io/nasr-realestate.github.io/_worker/package.json.
 # (Use `node --trace-warnings ...` to show where the warning was created)
 # Subtest: parseFrontMatter: يقرأ الـfront matter المسطّح ويتجاهل التعليقات
 ok 1 - parseFrontMatter: يقرأ الـfront matter المسطّح ويتجاهل التعليقات
   ---
-  duration_ms: 1.375098
+  duration_ms: 2.034288
   ...
 # Subtest: toNumber: أرقام عربية/فواصل/نصوص
 ok 2 - toNumber: أرقام عربية/فواصل/نصوص
   ---
-  duration_ms: 0.258493
+  duration_ms: 0.335635
   ...
 # Subtest: تصنيف نوع المعاملة: إشارات صريحة ثم الافتراضي sale موثّق
 ok 3 - تصنيف نوع المعاملة: إشارات صريحة ثم الافتراضي sale موثّق
   ---
-  duration_ms: 2.422745
+  duration_ms: 3.35677
   ...
 # Subtest: تصنيف نوع العقار من category
 ok 4 - تصنيف نوع العقار من category
   ---
-  duration_ms: 0.127509
+  duration_ms: 0.164496
   ...
 # Subtest: مطابقة المنطقة: الأطول يفوز، والمجهول ⇒ لا area_id (لا fallback لمدينة نصر)
 ok 5 - مطابقة المنطقة: الأطول يفوز، والمجهول ⇒ لا area_id (لا fallback لمدينة نصر)
   ---
-  duration_ms: 0.586927
+  duration_ms: 0.863989
   ...
 # Subtest: الملفات الحقيقية في _properties: valid / out-of-scope / invalid — بلا أي تصنيف صامت
 ok 6 - الملفات الحقيقية في _properties: valid / out-of-scope / invalid — بلا أي تصنيف صامت
   ---
-  duration_ms: 147.361326
+  duration_ms: 215.22458
   ...
 # Subtest: التشغيل الأول يُدخل، والثاني لا يغيّر شيئًا (idempotent، صفر duplicates)
 ok 7 - التشغيل الأول يُدخل، والثاني لا يغيّر شيئًا (idempotent، صفر duplicates)
   ---
-  duration_ms: 30.610062
+  duration_ms: 60.482743
   ...
 # Subtest: feed بلا source_sha256: الميزانية تتقدّم عبر تشغيلات متتالية بلا تجويع ملفات
 ok 8 - feed بلا source_sha256: الميزانية تتقدّم عبر تشغيلات متتالية بلا تجويع ملفات
   ---
-  duration_ms: 34.315461
+  duration_ms: 41.265367
   ...
 # Subtest: تعديل ملف موجود ⇒ UPDATE لنفس السطر (بدون إدخال جديد)
 ok 9 - تعديل ملف موجود ⇒ UPDATE لنفس السطر (بدون إدخال جديد)
   ---
-  duration_ms: 10.563292
+  duration_ms: 12.557645
   ...
 # Subtest: ملف غير صالح (بدون مساحة/سعر) لا يُكتب ولا يفسد السجلات الصالحة
 ok 10 - ملف غير صالح (بدون مساحة/سعر) لا يُكتب ولا يفسد السجلات الصالحة
   ---
-  duration_ms: 5.932833
+  duration_ms: 8.806395
   ...
 # Subtest: ملفان بنفس external_id ⇒ الثاني يُرفض كـduplicate ولا يُنشئ سطرًا ثانيًا
 ok 11 - ملفان بنفس external_id ⇒ الثاني يُرفض كـduplicate ولا يُنشئ سطرًا ثانيًا
   ---
-  duration_ms: 3.657733
+  duration_ms: 6.810199
   ...
 # Subtest: لا يلمس سجلات مصدر آخر ولا price_snapshots ولا ينفذ أي DELETE
 ok 12 - لا يلمس سجلات مصدر آخر ولا price_snapshots ولا ينفذ أي DELETE
   ---
-  duration_ms: 2.836408
+  duration_ms: 4.373402
   ...
 # Subtest: ملف اختفى من GitHub ⇒ لا حذف، فقط missing_from_github
 ok 13 - ملف اختفى من GitHub ⇒ لا حذف، فقط missing_from_github
   ---
-  duration_ms: 4.294788
+  duration_ms: 6.543855
   ...
 # Subtest: schema ناقص (مفيش عمود السعر) ⇒ صفر كتابة + schema_mismatch
 ok 14 - schema ناقص (مفيش عمود السعر) ⇒ صفر كتابة + schema_mismatch
   ---
-  duration_ms: 1.382789
+  duration_ms: 1.108383
   ...
 # Subtest: schema بأسماء أعمدة مختلفة: الخريطة تتكيّف (area_sqm / asking_price / ref_id)
 ok 15 - schema بأسماء أعمدة مختلفة: الخريطة تتكيّف (area_sqm / asking_price / ref_id)
   ---
-  duration_ms: 5.26147
+  duration_ms: 4.602316
   ...
 # Subtest: GET /sync افتراضيًا dry run: لا يكتب أي شيء
 ok 16 - GET /sync افتراضيًا dry run: لا يكتب أي شيء
   ---
-  duration_ms: 6.711344
+  duration_ms: 2.901592
   ...
 # Subtest: SYNC_TOKEN: يحمي التشغيل اليدوي
 ok 17 - SYNC_TOKEN: يحمي التشغيل اليدوي
   ---
-  duration_ms: 1.954944
+  duration_ms: 3.336111
   ...
 # Subtest: budget: لا يتجاوز حد قراءة الملفات في التشغيل الواحد
 ok 18 - budget: لا يتجاوز حد قراءة الملفات في التشغيل الواحد
   ---
-  duration_ms: 8.918592
+  duration_ms: 18.233676
   ...
 # Subtest: scheduled: يشغّل المزامنة عبر ctx.waitUntil
 ok 19 - scheduled: يشغّل المزامنة عبر ctx.waitUntil
   ---
-  duration_ms: 1.787622
+  duration_ms: 2.746874
   ...
 # Subtest: GET / و GET /schema: معلومات الخدمة والـschema بدون أي كتابة
 ok 20 - GET / و GET /schema: معلومات الخدمة والـschema بدون أي كتابة
   ---
-  duration_ms: 0.958945
+  duration_ms: 1.452124
   ...
 # Subtest: wrangler.sync.toml: اسم الـWorker + D1 binding + Cron Trigger
 ok 21 - wrangler.sync.toml: اسم الـWorker + D1 binding + Cron Trigger
   ---
-  duration_ms: 0.220663
+  duration_ms: 0.35475
   ...
 # Subtest: الـWorker لا يكتب إلا في listings / ingestion_runs / جدول الحالة — وبدون DELETE
 ok 22 - الـWorker لا يكتب إلا في listings / ingestion_runs / جدول الحالة — وبدون DELETE
   ---
-  duration_ms: 0.814196
+  duration_ms: 1.008588
   ...
 # Subtest: budget: التشغيل الجزئي يعلّم complete=false ولا يبلّغ عن ملفات مختفية بالخطأ
 ok 23 - budget: التشغيل الجزئي يعلّم complete=false ولا يبلّغ عن ملفات مختفية بالخطأ
   ---
-  duration_ms: 5.516776
+  duration_ms: 9.645487
   ...
 # Subtest: تكرارات موجودة مسبقًا في D1 لمصدر 9: تُبلَّغ ولا تُلمس
 ok 24 - تكرارات موجودة مسبقًا في D1 لمصدر 9: تُبلَّغ ولا تُلمس
   ---
-  duration_ms: 1.940588
+  duration_ms: 3.51293
   ...
 # Subtest: throttle: التشغيل اليدوي المتكرر فورًا يُرفض 429 (والـcron مستثنى)
 ok 25 - throttle: التشغيل اليدوي المتكرر فورًا يُرفض 429 (والـcron مستثنى)
   ---
-  duration_ms: 3.625036
+  duration_ms: 5.469232
   ...
 # Subtest: فشل كتابة سطر واحد لا يوقف بقية الملفات ولا يكتب حالة الملف الفاشل
 ok 26 - فشل كتابة سطر واحد لا يوقف بقية الملفات ولا يكتب حالة الملف الفاشل
   ---
-  duration_ms: 4.567385
+  duration_ms: 6.195043
   ...
 # Subtest: إحداثيات: تُكتب فقط لو موجودة في الملف (بدون أي تخمين)
 ok 27 - إحداثيات: تُكتب فقط لو موجودة في الملف (بدون أي تخمين)
   ---
-  duration_ms: 0.654421
+  duration_ms: 0.872154
   ...
 # Subtest: تكامل: كل ملفات _properties الحقيقية → insert بلا duplicates، ثم تشغيل ثانٍ بلا أي كتابة
 ok 28 - تكامل: كل ملفات _properties الحقيقية → insert بلا duplicates، ثم تشغيل ثانٍ بلا أي كتابة
   ---
-  duration_ms: 206.776546
+  duration_ms: 283.577976
   ...
 # Subtest: R1: العقاران بالحي الأول/الثاني خارج مدينة نصر لا يأخذان area_id من مناطق مدينة نصر
 ok 29 - R1: العقاران بالحي الأول/الثاني خارج مدينة نصر لا يأخذان area_id من مناطق مدينة نصر
   ---
-  duration_ms: 2.234965
+  duration_ms: 3.039679
   ...
 # Subtest: R2: أي ملف خارج النطاق لا يُكتب أبدًا — تُسجَّل أسماؤه وأسبابه فقط
 ok 30 - R2: أي ملف خارج النطاق لا يُكتب أبدًا — تُسجَّل أسماؤه وأسبابه فقط
   ---
-  duration_ms: 3.880073
+  duration_ms: 8.709485
   ...
 # Subtest: R2: ملف في D1 لقائمة خارج النطاق لا يُحذف ولا يُعدَّل ولا يُبلَّغ كـ«مختفي»
 ok 31 - R2: ملف في D1 لقائمة خارج النطاق لا يُحذف ولا يُعدَّل ولا يُبلَّغ كـ«مختفي»
   ---
-  duration_ms: 1.442959
+  duration_ms: 2.99727
   ...
 # Subtest: scope: مؤشرات خارج النطاق آمنة — بلا إيجابيات خاطئة في نصوص مدينة نصر
 ok 32 - scope: مؤشرات خارج النطاق آمنة — بلا إيجابيات خاطئة في نصوص مدينة نصر
   ---
-  duration_ms: 5.086568
+  duration_ms: 8.711419
   ...
 # Subtest: R3: المنطقة الفرعية تتغلب على «مدينة نصر» (الواحة وغيرها)
 ok 33 - R3: المنطقة الفرعية تتغلب على «مدينة نصر» (الواحة وغيرها)
   ---
-  duration_ms: 1.966043
+  duration_ms: 3.053264
   ...
 # Subtest: R3: aliases الممرات — «شارع مكرم عبيد» / «عباس العقاد» تُطابق مناطق D1
 ok 34 - R3: aliases الممرات — «شارع مكرم عبيد» / «عباس العقاد» تُطابق مناطق D1
   ---
-  duration_ms: 2.854805
+  duration_ms: 5.498758
   ...
 # Subtest: R3: aliases مشتقة من اسم المنطقة نفسه فقط (بدون تخمين)
 ok 35 - R3: aliases مشتقة من اسم المنطقة نفسه فقط (بدون تخمين)
   ---
-  duration_ms: 0.14008
+  duration_ms: 0.197377
   ...
 # Subtest: R2+R3: لا يبقى أي ملف خارج النطاق بمنطقة من مناطق مدينة نصر (فحص كل ملفات _properties)
 ok 36 - R2+R3: لا يبقى أي ملف خارج النطاق بمنطقة من مناطق مدينة نصر (فحص كل ملفات _properties)
   ---
-  duration_ms: 143.190018
+  duration_ms: 195.773031
   ...
 # Subtest: containsToken: الكلمة الكاملة مع الحروف الملتصقة
 ok 37 - containsToken: الكلمة الكاملة مع الحروف الملتصقة
   ---
-  duration_ms: 0.129802
+  duration_ms: 0.215832
   ...
 # Subtest: GET /verify: تقرير قراءة فقط (counts/duplicates/integrity) بدون أي كتابة
 ok 38 - GET /verify: تقرير قراءة فقط (counts/duplicates/integrity) بدون أي كتابة
   ---
-  duration_ms: 5.69691
+  duration_ms: 9.776772
   ...
 # Subtest: R1: area_id افتراضي قديم يُصفَّر إلى NULL لملف داخل النطاق بلا مطابقة منطقة
 ok 39 - R1: area_id افتراضي قديم يُصفَّر إلى NULL لملف داخل النطاق بلا مطابقة منطقة
   ---
-  duration_ms: 4.033889
+  duration_ms: 5.739706
   ...
 # Subtest: نسخة جديدة من الـWorker تُبطل المسار السريع مرة واحدة وتُعيد تطبيق R1 على الصفوف القديمة
 ok 40 - نسخة جديدة من الـWorker تُبطل المسار السريع مرة واحدة وتُعيد تطبيق R1 على الصفوف القديمة
   ---
-  duration_ms: 2.350416
+  duration_ms: 4.399791
   ...
 # Subtest: budget: إعادة المعالجة تستمر عبر التشغيلات الجزئية لحد ما تخلص كل الملفات
 ok 41 - budget: إعادة المعالجة تستمر عبر التشغيلات الجزئية لحد ما تخلص كل الملفات
   ---
-  duration_ms: 7.931906
+  duration_ms: 12.428018
   ...
 # Subtest: قائمة الملفات تُقرأ من ai-feed.json في طلب واحد ولا تلمس Tree API
 ok 42 - قائمة الملفات تُقرأ من ai-feed.json في طلب واحد ولا تلمس Tree API
   ---
-  duration_ms: 3.323169
+  duration_ms: 4.19492
   ...
 # Subtest: فشل مؤقت في الـfeed يُعاد المحاولة مع احترام Retry-After ويُبلَّغ عنه
 ok 43 - فشل مؤقت في الـfeed يُعاد المحاولة مع احترام Retry-After ويُبلَّغ عنه
   ---
-  duration_ms: 1504.596382
+  duration_ms: 1505.375833
   ...
 # Subtest: feed بلا source_path يُرفض بوضوح — لا تخمين لأسماء الملفات
 ok 44 - feed بلا source_path يُرفض بوضوح — لا تخمين لأسماء الملفات
   ---
-  duration_ms: 0.882114
+  duration_ms: 0.947254
   ...
 # Subtest: feed بمسار مصدر مكرر يُرفض بدل كتابة صفوف مكررة
 ok 45 - feed بمسار مصدر مكرر يُرفض بدل كتابة صفوف مكررة
   ---
-  duration_ms: 0.609155
+  duration_ms: 0.870291
   ...
 # Subtest: GET /verify: خطأ الـfeed يظهر نشطًا في run_health ويُمسح بعد نجاح لاحق
 ok 46 - GET /verify: خطأ الـfeed يظهر نشطًا في run_health ويُمسح بعد نجاح لاحق
   ---
-  duration_ms: 3508.717776
+  duration_ms: 3507.187346
   ...
 1..46
 # tests 46
@@ -248,7 +248,7 @@ ok 46 - GET /verify: خطأ الـfeed يظهر نشطًا في run_health وي�
 # cancelled 0
 # skipped 0
 # todo 0
-# duration_ms 5742.715059
+# duration_ms 6056.794643
 === preflight ===
 token scope: measured by the accounts lookup below
 accounts lookup: {"success":true,"errors":[],"accounts":[{"id":"717c46b0d78a6f06589b8367a1a3cc5b","name":"Footcai.555@gmail.com's Account"}]}
@@ -272,7 +272,7 @@ Getting User settings...
 
 --- wrangler deploy (account 717c46b0d78a6f06589b8367a1a3cc5b) ---
 
- ⛅️ wrangler 4.86.0 (update available 4.163.0)
+ ⛅️ wrangler 4.86.0 (update available 4.166.0)
 ──────────────────────────────────────────────
 
 Cloudflare collects anonymous telemetry about your usage of Wrangler. Learn more at https://github.com/cloudflare/workers-sdk/tree/main/packages/wrangler/telemetry.md
@@ -282,11 +282,11 @@ Your Worker has access to the following bindings:
 Binding                      Resource         
 env.DB (nasr-market-db)      D1 Database      
 
-Uploaded nasr-properties-sync (1.96 sec)
-Deployed nasr-properties-sync triggers (0.62 sec)
+Uploaded nasr-properties-sync (2.37 sec)
+Deployed nasr-properties-sync triggers (0.94 sec)
   https://nasr-properties-sync.footcai-555.workers.dev
   schedule: 17 * * * *
-Current Version ID: d10fe779-d193-4271-b3ad-59276a46a419
+Current Version ID: 113e76b1-8da0-415c-8ff8-ee539ec07407
 wrangler deploy exit code: 0
 deployed URL from wrangler: https://nasr-properties-sync.footcai-555.workers.dev
 account: 717c46b0d78a6f06589b8367a1a3cc5b
@@ -322,7 +322,7 @@ nasr-properties-sync
 noisy-bush-fd84
 royal-snow-ea32
 --- raw D1 database list ---
-{"result":[{"uuid":"2485e8a0-177e-4f9f-be26-8f55b29aeab8","name":"nasr-crm-test-db-backup-43623125418","created_at":"2026-11-14T17:49:16.899Z","version":"production","num_tables":0,"file_size":5447680,"jurisdiction":null},{"uuid":"36621769-8118-4327-9c00-f0924ff2ee9e","name":"nasr-crm-test-db-backup-20261114122943","created_at":"2026-11-14T12:30:14.153Z","version":"production","num_tables":0,"file_size":5439488,"jurisdiction":null},{"uuid":"2ed759cd-0c01-4226-abfe-7465ac1f9c7e","name":"nasr-crm-test-db-backup-20261113221258","created_at":"2026-11-13T22:13:35.472Z","version":"production","num_tables":0,"file_size":5435392,"jurisdiction":null},{"uuid":"301d1543-ee61-4c67-a7a0-a9e1873be615","name":"nasr-crm-test-db-backup-20261113221119","created_at":"2026-11-13T22:11:54.672Z","version":"prod
+{"result":[{"uuid":"2485e8a0-177e-4f9f-be26-8f55b29aeab8","name":"nasr-crm-test-db-backup-43623125418","created_at":"2026-11-14T17:49:16.899Z","version":"production","jurisdiction":null,"num_tables":0,"file_size":5447680},{"uuid":"36621769-8118-4327-9c00-f0924ff2ee9e","name":"nasr-crm-test-db-backup-20261114122943","created_at":"2026-11-14T12:30:14.153Z","version":"production","jurisdiction":null,"num_tables":0,"file_size":5439488},{"uuid":"2ed759cd-0c01-4226-abfe-7465ac1f9c7e","name":"nasr-crm-test-db-backup-20261113221258","created_at":"2026-11-13T22:13:35.472Z","version":"production","jurisdiction":null,"num_tables":0,"file_size":5435392},{"uuid":"301d1543-ee61-4c67-a7a0-a9e1873be615","name":"nasr-crm-test-db-backup-20261113221119","created_at":"2026-11-13T22:11:54.672Z","version":"prod
 {"name":"nasr-crm-test-db-backup-43623125418","uuid":"2485e8a0-177e-4f9f-be26-8f55b29aeab8"}
 {"name":"nasr-crm-test-db-backup-20261114122943","uuid":"36621769-8118-4327-9c00-f0924ff2ee9e"}
 {"name":"nasr-crm-test-db-backup-20261113221258","uuid":"2ed759cd-0c01-4226-abfe-7465ac1f9c7e"}
@@ -334,43 +334,43 @@ royal-snow-ea32
 {"name":"nasr-crm-test-db","uuid":"65bfcb14-4b48-423b-916f-00eefdb9ae1e"}
 {"name":"nasr-market-db","uuid":"ace5c9a2-c6b1-47b3-adf1-77e84ac50abf"}
 
-expectations: files=115 in_scope=93
+expectations: files=120 in_scope=98
 account: 717c46b0d78a6f06589b8367a1a3cc5b
 --- target: https://nasr-properties-sync.footcai-555.workers.dev ---
   http 200 (attempt 1)
 {"service":"nasr-properties-sync","status":"running","worker_version":"v1.1.0","logic_reprocess":false,"version":"v1.1.0","source":{"id":9,"name":"سمسار طلبك","base_url":"https://nasr-realestate.github.io"},"github":{"owner":"nasr-realestate","repo":"nasr-realestate.github.io","dir":"_properties","branch":"master","file_list":"ai-feed.json (single request)","feed_url":"https://nasr-realestate.github.io/ai-feed.json","fallback":"contents-api (only with GITHUB_TOKEN and a feed without source_path)"},"scheduler":"Cloudflare Cron","cron":"17 * * * *","cache_policy":{"clear_unmatched_area":true},"endpoints":{"info":"GET /","schema":"GET /schema","verify":"GET /verify?in_scope=&out_of_scope=&invalid=&null_area=&rows= (read-only D1 report)","manual":"POST /sync (or GET /sync?dryRun=1)"},"read_only_sources":["price_snapshots","areas","other source rows"],"write_scope":{"table":"listings","filter":"source_id = 9","deletes":false},"scope_policy":{"in_scope":"مدينة نصر فقط","out_of_scope_action":"لا INSERT ولا UPDATE — يُسجَّل في out_of_scope_files","area_rule":"المنطقة الفرعية تتغلب على عقدة المدينة (الأخص يفوز)، ولا area_id عند غياب مطابقة واضحة"},"write_ready":true,"schema":{"listings_columns":["id","source_id","external_id","url","title","property_type","transaction_type","area_id","area_m2","price","price_per_m2","floor","bedrooms","bathrooms","finishing","furnished","address","descr
 
 === 1) real D1 schema (GET /schema) ===
-{"tables":{"listings":["id","source_id","external_id","url","title","property_type","transaction_type","area_id","area_m2","price","price_per_m2","floor","bedrooms","bathrooms","finishing","furnished","address","description","observed_at","raw_data","street_id","location_status","location_confidence","location_notes"],"ingestion_runs":["id","source_id","started_at","finished_at","records_found","records_added","records_updated","records_skipped","status","error_message","notes"],"sources":["id","name","source_type","base_url","description","created_at"],"areas":["id","name_ar","name_en","level","level_ar","description","verified","created_at","updated_at","area_type"],"properties_sync_state":true},"listings_table":"listings","state_table":"properties_sync_state","mapping":{"externalId":"external_id","sourceId":"source_id","sourceUrl":"url","title":"title","description":"description","transactionType":"transaction_type","propertyType":"property_type","price":"price","pricePeriod":null,"currency":null,"areaM2":"area_m2","areaId":"area_id","rooms":"bedrooms","bathrooms":"bathrooms","floor":"floor","finish":"finishing","status":null,"category":null,"street":"address","imageUrl":null,"publishedAt":null,"latitude":null,"longitude":null,"createdAt":null,"updatedAt":null,"contentHash":null},"run_mapping":{"sourceId":"source_id","runType":null,"status":"status","startedAt":"started_at","finishedAt":"finished_at","filesTotal":null,"inserted":null,"updated":"records_updated","unchanged":null,"invalid":null,"errorsCount":null,"details":"notes"},"missing_required":[]}
+{"tables":{"listings":["id","source_id","external_id","url","title","property_type","transaction_type","area_id","area_m2","price","price_per_m2","floor","bedrooms","bathrooms","finishing","furnished","address","description","observed_at","raw_data","street_id","location_status","location_confidence","location_notes"],"ingestion_runs":["id","source_id","started_at","finished_at","records_found","records_added","records_updated","records_skipped","status","error_message","notes"],"sources":["id","name","source_type","base_url","description","created_at"],"areas":["id","name_ar","name_en","level","level_ar","description","verified","created_at","updated_at","area_type","zone_patterns"],"properties_sync_state":true},"listings_table":"listings","state_table":"properties_sync_state","mapping":{"externalId":"external_id","sourceId":"source_id","sourceUrl":"url","title":"title","description":"description","transactionType":"transaction_type","propertyType":"property_type","price":"price","pricePeriod":null,"currency":null,"areaM2":"area_m2","areaId":"area_id","rooms":"bedrooms","bathrooms":"bathrooms","floor":"floor","finish":"finishing","status":null,"category":null,"street":"address","imageUrl":null,"publishedAt":null,"latitude":null,"longitude":null,"createdAt":null,"updatedAt":null,"contentHash":null},"run_mapping":{"sourceId":"source_id","runType":null,"status":"status","startedAt":"started_at","finishedAt":"finished_at","filesTotal":null,"inserted":null,"updated":"records_updated","unchanged":null,"invalid":null,"errorsCount":null,"details":"notes"},"missing_required":[]}
 columns: external_id=external_id source_id=source_id missing_required=[]
 PASS  schema_required_columns: []
 
 === 2) read-only D1 report BEFORE (GET /verify) ===
-{"counts":{"listings_total":115,"source9_total":115,"source9_null_area":5,"areas_total":31,"price_snapshots_total":39},"duplicates":{"count":0,"sample":[]},"lists":{"in_scope":{"checked":93,"present":91},"out_of_scope":{"checked":12,"present":10},"invalid":{"checked":10,"present":2},"null_area":{"checked":5,"present":4},"null_area_checked":true},"integrity":{"foreign_key_check":0,"integrity_check":{"error":"D1_ERROR: not authorized: SQLITE_AUTH"},"quick_check":"ok"}}
+{"counts":{"listings_total":121,"source9_total":121,"source9_null_area":5,"areas_total":34,"price_snapshots_total":39},"duplicates":{"count":0,"sample":[]},"lists":{"in_scope":{"checked":98,"present":97},"out_of_scope":{"checked":12,"present":10},"invalid":{"checked":10,"present":2},"null_area":{"checked":5,"present":4},"null_area_checked":true},"integrity":{"foreign_key_check":0,"integrity_check":{"error":"D1_ERROR: not authorized: SQLITE_AUTH"},"quick_check":"ok"}}
 
 wrangler d1 execute usable: false (informational; the checklist uses the Worker binding report)
 
 === 3) dry run (GET /sync?dryRun=1) — must not write anything ===
   http 200 (attempt 1)
-{"status":"success","dry_run":true,"source":"ai-feed.json","feed_total":115,"files":115,"inserted":2,"updated":0,"out_of_scope":0,"invalid":0,"fetched":2,"complete":true,"errors":[]}
+{"status":"success","dry_run":true,"source":"ai-feed.json","feed_total":120,"files":120,"inserted":1,"updated":0,"out_of_scope":0,"invalid":0,"fetched":1,"complete":true,"errors":[]}
 PASS  dryrun_flag: true
-PASS  dryrun_read_the_feed: 115
-PASS  dryrun_wrote_nothing: 115/115
+PASS  dryrun_read_the_feed: 120
+PASS  dryrun_wrote_nothing: 121/121
 
 === 4) real runs until the pass is complete (fetch budget 40/run, 60s manual throttle) ===
 --- run attempt 1 (successful runs so far: 0) ---
   http 200 (attempt 1)
-{"status":"success","dry_run":false,"source":"ai-feed.json","feed_total":115,"files":115,"inserted":2,"updated":0,"unchanged":91,"out_of_scope":0,"invalid":0,"fetched":2,"budget_skipped":0,"complete":true,"missing":24,"errors":[]}
+{"status":"success","dry_run":false,"source":"ai-feed.json","feed_total":120,"files":120,"inserted":1,"updated":0,"unchanged":97,"out_of_scope":0,"invalid":0,"fetched":1,"budget_skipped":0,"complete":true,"missing":24,"errors":[]}
 PASS  run1_no_write_failures: 0
 PASS  final_pass_complete: true
 PASS  file_list_source: ai-feed.json
-PASS  feed_total_matches_files: 115
+PASS  feed_total_matches_files: 120
 
 --- classification recorded in properties_sync_state (durable, across all runs) ---
-{"rows":116,"files_tracked":115,"in_scope":93,"invalid":10,"out_of_scope":12,"invalid_files":["_properties/2026-01-01-rent-furnished-batrawy-nasr-city.md","_properties/2026-01-13-shinzo-abe-axis-luxury-262m.md","_properties/2026-04-15-ground-floor-admin-seraj-mall.md","_properties/2026-05-11-commercial-saudi-buildings-golf-110m.md","_properties/2026-10-20-apartment-sale-ismail-wahby-9th-dist-145m.md","_properties/2026-11-15-apartment-rent-mostafa-nahas-main-25k.md","_properties/nasr-street-furnished.md","_properties/rent-obour-buildings-salah-salem-35k.md","_properties/rent-tayaran-panorama-35k.md","_properties/showroom-ahmed-fakhry-600m.md"],"out_of_scope_files":["_properties/2025-12-28-apartment-sale-heliopolis-merghany-180m.md","_properties/2025-12-30-apartment-sale-heliopolis-classic-150m.md","_properties/2026-01-21-lavida-compound-rent-apartments.md","_properties/2026-03-07-luxury-villa-new-cairo-1st-district-pool.md","_properties/2026-03-07-villa-rehab-gate9-model-h.md","_properties/2026-03-07-villa-south-90th-dusit-hotel-license.md","_properties/2026-05-02-apartment-shams-club-heliopolis-160m.md","_properties/andalus1-duplex-285m.md","_properties/banafseg2-showroom-340m.md","_properties/new-polis-130m.md","_properties/salam-city-218m-roof.md","_properties/sheraton-nozha-165m-rent.md"]}
-state: 115 files tracked · in-scope 93 · out-of-scope 12 · invalid 10
-PASS  state_files_tracked: 115
-PASS  state_in_scope: 93
+{"rows":121,"files_tracked":120,"in_scope":98,"invalid":10,"out_of_scope":12,"invalid_files":["_properties/2026-01-01-rent-furnished-batrawy-nasr-city.md","_properties/2026-01-13-shinzo-abe-axis-luxury-262m.md","_properties/2026-04-15-ground-floor-admin-seraj-mall.md","_properties/2026-05-11-commercial-saudi-buildings-golf-110m.md","_properties/2026-10-20-apartment-sale-ismail-wahby-9th-dist-145m.md","_properties/2026-11-15-apartment-rent-mostafa-nahas-main-25k.md","_properties/nasr-street-furnished.md","_properties/rent-obour-buildings-salah-salem-35k.md","_properties/rent-tayaran-panorama-35k.md","_properties/showroom-ahmed-fakhry-600m.md"],"out_of_scope_files":["_properties/2025-12-28-apartment-sale-heliopolis-merghany-180m.md","_properties/2025-12-30-apartment-sale-heliopolis-classic-150m.md","_properties/2026-01-21-lavida-compound-rent-apartments.md","_properties/2026-03-07-luxury-villa-new-cairo-1st-district-pool.md","_properties/2026-03-07-villa-rehab-gate9-model-h.md","_properties/2026-03-07-villa-south-90th-dusit-hotel-license.md","_properties/2026-05-02-apartment-shams-club-heliopolis-160m.md","_properties/andalus1-duplex-285m.md","_properties/banafseg2-showroom-340m.md","_properties/new-polis-130m.md","_properties/salam-city-218m-roof.md","_properties/sheraton-nozha-165m-rent.md"]}
+state: 120 files tracked · in-scope 98 · out-of-scope 12 · invalid 10
+PASS  state_files_tracked: 120
+PASS  state_in_scope: 98
 PASS  state_out_of_scope_12: 12
 PASS  state_invalid_count: 10
 out-of-scope files logged (12):
@@ -400,24 +400,24 @@ _properties/showroom-ahmed-fakhry-600m.md
 PASS  out_of_scope_files_listed: 12
 PASS  invalid_files_listed: 10
 durable reasons from the last ingestion_runs row:
-  started: 2026-11-16 20:24:42 status: success
-{"version":"v1.1.0","trigger":"manual","dry_run":false,"fetched":2,"missing":24,"duplicates":0,"out_of_scope":0,"out_of_scope_files":[],"invalid_files":[],"errors":[],"area_unmatched":[],"duration_ms":2173}
+  started: 2026-11-21 18:15:32 status: success
+{"version":"v1.1.0","trigger":"manual","dry_run":false,"fetched":1,"missing":24,"duplicates":0,"out_of_scope":0,"out_of_scope_files":[],"invalid_files":[],"errors":[],"area_unmatched":[],"duration_ms":1574}
 
 --- reasons sample (from the runs of this job) ---
 
 === 5) idempotency: one more run with no source change ===
   http 200 (attempt 1)
-{"status":"success","inserted":0,"updated":0,"unchanged":93,"out_of_scope":0,"invalid":0,"fetched":0,"complete":true}
+{"status":"success","inserted":0,"updated":0,"unchanged":98,"out_of_scope":0,"invalid":0,"fetched":0,"complete":true}
 PASS  no_change_run_inserted: 0
 PASS  no_change_run_updated: 0
 PASS  no_change_run_duplicates: 0
 
 === 6) checklist AFTER (GET /verify) ===
-{"counts":{"listings_total":117,"source9_total":117,"source9_null_area":5,"areas_total":31,"price_snapshots_total":39},"duplicates":0,"lists":{"in_scope":{"checked":93,"present":93},"out_of_scope":{"checked":12,"present":10},"invalid":{"checked":10,"present":2},"null_area":{"checked":5,"present":4},"null_area_checked":true},"integrity":{"foreign_key_check":0,"integrity_check":{"error":"D1_ERROR: not authorized: SQLITE_AUTH"},"quick_check":"ok"}}
-source9 rows: before=115 after=117 | listings: 115 -> 117 | snapshots: 39 -> 39 | areas: 31 -> 31
-source 9 rows pre-existing in D1 before this sync: 115 (legacy ingestion — this Worker never deletes)
-per-id reconciliation: in-scope 93/93 present · out-of-scope 10/12 still in listings from a legacy ingestion · invalid 2/8 legacy
-PASS  in_scope_present: 93/93
+{"counts":{"listings_total":122,"source9_total":122,"source9_null_area":5,"areas_total":34,"price_snapshots_total":39},"duplicates":0,"lists":{"in_scope":{"checked":98,"present":98},"out_of_scope":{"checked":12,"present":10},"invalid":{"checked":10,"present":2},"null_area":{"checked":5,"present":4},"null_area_checked":true},"integrity":{"foreign_key_check":0,"integrity_check":{"error":"D1_ERROR: not authorized: SQLITE_AUTH"},"quick_check":"ok"}}
+source9 rows: before=121 after=122 | listings: 121 -> 122 | snapshots: 39 -> 39 | areas: 34 -> 34
+source 9 rows pre-existing in D1 before this sync: 121 (legacy ingestion — this Worker never deletes)
+per-id reconciliation: in-scope 98/98 present · out-of-scope 10/12 still in listings from a legacy ingestion · invalid 2/8 legacy
+PASS  in_scope_present: 98/98
 null-area rows before/after: 5 -> 5 (النقص = مطابقة منطقة جديدة، وليس مسحًا)
 PASS  null_area_not_cleared: true
 PASS  duplicates_none: 0
@@ -426,7 +426,7 @@ PASS  foreign_key_check: 0
 PASS  no_rows_deleted: true
 PASS  listings_total_not_shrunk: true
 PASS  price_snapshots_unchanged: 39
-PASS  areas_unchanged: 31
+PASS  areas_unchanged: 34
 
 --- legacy rows outside the scope must be byte-identical before/after (proof this Worker never wrote them) ---
 out-of-scope ids already present in D1 before: 10 (absent: 2)
@@ -443,9 +443,9 @@ NOTE: PRAGMA integrity_check is refused by D1 (SQLITE_AUTH) for user queries; th
 
 === 8) run summaries ===
 --- /tmp/dryrun.json ---
-{"status":"success","dry_run":true,"inserted":2,"updated":0,"unchanged":91,"out_of_scope":0,"invalid":0,"files":115,"fetched":2,"complete":true,"duplicates":0,"errors":[]}
+{"status":"success","dry_run":true,"inserted":1,"updated":0,"unchanged":97,"out_of_scope":0,"invalid":0,"files":120,"fetched":1,"complete":true,"duplicates":0,"errors":[]}
 --- /tmp/run_last.json ---
-{"status":"success","dry_run":false,"inserted":0,"updated":0,"unchanged":93,"out_of_scope":0,"invalid":0,"files":115,"fetched":0,"complete":true,"duplicates":0,"errors":[]}
+{"status":"success","dry_run":false,"inserted":0,"updated":0,"unchanged":98,"out_of_scope":0,"invalid":0,"files":120,"fetched":0,"complete":true,"duplicates":0,"errors":[]}
 
 === VERIFICATION SUMMARY ===
 ALL CHECKS PASSED
