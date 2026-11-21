@@ -27,8 +27,8 @@
     "scope_note": "تسري هذه السياسة على الأعمال الأصلية التي يملكها صاحب المشروع فقط. وتظل حقوق المكتبات والخطوط والأيقونات والمواد المرخّصة والوقائع العقارية وأصول العقارات وصورها لأصحابها الأصليين، ولا ينشئ هذا التوثيق ملكية لحقوق الغير أو سندًا لملكية عقار.",
     "citation": "سمسار طلبك — طارق طنطاوي، مع رابط الصفحة الأصلية"
   },
-  "generated_at": "2026-11-21T19:20:23.736Z",
-  "total_count": 120,
+  "generated_at": "2026-11-21T20:44:11.969Z",
+  "total_count": 121,
   "last_updated": "2026-11-21",
   "endpoints": {
     "site": "https://nasr-realestate.github.io",
@@ -41,13 +41,13 @@
     "mcp": "https://nasr-ai-gateway.footcai-555.workers.dev/mcp"
   },
   "facets": {
-    "total": 120,
+    "total": 121,
     "by_transaction": {
       "sale": 98,
-      "rent": 22
+      "rent": 23
     },
     "by_property_type": {
-      "apartment": 93,
+      "apartment": 94,
       "office": 10,
       "shop": 10,
       "villa": 7
@@ -103,6 +103,7 @@
       "شيراتون": 1,
       "شينزو آبي": 1,
       "طريق الأوتوستراد": 1,
+      "عمارات التوفيق": 1,
       "عمارات العبور": 1,
       "عمارات رابعة الاستثماري": 1,
       "كمبوند حياة": 1,
@@ -212,12 +213,12 @@
       "يحتاج توضيب (فرصة للتخصيص)": 1
     },
     "by_furnished": {
-      "furnished": 20,
+      "furnished": 21,
       "unfurnished": 4
     },
     "price_by_type": {
       "apartment": {
-        "count": 93,
+        "count": 94,
         "sale": {
           "min": 1100000,
           "max": 13000000,
@@ -228,7 +229,7 @@
           "min": 9000,
           "max": 35000,
           "median": 25000,
-          "count": 13
+          "count": 14
         }
       },
       "office": {
@@ -286,11 +287,43 @@
     "overall_rent_price": {
       "min": 9000,
       "max": 70000,
-      "median": 25500,
-      "count": 22
+      "median": 25000,
+      "count": 23
     }
   },
   "properties": [
+    {
+      "id": "tawfik-buildings-25k",
+      "title": "شقة مفروشة للإيجار - ريسبشن وغرفتين وحمام ومطبخ - عمارات التوفيق أمام عمارة الوزراء",
+      "url": "https://nasr-realestate.github.io/properties/apartment-rent-tawfik-buildings-25k/",
+      "slug": "apartment-rent-tawfik-buildings-25k",
+      "source_path": "_properties/2026-11-21-apartment-rent-tawfik-buildings-25k.md",
+      "source_sha256": "3727460e6bcce5109e35e361c9a0e1345e2c753a03ba844df44ef1670b394480",
+      "transaction": "rent",
+      "propertyType": "apartment",
+      "category": "apartments-rent",
+      "location": "عمارات التوفيق - أمام عمارة الوزراء - مدينة نصر",
+      "zone": "عمارات التوفيق",
+      "price": "25,000 ج.م / شهرياً",
+      "priceNumeric": 25000,
+      "area": "تُحدد عند المعاينة",
+      "areaNumeric": null,
+      "rooms": "غرفتان + ريسبشن",
+      "roomsNumeric": 2,
+      "baths": "1 حمام",
+      "bathsNumeric": 1,
+      "floor": "الدور الأول فوق الأرضي",
+      "finish": "",
+      "finishing": "",
+      "furnished": "furnished",
+      "description": "شقة مفروشة للإيجار بعمارات التوفيق أمام عمارة الوزراء بمدينة نصر. ريسبشن وغرفتين وحمام ومطبخ، الدور الأول فوق الأرضي بحري، تكييفات جديدة بغرف النوم، ودقيقة من المونوريل والمترو. الإيجار 25,000 ج.م شهرياً، والأفضلية لأسرة.",
+      "image": "https://nasr-realestate.github.io/assets/img/properties/tawfik-buildings-rent-25k.webp",
+      "date": "2026-11-21T00:00:00.000Z",
+      "meta_title": "شقة مفروشة للإيجار - ريسبشن وغرفتين - عمارات التوفيق مدينة نصر | 25,000 ج.م",
+      "availability_status": "needs_confirmation",
+      "last_confirmed_at": null,
+      "scope": "city"
+    },
     {
       "id": "koresh-hassanein-heikal-220m",
       "title": "شقة 220م للبيع بشارع قورش - متفرع من حسنين هيكل - مدينة نصر",
