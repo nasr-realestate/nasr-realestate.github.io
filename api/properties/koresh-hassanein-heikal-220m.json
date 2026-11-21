@@ -1,6 +1,6 @@
 {
   "schema_version": "3.0",
-  "generated_at": "2026-11-21T18:59:46.506Z",
+  "generated_at": "2026-11-21T19:20:23.590Z",
   "type": "RealEstateListing",
   "source": "https://nasr-realestate.github.io",
   "rights": {
@@ -70,7 +70,7 @@
     "floor": "الدور الثاني عشر (فوقه دوران)",
     "finish": "",
     "furnished": null,
-    "description": "شقة 220 متر للبيع في شارع قورش، متفرع من شارع حسنين هيكل بمدينة نصر. الدور الثاني عشر وفوقه دوران، 3 غرف وريسبشن كبير وحمامين. السعر 6,000,000 جنيه قابل للتفاوض، بإجمالي 27,273 جنيه للمتر تقريبًا — وسعر حي على نفس الشارع 31,750 للمتر. المعاينة بموعد مسبق.",
+    "description": "شقة 220 متر للبيع في شارع قورش، متفرع من شارع حسنين هيكل بمدينة نصر. الدور الثاني عشر وفوقه دوران، 3 غرف وريسبشن كبير وحمامين. السعر 6,000,000 جنيه قابل للتفاوض، بإجمالي 27,273 جنيه للمتر تقريبًا. المعاينة بموعد مسبق.",
     "image": "https://nasr-realestate.github.io/assets/img/properties/koresh-hassanein-heikal-220m.webp",
     "imageFile": "koresh-hassanein-heikal-220m.webp",
     "audioFile": "/assets/audio/properties/koresh-hassanein-heikal-220m.mp3",

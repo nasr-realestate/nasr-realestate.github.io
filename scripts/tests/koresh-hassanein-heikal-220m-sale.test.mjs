@@ -62,37 +62,30 @@ test('koresh 220m: الصورة الواحدة المعلنة فقط — لا ص
     assert.equal(data[key], undefined, `${key}: لا تُضاف صورة لم يرسلها العميل`);
   }
   // 2026-11-21 (ملاحظة المالك): لا نُعلن على الصفحة أن "بقية الصور ستأتي" —
-  // هذا وعد لمطلوبه. الصورة المعلنة هي صورة الوحدة المتاحة اليوم.
+  // هذا وعد لمطلوبه. الصورة المعلنة صورة الوحدة، بلا تعليق على عدد الصور.
   assert.doesNotMatch(content, /بقية صور|فور وصولها/, 'لا وعد بصور قادمة على صفحة عامة');
-  assert.match(content, /صورة الوحدة المتاحة اليوم/);
 });
 
-test('koresh 220m: الأسانسير يُعالَج كافتراض هندسي معلن — لا كبيانات ناقصة ولا كادعاء', () => {
-  // ملاحظة المالك 2026-11-21: «شقة الدور 12 بلا أسانسير» لا تُطرح كسؤال مفتوح.
-  // عمارة 14 دورًا ملزمة هندسيًا وقانونيًا بأسانسير، فيُعلن الأصل ويُطلب تأكيد
-  // الحالة الفعلية وخدمة الأدوار — بدل ترك القارئ يفترض العكس.
-  assert.match(content, /14 دورًا/, 'عدد أدوار العمارة معلن ومشتق من «فوقه دوران» + الدور 12');
-  assert.match(content, /لا تُبنى بلا أسانسير/, 'الاستنتاج الهندسي معلن كاستنتاج لا كبيانات من العميل');
-  assert.match(content, /الأصل وجود أسانسير/);
-  assert.match(content, /حالته الفعلية/);
-  // ولا يُكتب ادعاء مجرد «بها أسانسير» كأنه منقول عن العميل
-  assert.doesNotMatch(content, /[^ل]بها أسانسير[^.،]*مصداقية/, 'لا ادعاء بلا تحقق');
-  // والصوت يذكره أيضًا لأنه أهم سؤال يتوقف عنده المشتري في منسوب 12
-  assert.match(data.audio_script, /أربعتاشر دور فيها أسانسير/);
-});
-
-test('koresh 220m: تقدّم وصفًا تفصيليًا لموقع حسنين هيكل لا اسمًا مجردًا', () => {
-  // ملاحظة المالك: «كيف لا تضيف بعد التفاصيل الوصفية هيكل وفقط»
-  assert.match(content, /حسنين هيكل/, 'الشارع الرئيسي مذكور في المتن لا في العنوان فقط');
-  assert.match(content, /عباس العقاد/, 'المحور موصول بمعلم معروف');
-  assert.match(content, /مصطفى النحاس/);
-  assert.match(content, /الشريان لا مجرد عنوان/, 'الموقع مُفسَّر لا مُسمّى');
-  // المقارنة السعرية تستخدم عرضًا حقيقيًا منشورًا على نفس الشارع
-  assert.match(content, /31,750/, 'سعر المتر للعرض المنشور على نفس المحور');
-  assert.match(content, /حسن إبراهيم حسن/, 'العرض المقارَن مُسمّى بما يمكن للقارئ التحقق منه');
-  const source = fs.readFileSync(path.join(ROOT, '_properties/2026-10-17-apartment-sale-hassan-hassanein-heikal-200m.md'), 'utf8');
-  assert.match(source, /6,350,000/, 'الأساس الرقمي للمقارنة موجود فعلًا في المستودع');
-  assert.match(source, /200 متر/, 'والمساحة المقارَنة موجودة فعلًا');
+test('koresh 220m: يتبع قالب العروض المعياري المنشور بلا إضافات مُختلقة', () => {
+  // ملاحظة المالك بعد #255: «ارجع إلى عروض الموقع وطبقها كما تراها لا تخترع أي شيء».
+  // القالب المرجعي: _properties/2026-11-19-apartment-sale-muqrafi-hassan-maamoun-150m.md
+  // (116 من 120 عرضًا منشورًا تستخدم نفس الكتل).
+  for (const cls of [
+    'property-detail-wrapper', 'property-main-hero', 'main-stats-card', 'stat-box',
+    'detail-section', 'detail-title', 'detail-text', 'technical-specs', 'spec-item',
+    'features-columns', 'features-list', 'final-payment-alert',
+  ]) {
+    assert.match(content, new RegExp(`class="[^"]*\\b${cls}\\b`), `كتلة القالب مفقودة: ${cls}`);
+  }
+  // لا كتل خارج القالب
+  for (const foreign of ['property-description-section', 'highlight-box', 'specs-grid', 'features-section']) {
+    assert.doesNotMatch(content, new RegExp(`\\b${foreign}\\b`), `كتلة غير معيارية: ${foreign}`);
+  }
+  // الكتل المعيارية: 6 عناصر spec-item و6 عناصر features-list (نمط muqrafi)
+  assert.equal([...content.matchAll(/<div class="spec-item">/g)].length, 6, 'عدد spec-item');
+  assert.equal([...content.matchAll(/<li>/g)].length, 6, 'عدد عناصر features-list');
+  // تنبيه نهائي واحد فقط (زي muqrafi)
+  assert.equal([...content.matchAll(/class="final-payment-alert"/g)].length, 1, 'تنبيه نهائي واحد');
 });
 
 test('koresh 220m: نسخ الصور الأربع موجودة بأبعاد المعالجة القياسية', () => {
@@ -148,6 +141,7 @@ test('koresh 220m: طبقة الذكاء تعلن 6 مليون وقابلية ا
   assert.equal(item.bathsNumeric, 2);
   assert.match(item.description, /قابل للتفاوض/);
   assert.match(item.description, /27,273/, 'سعر المتر المنشور مشتق من 6 مليون ÷ 220');
+  assert.doesNotMatch(item.description, /31,750|نفس الشارع/, 'لا مقارنة بعروض أخرى في الوصف');
   assert.equal(item.image, `https://nasr-realestate.github.io/assets/img/properties/${SLUG}.webp`);
 
   const doc = json(`api/properties/${SLUG}.json`);
@@ -184,6 +178,7 @@ test('koresh 220m: الإعلان الصوتي مُقيَّد بمعرّف فو�
 
   // الأرقام الأساسية منطوقة بالحروف (لا أرقام رقمية في النص)
   assert.doesNotMatch(data.audio_script, /\d/, 'النص الصوتي بلا أرقام رقمية');
+  assert.doesNotMatch(data.audio_script, /أسانسير|أربعتاشر/, 'الصوت لا يذكر أسانسيرًا لم يذكره العميل');
   for (const spoken of ['ميتين وعشرين', 'ستة مليون', 'تلات غرف', 'حمامين', 'الاتناشر']) {
     assert.ok(data.audio_script.includes(spoken), `الرقم المنطوق مفقود: ${spoken}`);
   }
