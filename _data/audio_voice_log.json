@@ -5068,7 +5068,7 @@
       "audioFile": "assets/audio/properties/koresh-hassanein-heikal-220m.mp3",
       "propertySource": "_properties/2026-11-21-apartment-sale-koresh-hassanein-heikal-220m.md",
       "origin": "produced-under-spec",
-      "productionSession": "unified-pipeline (2026-11-21) — koresh v3",
+      "productionSession": "unified-pipeline (2026-11-21) — koresh revert-to-published-style",
       "producedAt": "2026-11-21",
       "engine": "Arena built-in TTS",
       "voiceId": "voice-06",
@@ -5077,7 +5077,7 @@
       "auditionRounds": 3,
       "auditionLanguage": "ar-EG",
       "auditionTextSource": "assets/audio/properties/apartment-sale-helmy-abdel-aaty-seraj-mall-230m.mp3",
-      "speakerCosineToReference": 0.9559,
+      "speakerCosineToReference": 0.9364,
       "sameVoiceBandMin": 0.9116,
       "sameVoiceBandP5": 0.9351,
       "classification": "compatible-with-reference",
@@ -5087,16 +5087,16 @@
       "ownerOverrideReason": null,
       "ownerOverrideApprovedBy": null,
       "identityLimit": null,
-      "durationSeconds": 27.648,
-      "durationLabel": "28 ثانية",
-      "bytes": 112832,
-      "sha256": "57d15b5d83e2bc6cb528cbb8b292f9217d708ed0ff7efdd199380aae476ea5dc",
-      "script": "بتدور على شقة ميتين وعشرين متر في مدينة نصر؟ في شارع قورش، متفرع من حسنين هيكل، اللي بيوصل عباس العقاد بمصطفى النحاس. الدور الاتناشر، فوقيها دورين، والعمارة أربعتاشر دور فيها أسانسير. تلات غرف وريسبشن كبير، وحمامين. السعر ستة مليون جنيه، وفي تفاوض للجدية. لو عجبك، كلمني دلوقتي على واتساب سمسار طلبك ونحدد معاينة.",
-      "words": 53,
+      "durationSeconds": 24.384,
+      "durationLabel": "25 ثانية",
+      "bytes": 99700,
+      "sha256": "61d50ca52ba2036c42c505952776a9654852a1fd566f4fd78239513faf528f1d",
+      "script": "بتدور على شقة ميتين وعشرين متر في مدينة نصر؟ في شارع قورش، متفرع من حسنين هيكل. الدور الاتناشر، وفوقيها دورين. تلات غرف وريسبشن كبير، وحمامين. السعر ستة مليون جنيه، وفي تفاوض للجدية. يعني المتر بحوالي سبعة وعشرين ألف. لو عجبك، كلمني دلوقتي على واتساب سمسار طلبك ونحدد معاينة.",
+      "words": 48,
       "linkedToPublishedPage": true,
       "replacesPublishedFile": false,
       "originalSha256BeforeReplacement": null,
-      "note": "v3 بطلب المالك: إضافة أن العمارة 14 دورًا وفيها أسانسير (استنتاج هندسي/قانوني معلن في الصفحة) + وصف حسنين هيكل كمحور يوصل عباس العقاد بمصطفى النحاس"
+      "note": "الرجوع لنص v2 المعتمد: حذف الأسانسير ووصف الشارع والمقارنة السعرية — كلها لم ترد من العميل. الملف هو نفسه المنشور في #254 بلا أي تغيير."
     }
   ]
 }
