@@ -1,6 +1,6 @@
 {
   "schema_version": "3.0",
-  "generated_at": "2026-11-19T21:26:12.924Z",
+  "generated_at": "2026-11-21T17:12:54.384Z",
   "rights": {
     "policy_version": "1.0",
     "updated_at": "2026-11-12",
@@ -27,21 +27,21 @@
     "scope_note": "تسري هذه السياسة على الأعمال الأصلية التي يملكها صاحب المشروع فقط. وتظل حقوق المكتبات والخطوط والأيقونات والمواد المرخّصة والوقائع العقارية وأصول العقارات وصورها لأصحابها الأصليين، ولا ينشئ هذا التوثيق ملكية لحقوق الغير أو سندًا لملكية عقار.",
     "citation": "سمسار طلبك — طارق طنطاوي، مع رابط الصفحة الأصلية"
   },
-  "total_count": 118,
+  "total_count": 119,
   "scope": {
     "name": "مدينة نصر",
-    "in_nasr_city": 106,
+    "in_nasr_city": 107,
     "out_of_nasr_city": 12
   },
   "base_url": "https://nasr-realestate.github.io",
   "facets": {
-    "total": 118,
+    "total": 119,
     "by_transaction": {
-      "sale": 96,
+      "sale": 97,
       "rent": 22
     },
     "by_property_type": {
-      "apartment": 91,
+      "apartment": 92,
       "office": 10,
       "shop": 10,
       "villa": 7
@@ -51,9 +51,9 @@
       "مكرم عبيد": 9,
       "مصطفى النحاس": 8,
       "حسن المأمون": 7,
+      "الحي السابع": 6,
       "المنطقة السادسة": 6,
       "شارع الطيران": 6,
-      "الحي السابع": 5,
       "المنطقة الأولى": 5,
       "المنطقة التاسعة": 4,
       "النزهة": 4,
@@ -130,6 +130,7 @@
       "تحتاج تحديث (فرصة للديكور الخاص)": 1,
       "تشطيب إداري (واجهات زجاجية)": 1,
       "تشطيب إداري ممتاز": 1,
+      "تشطيب الترا سوبر لوكس": 1,
       "تشطيب الشركة": 1,
       "تشطيب براند (مؤجر)": 1,
       "تشطيب تجاري - ارتفاع سقف 4 متر": 1,
@@ -210,12 +211,12 @@
     },
     "price_by_type": {
       "apartment": {
-        "count": 91,
+        "count": 92,
         "sale": {
           "min": 1100000,
           "max": 13000000,
           "median": 5000000,
-          "count": 76
+          "count": 77
         },
         "rent": {
           "min": 9000,
@@ -273,8 +274,8 @@
     "overall_sale_price": {
       "min": 1100000,
       "max": 120000000,
-      "median": 5400000,
-      "count": 92
+      "median": 5500000,
+      "count": 93
     },
     "overall_rent_price": {
       "min": 9000,
@@ -285,10 +286,46 @@
   },
   "properties": [
     {
+      "id": "hay-sabe-moqadas-qabari-200m",
+      "slug": "hay-sabe-moqadas-qabari-200m",
+      "title": "شقة 200م بالحي السابع - شارع المقدس القباري - مدينة نصر",
+      "metaTitle": "شقة 200م للبيع في الحي السابع مدينة نصر | شارع المقدس القباري",
+      "url": "https://nasr-realestate.github.io/properties/hay-sabe-moqadas-qabari-200m/",
+      "path": "/properties/hay-sabe-moqadas-qabari-200m/",
+      "transaction": "sale",
+      "propertyType": "apartment",
+      "category": "apartments",
+      "location": "الحي السابع - شارع المقدس القباري - مدينة نصر",
+      "zone": "الحي السابع",
+      "price": "6,000,000 ج.م",
+      "priceNumeric": 6000000,
+      "priceIsMonthly": false,
+      "currency": "EGP",
+      "area": "200 متر مربع",
+      "areaNumeric": 200,
+      "rooms": "3 غرف نوم + دريسنج",
+      "roomsNumeric": 3,
+      "baths": "2 حمام",
+      "bathsNumeric": 2,
+      "floor": "الدور الثامن",
+      "finish": "تشطيب الترا سوبر لوكس",
+      "furnished": null,
+      "description": "شقة 200م للبيع في شارع المقدس القباري بالحي السابع مدينة نصر. 3 غرف نوم + دريسنج، 2 حمام، ريسبشن واسع، الدور الثامن، واجهة بحري غير مجروحة، مجهزة بـ 6 تكييفات ومسجلة شهر عقاري.",
+      "image": "https://nasr-realestate.github.io/assets/img/properties/hay-sabe-moqadas-qabari-200m.jpg",
+      "imageFile": "hay-sabe-moqadas-qabari-200m.jpg",
+      "audioFile": "/assets/audio/properties/hay-sabe-moqadas-qabari-200m.mp3",
+      "status": "available",
+      "last_confirmed_at": null,
+      "availability_status": "needs_confirmation",
+      "date": "2026-11-20T00:00:00.000Z",
+      "datePosted": "2026-11-20",
+      "scope": "city"
+    },
+    {
       "id": "muqrafi-hassan-maamoun-150m",
       "slug": "muqrafi-hassan-maamoun-150m",
       "title": "شقة 150م سوبر لوكس للبيع - شارع محمد المقريفي - متفرع من حسن المأمون",
-      "metaTitle": "شقة 150م سوبر لوكس للبيع في شارع محمد المقريفي من حسن المأمون مدينة نصر",
+      "metaTitle": "شقة 150م سوبر لوكس للبيع في المقريفي من حسن المأمون مدينة نصر – 6 مليون قابل للتفاوض",
       "url": "https://nasr-realestate.github.io/properties/muqrafi-hassan-maamoun-150m/",
       "path": "/properties/muqrafi-hassan-maamoun-150m/",
       "transaction": "sale",
@@ -296,8 +333,8 @@
       "category": "apartments",
       "location": "شارع د. محمد المقريفي - متفرع من حسن المأمون - مدينة نصر",
       "zone": "حسن المأمون",
-      "price": "5,000,000 ج.م",
-      "priceNumeric": 5000000,
+      "price": "6,000,000 ج.م (قابل للتفاوض)",
+      "priceNumeric": 6000000,
       "priceIsMonthly": false,
       "currency": "EGP",
       "area": "150 متر مربع",
@@ -309,7 +346,7 @@
       "floor": "الدور العاشر",
       "finish": "سوبر لوكس",
       "furnished": null,
-      "description": "شقة 150 متر سوبر لوكس للبيع في شارع د. محمد المقريفي، متفرع من حسن المأمون، مدينة نصر. الدور العاشر، 3 غرف وصالة وحمام، خطوات من النادي الأهلي وقريب من مكرم عبيد. السعر 5,000,000 جنيه.",
+      "description": "شقة 150 متر سوبر لوكس للبيع في شارع د. محمد المقريفي، متفرع من حسن المأمون، مدينة نصر. الدور العاشر، 3 غرف وصالة وحمام، خطوات من النادي الأهلي وقريب من مكرم عبيد. السعر 6,000,000 جنيه قابل للتفاوض للجدية.",
       "image": "https://nasr-realestate.github.io/assets/img/properties/muqrafi-150m-master-bedroom.webp",
       "imageFile": "muqrafi-150m-master-bedroom.webp",
       "audioFile": "/assets/audio/properties/muqrafi-hassan-maamoun-150m.mp3",

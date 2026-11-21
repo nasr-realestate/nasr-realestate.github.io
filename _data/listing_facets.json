@@ -494,9 +494,9 @@
         "apartments-for-sale"
       ],
       "related": [
-        "muqrafi-hassan-maamoun-150m",
         "apartment-sale-rabaa-investment-abbas-elakkad-165m",
-        "ibrahim-nawara-175m"
+        "ibrahim-nawara-175m",
+        "abu-dawood-fakhry-167m"
       ]
     },
     "elnozha-saudi-170m": {
@@ -587,8 +587,8 @@
       "segments": [],
       "related": [
         "ahly-club-ext-158m",
-        "muqrafi-hassan-maamoun-150m",
-        "apartment-sale-rabaa-investment-abbas-elakkad-165m"
+        "apartment-sale-rabaa-investment-abbas-elakkad-165m",
+        "ibrahim-nawara-175m"
       ]
     },
     "helmy-hassan-ali-220m-lux": {
@@ -822,8 +822,8 @@
       ],
       "related": [
         "hay-sabe-moqadas-qabari-200m",
-        "apartment-sale-lusaka-6th-district-160m",
-        "makram-ebid-177m"
+        "muqrafi-hassan-maamoun-150m",
+        "apartment-sale-lusaka-6th-district-160m"
       ]
     },
     "shop-rent-makram-ebeid-67m": {
@@ -1127,8 +1127,8 @@
       ],
       "related": [
         "hay-sabe-moqadas-qabari-200m",
-        "apartment-sale-lusaka-6th-district-160m",
-        "makram-ebid-177m"
+        "muqrafi-hassan-maamoun-150m",
+        "apartment-sale-lusaka-6th-district-160m"
       ]
     },
     "commercial-shop-for-rent-nozha-street-nasr-city": {
@@ -1292,9 +1292,9 @@
         "apartments-for-sale"
       ],
       "related": [
-        "muqrafi-hassan-maamoun-150m",
         "ibrahim-nawara-175m",
-        "abu-dawood-fakhry-167m"
+        "abu-dawood-fakhry-167m",
+        "rabaa-square-135m-lux"
       ]
     },
     "rent-abdel-hamid-lotfy-tayaran-150m": {
@@ -1889,7 +1889,7 @@
       "deal": "sale",
       "type": "apartment",
       "furnished": null,
-      "price": 5000000,
+      "price": 6000000,
       "area": 150,
       "rooms": 3,
       "baths": 1,
@@ -1900,9 +1900,9 @@
         "apartments-for-sale"
       ],
       "related": [
-        "apartment-sale-rabaa-investment-abbas-elakkad-165m",
-        "ibrahim-nawara-175m",
-        "abu-dawood-fakhry-167m"
+        "hay-sabe-moqadas-qabari-200m",
+        "apartment-sale-lusaka-6th-district-160m",
+        "makram-ebid-177m"
       ]
     },
     "admin-hq-enppi": {
@@ -2347,9 +2347,9 @@
         "apartments-for-sale"
       ],
       "related": [
-        "muqrafi-hassan-maamoun-150m",
         "apartment-sale-rabaa-investment-abbas-elakkad-165m",
-        "abu-dawood-fakhry-167m"
+        "abu-dawood-fakhry-167m",
+        "rabaa-square-135m-lux"
       ]
     },
     "ismail-wahby-160m-luxury": {
@@ -2489,9 +2489,9 @@
         "apartments-for-sale"
       ],
       "related": [
-        "muqrafi-hassan-maamoun-150m",
         "apartment-sale-rabaa-investment-abbas-elakkad-165m",
-        "ibrahim-nawara-175m"
+        "ibrahim-nawara-175m",
+        "abu-dawood-fakhry-167m"
       ]
     },
     "nasr-street-furnished": {
@@ -2681,9 +2681,9 @@
         "apartments-for-sale"
       ],
       "related": [
-        "muqrafi-hassan-maamoun-150m",
         "apartment-sale-rabaa-investment-abbas-elakkad-165m",
-        "ibrahim-nawara-175m"
+        "ibrahim-nawara-175m",
+        "abu-dawood-fakhry-167m"
       ]
     },
     "obour-buildings-rent-47": {
@@ -3035,9 +3035,9 @@
         "apartments-for-sale"
       ],
       "related": [
-        "muqrafi-hassan-maamoun-150m",
         "apartment-sale-rabaa-investment-abbas-elakkad-165m",
-        "ibrahim-nawara-175m"
+        "ibrahim-nawara-175m",
+        "abu-dawood-fakhry-167m"
       ]
     },
     "tayaran-main-225m-luxury": {

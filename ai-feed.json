@@ -27,9 +27,9 @@
     "scope_note": "تسري هذه السياسة على الأعمال الأصلية التي يملكها صاحب المشروع فقط. وتظل حقوق المكتبات والخطوط والأيقونات والمواد المرخّصة والوقائع العقارية وأصول العقارات وصورها لأصحابها الأصليين، ولا ينشئ هذا التوثيق ملكية لحقوق الغير أو سندًا لملكية عقار.",
     "citation": "سمسار طلبك — طارق طنطاوي، مع رابط الصفحة الأصلية"
   },
-  "generated_at": "2026-11-19T23:36:20.319Z",
-  "total_count": 118,
-  "last_updated": "2026-11-19",
+  "generated_at": "2026-11-21T17:12:54.384Z",
+  "total_count": 119,
+  "last_updated": "2026-11-21",
   "endpoints": {
     "site": "https://nasr-realestate.github.io",
     "properties_page": "https://nasr-realestate.github.io/properties/",
@@ -41,13 +41,13 @@
     "mcp": "https://nasr-ai-gateway.footcai-555.workers.dev/mcp"
   },
   "facets": {
-    "total": 118,
+    "total": 119,
     "by_transaction": {
-      "sale": 96,
+      "sale": 97,
       "rent": 22
     },
     "by_property_type": {
-      "apartment": 91,
+      "apartment": 92,
       "office": 10,
       "shop": 10,
       "villa": 7
@@ -57,9 +57,9 @@
       "مكرم عبيد": 9,
       "مصطفى النحاس": 8,
       "حسن المأمون": 7,
+      "الحي السابع": 6,
       "المنطقة السادسة": 6,
       "شارع الطيران": 6,
-      "الحي السابع": 5,
       "المنطقة الأولى": 5,
       "المنطقة التاسعة": 4,
       "النزهة": 4,
@@ -136,6 +136,7 @@
       "تحتاج تحديث (فرصة للديكور الخاص)": 1,
       "تشطيب إداري (واجهات زجاجية)": 1,
       "تشطيب إداري ممتاز": 1,
+      "تشطيب الترا سوبر لوكس": 1,
       "تشطيب الشركة": 1,
       "تشطيب براند (مؤجر)": 1,
       "تشطيب تجاري - ارتفاع سقف 4 متر": 1,
@@ -216,12 +217,12 @@
     },
     "price_by_type": {
       "apartment": {
-        "count": 91,
+        "count": 92,
         "sale": {
           "min": 1100000,
           "max": 13000000,
           "median": 5000000,
-          "count": 76
+          "count": 77
         },
         "rent": {
           "min": 9000,
@@ -279,8 +280,8 @@
     "overall_sale_price": {
       "min": 1100000,
       "max": 120000000,
-      "median": 5400000,
-      "count": 92
+      "median": 5500000,
+      "count": 93
     },
     "overall_rent_price": {
       "min": 9000,
@@ -291,19 +292,51 @@
   },
   "properties": [
     {
+      "id": "hay-sabe-moqadas-qabari-200m",
+      "title": "شقة 200م بالحي السابع - شارع المقدس القباري - مدينة نصر",
+      "url": "https://nasr-realestate.github.io/properties/hay-sabe-moqadas-qabari-200m/",
+      "slug": "hay-sabe-moqadas-qabari-200m",
+      "source_path": "_properties/hay-sabe-moqadas-qabari-200m.md",
+      "source_sha256": "1c12738b4249f8329a12a34a084d0f62563556ca77800a91bb115d4995ab224b",
+      "transaction": "sale",
+      "propertyType": "apartment",
+      "category": "apartments",
+      "location": "الحي السابع - شارع المقدس القباري - مدينة نصر",
+      "zone": "الحي السابع",
+      "price": "6,000,000 ج.م",
+      "priceNumeric": 6000000,
+      "area": "200 متر مربع",
+      "areaNumeric": 200,
+      "rooms": "3 غرف نوم + دريسنج",
+      "roomsNumeric": 3,
+      "baths": "2 حمام",
+      "bathsNumeric": 2,
+      "floor": "الدور الثامن",
+      "finish": "تشطيب الترا سوبر لوكس",
+      "finishing": "تشطيب الترا سوبر لوكس",
+      "furnished": "",
+      "description": "شقة 200م للبيع في شارع المقدس القباري بالحي السابع مدينة نصر. 3 غرف نوم + دريسنج، 2 حمام، ريسبشن واسع، الدور الثامن، واجهة بحري غير مجروحة، مجهزة بـ 6 تكييفات ومسجلة شهر عقاري.",
+      "image": "https://nasr-realestate.github.io/assets/img/properties/hay-sabe-moqadas-qabari-200m.jpg",
+      "date": "2026-11-20T00:00:00.000Z",
+      "meta_title": "شقة 200م للبيع في الحي السابع مدينة نصر | شارع المقدس القباري",
+      "availability_status": "needs_confirmation",
+      "last_confirmed_at": null,
+      "scope": "city"
+    },
+    {
       "id": "muqrafi-hassan-maamoun-150m",
       "title": "شقة 150م سوبر لوكس للبيع - شارع محمد المقريفي - متفرع من حسن المأمون",
       "url": "https://nasr-realestate.github.io/properties/muqrafi-hassan-maamoun-150m/",
       "slug": "muqrafi-hassan-maamoun-150m",
       "source_path": "_properties/2026-11-19-apartment-sale-muqrafi-hassan-maamoun-150m.md",
-      "source_sha256": "55e4ca75099965da24755c9f9593b259cd469327b519812f32af62bc77153301",
+      "source_sha256": "46b832a982846d7736f58dbe0f7ff547288ebddf8233e421525020d77193dc3f",
       "transaction": "sale",
       "propertyType": "apartment",
       "category": "apartments",
       "location": "شارع د. محمد المقريفي - متفرع من حسن المأمون - مدينة نصر",
       "zone": "حسن المأمون",
-      "price": "5,000,000 ج.م",
-      "priceNumeric": 5000000,
+      "price": "6,000,000 ج.م (قابل للتفاوض)",
+      "priceNumeric": 6000000,
       "area": "150 متر مربع",
       "areaNumeric": 150,
       "rooms": "3 غرف - صالة - حمام",
@@ -314,10 +347,10 @@
       "finish": "سوبر لوكس",
       "finishing": "سوبر لوكس",
       "furnished": "",
-      "description": "شقة 150 متر سوبر لوكس للبيع في شارع د. محمد المقريفي، متفرع من حسن المأمون، مدينة نصر. الدور العاشر، 3 غرف وصالة وحمام، خطوات من النادي الأهلي وقريب من مكرم عبيد. السعر 5,000,000 جنيه.",
+      "description": "شقة 150 متر سوبر لوكس للبيع في شارع د. محمد المقريفي، متفرع من حسن المأمون، مدينة نصر. الدور العاشر، 3 غرف وصالة وحمام، خطوات من النادي الأهلي وقريب من مكرم عبيد. السعر 6,000,000 جنيه قابل للتفاوض للجدية.",
       "image": "https://nasr-realestate.github.io/assets/img/properties/muqrafi-150m-master-bedroom.webp",
       "date": "2026-11-19T00:00:00.000Z",
-      "meta_title": "شقة 150م سوبر لوكس للبيع في شارع محمد المقريفي من حسن المأمون مدينة نصر",
+      "meta_title": "شقة 150م سوبر لوكس للبيع في المقريفي من حسن المأمون مدينة نصر – 6 مليون قابل للتفاوض",
       "availability_status": "needs_confirmation",
       "last_confirmed_at": null,
       "scope": "city"
@@ -680,7 +713,7 @@
       "url": "https://nasr-realestate.github.io/properties/apartment-sale-moussa-el-kazem-nasr-city-280m/",
       "slug": "apartment-sale-moussa-el-kazem-nasr-city-280m",
       "source_path": "_properties/2026-10-21-apartment-sale-moussa-el-kazem-280m.md",
-      "source_sha256": "6d0e5e3bd96d97cda40236fe91b50becf9bd61bc7772f59af66fec23c40438ed",
+      "source_sha256": "5a40fc10aa0ca4546afb8b2f6234cfe54fafad2912683d4c4577a59ef0ec81d1",
       "transaction": "sale",
       "propertyType": "apartment",
       "category": "apartments",
