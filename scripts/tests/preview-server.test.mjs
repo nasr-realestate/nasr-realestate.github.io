@@ -76,7 +76,9 @@ test('المعاينة لا تخدم مصدر الخادم ولا الـWorkers 
     '/_data/listing_facets.json',
     '/_layouts/default.html',
     '/scripts/build-ai-artifacts.mjs',
-    '/CRM_DATA_GOVERNANCE.md',
+    '/docs/CRM_DATA_GOVERNANCE.md',
+    '/docs/CRM_A5_GO_LIVE_RUNBOOK.md',
+    '/docs/README.md',
     '/AGENTS.md',
     '/tools/contact-labels/build-vcf.py',
   ];
@@ -87,6 +89,13 @@ test('المعاينة لا تخدم مصدر الخادم ولا الـWorkers 
     await res.arrayBuffer();
   }
   assert.deepEqual(exposed, [], `مسارات داخلية ما زالت مكشوفة: ${exposed.join(' · ')}`);
+
+  // الوثائق المنشورة فعلًا تبقى مخدومة: الحجب ليس «كل Markdown».
+  for (const url of ['/AGENT_DISCOVERY.md', '/THIRD_PARTY_NOTICES.md']) {
+    const res = await fetch(BASE + url);
+    assert.equal(res.status, 200, `${url} وثيقة منشورة ويجب أن تُخدم في المعاينة`);
+    await res.arrayBuffer();
+  }
 });
 
 test('لا path traversal: المسارات النسبية المشفّرة تُرفض', async () => {

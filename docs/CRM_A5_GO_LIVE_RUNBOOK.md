@@ -167,8 +167,8 @@ CRM_TEST_BASE_URL=… CRM_A5_ORIGIN=… CRM_LIVE_ACCESS_CODE_FILE=/tmp/crm_acces
 
 قيس في 2026-11-03 أن `https://nasr-realestate.github.io/CRM_PHASE4_REVIEW_SECURITY.md` كان يرجع 200
 بكامل نصّه: Jekyll ينسخ ملفات الجذر بلا front matter حرفيًا إلى `_site`، فكل تقرير مراجعة أو خطة ترحيل أو
-دليل تشغيل باسم `CRM_*.md` كان علنيًا. الإصلاح في `_config.yml` (`exclude:` يسرد الوثائق الأربع عشرة)،
-وتحرسه `scripts/tests/crm-internal-docs-not-published.test.mjs`: أي `CRM_*.md` جديد في الجذر بلا استبعاد
+دليل تشغيل باسم `CRM_*.md` كان علنيًا. الإصلاح في 2026-11-22: نُقلت الوثائق الداخلية كلها إلى `docs/` واستُبعد المجلد بسطر واحد في `_config.yml` (كان 18 سطرًا)،
+وتحرسه `scripts/tests/internal-docs-not-published.test.mjs`: أي `CRM_*.md` جديد يعود إلى الجذر
 يفشل CI، ولا يُقبل «حل» التسريب بحذف الوثيقة — الاختبار نفسه يتأكد أنها ماثلة في المستودع. لا بيانات
 عملاء في أيٍّ منها، لكنها تصف الحواجز وأسماء قواعد الاختبار ومسارات النشر، وهذا لا مكان له في موقع عام.
 

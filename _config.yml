@@ -240,11 +240,13 @@ include:
 exclude:
   - _worker
   - assets/css/style.css.orig
-  - CSS-UNIFICATION-REPORT.md
+  # 2026-11-22 — كل الوثائق الداخلية انتقلت إلى docs/ (16 وثيقة CRM + 3 runbooks).
+  # كان المجلد جذرًا فيه 18 سطرًا مستبعدًا واحدًا واحدًا؛ واحد الآن يكفي لأن
+  # استبعاد مجلد في Jekyll يشمل محتواه كله. الفهرس والشرح في docs/README.md.
+  # (حُذف أيضًا `CSS-UNIFICATION-REPORT.md`: ملف غير موجود، سطر ميت منذ زمن.)
+  - docs
   - AGENTS.md
-  - CRM_DATA_GOVERNANCE.md
   - MASTER_AGENT_CONSTITUTION.md
-  - CUSTOMER_SERVICE_RUNBOOK.md
   - vendor
   - Gemfile
   - Gemfile.lock
@@ -259,30 +261,15 @@ exclude:
   - .vscode
   - .DS_Store
   - scripts
-
-# وثائق CRM الداخلية (تقارير مراجعة/أمن/ترحيل ودليل تشغيل) ملفاتُ جذر بلا front matter، وJekyll
-# ينسخ ما لا front matter فيه حرفيًا إلى _site ⇒ كانت تُنشر علنًا. قيس في 2026-11-03:
-# https://nasr-realestate.github.io/CRM_PHASE4_REVIEW_SECURITY.md يرجع 200 بكامل النص. لا بيانات
-# عملاء فيها، لكنها تصف الحواجز وأسماء قواعد الاختبار ومسارات CI؛ والاستبعاد لا يحذف شيئًا من Git
-# ولا يترك رابطًا معطوبًا (لا إحالة عامة إلى أيٍّ منها في الطبقة المنشورة — مفحوص في
-# scripts/tests/crm-internal-docs-not-published.test.mjs الذي يغطّي كل ما يُضاف لاحقًا باسم CRM_*.md).
-  - CRM_A5_GO_LIVE_RUNBOOK.md
-  - CRM_A5_L2_RESULT_LEDGER.md
-  - CRM_PHASE2_DRIVE_0010_D1_TEST_REPORT.md
-  - CRM_PHASE2_DRIVE_0011_D1_TEST_REPORT.md
-  - CRM_PHASE2_DRIVE_INTAKE_PLAN.md
-  - CRM_PHASE2_DRIVE_MIGRATION_PLAN.md
-  - CRM_PHASE2_DRIVE_T1_RECONCILIATION.md
-  - CRM_PHASE2_DRIVE_T2_DESIGN.md
-  - CRM_PHASE4_ANALYSIS_REPORT.md
-  - CRM_PHASE4_REVIEW_PREPARATION.md
-  - CRM_PHASE4_REVIEW_REPORT.md
-  - CRM_PHASE4_REVIEW_SECURITY.md
-  - CRM_PHASE4_REVIEW_SQL_APPROVAL.md
-  - CRM_PHASE4_REVIEW_TEST_REPORT.md
-  - CRM_PHASE4_VCF514_PROVENANCE.md
+# وثائق CRM الداخلية (تقارير مراجعة/أمن/ترحيل ودليل تشغيل) صارت في docs/، والمجلد
+# كله مستبعد أعلاه. سبب الاستبعاد كما كان: Jekyll ينسخ أي ملف بلا front matter حرفيًا
+# إلى _site ⇒ كانت تُنشر علنًا. قيس في 2026-11-03:
+# https://nasr-realestate.github.io/CRM_PHASE4_REVIEW_SECURITY.md يرجع 200 بكامل النص.
+# لا بيانات عملاء فيها، لكنها تصف الحواجز وأسماء قواعد الاختبار ومسارات CI.
+# الحارس: scripts/tests/internal-docs-not-published.test.mjs — يمنع عودة أي وثيقة
+# داخلية إلى الجذر، ويغطي كل ما يُضاف لاحقًا باسم CRM_*.md.
 # دليل تشغيلي داخلي لنشر الإعلانات (لا بيانات حساسة، لكنه ليس محتوى للزوار):
-  - LISTING_PUBLISH_RUNBOOK.md
+#   LISTING_PUBLISH_RUNBOOK.md (الآن في docs/).
 # (2026-11-22) أدوات دفتر جهات الاتصال: سكربتات Python وREADME يصف قاعدة
 # العملاء وصور معاينة — تُنسخ حرفيًا إلى _site لأن `tools` ليست مستبعدة.
 # الاستثناء يخص المجلد الفرعي فقط؛ tools/valuation.html صفحة عامة مقصودة.

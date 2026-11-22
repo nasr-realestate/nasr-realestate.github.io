@@ -67,7 +67,7 @@ node scripts/check-built-site.mjs _site
 | خادم المعاينة المحلي | `server.js` (يطابق بناء Pages، ولا يخدم ملفات المصدر) |
 | Cloudflare Workers (الوكيل · CRM · المزامنة · التقييم · MCP) | `_worker/` — راجع `_worker/README.md` |
 | بوابات النشر والاختبار | `.github/workflows/deploy.yml` · `tests.yml` · `verify-ai-layer.yml` |
-| وثائق الحوكمة الداخلية (لا تُنشر) | `CRM_DATA_GOVERNANCE.md` · `MASTER_AGENT_CONSTITUTION.md` · `AGENTS.md` |
+| وثائق الحوكمة الداخلية (لا تُنشر) | `docs/` (فهرسها `docs/README.md`) · `MASTER_AGENT_CONSTITUTION.md` · `AGENTS.md` |
 
 > **قبل أي Pull Request:** `npm test` يجب أن يمرّ بالكامل، و`scripts/tests/repository-integrity.test.mjs`
 > يرفض أي كوميت يفرّغ المستودع أو يحذف أكثر من 200 ملف بلا إعلان صريح.

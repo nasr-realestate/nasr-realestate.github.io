@@ -1,7 +1,7 @@
 // Phase 4 tooling module — WhatsApp transcript / vCard analysis used by the offline
 // Drive analysis pipeline and its CI job.
 //
-// HARD BOUNDARIES (CRM_DATA_GOVERNANCE.md §2.2, §3, §4.2):
+// HARD BOUNDARIES (docs/CRM_DATA_GOVERNANCE.md §2.2, §3, §4.2):
 //  * Pure functions over bytes/strings. No filesystem, no network, no execution
 //    of anything found inside a file.
 //  * Every identity it emits is a one-way digest or a counter: names, phone

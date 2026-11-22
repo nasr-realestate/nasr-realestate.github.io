@@ -165,7 +165,7 @@ export async function runA5LiveChecks(transport, options = {}) {
   });
   if (!buildHasA5) {
     return { ok: false, build: 'a5-not-in-deployed-build', checks, created, notes,
-      hint: 'deploy the build that contains A5 (this worker predates it); see CRM_A5_GO_LIVE_RUNBOOK.md' };
+      hint: 'deploy the build that contains A5 (this worker predates it); see docs/CRM_A5_GO_LIVE_RUNBOOK.md' };
   }
 
   // ── 2) الجلسة و CSRF: الدخول الفعلي لنفس المسار الذي يمشيه المتصفح ───────────────────────────────

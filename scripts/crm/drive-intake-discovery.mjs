@@ -4,7 +4,7 @@
 // This tool turns a Google Drive folder listing into an *intake plan*: which files are new, which
 // have a new revision, which are already known, which duplicate another file's content. It writes
 // nothing to any database and never touches Drive: the plan is the contract that the intake worker
-// later executes, and reviewing the plan is a human act (CRM_DATA_GOVERNANCE.md rules 1–12).
+// later executes, and reviewing the plan is a human act (docs/CRM_DATA_GOVERNANCE.md rules 1–12).
 //
 // Privacy by construction: a Drive file id never appears in the output. Every file is named by
 // `ref = sha256(drive_file_id)`, which is exactly how the registry stores it (`crm_drive_file_registry`

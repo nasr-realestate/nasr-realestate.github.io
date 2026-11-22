@@ -9,7 +9,7 @@
  * So the codec, the queue-line parsing and the payload shape rules are here, imported by the workflow and
  * exercised by `_worker/tests/crm-drive-registry-envelope.test.mjs` on synthetic payloads.
  *
- * Governance (`CRM_DATA_GOVERNANCE.md` §5.4) is what the shape checks enforce:
+ * Governance (`docs/CRM_DATA_GOVERNANCE.md` §5.4) is what the shape checks enforce:
  *   - the queue carries *metadata only* — a payload may not carry `content_sha256`, an inner digest, a
  *     processing status or a receipt, because §5.4.2 says metadata is never a content fingerprint. Refusing
  *     it here means an envelope never reaches the database at all, rather than being refused row by row

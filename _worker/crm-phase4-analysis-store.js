@@ -2,7 +2,7 @@
 // the Phase 4 analysis tables (migration 0008) and classifies Drive items against the
 // current CRM *without* importing or linking anything.
 //
-// BARRIERS (CRM_DATA_GOVERNANCE.md §2.2, §3, §4.1, §4.2, §5.4 + migration 0008 header):
+// BARRIERS (docs/CRM_DATA_GOVERNANCE.md §2.2, §3, §4.1, §4.2, §5.4 + migration 0008 header):
 //  * Only the eight `crm_*` tables created by migration 0008 are written. Operational
 //    CRM tables are read-only inputs to the matcher; no statement here touches them.
 //  * Identity is exchanged as SHA-256 digests. Cleartext names, phone numbers and

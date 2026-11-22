@@ -1,7 +1,7 @@
 // Phase 4 (analysis / extraction / matching without import) — synthetic unit tests.
 // Everything below runs against an in-memory SQLite DB built from the CRM migrations and
 // uses only synthetic fixture data. No real Drive content, name, phone number or
-// transcript ever appears in this file (CRM_DATA_GOVERNANCE.md §2.2, §3, §5.4).
+// transcript ever appears in this file (docs/CRM_DATA_GOVERNANCE.md §2.2, §3, §5.4).
 import assert from 'node:assert/strict';
 import crypto from 'node:crypto';
 import { readFile } from 'node:fs/promises';
