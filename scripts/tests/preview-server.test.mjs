@@ -57,3 +57,64 @@ test('gzip: المحتوى المضغوط يُفكّ إلى نفس البايت�
   assert.equal(zipped.length, plain.length);
   assert.equal(zipped, plain);
 });
+
+// ─────────────────────────────────────────────────────────────────────────
+// حماية سطح المعاينة (2026-11-22)
+// قياس قبل الإصلاح: /server.js و/package.json و/_worker/worker.js و
+// /CRM_DATA_GOVERNANCE.md كلها 200، و/%2e%2e%2fsecret.html خدم ملفًا خارج
+// المستودع. الاختبارات هنا تثبّت الإصلاح وتمنع رجوعه.
+// ─────────────────────────────────────────────────────────────────────────
+test('المعاينة لا تخدم مصدر الخادم ولا الـWorkers ولا الوثائق الداخلية', async () => {
+  const blocked = [
+    '/server.js',
+    '/package.json',
+    '/package-lock.json',
+    '/eslint.config.mjs',
+    '/_worker/worker.js',
+    '/_worker/wrangler.crm.toml',
+    '/_properties/2026-03-07-villa-rehab-gate9-model-h.md',
+    '/_data/listing_facets.json',
+    '/_layouts/default.html',
+    '/scripts/build-ai-artifacts.mjs',
+    '/CRM_DATA_GOVERNANCE.md',
+    '/AGENTS.md',
+    '/tools/contact-labels/build-vcf.py',
+  ];
+  const exposed = [];
+  for (const url of blocked) {
+    const res = await fetch(BASE + url);
+    if (res.status !== 404) exposed.push(`${url} → ${res.status}`);
+    await res.arrayBuffer();
+  }
+  assert.deepEqual(exposed, [], `مسارات داخلية ما زالت مكشوفة: ${exposed.join(' · ')}`);
+});
+
+test('لا path traversal: المسارات النسبية المشفّرة تُرفض', async () => {
+  const attempts = [
+    '/%2e%2e%2fsecret-marker.html',
+    '/..%2fsecret-marker.html',
+    '/%2e%2e%2f%2e%2e%2ftmp%2fsecret-marker.html',
+    '/%2e%2e%2fserver.js',
+    '/..%2f..%2fetc%2fpasswd',
+  ];
+  for (const url of attempts) {
+    const res = await fetch(BASE + url, { redirect: 'manual' });
+    await res.arrayBuffer();
+    assert.equal(res.status, 404, `${url} يجب أن يكون 404 لا ${res.status}`);
+  }
+});
+
+test('الصفحات والملفات المنشورة فعلًا ما زالت تُخدم', async () => {
+  const expected = [
+    '/about-us.html', '/about-us', '/sw.js', '/manifest.json', '/robots.txt',
+    '/site.webmanifest', '/ai.txt', '/llms.txt', '/llms-full.txt', '/humans.txt',
+    '/THIRD_PARTY_NOTICES.md',
+  ];
+  const broken = [];
+  for (const url of expected) {
+    const res = await fetch(BASE + url);
+    if (res.status !== 200) broken.push(`${url} → ${res.status}`);
+    await res.arrayBuffer();
+  }
+  assert.deepEqual(broken, [], `ملفات منشورة توقفت: ${broken.join(' · ')}`);
+});

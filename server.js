@@ -392,8 +392,6 @@ app.use((req, res, next) => {
 });
 
 // Middleware
-app.use(express.json({ limit: '20mb' }));// Middleware
-app.use(express.json({ limit: '20mb' }));// Middleware
 app.use(express.json({ limit: '20mb' }));
 app.use(express.urlencoded({ extended: true, limit: '20mb' }));
 
@@ -660,12 +658,62 @@ app.get('/ai.txt', (req, res) => {
   res.type('text/plain; charset=utf-8').send(renderAiTxt(aiProperties(), { stamp: new Date().toISOString().slice(0, 10), mcpEndpoint: AI_MCP_ENDPOINT }));
 });
 
+// ═══════════════════════════════════════════════════════════════════════
+//  حماية سطح المعاينة (2026-11-22)
+//  ──────────────────────────────────────────────────────────────────────
+//  كان الخادم يخدم المستودع كله عبر express.static(path.resolve('.')):
+//  /server.js · /package.json · /_worker/worker.js · /CRM_DATA_GOVERNANCE.md
+//  · وأي ملف في _properties (ملاحظات المالك) — كلها 200. وكان /:page يحل
+//  المسار بـpath.resolve فيخدم أي *.html على القرص خارج المستودع.
+//  المعاينة تسمع على 0.0.0.0 وتُشارَك برابط عام، والتسريب ليس نظريًا.
+//  القاعدة: الخادم يخدم ما ينشره Jekyll فقط — لا مصدر، لا وثائق داخلية.
+const ROOT_DIR = path.resolve('.');
+
+/** مجلدات لا تُنشر إطلاقًا: مصدر الـWorkers، مجموعات المحتوى، الأدوات، التبعيات. */
+const BLOCKED_SEGMENTS = new Set([
+  '_worker', '_properties', '_requests', '_data', '_includes', '_layouts',
+  '_diag', '_site', 'node_modules', 'vendor', 'scripts',
+]);
+
+/** ملفات جذر لا تُنشر: مصدر الخادم، أقفال التبعيات، إعدادات الأدوات. */
+const BLOCKED_ROOT_FILES = new Set([
+  'server.js', 'package.json', 'package-lock.json', 'eslint.config.mjs',
+  'sonar-project.properties', 'Gemfile', 'Gemfile.lock', 'verify-report.json',
+]);
+
+/** ملفات Markdown تُنشر فعلًا (ليست في _config.yml exclude) — ما عداها محجوب. */
+const PUBLISHED_ROOT_DOCS = new Set([
+  'AGENT_DISCOVERY.md', 'ROSTER_WEEKLY_RUNBOOK.md', 'THIRD_PARTY_NOTICES.md',
+]);
+
+/** امتدادات مصدر لا تُخدم أبدًا من المعاينة. */
+const BLOCKED_EXTENSION = /\.(mjs|py|sh|sql|toml|ya?ml|log|vcf)$/i;
+
+function isBlockedPreviewPath(pathname) {
+  const clean = pathname.replace(/\/+$/, '') || '/';
+  const parts = clean.split('/').filter(Boolean);
+  if (!parts.length) return false;
+  if (BLOCKED_SEGMENTS.has(parts[0])) return true;
+  if (parts[0] === 'tools' && parts[1] === 'contact-labels') return true;
+  if (parts.length === 1) {
+    if (BLOCKED_ROOT_FILES.has(parts[0])) return true;
+    if (/\.md$/i.test(parts[0]) && !PUBLISHED_ROOT_DOCS.has(parts[0])) return true;
+  }
+  return BLOCKED_EXTENSION.test(parts[parts.length - 1]);
+}
+
 // Dynamic handler for any other top-level HTML page (about-us, contact-us, add-your-property, etc.)
 app.get('/:page', async (req, res, next) => {
   try {
     const pageParam = req.params.page;
-    const pageName = pageParam.endsWith('.html') ? pageParam : `${pageParam}.html`;
-    const filePath = path.resolve(pageName);
+    // اسم صفحة جذرية فقط: حروف/أرقام/شرطات، و`.html` اختيارية. هذا يرفض
+    // الشرطة المائلة المشفرة (%2F) والنقاط (`../`) قبل أي لمس للقرص.
+    const match = /^([a-z0-9][a-z0-9-]*)(\.html)?$/i.exec(pageParam);
+    if (!match) return next();
+    const pageName = `${match[1]}.html`;
+    const filePath = path.join(ROOT_DIR, pageName);
+    // حتى لو تغيّر التعبير النمطي لاحقًا: المسار النهائي يجب أن يبقى في الجذر.
+    if (path.dirname(filePath) !== ROOT_DIR) return next();
 
     if (fs.existsSync(filePath) && fs.statSync(filePath).isFile()) {
       // 2026-10-27 — Jekyll ينسخ ملف HTML بلا front matter كما هو (ملف ساكن: crm.html،
@@ -683,6 +731,12 @@ app.get('/:page', async (req, res, next) => {
 });
 
 // Serve root static files (manifest, favicon, robots.txt, etc.)
+// الحارس يسبق الملفات الساكنة: أي مسار مصدر/داخلي يُرد 404 كما في الإنتاج.
+app.use((req, res, next) => {
+  if (isBlockedPreviewPath(req.path)) return res.status(404).type('text/plain; charset=utf-8').send('Not Found');
+  next();
+});
+
 app.use(express.static(path.resolve('.'), {
   index: false,
   setHeaders: (res, filePath) => {
