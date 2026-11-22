@@ -2,6 +2,10 @@
 
 هذا الملف يمثّل نقطة الدخول المرجعية المختصرة لأي وكيل ذكاء اصطناعي أو مطور يعمل على مستودع **`nasr-realestate/nasr-realestate.github.io`**.
 
+> **مرجعان أساسيان قبل أي تنفيذ:**
+> - **الدستور التشغيلي الموحد:** [`MASTER_AGENT_CONSTITUTION.md`](./MASTER_AGENT_CONSTITUTION.md) — يحدد السلوك والصلاحيات وترتيب السلطة.
+> - **دليل خدمة العملاء (واتساب):** [`CUSTOMER_SERVICE_RUNBOOK.md`](./CUSTOMER_SERVICE_RUNBOOK.md) — يحدد اللهجة وحدود الأسعار وقواعد الرد.
+
 ---
 
 ## 1. الإحالة الإلزامية لحوكمة بيانات CRM ومجلد Google Drive

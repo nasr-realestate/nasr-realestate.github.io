@@ -243,6 +243,8 @@ exclude:
   - CSS-UNIFICATION-REPORT.md
   - AGENTS.md
   - CRM_DATA_GOVERNANCE.md
+  - MASTER_AGENT_CONSTITUTION.md
+  - CUSTOMER_SERVICE_RUNBOOK.md
   - vendor
   - Gemfile
   - Gemfile.lock
