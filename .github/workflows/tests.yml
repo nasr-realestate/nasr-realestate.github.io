@@ -34,6 +34,11 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          # (2026-11-22) حارس الحذف الجماعي (scripts/tests/repository-integrity.test.mjs)
+          # يقارن HEAD بأبيه. الاستنساخ الضحل الافتراضي (depth=1) يجعله يُتجاوز
+          # بـSKIP في كل تشغيل — أي حارس شكلي. عمق 2 يكفي لفحص كوميت واحد.
+          fetch-depth: 2
 
       - name: Setup Node
         uses: actions/setup-node@v4
