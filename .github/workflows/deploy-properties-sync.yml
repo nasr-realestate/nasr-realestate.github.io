@@ -1,0 +1,546 @@
+# Deploy the GitHub → D1 properties sync Worker (source_id = 9 · سمسار طلبك) and verify
+# it against the real Cloudflare D1.
+#
+# Required repository secrets (بنفس سلسلة الاعتماد المستخدمة في push-notify-setup.yml —
+# آخر تحديث 2026-10-14 بعد أن نجح نشر الـagent عبر ARENA_CLOUDFLARE):
+#   ARENA_CLOUDFLARE / CLOUDFLARE_API_TOKEN  (Workers Scripts: Edit + D1: Edit)
+#   CLOUDFLARE_ACCOUNT_ID (optional — resolved from the token when unset)
+# Optional:
+#   SYNC_TOKEN            (protects POST /sync; stored as a Worker secret when present)
+#
+# NOTE: an account-owned API token cannot call the user-level /memberships endpoint that
+# wrangler uses to guess the account id, so the account id is resolved here through
+# /accounts and exported to CLOUDFLARE_ACCOUNT_ID before any wrangler command runs.
+#
+# This workflow deploys ONLY the sync Worker. The valuation and agent Workers are never
+# touched here (their live builds are ahead of the repository copies on purpose).
+name: Deploy Properties Sync Worker
+
+on:
+  workflow_dispatch:
+    inputs:
+      verification:
+        description: "Run the live sync verification (runs until the pass is complete + D1 integrity checks)"
+        type: string
+        default: "true"
+  push:
+    # master فقط. كان `arena/**` هنا، فأي push لفرع مراجعة يـ**نشر** الـWorker
+    # ويشغّل مزامنة D1 حقيقية — حادثة 2026-10-18 أثبتت ذلك. النشر من فرع
+    # مراجعة ممنوع؛ التفريعات تُختبر فقط (tests.yml).
+    branches: ["master"]
+    paths:
+      - "_worker/properties-sync-worker.js"
+      - "_worker/tests/properties-sync.test.mjs"
+      - "_worker/wrangler.sync.toml"
+      - ".github/workflows/deploy-properties-sync.yml"
+
+permissions:
+  contents: write   # only to publish the verification report to the ci/sync-report branch
+
+# نشر واحد في المرة، ولا إلغاء في المنتصف.
+concurrency:
+  group: properties-sync-deploy
+  cancel-in-progress: false
+
+jobs:
+  sync-guard:
+    if: github.ref == 'refs/heads/master'
+    runs-on: ubuntu-latest
+    outputs:
+      run: ${{ steps.guard.outputs.run }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Detect classification-only edits without touching Cloudflare
+        id: guard
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          BEFORE_SHA: ${{ github.event.before }}
+          AFTER_SHA: ${{ github.sha }}
+          COMMIT_MESSAGE: ${{ github.event.head_commit.message }}
+        run: |
+          decision=$(node scripts/properties-sync-deploy-guard.mjs)
+          echo "run=$([ "$decision" = run ] && echo true || echo false)" >> "$GITHUB_OUTPUT"
+          echo "Properties sync decision: $decision"
+
+  deploy-and-verify:
+    needs: sync-guard
+    # حماية مزدوجة: حتى لو تغيّر trigger مستقبلًا، لا نشر من غير master.
+    if: github.ref == 'refs/heads/master' && needs.sync-guard.outputs.run == 'true'
+    runs-on: ubuntu-latest
+    env:
+      CLOUDFLARE_TOKEN: ${{ secrets.ARENA_CLOUDFLARE || secrets.ARENA_CLOUDFLARE_TOKEN || secrets.CLOUDFLARE_API_TOKEN || secrets.CF_API_TOKEN || secrets.CLOUDFLARE_TOKEN || secrets.CF_TOKEN || secrets.CLOUDFLARE_D1_TOKEN }}
+      CLOUDFLARE_API_TOKEN: ${{ secrets.ARENA_CLOUDFLARE || secrets.ARENA_CLOUDFLARE_TOKEN || secrets.CLOUDFLARE_API_TOKEN || secrets.CF_API_TOKEN || secrets.CLOUDFLARE_TOKEN || secrets.CF_TOKEN || secrets.CLOUDFLARE_D1_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID || secrets.CF_ACCOUNT_ID }}
+      SYNC_TOKEN_VALUE: ${{ secrets.SYNC_TOKEN }}
+      SYNC_URL: https://nasr-properties-sync.footcai-555.workers.dev
+      REPORT: _diag/sync-deploy-report.txt
+      # the exact sets produced by the offline audit of _properties/*.md (see _worker/README.md)
+      # last reviewed 2026-11-16: أُضيف attiya-salwahi-180m و ibn-bard-dar-al-arqam-180m إلى IN_SCOPE_IDS
+      # last reviewed 2026-11-21: أُضيف koresh-hassanein-heikal-220m (شقة قورش من حسنين هيكل 220م) إلى IN_SCOPE_IDS
+      # last reviewed 2026-11-15: أُضيف mostafa-nahas-main-25k (إيجار 25 ألف، مساحة غير محددة — area_m2 مفقود) إلى INVALID_IDS
+      # last reviewed 2026-11-21: أُضيف tawfik-buildings-25k (إيجار مفروش 25 ألف بعمارات التوفيق — المساحة غير مذكورة في إعلان المالك) إلى INVALID_IDS
+      # last reviewed 2026-10-18: أُضيف عقارا 16 و17 أكتوبر إلى IN_SCOPE_IDS
+      # (اختبار deploy-workflow يفشل تلقائيًا لو ظهر ملف في _properties خارج القوائم الثلاث)
+      #   hayat-compound-furnished-200m · helmy-abdel-aaty-seraj-230m · luxury-admin-unit-41m-rent
+      OUT_OF_SCOPE_IDS: "heliopolis-badia-180m-lux,masr-al-gdida-150m-classic,lavida-rent-2units-jan26,villa-new-cairo-1st-district-568m,rehab-villa-model-h-gate9,villa-south-90th-120m,shams-club-heliopolis-160m,andalus1-duplex-285m,banafseg2-showroom-340m,new-polis-130m,salam-city-218m-roof,sheraton-nozha-165m-rent"
+      INVALID_IDS: "ismail-wahby-9th-dist-145m,rent-furnished-batrawy-30k,shinzo-abe-262m-4th-floor,sherif-samy-ground-admin,saudi-buildings-golf-110m,nasr-street-furnished,obour-buildings-rent-47,rent-tayaran-panorama-35k,showroom-ahmed-fakhry-600m,mostafa-nahas-main-25k,tawfik-buildings-25k"
+      NULL_AREA_IDS: "gamal-afifi-ahly-club-250m,admin-tayaran-st-400m,shop-tayaran-togari-400m,duplex-villa-badawy,police-towers-rent-280m"
+      IN_SCOPE_IDS: "golden-square-243m,international-park-al-sharq-225m,hassan-maamoun-220m-rented-2027,luxury-admin-unit-41m-rent,helmy-abdel-aaty-seraj-230m,hayat-compound-furnished-200m,10th-district-180m,pharmacy-sale-10th-district-32m,makaryafi-260m,helmy-hassan-ali-160m,seraj-mall-apartment-170m,duplex-7th-district-150m,ahly-club-ext-158m,elnozha-saudi-170m,fouad-nasseem-150m,hassan-al-sharif-150m,helmy-hassan-ali-220m-lux,mustafa-elnahas-160m,golden-square-garden-156m,abbas-elakkad-220m-2026,shop-abbas-elakkad-60m-jan26,genena-mall-186m-office-residence,shop-rent-makram-ebeid-67m,int-park-140m-furnished,abu-dawood-fakhry-167m,abdel-azim-ghalmi-200m-expat,kabul-st-makram-ebeid-260m,truegate-compound-waha-108m,international-park-vip-215m,shop-rent-nozha-st-190m,al-hayat-towers-162m,khedr-eltouny-120m-sale,abbas-elakkad-refaai-200m,abdul-halim-abdullah-195m,makarif-6th-district-130m,rabaa-investment-165m,rent-abdel-hamid-lotfy-tayaran-150m,egyptair-nasr-city-125m-furnished,hassanein-heikal-rent-73m,gamal-afifi-ahly-club-250m,gamal-dewidar-rent-160m,al-azhar-rent-200m-luxury,admin-hq-enppi,admin-hq-sale-9th-district,admin-office-nahas-145m,admin-rent-nozha-main-260m,admin-tayaran-st-400m,ahmed-qasem-125m-lux,ali-amer-240m,commercial-elgamal-123m,shop-tayaran-togari-400m,degla-landmark-122m-rent,duplex-safarat-invest-220m,duplex-villa-badawy,green-hills-190m,hassan-maamoun-175m-lux,hay-sabe-115m,ibrahim-nawara-175m,ismail-wahby-160m-luxury,makram-ebid-177m,makram-ebid-main-250m,makram-obeid-sqlia-150m,mohie-eldin-abbas-akkad-4rooms,nasr-city-9th-garden,office-rent-hay-sabe-190m,office-sale-moez-eldawla-250m,police-towers-rent-280m,rabaa-eladawya-120m,rabaa-investment-160m,rabaa-square-135m-lux,rent-waha-50th-street-163m,republican-guard-197m,safarat-safwa-170m,sanhoori-luxury-250m,nour-deen-160m,shop-sale-abbas-akkad-invest,sunrise-towers-288m,sunview-mall-207m,taawuniyat-hassan-maamoun,tawfik-al-bakry-250m,tayaran-main-225m-luxury,zahraa-nasr-86m,zahraa-nasr-city-130m,zone1-luxury-225m,kabul-st-commercial-hq-130m,apartment-sale-hassan-hassanein-heikal-200m,bashar-ibn-burd-190m-sale,moussa-el-kazem-280m-sale,al-hayaa-al-arabia-110m,mahmoud-elbadry-8th-district-380m,ahmed-zomor-260m,attiya-salwahi-180m,ibn-bard-dar-al-arqam-180m,lusaka-6th-district-160m,gamal-eldin-afifi-220m,muqrafi-hassan-maamoun-150m,hay-sabe-moqadas-qabari-200m,koresh-hassanein-heikal-220m"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+          fetch-depth: 1
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Start report
+        run: |
+          set +e
+          mkdir -p _diag
+          {
+            echo "=== Properties Sync Worker — deploy + verify ==="
+            echo "ref:      ${{ github.ref_name }}"
+            echo "commit:   ${{ github.sha }}"
+            echo "run:      ${{ github.run_id }}"
+            echo "when:     $(date -u +%FT%TZ)"
+            if [ -n "$CLOUDFLARE_TOKEN" ]; then echo "credential: PRESENT"; else echo "credential: MISSING (CLOUDFLARE_API_TOKEN)"; fi
+            echo
+          } > "$REPORT"
+
+      - name: Unit tests (sync Worker, 36 tests)
+        run: node --test _worker/tests/properties-sync.test.mjs 2>&1 | tee -a "$REPORT"
+
+      - name: Install wrangler
+        if: env.CLOUDFLARE_TOKEN != ''
+        run: npm install --no-save wrangler@4
+
+      # An account-owned API token can't read /memberships, which is where wrangler looks
+      # for the account id. Resolve it here and export it so wrangler never calls it.
+      - name: Preflight (resolve account id, probe token)
+        if: env.CLOUDFLARE_TOKEN != ''
+        run: |
+          set +e
+          exec >> "$REPORT" 2>&1
+          API=https://api.cloudflare.com/client/v4
+          AUTH="Authorization: Bearer ${CLOUDFLARE_TOKEN}"
+          echo "=== preflight ==="
+          # The user-scoped token endpoint is deliberately not called: it rejects account-owned tokens
+          # with 401 and the line reads like an auth failure that does not exist. The accounts lookup
+          # below is the real scope measurement.
+          echo "token scope: measured by the accounts lookup below"
+          ACC="${CLOUDFLARE_ACCOUNT_ID:-$(curl -sS -m 20 -H "$AUTH" "$API/accounts" | jq -r '.result[0].id // empty' 2>/dev/null)}"
+          if [ -n "${CLOUDFLARE_ACCOUNT_ID:-}" ]; then
+            echo "account id from secrets: ${CLOUDFLARE_ACCOUNT_ID}"
+          else
+            RAW=$(curl -sS -m 20 -H "$AUTH" "$API/accounts")
+            echo "accounts lookup: $(echo "$RAW" | jq -c '{success, errors, accounts: [.result[]? | {id, name}]}' 2>/dev/null)"
+            ACC="$ACC"
+            if [ -n "$ACC" ]; then
+              echo "CLOUDFLARE_ACCOUNT_ID=$ACC" >> "$GITHUB_ENV"
+              echo "account id resolved from the token: ${ACC}"
+            else
+              echo "::error title=NO_ACCOUNT::could not resolve a Cloudflare account id from the token"
+            fi
+          fi
+          echo "d1 probe: $(curl -sS -m 20 -H "$AUTH" "$API/accounts/${ACC}/d1/database" | jq -c '{success, errors, count: (.result|length)}' 2>/dev/null)"
+          echo
+
+      - name: Deploy sync Worker
+        if: env.CLOUDFLARE_TOKEN != ''
+        run: |
+          set +e
+          API=https://api.cloudflare.com/client/v4
+          ACCOUNT="${CLOUDFLARE_ACCOUNT_ID:-$(curl -sS -m 20 -H "Authorization: Bearer ${CLOUDFLARE_TOKEN}" "$API/accounts" | jq -r '.result[0].id // empty')}"
+          export CLOUDFLARE_ACCOUNT_ID="$ACCOUNT"
+          echo "account: ${ACCOUNT:-<unknown>}"
+          {
+            echo
+            echo "--- wrangler whoami ---"
+            npx wrangler whoami 2>&1
+            echo
+            echo "--- wrangler deploy (account ${CLOUDFLARE_ACCOUNT_ID:-<unset>}) ---"
+          } >> "$REPORT"
+          npx wrangler deploy --config _worker/wrangler.sync.toml > /tmp/deploy.log 2>&1
+          RC=$?
+          cat /tmp/deploy.log >> "$REPORT"
+          echo "wrangler deploy exit code: $RC" >> "$REPORT"
+          echo "wrangler deploy exit code: $RC"
+          if [ "$RC" -ne 0 ]; then
+            echo "::error title=DEPLOY_FAILED::wrangler deploy exited ${RC} — see the report for the Cloudflare error"
+            exit 1
+          fi
+          URL=$(grep -oE 'https://[a-z0-9.-]+\.workers\.dev' /tmp/deploy.log | head -1 || true)
+          echo "deployed URL from wrangler: ${URL:-<none in log>}" >> "$REPORT"
+          echo "::notice title=SYNC_URL::${URL:-$SYNC_URL}"
+          echo
+
+      # Hard evidence that the script now exists, is reachable and has the right triggers.
+      - name: Post-deploy checks (script exists, reachable, cron, D1 binding)
+        if: env.CLOUDFLARE_TOKEN != ''
+        run: |
+          set +e
+          exec >> "$REPORT" 2>&1
+          API=https://api.cloudflare.com/client/v4
+          AUTH="Authorization: Bearer ${CLOUDFLARE_TOKEN}"
+          API=https://api.cloudflare.com/client/v4
+          ACCOUNT="${CLOUDFLARE_ACCOUNT_ID:-$(curl -sS -m 20 -H "Authorization: Bearer ${CLOUDFLARE_TOKEN}" "$API/accounts" | jq -r '.result[0].id // empty')}"
+          export CLOUDFLARE_ACCOUNT_ID="$ACCOUNT"
+          echo "account: ${ACCOUNT:-<unknown>}"
+          FAILED=""
+          check() { if [ "$2" = "$3" ]; then echo "PASS  $1: $2"; else echo "FAIL  $1: got $2, expected $3"; FAILED="$FAILED|$1"; fi; }
+          echo "=== post-deploy checks ==="
+          curl -sS -m 20 -H "$AUTH" "$API/accounts/${ACCOUNT}/workers/scripts" | jq -r '.result[]?.id' | sed 's/^/script: /'
+          EXISTS=$(curl -sS -m 20 -H "$AUTH" "$API/accounts/${ACCOUNT}/workers/scripts" | jq -r '[.result[]?.id] | index("nasr-properties-sync") != null' 2>/dev/null)
+          check "script_exists" "${EXISTS:-false}" "true"
+          echo "--- schedules ---"
+          SCHED=$(curl -sS -m 20 -H "$AUTH" "$API/accounts/${ACCOUNT}/workers/scripts/nasr-properties-sync/schedules")
+          echo "$SCHED" | jq -c '.' 2>/dev/null
+          check "cron_17" "$(echo "$SCHED" | jq -r '[.result.schedules[]?.cron] | index("17 * * * *") != null' 2>/dev/null)" "true"
+          echo "--- settings (bindings) ---"
+          SET=$(curl -sS -m 20 -H "$AUTH" "$API/accounts/${ACCOUNT}/workers/scripts/nasr-properties-sync/settings")
+          echo "$SET" | jq -c '{bindings: [.result.bindings[]? | {name, type, namespace_id: .id}], compatibility_date: .result.compatibility_date}' 2>/dev/null
+          check "d1_binding_DB" "$(echo "$SET" | jq -r '[.result.bindings[]? | select(.name=="DB" and .type=="d1")] | length > 0' 2>/dev/null)" "true"
+          echo "--- workers.dev routing ---"
+          SUB=$(curl -sS -m 20 -H "$AUTH" "$API/accounts/${ACCOUNT}/workers/scripts/nasr-properties-sync/subdomain")
+          echo "$SUB" | jq -c '.' 2>/dev/null
+          echo "--- public URL (retrying up to 60s for propagation) ---"
+          CODE=000
+          for t in 1 2 3 4 5 6 7 8 9 10 11 12; do
+            CODE=$(curl -sS -m 15 -o /tmp/info.json -w '%{http_code}' "${SYNC_URL}/" || echo 000)
+            echo "attempt $t: / -> $CODE"
+            [ "$CODE" = "200" ] && break
+            sleep 5
+          done
+          check "worker_reachable" "$CODE" "200"
+          head -c 1200 /tmp/info.json 2>/dev/null; echo
+          echo
+          if [ -z "$FAILED" ]; then
+            echo "POST-DEPLOY CHECKS PASSED"
+          else
+            echo "POST-DEPLOY FAILED: ${FAILED#|}"
+            echo "::error title=POST_DEPLOY_FAILED::${FAILED#|}"
+            exit 1
+          fi
+
+      - name: Worker facts (Cloudflare API)
+        if: env.CLOUDFLARE_TOKEN != '' && always()
+        continue-on-error: true
+        run: |
+          set +e
+          exec >> "$REPORT" 2>&1
+          API=https://api.cloudflare.com/client/v4
+          AUTH="Authorization: Bearer ${CLOUDFLARE_TOKEN}"
+          ACCOUNT="${CLOUDFLARE_ACCOUNT_ID:-$(curl -sS -H "$AUTH" "$API/accounts" | jq -r '.result[0].id // empty')}"
+          export CLOUDFLARE_ACCOUNT_ID="$ACCOUNT"
+          echo "=== worker facts ==="
+          echo "account_id: ${ACCOUNT:-<unknown>}"
+          echo "--- account workers.dev subdomain ---"
+          curl -sS -H "$AUTH" "$API/accounts/${ACCOUNT}/workers/subdomain" | jq -c '.result' || true
+          echo "--- scripts in the account ---"
+          curl -sS -H "$AUTH" "$API/accounts/${ACCOUNT}/workers/scripts" | jq -r '.result[]?.id' || true
+          echo "--- raw D1 database list ---"
+          curl -sS -H "$AUTH" "$API/accounts/${ACCOUNT}/d1/database" | head -c 800; echo
+          curl -sS -H "$AUTH" "$API/accounts/${ACCOUNT}/d1/database" | jq -c '.result[]? | {name, uuid}' || true
+          echo
+
+      - name: Set SYNC_TOKEN worker secret (optional)
+        if: env.CLOUDFLARE_TOKEN != '' && env.SYNC_TOKEN_VALUE != ''
+        run: |
+          set +e
+          API=https://api.cloudflare.com/client/v4
+          ACCOUNT="${CLOUDFLARE_ACCOUNT_ID:-$(curl -sS -m 20 -H "Authorization: Bearer ${CLOUDFLARE_TOKEN}" "$API/accounts" | jq -r '.result[0].id // empty')}"
+          export CLOUDFLARE_ACCOUNT_ID="$ACCOUNT"
+          echo "account: ${ACCOUNT:-<unknown>}"
+          echo "$SYNC_TOKEN_VALUE" | npx wrangler secret put SYNC_TOKEN --config _worker/wrangler.sync.toml 2>&1 | tee -a "$REPORT"
+
+      - name: Live verification (real D1)
+        if: env.CLOUDFLARE_TOKEN != '' && github.event.inputs.verification != 'false'
+        run: |
+          set +e
+          exec >> "$REPORT" 2>&1
+          FAILED=""
+          # مشتقان من المستودع نفسه فلا يحتاجان تحديثًا يدويًا عند إضافة عقارات جديدة
+          EXPECTED_FILES=$(ls _properties/*.md 2>/dev/null | wc -l | tr -d ' ')
+          EXPECTED_IN_SCOPE=$(echo "$IN_SCOPE_IDS" | tr ',' '\n' | grep -c .)
+          # العدد المتوقع لغير الصالح من القائمة نفسها — كسر سابق (2026-10-20): الرقم
+          # اليدوي 8 تقادم بعد عقار «السعر عند المعاينة» (ismail) وأحمر فحص سليم.
+          EXPECTED_INVALID=$(echo "$INVALID_IDS" | tr ',' '\n' | grep -c .)
+          echo "expectations: files=$EXPECTED_FILES in_scope=$EXPECTED_IN_SCOPE"
+          API=https://api.cloudflare.com/client/v4
+          ACCOUNT="${CLOUDFLARE_ACCOUNT_ID:-$(curl -sS -m 20 -H "Authorization: Bearer ${CLOUDFLARE_TOKEN}" "$API/accounts" | jq -r '.result[0].id // empty')}"
+          export CLOUDFLARE_ACCOUNT_ID="$ACCOUNT"
+          echo "account: ${ACCOUNT:-<unknown>}"
+          AUTH=()
+          if [ -n "${SYNC_TOKEN_VALUE:-}" ]; then AUTH=(-H "Authorization: Bearer $SYNC_TOKEN_VALUE"); fi
+          LQ="$(echo "$OUT_OF_SCOPE_IDS" | tr ',' '\n' | sed 's|^|_properties/|; s|$|.md|' | sort -u)"
+          IQ="$(echo "$INVALID_IDS"      | tr ',' '\n' | sed 's|^|_properties/|; s|$|.md|' | sort -u)"
+          QUERY="in_scope=${IN_SCOPE_IDS}&out_of_scope=${OUT_OF_SCOPE_IDS}&invalid=${INVALID_IDS}&null_area=${NULL_AREA_IDS}&rows=out_of_scope,invalid"
+          one(){ npx wrangler d1 execute nasr-market-db --remote --json --command "$1" 2>/dev/null | jq -r '.result[0].results[0] | .[keys[0]]' 2>/dev/null || echo "query_error"; }
+          check() { if [ "$2" = "$3" ]; then echo "PASS  $1: $2"; else echo "FAIL  $1: got $2, expected $3"; FAILED="$FAILED|$1"; fi; }
+          call() { # call <outfile> <method> <url>
+            for a in 1 2 3 4; do
+              CODE=$(curl -sS -m 180 -X "$2" "$3" "${AUTH[@]}" -o "$1" -w '%{http_code}' || echo 000)
+              echo "  http $CODE (attempt $a)"
+              if [ "$CODE" = "200" ] || [ "$CODE" = "409" ]; then return 0; fi
+              if [ "$CODE" = "429" ]; then sleep 62; continue; fi
+              sleep 10
+            done
+            return 0
+          }
+          report() { curl -sS -m 60 "${SYNC_URL}/verify?${QUERY}" "${AUTH[@]}" -o "$1"; }
+          vget() { jq -r "$1" "$2" 2>/dev/null; }
+
+          echo "--- target: ${SYNC_URL} ---"
+          call /tmp/info.json GET "${SYNC_URL}/"
+          head -c 1500 /tmp/info.json 2>/dev/null; echo
+          echo
+          echo "=== 1) real D1 schema (GET /schema) ==="
+          curl -sS -m 30 "${SYNC_URL}/schema" -o /tmp/schema.json || true
+          head -c 2500 /tmp/schema.json; echo
+          EXTERNAL_COL=$(jq -r '.mapping.externalId // "external_id"' /tmp/schema.json 2>/dev/null)
+          SOURCE_COL=$(jq -r '.mapping.sourceId // "source_id"' /tmp/schema.json 2>/dev/null)
+          MISSING=$(jq -c '.missing_required // []' /tmp/schema.json 2>/dev/null || echo '["unknown"]')
+          echo "columns: external_id=${EXTERNAL_COL} source_id=${SOURCE_COL} missing_required=${MISSING}"
+          check "schema_required_columns" "$MISSING" "[]"
+          echo
+          echo "=== 2) read-only D1 report BEFORE (GET /verify) ==="
+          report /tmp/verify_before.json
+          jq -c '{counts, duplicates: .duplicates, lists, integrity}' /tmp/verify_before.json 2>/dev/null || head -c 1200 /tmp/verify_before.json
+          echo
+          D1_API=false
+          if [ "$(one "SELECT 1")" = "1" ]; then D1_API=true; fi
+          echo "wrangler d1 execute usable: ${D1_API} (informational; the checklist uses the Worker binding report)"
+          if [ "$D1_API" = "true" ]; then
+            echo "--- D1 API cross-check (wrangler) ---"
+            echo "listings=$(one "SELECT COUNT(*) FROM listings") snapshots=$(one "SELECT COUNT(*) FROM price_snapshots") areas=$(one "SELECT COUNT(*) FROM areas") source9=$(one "SELECT COUNT(*) FROM listings WHERE ${SOURCE_COL} = 9")"
+            echo "integrity=$(one "PRAGMA integrity_check")"
+          fi
+          echo
+          echo "=== 3) dry run (GET /sync?dryRun=1) — must not write anything ==="
+          dn=0
+          while [ "$dn" -lt 6 ]; do
+            dn=$((dn+1))
+            call /tmp/dryrun.json GET "${SYNC_URL}/sync?dryRun=1"
+            jq -c '{status, dry_run, source: .github.source, feed_total: .github.feed_total, files: .github.files_total, inserted: .db.inserted, updated: .db.updated, out_of_scope: .db.out_of_scope, invalid: .db.invalid, fetched: .github.fetched, complete: .github.complete, errors}' /tmp/dryrun.json 2>/dev/null || head -c 1000 /tmp/dryrun.json
+            DERR="$(vget '.errors[0] // ""' /tmp/dryrun.json)"
+            case "$DERR" in
+              feed_missing_source_path*)
+                echo "  الموقع المنشور ما زال يقدّم ai-feed.json قديمًا (بلا source_path) — قد يكون نشر الصفحات لم ينتهِ بعد؛ المحاولة بعد 45 ثانية"
+                sleep 45; continue;;
+              github_feed_failed*|github_tree_failed*|*rate\ limit*) echo "  ai-feed.json fetch failed/rate-limited — retrying in 120s"; sleep 120; continue;;
+            esac
+            [ "$(vget '.github.files_total' /tmp/dryrun.json)" = "$EXPECTED_FILES" ] && break
+            sleep 60
+          done
+          check "dryrun_flag" "$(vget '.dry_run' /tmp/dryrun.json)" "true"
+          check "dryrun_read_the_feed" "$(vget '.github.files_total' /tmp/dryrun.json)" "$EXPECTED_FILES"
+          # في الـdry run العدادات تُظهر ما كان *سيحدث* — والدليل الحقيقي هو أن D1 لم تتغير
+          report /tmp/verify_after_dry.json
+          check "dryrun_wrote_nothing" "$(vget '.counts.source9_total' /tmp/verify_after_dry.json)/$(vget '.counts.listings_total' /tmp/verify_after_dry.json)" "$(vget '.counts.source9_total' /tmp/verify_before.json)/$(vget '.counts.listings_total' /tmp/verify_before.json)"
+          echo
+          # هل الـfeed المنشور يحمل source_sha256؟ مولّد الطبقة الآلية (deploy.yml) يضيفه،
+          # أما النشر من الفرع (legacy) فلا يشغّله؛ وحينها يستحيل «complete في تشغيل
+          # واحد» بنيويًا لأن كل الملفات تحتاج قراءة. نقرأ الـfeed نفسه بدل الافتراض.
+          # ملاحظة: لا نستنتج وجود source_sha256 من استجابة الموقع (قد يخدم CDN
+          # نسخة قديمة). الـWorker نفسه يعلنها في كل تشغيل عبر github.source_sha_present.
+          MAX_ATTEMPTS=14
+          echo "=== 4) real runs until the pass is complete (fetch budget 40/run, 60s manual throttle) ==="
+          rm -f /tmp/ok*.json
+          n=0; ok=0
+          while [ "$n" -lt "$MAX_ATTEMPTS" ] && [ "$ok" -lt 8 ]; do
+            n=$((n+1))
+            OUT="/tmp/attempt$n.json"
+            echo "--- run attempt $n (successful runs so far: $ok) ---"
+            call "$OUT" POST "${SYNC_URL}/sync"
+            jq -c '{status, dry_run, source: .github.source, feed_total: .github.feed_total, files: .github.files_total, inserted: .db.inserted, updated: .db.updated, unchanged: .db.unchanged, out_of_scope: .db.out_of_scope, invalid: .db.invalid, fetched: .github.fetched, budget_skipped: .github.budget_skipped, complete: .github.complete, missing: .github.missing_from_github, errors}' "$OUT" 2>/dev/null || head -c 1200 "$OUT"
+            ERR1="$(vget '.errors[0] // ""' "$OUT")"
+            case "$ERR1" in
+              feed_missing_source_path*)
+                echo "  الموقع المنشور ما زال يقدّم ai-feed.json قديمًا (بلا source_path) — قد يكون نشر الصفحات لم ينتهِ بعد؛ المحاولة بعد 45 ثانية"
+                sleep 45
+                continue;;
+              github_feed_failed*|*rate\ limit*)
+                echo "  ai-feed.json fetch failed/rate-limited — retrying in 60s"
+                sleep 60
+                continue;;
+              github_raw_failed*|write_failed*|*internal_error*)
+                echo "  transient failure: ${ERR1:0:200} — retrying in 60s"
+                sleep 60
+                continue;;
+            esac
+            ok=$((ok+1))
+            cp "$OUT" "/tmp/ok$ok.json"
+            check "run${ok}_no_write_failures" "$(vget '.db.write_failures' "$OUT")" "0"
+            [ "$(vget '.github.complete' "$OUT")" = "true" ] && break
+            if [ "$(vget '.github.source_sha_present' "$OUT")" = "false" ]; then
+              echo "NOTE: الـfeed المنشور بلا source_sha256 — إكمال 103 ملفًا في تشغيل واحد مستحيل مع ميزانية 40؛ نكتفي بتشغيل سليم ونثبت التغطية من جدول الحالة"
+              break
+            fi
+            sleep 63
+          done
+          LAST="/tmp/attempt$n.json"
+          if [ "$ok" -eq 0 ]; then
+            # لا تشغيل مكتمل خلال المهلة: نفشل بصوت عالٍ وبرسالة تشرح السبب المحتمل
+            echo "FAIL  no_completed_run: لم يكتمل أي تشغيل خلال المهلة — الموقع المنشور قد يكون ما زال يقدّم ai-feed.json قديمًا (بلا source_path)"
+            FAILED="$FAILED|no_completed_run"
+          else
+            LAST="/tmp/ok$ok.json"
+          fi
+          if [ "$(vget '.github.source_sha_present' "$LAST")" = "false" ]; then
+            echo "SKIP  final_pass_complete: الـfeed المنشور بلا source_sha256 — الاكتمال في تشغيل واحد غير ممكن بنيويًا؛ التغطية تُثبت من جدول الحالة"
+          else
+            check "final_pass_complete" "$(vget '.github.complete' "$LAST")" "true"
+          fi
+          check "file_list_source"      "$(vget '.github.source' "$LAST")" "ai-feed.json"
+          check "feed_total_matches_files" "$(vget '.github.feed_total' "$LAST")" "$(vget '.github.files_total' "$LAST")"
+          echo
+          echo "--- classification recorded in properties_sync_state (durable, across all runs) ---"
+          report /tmp/verify_state.json
+          jq -c '.state' /tmp/verify_state.json 2>/dev/null
+          echo "state: $(vget '.state.files_tracked' /tmp/verify_state.json) files tracked · in-scope $(vget '.state.in_scope' /tmp/verify_state.json) · out-of-scope $(vget '.state.out_of_scope' /tmp/verify_state.json) · invalid $(vget '.state.invalid' /tmp/verify_state.json)"
+          check "state_files_tracked" "$(vget '.state.files_tracked' /tmp/verify_state.json)" "$EXPECTED_FILES"
+          check "state_in_scope"        "$(vget '.state.in_scope' /tmp/verify_state.json)" "$EXPECTED_IN_SCOPE"
+          check "state_out_of_scope_12" "$(vget '.state.out_of_scope' /tmp/verify_state.json)" "12"
+          check "state_invalid_count"  "$(vget '.state.invalid' /tmp/verify_state.json)" "$EXPECTED_INVALID"
+          jq -r '.state.out_of_scope_files[]?' /tmp/verify_state.json | sort -u > /tmp/oos_seen.txt
+          jq -r '.state.invalid_files[]?'      /tmp/verify_state.json | sort -u > /tmp/inv_seen.txt
+          echo "out-of-scope files logged ($(wc -l < /tmp/oos_seen.txt)):"; cat /tmp/oos_seen.txt
+          echo "invalid files logged ($(wc -l < /tmp/inv_seen.txt)):"; cat /tmp/inv_seen.txt
+          check "out_of_scope_files_listed" "$(wc -l < /tmp/oos_seen.txt)" "12"
+          check "invalid_files_listed" "$(wc -l < /tmp/inv_seen.txt)" "$EXPECTED_INVALID"
+          echo "durable reasons from the last ingestion_runs row:"
+          jq -r '.last_run | "  started: \(.started_at) status: \(.status)"' /tmp/verify_state.json 2>/dev/null
+          jq -r '.last_run.notes // ""' /tmp/verify_state.json 2>/dev/null | head -c 2000; echo
+          echo "--- reasons sample (from the runs of this job) ---"
+          jq -r '.out_of_scope_files[]? | "\(.file) :: \(.reasons | join(", "))"' /tmp/attempt*.json 2>/dev/null | sort -u | head -14
+          jq -r '.invalid_files[]? | "\(.file) :: \(.reason)"' /tmp/attempt*.json 2>/dev/null | sort -u | head -10
+          echo
+          echo "=== 5) idempotency: one more run with no source change ==="
+          sleep 63
+          call /tmp/run_last.json POST "${SYNC_URL}/sync"
+          jq -c '{status, inserted: .db.inserted, updated: .db.updated, unchanged: .db.unchanged, out_of_scope: .db.out_of_scope, invalid: .db.invalid, fetched: .github.fetched, complete: .github.complete}' /tmp/run_last.json 2>/dev/null || head -c 1200 /tmp/run_last.json
+          check "no_change_run_inserted" "$(vget '.db.inserted' /tmp/run_last.json)" "0"
+          check "no_change_run_updated"  "$(vget '.db.updated'  /tmp/run_last.json)" "0"
+          check "no_change_run_duplicates" "$(vget '.db.duplicates' /tmp/run_last.json)" "0"
+          echo
+          echo "=== 6) checklist AFTER (GET /verify) ==="
+          report /tmp/verify_after.json
+          jq -c '{counts, duplicates: .duplicates.count, lists, integrity}' /tmp/verify_after.json 2>/dev/null || head -c 1200 /tmp/verify_after.json
+          B_SRC9=$(vget '.counts.source9_total' /tmp/verify_before.json);  A_SRC9=$(vget '.counts.source9_total' /tmp/verify_after.json)
+          B_TOT=$(vget '.counts.listings_total' /tmp/verify_before.json);  A_TOT=$(vget '.counts.listings_total' /tmp/verify_after.json)
+          B_SNAP=$(vget '.counts.price_snapshots_total' /tmp/verify_before.json); A_SNAP=$(vget '.counts.price_snapshots_total' /tmp/verify_after.json)
+          B_AREAS=$(vget '.counts.areas_total' /tmp/verify_before.json);   A_AREAS=$(vget '.counts.areas_total' /tmp/verify_after.json)
+          B_ZERO=$(vget '.counts.source9_null_area' /tmp/verify_before.json); A_ZERO=$(vget '.counts.source9_null_area' /tmp/verify_after.json)
+          echo "source9 rows: before=${B_SRC9} after=${A_SRC9} | listings: ${B_TOT} -> ${A_TOT} | snapshots: ${B_SNAP} -> ${A_SNAP} | areas: ${B_AREAS} -> ${A_AREAS}"
+          echo "source 9 rows pre-existing in D1 before this sync: ${B_SRC9} (legacy ingestion — this Worker never deletes)"
+          echo "per-id reconciliation: in-scope $(vget '.lists.in_scope.present' /tmp/verify_after.json)/$EXPECTED_IN_SCOPE present · out-of-scope $(vget '.lists.out_of_scope.present' /tmp/verify_after.json)/12 still in listings from a legacy ingestion · invalid $(vget '.lists.invalid.present' /tmp/verify_after.json)/8 legacy"
+          check "in_scope_present"          "$(vget '.lists.in_scope.present' /tmp/verify_after.json)/$(vget '.lists.in_scope.checked' /tmp/verify_after.json)" "$EXPECTED_IN_SCOPE/$EXPECTED_IN_SCOPE"
+          # الحماية المطلوبة: ألّا يُمسح area_id قديم (أي ألّا يزيد عدد الصفوف بلا منطقة).
+          # نقصانه يعني أن ملفًا صار يطابق منطقة فرعية من جدول areas — إثراء وليس فقدانًا،
+          # ويُطبع الفرق صراحةً للمراجعة.
+          echo "null-area rows before/after: ${B_ZERO} -> ${A_ZERO} (النقص = مطابقة منطقة جديدة، وليس مسحًا)"
+          check "null_area_not_cleared"     "$([ "${A_ZERO:-0}" -le "${B_ZERO:-0}" ] && echo true)" "true"
+          check "duplicates_none"           "$(vget '.duplicates.count' /tmp/verify_after.json)" "0"
+          check "run_health_no_active_error" "$(vget '.run_health.active' /tmp/verify_after.json)" "false"
+          check "foreign_key_check"         "$(vget '.integrity.foreign_key_check' /tmp/verify_after.json)" "0"
+          check "no_rows_deleted"           "$([ "${A_TOT:-0}" -ge "${B_TOT:-0}" ] && echo true)" "true"
+          check "listings_total_not_shrunk" "$([ "${A_SRC9:-0}" -ge "${B_SRC9:-0}" ] && echo true)" "true"
+          check "price_snapshots_unchanged" "$A_SNAP"  "$B_SNAP"
+          check "areas_unchanged"           "$A_AREAS" "$B_AREAS"
+          echo
+          echo "--- legacy rows outside the scope must be byte-identical before/after (proof this Worker never wrote them) ---"
+          echo "out-of-scope ids already present in D1 before: $(vget '.lists.out_of_scope.present' /tmp/verify_before.json) (absent: $((12 - $(vget '.lists.out_of_scope.present' /tmp/verify_before.json))))"
+          echo "invalid ids already present in D1 before:      $(vget '.lists.invalid.present' /tmp/verify_before.json) (absent: $((8 - $(vget '.lists.invalid.present' /tmp/verify_before.json))))"
+          echo "source-9 rows without an area before/after:    ${B_ZERO} -> ${A_ZERO}"
+          echo "legacy area_id values cleared by the R1 rule: $(jq -s 'map(.db.area_cleared // 0) | add' /tmp/attempt*.json)"
+          check "null_area_not_cleared_final" "$([ "${A_ZERO:-0}" -le "${B_ZERO:-0}" ] && echo true)" "true"
+          check "out_of_scope_rows_untouched" "$(jq -S -c '.preexisting_rows.out_of_scope' /tmp/verify_before.json)" "$(jq -S -c '.preexisting_rows.out_of_scope' /tmp/verify_after.json)"
+          check "invalid_rows_untouched"      "$(jq -S -c '.preexisting_rows.invalid'      /tmp/verify_before.json)" "$(jq -S -c '.preexisting_rows.invalid'      /tmp/verify_after.json)"
+          echo
+          if [ "$D1_API" = "true" ]; then
+            echo "=== 7) D1 API cross-check (wrangler d1 execute) ==="
+            IN_SQL=$(echo "$IN_SCOPE_IDS" | tr ',' '\n' | sed "s/^/'/; s/$/'/" | paste -sd, -)
+            check "d1api_in_scope"      "$(one "SELECT COUNT(*) FROM listings WHERE ${SOURCE_COL} = 9 AND ${EXTERNAL_COL} IN (${IN_SQL})")" "$EXPECTED_IN_SCOPE"
+            check "d1api_duplicates"    "$(one "SELECT COUNT(*) FROM (SELECT ${EXTERNAL_COL} FROM listings WHERE ${SOURCE_COL} = 9 GROUP BY ${EXTERNAL_COL} HAVING COUNT(*) > 1)")" "0"
+          fi
+          echo
+          echo "NOTE: PRAGMA integrity_check is refused by D1 (SQLITE_AUTH) for user queries; the report prints its"
+          echo "      value plus PRAGMA quick_check, and foreign_key_check is asserted instead."
+          echo
+          echo "=== 8) run summaries ==="
+          for f in /tmp/dryrun.json /tmp/run1.json /tmp/run2.json /tmp/run3.json /tmp/run4.json /tmp/run_last.json; do
+            [ -f "$f" ] || continue
+            echo "--- $f ---"
+            jq -c '{status, dry_run, inserted: .db.inserted, updated: .db.updated, unchanged: .db.unchanged, out_of_scope: .db.out_of_scope, invalid: .db.invalid, files: .github.files_total, fetched: .github.fetched, complete: .github.complete, duplicates: .db.duplicates, errors}' "$f" 2>/dev/null || head -c 800 "$f"
+          done
+          echo
+          echo "=== VERIFICATION SUMMARY ==="
+          if [ -z "$FAILED" ]; then echo "ALL CHECKS PASSED"; else echo "FAILED CHECKS: ${FAILED#|}"; exit 1; fi
+
+      - name: Print report to the run log and annotate the summary
+        if: always()
+        run: |
+          set +e
+          cat "$REPORT" || true
+          sed ':a;N;$!ba;s/\n/ ~ /g' "$REPORT" | fold -w 700 > /tmp/report-one-line.txt || true
+          i=0
+          while IFS= read -r chunk; do
+            i=$((i+1))
+            echo "::notice title=SYNC_REPORT_${i}::${chunk}" || true
+          done < /tmp/report-one-line.txt
+
+      - name: Upload report as a workflow artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: sync-deploy-report
+          path: ${{ env.REPORT }}
+          if-no-files-found: ignore
+          retention-days: 30
+
+      # The report is also published to a dedicated branch through the GitHub API so it
+      # can be read from anywhere (master and the PR branch are never written to by CI).
+      - name: Publish report to the ci/sync-report branch
+        if: always()
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set +e
+          BRANCH="ci/sync-report"
+          PATH_IN_REPO="ci/sync-deploy-report.txt"
+          SHA=$(gh api "repos/${GITHUB_REPOSITORY}/git/ref/heads/${BRANCH}" --jq .object.sha 2>/dev/null || true)
+          if [ -z "$SHA" ]; then
+            if ! gh api -X POST "repos/${GITHUB_REPOSITORY}/git/refs" -f ref="refs/heads/${BRANCH}" -f sha="${GITHUB_SHA}" >/tmp/refcreate.json 2>&1; then
+              echo "could not create ${BRANCH}:"; cat /tmp/refcreate.json; exit 0
+            fi
+            SHA=$(gh api "repos/${GITHUB_REPOSITORY}/git/ref/heads/${BRANCH}" --jq .object.sha 2>/dev/null || true)
+          fi
+          if [ -z "$SHA" ]; then echo "no ${BRANCH} ref"; exit 0; fi
+          FILE_SHA=$(gh api "repos/${GITHUB_REPOSITORY}/contents/${PATH_IN_REPO}?ref=${BRANCH}" --jq .sha 2>/dev/null || true)
+          CONTENT=$(base64 -w0 "$REPORT")
+          if [ -n "$FILE_SHA" ]; then
+            gh api -X PUT "repos/${GITHUB_REPOSITORY}/contents/${PATH_IN_REPO}" \
+              -f message="sync verification report (run ${{ github.run_id }}, ref ${{ github.ref_name }})" \
+              -f content="$CONTENT" -f sha="$FILE_SHA" -f branch="$BRANCH" >/dev/null && echo "report published to ${BRANCH}"
+          else
+            gh api -X PUT "repos/${GITHUB_REPOSITORY}/contents/${PATH_IN_REPO}" \
+              -f message="sync verification report (run ${{ github.run_id }}, ref ${{ github.ref_name }})" \
+              -f content="$CONTENT" -f branch="$BRANCH" >/dev/null && echo "report published to ${BRANCH}"
+          fi
+
+      - name: Missing credential notice
+        if: env.CLOUDFLARE_TOKEN == ''
+        run: |
+          set +e
+          {
+            echo "CLOUDFLARE_API_TOKEN is not set for this repository."
+            echo "Add it under Settings → Secrets and variables → Actions (Workers Scripts: Edit + D1: Edit),"
+            echo "then re-run this workflow. Nothing was deployed."
+          } >> "$REPORT"
+          cat "$REPORT"

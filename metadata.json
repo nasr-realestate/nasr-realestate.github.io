@@ -1,0 +1,7 @@
+{
+  "name": "سمسار طلبك | طارق طنطاوي",
+  "description": "خبير عقارات مدينة نصر منذ 2014: بيع وإيجار شقق، محلات، ومكاتب بأسعار السوق الواقعية.",
+  "capabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

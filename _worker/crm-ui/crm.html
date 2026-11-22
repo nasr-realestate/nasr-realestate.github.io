@@ -1,0 +1,390 @@
+<!doctype html>
+<html lang="ar" dir="rtl" data-crm-api="/api">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex,nofollow,noarchive,nosnippet">
+  <meta name="referrer" content="same-origin">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'self'; img-src 'self' data:; font-src 'self'; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'">
+  <meta name="theme-color" content="#07110b">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="CRM سمسار">
+  <link rel="manifest" href="/crm-manifest.webmanifest">
+  <link rel="icon" type="image/png" href="/crm-assets/icon-192.png">
+  <link rel="apple-touch-icon" href="/crm-assets/icon-192.png">
+  <title>إدارة العملاء والفرص — CRM</title>
+  <link rel="stylesheet" href="/crm-assets/app.css?v=20261113-mobile">
+  <script type="module" src="/crm-assets/app.js"></script>
+</head>
+<body>
+  <a class="skip" href="#main">انتقل إلى المحتوى</a>
+  <header class="topbar">
+    <div class="brand"><span class="brand-mark" aria-hidden="true">ن</span><div><strong>إدارة العملاء</strong><small>سمسار طلبك · مدينة نصر</small></div></div>
+    <div class="top-actions">
+      <span class="pill" id="network-req-badge" title="لا يوجد وضع عمل دون اتصال (Offline)؛ البيانات تُحفظ وتُقرأ مباشرة من قاعدة البيانات السحابية فقط">🌐 يتطلب اتصال إنترنت · لا تخزين محلي</span>
+      <span class="security" id="security-status">جلسة خاصة · يتطلب رمز الدخول</span>
+      <button class="button primary small" id="pwa-install-btn" type="button" hidden>📲 تثبيت التطبيق</button>
+      <button class="button quiet" id="refresh-all" type="button" hidden>تحديث</button>
+      <button class="button danger small" id="logout-button" type="button" hidden>تسجيل الخروج</button>
+    </div>
+  </header>
+  <main id="main">
+    <div id="app-status" class="notice info" role="status" aria-live="polite">جارٍ التحقق من الجلسة…</div>
+    <div id="load-error" class="notice error" role="alert" hidden></div>
+
+    <section class="card login-card" id="login-panel" aria-labelledby="login-title">
+      <p class="eyebrow">مصادقة داخلية محمية</p>
+      <h1 id="login-title">تسجيل الدخول إلى إدارة العملاء</h1>
+      <p class="muted">أدخل رمز الدخول السري لبدء جلسة قصيرة ومحمية. لا يُحفظ الرمز ولا بيانات العملاء في المتصفح.</p>
+      <form id="login-form" class="stack" autocomplete="off">
+        <label for="access-code-input">رمز الدخول السري
+          <input id="access-code-input" name="access_code" type="password" required minlength="1" maxlength="256" autocomplete="current-password" autocapitalize="none" autocorrect="off" spellcheck="false" dir="ltr">
+        </label>
+        <div class="form-actions">
+          <button class="button primary" id="login-submit" type="submit">دخول</button>
+          <span id="login-feedback" class="muted" aria-live="polite"></span>
+        </div>
+      </form>
+    </section>
+
+    <div id="crm-workspace" hidden>
+      <nav class="tabs" aria-label="أقسام CRM">
+        <button class="tab active" type="button" data-panel="dashboard-panel" aria-selected="true">نظرة عامة</button>
+        <button class="tab" type="button" data-panel="followups-panel" aria-selected="false">🔔 المتابعة والمحادثات</button>
+        <button class="tab" type="button" data-panel="quick-entry-panel" aria-selected="false">⚡ تسجيل سريع</button>
+        <button class="tab" type="button" data-panel="contacts-panel" aria-selected="false">العملاء</button>
+        <button class="tab" type="button" data-panel="opportunities-panel" aria-selected="false">الفرص</button>
+        <button class="tab" type="button" data-panel="new-contact-panel" aria-selected="false">إضافة عميل</button>
+        <button class="tab" type="button" data-panel="new-opportunity-panel" aria-selected="false">إضافة فرصة</button>
+        <button class="tab" type="button" data-panel="a5-customer-panel" aria-selected="false">🗂 ملف العميل</button>
+        <button class="tab" type="button" data-panel="a5-requests-panel" aria-selected="false">🏠 طلبات العملاء</button>
+        <button class="tab" type="button" data-panel="a5-work-panel" aria-selected="false">📋 قوائم العمل</button>
+        <button class="tab" type="button" data-panel="a5-review-panel" aria-selected="false">🗃 مراجعة Drive</button>
+      </nav>
+
+      <section class="panel" id="dashboard-panel" aria-labelledby="dashboard-title">
+        <div class="section-heading"><div><p class="eyebrow">متابعتك اليوم</p><h1 id="dashboard-title">نظرة عامة</h1></div><div class="top-actions"><button class="button primary" type="button" data-open-panel="quick-entry-panel">⚡ عميل + فرصة بـ3 نقرات</button><label class="compact-label">التاريخ <input id="dashboard-day" type="date"></label></div></div>
+        <section class="today-hero" aria-labelledby="today-hero-title">
+          <div class="today-hero-copy"><p class="today-kicker">مساحة عملك اليومية</p><h2 id="today-hero-title">كل شغلك، من مكان واحد.</h2><p>ابدأ بالمتابعات، ثم راجع العملاء والفرص والطلبات من هاتفك.</p></div>
+          <div class="today-hero-mark" aria-hidden="true">ن<span>✦</span></div>
+        </section>
+        <div class="daily-actions" aria-label="اختصارات العمل">
+          <button class="daily-action daily-action-primary" type="button" data-open-panel="followups-panel"><span class="daily-icon">↗</span><span><strong>المتابعة والمحادثات</strong><small>مستحق، متأخر، وبانتظار الرد</small></span><span aria-hidden="true">←</span></button>
+          <button class="daily-action" type="button" data-open-panel="contacts-panel"><span class="daily-icon">◎</span><span><strong>العملاء</strong><small>ابحث وافتح ملف العميل</small></span><span aria-hidden="true">←</span></button>
+          <button class="daily-action" type="button" data-open-panel="a5-requests-panel"><span class="daily-icon">⌂</span><span><strong>طلبات العملاء</strong><small>تابع الطلبات الحالية</small></span><span aria-hidden="true">←</span></button>
+          <button class="daily-action" type="button" data-open-panel="quick-entry-panel"><span class="daily-icon">＋</span><span><strong>تسجيل سريع</strong><small>عميل وفرصة جديدة</small></span><span aria-hidden="true">←</span></button>
+        </div>
+        <div class="section-label"><span>ملخص العمل</span><small>بحسب بيانات CRM المحمّلة</small></div>
+        <div class="metrics" id="dashboard-metrics" aria-live="polite"></div>
+        <section class="card track-hub-card" id="track-hub" aria-labelledby="track-hub-title">
+          <div class="card-heading">
+            <div>
+              <p class="eyebrow">النواة الخماسية · التصنيف التشغيلي</p>
+              <h2 id="track-hub-title">اضغط أي رمز لوني لفتح عملائه وعروضه وطلباته فورًا</h2>
+            </div>
+          </div>
+          <div class="track-hub-grid" id="track-hub-grid" aria-live="polite"></div>
+        </section>
+        <div class="columns">
+          <section class="card"><div class="card-heading"><h2>مستحق اليوم</h2><span class="count" id="due-count">0</span></div><div id="due-list" class="stack muted">جارٍ التحميل…</div></section>
+          <section class="card"><div class="card-heading"><h2>متأخر</h2><span class="count danger-count" id="overdue-count">0</span></div><div id="overdue-list" class="stack muted">جارٍ التحميل…</div></section>
+        </div>
+        <section class="card push-card" id="push-card" aria-labelledby="push-card-title">
+          <div class="card-heading">
+            <h2 id="push-card-title">🔔 إشعارات المواعيد والمتابعات على هذا الجهاز</h2>
+            <span class="pill" id="push-status-pill">جارٍ الفحص…</span>
+          </div>
+          <p class="muted" id="push-status-text">فحص جاهزية تنبيهات الموبايل…</p>
+          <div class="form-actions">
+            <button class="button primary" type="button" id="push-enable-btn" hidden>🔔 تفعيل الإشعارات على هذا الجهاز</button>
+            <button class="button" type="button" id="push-test-btn" hidden>📨 إرسال إشعار تجريبي الآن</button>
+            <button class="button quiet" type="button" id="push-check-btn" hidden>⚡ فحص المواعيد المستحقة الآن</button>
+            <button class="button danger small" type="button" id="push-disable-btn" hidden>إيقاف الإشعارات</button>
+            <span id="push-feedback" class="muted" aria-live="polite"></span>
+          </div>
+        </section>
+      </section>
+
+      <section class="panel" id="followups-panel" hidden aria-labelledby="followups-title">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">توقيت القاهرة Africa/Cairo · تحليل محلي داخلي بدون إرسال خارجي</p>
+            <h1 id="followups-title">🔔 المتابعة الذكية والمحادثات الكاملة</h1>
+          </div>
+        </div>
+        <div class="metrics" id="followups-metrics" aria-live="polite"></div>
+        <div class="chip-row filter-bar" role="group" aria-label="قوائم المتابعة الذكية والمحادثات">
+          <button class="chip active" type="button" data-followup-queue="today">📅 مستحق اليوم</button>
+          <button class="chip" type="button" data-followup-queue="overdue">🚨 متأخر الآن</button>
+          <button class="chip" type="button" data-followup-queue="upcoming">⏭️ قادم</button>
+          <button class="chip" type="button" data-followup-queue="waiting_reply">💬 بانتظار ردك</button>
+          <button class="chip" type="button" data-followup-queue="stalled_intervention">⚠️ يحتاج تدخل</button>
+          <button class="chip" type="button" data-followup-queue="new_chat_alerts">🧠 تنبيهات المحادثات</button>
+          <button class="chip" type="button" data-followup-queue="unmatched_review">🔍 مراجعة غير محسومة</button>
+          <button class="chip" type="button" data-followup-queue="all_conversations">📂 كل المحادثات</button>
+        </div>
+        <details class="drawer-details" id="conv-import-details">
+          <summary>＋ استيراد أو تحديث محادثة واتساب كاملة (بدون اقتطاع، يدعم Android و iOS والأرقام الدولية)</summary>
+          <form id="conv-import-form" class="card form-grid">
+            <label>عنوان المحادثة <input id="conv-import-title" name="chat_title" maxlength="140" placeholder="مثال: دردشة مع أ/ محمد — شقة مكرم عبيد"></label>
+            <label>ربط بعميل حالي (اختياري) <select id="conv-import-contact" name="contact_id"><option value="">تحديد تلقائي بالرقم أو إبقاء للمراجعة اليدوية…</option></select></label>
+            <label class="full">رقم الطرف المشارك إن كان مؤكدًا (اختياري) <input id="conv-import-phone" name="participant_phone" type="tel" maxlength="32" placeholder="010... أو +971..."></label>
+            <label class="full">النص الكامل الأصلي للمحادثة (يُحفظ بالكامل مع الطوابع الزمنية والروابط)
+              <textarea id="conv-import-text" name="raw_text" rows="5" required placeholder="الصق نص المحادثة المصدرة من واتساب كاملًا هنا…"></textarea>
+            </label>
+            <div class="full form-actions">
+              <button class="button primary" id="conv-import-submit" type="submit">حفظ وتحليل المحادثة تزايديًا</button>
+              <span id="conv-import-feedback" class="muted" aria-live="polite"></span>
+            </div>
+          </form>
+        </details>
+        <form id="conv-search-form" class="search-row">
+          <label class="sr-only" for="conv-search-input">بحث في المحادثات وقائمة المراجعة</label>
+          <input id="conv-search-input" type="search" placeholder="ابحث في المحادثات أو مراجعة غير محسومة (العنوان، المحتوى، المنطقة، @username)…" autocomplete="off">
+          <button class="button" type="submit">بحث</button>
+        </form>
+        <h2 id="followups-queue-heading">📅 مستحق اليوم (توقيت القاهرة)</h2>
+        <div class="columns contacts-layout">
+          <div id="followups-list" class="stack"><p class="muted">جارٍ تحميل قوائم المتابعة الذكية…</p></div>
+          <section id="conversation-viewer" class="card detail-card"><p class="muted">اختر «المحادثة الأصلية» من أي تنبيه أو محادثة لعرض النص الكامل غير المقتطع والروابط الخارجية بأمان.</p></section>
+        </div>
+      </section>
+
+      <section class="panel" id="quick-entry-panel" hidden aria-labelledby="quick-entry-title">
+        <div class="section-heading"><div><p class="eyebrow">عميل + رقم + فرصة في خطوة واحدة</p><h1 id="quick-entry-title">⚡ تسجيل سريع من المحادثة</h1></div></div>
+        <div class="card stack quick-paste-box">
+          <label for="quick-paste-input">الصق نص رسالة المالك أو العميل لاستخراج الرقم والتفاصيل محليًا (اختياري)
+            <textarea id="quick-paste-input" rows="3" placeholder="مثال: أستاذ أحمد 010... أو +971... شقة 200م للبيع في مكرم عبيد مطلوب 6 مليون"></textarea>
+          </label>
+          <div class="form-actions">
+            <button class="button" type="button" id="quick-parse-btn">تحليل النص المنسوخ</button>
+            <span id="quick-parse-feedback" class="muted" aria-live="polite"></span>
+          </div>
+        </div>
+        <form id="quick-entry-form" class="card form-grid">
+          <div class="full">
+            <span class="chip-label">1) الرمز اللوني (النواة الخماسية)</span>
+            <div class="chip-row" role="group" aria-label="المسار اللوني">
+              <button class="chip track-chip-sale_apt active" type="button" data-quick-track="sale_apt">🟢 شقق للبيع</button>
+              <button class="chip track-chip-furnished_apt" type="button" data-quick-track="furnished_apt">🔴 شقق مفروشة</button>
+              <button class="chip track-chip-new_rent_apt" type="button" data-quick-track="new_rent_apt">🔵 إيجار جديد</button>
+              <button class="chip track-chip-admin_hq" type="button" data-quick-track="admin_hq">🟡 مقرات وإداري</button>
+              <button class="chip track-chip-transient" type="button" data-quick-track="transient">✈️ طيارة (عابر)</button>
+            </div>
+            <input type="hidden" name="track" id="quick-track-value" value="sale_apt">
+          </div>
+          <div class="full">
+            <span class="chip-label">2) دور العميل</span>
+            <div class="chip-row" role="group" aria-label="نوع الفرصة">
+              <button class="chip active" type="button" data-quick-intent="sell">مالك بيع</button>
+              <button class="chip" type="button" data-quick-intent="lease">مالك إيجار</button>
+              <button class="chip" type="button" data-quick-intent="buy">مشتري</button>
+              <button class="chip" type="button" data-quick-intent="rent">مستأجر</button>
+            </div>
+            <input type="hidden" name="intent" id="quick-intent-value" value="sell">
+          </div>
+          <label>رقم الهاتف (أو يُستكمل لاحقًا إذا سُجل الاسم) <input name="phone" id="quick-phone" type="tel" inputmode="tel" maxlength="32" placeholder="010... أو +20..."></label>
+          <label>اسم المالك أو العميل <input name="name" id="quick-name" maxlength="100" placeholder="اسم العميل"></label>
+          <label>المنطقة بمدينة نصر <input name="area_label" id="quick-area" maxlength="100" placeholder="مثال: مكرم عبيد، الحديقة الدولية"></label>
+          <label>نوع العقار <input name="property_type" id="quick-property-type" maxlength="80" value="شقة"></label>
+          <label>السعر أو الميزانية (ج.م) <input name="budget_max" id="quick-budget" type="number" min="0" step="any" placeholder="مثال: 6500000"></label>
+          <label>المساحة (م²) <input name="size_max_m2" id="quick-size" type="number" min="0" step="any" placeholder="مثال: 225"></label>
+          <label class="full">ربط بوحدة منشورة بمدينة نصر (اختياري)
+            <select name="external_id" id="quick-listing-select"><option value="">بدون ربط مباشر الآن…</option></select>
+          </label>
+          <div class="full">
+            <span class="chip-label">2) خطة المتابعة بلمسة واحدة</span>
+            <div class="chip-row" role="group" aria-label="موعد المتابعة">
+              <button class="chip active" type="button" data-quick-followup="none">معروض بالموقع (بدون تذكير الآن)</button>
+              <button class="chip" type="button" data-quick-followup="tomorrow">غدًا 1 ظهرًا</button>
+              <button class="chip" type="button" data-quick-followup="3days">بعد 3 أيام</button>
+              <button class="chip" type="button" data-quick-followup="7days">بعد أسبوع</button>
+            </div>
+            <input type="hidden" name="followup_preset" id="quick-followup-preset" value="none">
+          </div>
+          <label class="full">ملاحظات المحادثة أو المفتاح/البواب <textarea name="notes" id="quick-notes" maxlength="1200" rows="2" placeholder="تفاصيل إضافية، مواعيد المعاينة، البواب…"></textarea></label>
+          <div class="full form-actions">
+            <button class="button primary" type="submit" id="quick-entry-submit">3) حفظ العميل والفرصة فورًا</button>
+            <span id="quick-entry-feedback" class="muted" aria-live="polite"></span>
+          </div>
+        </form>
+      </section>
+
+      <section class="panel" id="contacts-panel" hidden>
+        <div class="section-heading"><div><p class="eyebrow">سجلات العملاء</p><h1>العملاء</h1></div><button class="button primary" type="button" data-open-panel="new-contact-panel">＋ عميل جديد</button></div>
+        <div class="chip-row filter-bar" role="group" aria-label="تصفية العملاء بالمسار اللوني">
+          <button class="chip active" type="button" data-contact-track="">كل العملاء</button>
+          <button class="chip track-chip-sale_apt" type="button" data-contact-track="sale_apt">🟢 بيع</button>
+          <button class="chip track-chip-furnished_apt" type="button" data-contact-track="furnished_apt">🔴 مفروش</button>
+          <button class="chip track-chip-new_rent_apt" type="button" data-contact-track="new_rent_apt">🔵 إيجار جديد</button>
+          <button class="chip track-chip-admin_hq" type="button" data-contact-track="admin_hq">🟡 مقرات وإداري</button>
+          <button class="chip track-chip-transient" type="button" data-contact-track="transient">✈️ طيارة</button>
+        </div>
+        <div class="chip-row filter-subbar" role="group" aria-label="تصفية العملاء حسب اكتمال السجل">
+          <button class="chip small-chip active" type="button" data-contact-completeness="">النشط (الكل)</button>
+          <button class="chip small-chip" type="button" data-contact-completeness="complete">✓ مكتملة (هاتف موثق)</button>
+          <button class="chip small-chip" type="button" data-contact-completeness="incomplete">⚠️ غير مكتملة (تحتاج مراجعة)</button>
+          <button class="chip small-chip" type="button" data-contact-completeness="archived">🗄️ مؤرشفة</button>
+        </div>
+        <form id="contact-search-form" class="search-row"><label class="sr-only" for="contact-search">ابحث بالاسم أو رقم الهاتف</label><input id="contact-search" type="search" placeholder="ابحث بالاسم أو الرقم" autocomplete="off"><button class="button" type="submit">بحث</button></form>
+        <p id="contact-search-state" class="muted" aria-live="polite"></p>
+        <div class="columns contacts-layout"><div id="contact-results" class="stack"></div><section id="contact-detail" class="card detail-card"><p class="muted">اختر عميلًا لعرض ملفه وأرقامه وفرصه.</p></section></div>
+      </section>
+
+      <section class="panel" id="opportunities-panel" hidden>
+        <div class="section-heading"><div><p class="eyebrow">النواة الخماسية · عروض وطلبات ومتابعات</p><h1>الفرص</h1></div><button class="button primary" type="button" data-open-panel="new-opportunity-panel">＋ فرصة جديدة</button></div>
+        <div class="chip-row filter-bar" role="group" aria-label="تصفية الفرص بالرمز اللوني">
+          <button class="chip active" type="button" data-opp-track="live">النشط بدون ✈️</button>
+          <button class="chip track-chip-sale_apt" type="button" data-opp-track="sale_apt">🟢 شقق للبيع</button>
+          <button class="chip track-chip-furnished_apt" type="button" data-opp-track="furnished_apt">🔴 شقق مفروشة</button>
+          <button class="chip track-chip-new_rent_apt" type="button" data-opp-track="new_rent_apt">🔵 إيجار جديد</button>
+          <button class="chip track-chip-admin_hq" type="button" data-opp-track="admin_hq">🟡 مقرات وإداري</button>
+          <button class="chip track-chip-transient" type="button" data-opp-track="transient">✈️ طيارة (أرشيف)</button>
+          <button class="chip" type="button" data-opp-track="">كل السجلات</button>
+        </div>
+        <div class="chip-row filter-subbar" role="group" aria-label="تصفية العرض والطلب">
+          <button class="chip small-chip active" type="button" data-opp-role="">العرض + الطلب معًا</button>
+          <button class="chip small-chip" type="button" data-opp-role="supply">🏠 مُلّاك وعروض</button>
+          <button class="chip small-chip" type="button" data-opp-role="demand">🔍 مشترون ومستأجرون</button>
+          <span id="opportunity-count-badge" class="muted"></span>
+        </div>
+        <form id="opportunity-search-form" class="search-row"><label class="sr-only" for="opportunity-search">بحث في الفرص</label><input id="opportunity-search" type="search" placeholder="ابحث بالاسم أو الرقم أو المنطقة أو الملاحظات"><select id="opportunity-status" aria-label="تصفية بالحالة"><option value="">كل الحالات</option><option value="active">نشطة</option><option value="visit_scheduled">معاينة مجدولة</option><option value="viewing_done">تمت المعاينة</option><option value="offer">عرض سعر</option><option value="negotiating">تفاوض</option><option value="near_close">قرب الإغلاق</option><option value="won">تمت الصفقة</option><option value="lost">لم تتم</option><option value="paused">مؤجلة</option><option value="unqualified">غير مؤهلة</option></select><button class="button" type="submit">بحث</button></form>
+        <div class="columns"><div id="opportunity-results" class="stack"></div><section id="opportunity-detail" class="card detail-card"><p class="muted">اختر فرصة لعرض نشاطها وتغيير رمزها اللوني أو مطابقتها مع الطرف المقابل.</p></section></div>
+      </section>
+
+      <section class="panel" id="new-contact-panel" hidden>
+        <div class="section-heading"><div><p class="eyebrow">سجل مستقل عن أرقام الهاتف</p><h1>إضافة عميل</h1></div></div>
+        <p class="notice info">لا تُقرأ جهات اتصال الهاتف ولا تُنقل البيانات المحلية تلقائيًا. أدخل بيانات هذا العميل يدويًا بموافقتك.</p>
+        <form id="new-contact-form" class="card form-grid">
+          <label class="full">اسم العميل <input name="name" maxlength="4096" autocomplete="name" required></label>
+          <div class="full row-between"><h2>أرقام الهاتف (اختياري)</h2><button class="button quiet" type="button" id="add-contact-phone-row">＋ رقم</button></div>
+          <div id="new-contact-phones" class="full stack"></div>
+          <label class="full">تفضيل التواصل
+            <select name="communication_consent"><option value="request_only">متابعة الطلب فقط (الافتراضي)</option><option value="marketing_yes">وافق على العروض</option><option value="do_not_contact">عدم التواصل</option></select>
+          </label>
+          <p class="muted full">اختيار «وافق على العروض» يتطلب تسجيل وقت الموافقة. لا يرسل النظام رسائل تلقائيًا.</p>
+          <div class="full form-actions"><button class="button primary" type="submit">حفظ العميل</button><span id="new-contact-feedback" class="muted" aria-live="polite"></span></div>
+        </form>
+      </section>
+
+      <section class="panel" id="new-opportunity-panel" hidden>
+        <div class="section-heading"><div><p class="eyebrow">طلب جديد لعميل موجود</p><h1>إضافة فرصة</h1></div></div>
+        <form id="new-opportunity-form" class="card form-grid">
+          <label class="full">العميل <select name="contact_id" id="opportunity-contact" required><option value="">اختر عميلًا…</option></select></label>
+          <label>المسار اللوني (النواة الخماسية) <select name="track" required><option value="sale_apt">🟢 شقق للبيع</option><option value="furnished_apt">🔴 شقق مفروشة</option><option value="new_rent_apt">🔵 شقق للإيجار الجديد</option><option value="admin_hq">🟡 مقرات ومكاتب إدارية/تجارية</option><option value="transient">✈️ طيارة (عميل عابر بالأرشيف)</option></select></label>
+          <label>نوع الطلب <select name="intent" required><option value="buy">شراء</option><option value="rent">إيجار</option><option value="sell">بيع</option><option value="lease">تأجير</option><option value="other">أخرى</option></select></label>
+          <label>مصدر الطلب <select name="source" required><option value="call">مكالمة</option><option value="missed_call">مكالمة فائتة</option><option value="referral">ترشيح</option><option value="website">الموقع</option><option value="whatsapp">واتساب (ملاحظة يدوية)</option><option value="other">أخرى</option></select></label>
+          <label>المنطقة في مدينة نصر <input name="area_label" maxlength="100" placeholder="مثال: الحي العاشر"></label>
+          <label>نوع العقار <input name="property_type" maxlength="80" placeholder="شقة، محل، مكتب…"></label>
+          <label>أقل ميزانية <input name="budget_min" type="number" min="0" step="any"></label>
+          <label>أعلى ميزانية <input name="budget_max" type="number" min="0" step="any"></label>
+          <label>أقل مساحة (م²) <input name="size_min_m2" type="number" min="0" step="any"></label>
+          <label>أعلى مساحة (م²) <input name="size_max_m2" type="number" min="0" step="any"></label>
+          <label>الحالة <select name="status"><option value="active">نشطة</option><option value="visit_scheduled">معاينة مجدولة</option><option value="offer">عرض سعر</option><option value="negotiating">تفاوض</option><option value="paused">مؤجلة</option></select></label>
+          <label>الإجراء القادم <input name="next_action" maxlength="180" placeholder="اتصال، إرسال خيارات…"></label>
+          <label>موعد المتابعة <input name="next_followup_at" type="datetime-local"></label>
+          <label>سبب عدم تحديد متابعة <input name="no_followup_reason" maxlength="240" placeholder="اختياري"></label>
+          <label class="full">ملاحظات <textarea name="notes" maxlength="1200" rows="3"></textarea></label>
+          <div class="full form-actions"><button class="button primary" type="submit">حفظ الفرصة</button><span id="new-opportunity-feedback" class="muted" aria-live="polite"></span></div>
+        </form>
+      </section>
+
+
+      <section class="panel" id="a5-customer-panel" hidden aria-labelledby="a5-customer-title">
+        <div class="section-heading"><div><p class="eyebrow">داخلي · بيانات صناعية في الاختبارات فقط</p><h1 id="a5-customer-title">ملف العميل الموحَّد</h1></div><button class="button primary" type="button" data-open-panel="new-contact-panel">＋ عميل جديد</button></div>
+        <form class="search-row" id="a5-cust-form"><label class="sr-only" for="a5-cust-search">ابحث بالاسم أو الهاتف</label><input id="a5-cust-search" type="search" placeholder="اسم العميل أو رقم هاتفه" autocomplete="off" inputmode="tel"><button class="button" type="submit" id="a5-cust-submit">بحث</button></form>
+        <div id="a5-cust-error" aria-live="polite"></div>
+        <div class="columns contacts-layout"><div id="a5-cust-results" class="stack"><p class="muted">ابحث لفتح الملف: الأرقام، الطلبات، الفرص، والخط الزمني في مكان واحد.</p></div><section id="a5-cust-file" class="card detail-card"><p class="muted">اختر عميلًا من النتائج.</p></section></div>
+        <p class="notice info">تشابه الاسم أو جزء من الرقم لا يثبت الهوية: لا دمج تلقائي لعميلين ولا نقل أرقام — الطلبات المتعارضة تُعرض للمراجعة اليدوية.</p>
+      </section>
+
+      <section class="panel" id="a5-requests-panel" hidden aria-labelledby="a5-requests-title">
+        <div class="section-heading"><div><p class="eyebrow">طلب ≠ عقار معروض · الطلب لكيان العميل، والعقار للموقع</p><h1 id="a5-requests-title">طلبات العملاء</h1></div><button class="button" type="button" id="a5-req-refresh">تحديث</button></div>
+        <div class="chip-row filter-bar" role="group" aria-label="تصفية الطلبات">
+          <label class="compact-label">النوع <select id="a5-req-kind"><option value="">الكل</option><option value="buy">شراء</option><option value="rent">إيجار</option></select></label>
+          <label class="compact-label">الحالة <select id="a5-req-status"><option value="">الكل</option><option value="new">جديد</option><option value="active">قيد العمل</option><option value="paused">موقوف</option><option value="closed">مغلق</option><option value="cancelled">ملغي</option></select></label>
+          <label class="compact-label"><input type="checkbox" id="a5-req-unmatched"> بلا عقار مطابق</label>
+        </div>
+        <div id="a5-req-error" aria-live="polite"></div>
+        <div class="columns"><div id="a5-req-list" class="stack"><p class="muted">جارٍ التحميل…</p></div><section id="a5-req-detail" class="card detail-card"><p class="muted">اختر طلبًا لعرض حالته وسجلّه وروابطه الموثَّقة.</p></section></div>
+        <form class="card form-grid" id="a5-request-form">
+          <div class="full"><h2>طلب جديد لهذا العميل</h2><p class="muted" id="a5-request-form-target">لا عميل محدَّد — اختر العميل من لوحة «ملف العميل» أولًا.</p></div>
+          <label>شراء أو إيجار <select name="kind" required><option value="buy">شراء</option><option value="rent">إيجار</option></select></label>
+          <label>نوع العقار <select name="property_type"><option value="apartment">شقة</option><option value="penthouse">بنتهاوس</option><option value="duplex">دوبلكس</option><option value="villa">فيلا</option><option value="office">مكتب</option><option value="retail">محل</option><option value="hq">مقر إداري</option></select></label>
+          <label>المنطقة داخل مدينة نصر <input name="area" maxlength="80" placeholder="الأندلس، الـ300، الزهراء…"></label>
+          <label>المربع إن عُرف <input name="sub_area" maxlength="80"></label>
+          <label>غرف <input name="rooms" type="number" min="0" max="12" inputmode="numeric"></label>
+          <label>مساحة من (م²) <input name="area_min" type="number" min="1" step="0.5" inputmode="decimal"></label>
+          <label>مساحة إلى (م²) <input name="area_max" type="number" min="1" step="0.5" inputmode="decimal"></label>
+          <label>ميزانية من <input name="budget_min" type="number" min="1" step="1000" inputmode="numeric"></label>
+          <label>ميزانية إلى <input name="budget_max" type="number" min="1" step="1000" inputmode="numeric"></label>
+          <label>المصدر <select name="source"><option value="manual">إدخال يدوي</option><option value="call">مكالمة</option><option value="whatsapp">واتساب</option><option value="website">الموقع</option><option value="referral">إحالة</option></select></label>
+          <label class="full">شروط ومواصفات <textarea name="requirements" rows="3" maxlength="2000" placeholder="دور علوي، مصعد، تشطيب… (المدينة مدينة نصر فقط — لا مناطق خارجها)"></textarea></label>
+          <label>اسمك (يظهر في سجل التدقيق) <input name="actor" id="a5-req-actor" maxlength="120" placeholder="اتركه فارغًا ليُنسب إلى جلسة الدخول"></label>
+          <div class="full form-actions"><button class="button primary" type="submit">حفظ الطلب</button><span class="muted">إعادة إرسال نفس الطلب لا تنسخه: يظهر طلبك الموجود بدلًا من صفٍ مكرر.</span></div>
+        </form>
+      </section>
+
+      <section class="panel" id="a5-work-panel" hidden aria-labelledby="a5-work-title">
+        <div class="section-heading"><div><p class="eyebrow">مستحق · متأخر · صامت · بلا مطابق</p><h1 id="a5-work-title">قوائم العمل</h1></div><button class="button" type="button" id="a5-queues-refresh">تحديث</button></div>
+        <div id="a5-work-error" aria-live="polite"></div>
+        <div id="a5-queues" class="stack"><p class="muted">جارٍ التحميل…</p></div>
+        <form class="card form-grid" id="a5-followup-form">
+          <div class="full"><h2>متابعة جديدة</h2><p class="muted">المتابعة لازم ترتبط بطلب أو بفرصة، وتُسجَّل بتاريخ وحالة، والنتيجة عند الإنهاء تُضاف للخط الزمني تلقائيًا (0013).</p></div>
+          <label>الهدف <select name="target_kind"><option value="request">طلب</option><option value="opportunity">فرصة</option></select></label>
+          <label>معرّف الهدف <input name="target_id" maxlength="80" placeholder="req-… أو opp-…"></label>
+          <label>الموعد <input name="due_at" type="datetime-local" required></label>
+          <label>اسمك <input name="actor" maxlength="120"></label>
+          <div class="full form-actions"><button class="button primary" type="submit">جدولة</button><span class="muted">لا متابعة تلقائية مختلقة: الموعد والسبب من كلام موثَّق فقط.</span></div>
+        </form>
+      </section>
+
+      <section class="panel" id="a5-review-panel" hidden aria-labelledby="a5-review-title">
+        <div class="section-heading"><div><p class="eyebrow">قراءة من سجل 0011 · لا استدعاء لـDrive ولا تعديل لملف أصلي</p><h1 id="a5-review-title">مراجعة ملفات Drive</h1></div><button class="button" type="button" id="a5-review-refresh">تحديث</button></div>
+        <div class="chip-row filter-bar" role="group" aria-label="تصفية حالات المراجعة">
+          <label class="compact-label">الحالة <select id="a5-review-status"><option value="">الكل</option><option value="open">مفتوحة</option><option value="awaiting_content">بانتظار قراءة المحتوى</option><option value="decided">مُقرَّر</option><option value="escalated">مُصعَّد</option><option value="closed_no_action">مغلقة بلا إجراء</option></select></label>
+          <label class="compact-label">التصنيف <select id="a5-review-disposition"><option value="">الكل</option><option value="needs_governance_review">يحتاج مراجعة حوكمة</option><option value="catalogue_metadata">وصف كتالوج</option><option value="not_crm_data">ليس بيانات CRM</option></select></label>
+        </div>
+        <div id="a5-review-error" aria-live="polite"></div>
+        <div class="columns"><div id="a5-review-list" class="stack"><p class="muted">جارٍ التحميل…</p></div><section id="a5-review-detail" class="card detail-card"><p class="muted">اختر حالة لعرض سلسلة قراراتها واتخاذ قرار مسموح.</p></section></div>
+        <form class="card form-grid" id="a5-review-form" hidden>
+          <div class="full"><h2>قرار المراجع</h2><p class="muted">القرار يُضاف إلى سلسلة غير قابلة للتعديل؛ الحالة تتحرك بقواعد 0011 نفسها، ولا يُطبَّق أي دمج أو ربط من هنا.</p></div>
+          <label>القرار <select id="a5-review-decision"><option value="noted">ملاحظة فقط</option><option value="close_no_action">إغلاق بلا إجراء</option><option value="request_content_read">طلب قراءة المحتوى</option><option value="recommend_registration">توصية بالتسجيل</option><option value="schedule_rehash">جدولة إعادة البصمة</option><option value="reject_duplicate_claim">رفض ادّعاء تكرار</option><option value="unlink_recorded">توثيق فك ربط</option><option value="escalate_to_contact_review">تصعيد لمراجعة جهة اتصال</option></select></label>
+          <label>اسمك <input id="a5-review-actor" maxlength="120"></label>
+          <label class="full">السبب (١٢ حرفًا على الأقل، بلا أرقام هواتف) <textarea id="a5-review-reason" rows="3" maxlength="1000"></textarea></label>
+          <div class="full form-actions"><button class="button primary" type="submit">تسجيل القرار</button><span class="muted">الرفض يظهر هنا كما هو، باسم الحاجز، ولا يُخفى.</span></div>
+        </form>
+        <form class="card form-grid" id="a5-review-link-form" hidden>
+          <div class="full"><h2>اقتراح ربط بعميل (لا يُطبَّق)</h2></div>
+          <label>معرّف العميل <input id="a5-review-link-contact" maxlength="80"></label>
+          <label>أساس الربط <select id="a5-review-link-basis"><option value="manual_pin">تثبيت يدوي</option><option value="phone_match">مطابقة رقم موثَّقة</option></select></label>
+          <div class="full form-actions"><button class="button" type="submit">تسجيل الاقتراح</button><span class="muted">يتطلب قرار link_proposed أولًا، ولا يلمس سجل العميل.</span></div>
+        </form>
+      </section>
+
+      <nav class="mobile-dock" aria-label="التنقل السريع">
+        <button type="button" class="dock-link active" data-mobile-panel="dashboard-panel" aria-current="page"><span aria-hidden="true">⌂</span><small>الرئيسية</small></button>
+        <button type="button" class="dock-link" data-mobile-panel="followups-panel"><span aria-hidden="true">◷</span><small>المتابعات</small></button>
+        <button type="button" class="dock-link dock-add" data-mobile-panel="quick-entry-panel"><span aria-hidden="true">＋</span><small>تسجيل</small></button>
+        <button type="button" class="dock-link" data-mobile-panel="contacts-panel"><span aria-hidden="true">◎</span><small>العملاء</small></button>
+        <button type="button" class="dock-link" data-mobile-panel="opportunities-panel"><span aria-hidden="true">◇</span><small>الفرص</small></button>
+      </nav>
+
+      <div class="sheet-backdrop" id="record-sheet" hidden role="dialog" aria-labelledby="record-sheet-title">
+        <div class="sheet-panel" id="record-sheet-panel">
+          <div class="sheet-topbar">
+            <button class="button small sheet-back-btn" id="record-sheet-close" type="button">→ رجوع للقائمة</button>
+            <span class="pill" id="record-sheet-badge">ملف العميل</span>
+          </div>
+          <div class="sheet-body" id="record-sheet-body"></div>
+        </div>
+      </div>
+    </div>
+
+    <footer class="footer-note">CRM خاص. الجلسة محمية داخل العامل بملف تعريف ارتباط HttpOnly وSecure وSameSite=Strict وحماية CSRF. لا توجد مزامنة تلقائية للهاتف أو واتساب.</footer>
+  </main>
+  <template id="phone-row-template"><div class="phone-row"><label>رقم الهاتف <input data-phone type="tel" inputmode="tel" maxlength="32" autocomplete="tel"></label><label>التسمية <input data-label type="text" maxlength="40" placeholder="أساسي، عمل…"></label><label class="primary-check"><input data-primary type="radio" name="primary-contact-phone"> أساسي</label><button class="button danger small" data-remove type="button" aria-label="إزالة رقم الهاتف">إزالة</button></div></template>
+</body>
+</html>

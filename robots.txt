@@ -1,0 +1,221 @@
+# ═══════════════════════════════════════════════════════
+# robots.txt — سمسار طلبك (مدينة نصر، القاهرة)
+# آخر تحديث: 2026-10-16
+# ═══════════════════════════════════════════════════════
+# ⚠️ إصلاحان موثّقان (2026-10-16):
+#
+#   1) ترتيب القواعد: كان `Disallow: /*.json$` مكتوبًا **قبل**
+#      `Allow: /ai-feed.json`. الزواحف التي تعتمد أول قاعدة مطابقة
+#      (first-match) كانت تحجب ai-feed.json — أي أن الملف الذي بُني
+#      ليقرأه الذكاء الاصطناعي كان محجوبًا بقاعدة عامة. الحل: كل
+#      قواعد Allow مكتوبة الآن **قبل** قواعد Disallow داخل نفس الكتلة.
+#
+#   2) `Disallow: /*.json$` كان يحجب أيضًا `/manifest.json` و
+#      `/site.webmanifest` — وهي ملفات يحتاجها Google لاعتبار الموقع
+#      تطبيقًا قابلًا للتثبيت (PWA). لا يوجد أي JSON داخلي منشور في
+#      الموقع أصلًا: كل ما يُنشر إما بيانات آليّة مقصودة أو مانيفست.
+#      لذلك حُذفت القاعدة، ولم يبقَ سوى حجب ملفات المصدر والبناء.
+
+# ═══════════════════════════════════════════════════════
+# ═══ محركات البحث العامة (المجموعة الافتراضية) ═══
+# ═══════════════════════════════════════════════════════
+User-agent: *
+
+# ─── المسموح صراحةً (قبل أي Disallow) ───
+Allow: /
+Allow: /ai-feed.json
+Allow: /search-data.json
+# 2026-11-17 — فهرس المطابقة الخفيف (صف لكل وحدة بلا وصف، مدينة نصر فقط).
+# وُضع هنا لأن الوكيل الذي ينزّله يرشّح بـ34KB بدل 240KB.
+Allow: /shortlist.json
+# ⚠️ لا يوجد هنا توجيه Agentmap (ARD) — متعمّد وموثّق (2026-10-21):
+# تدقيق SEO الخاص بـLighthouse يرفض أي توجيه robots لا يعرفه (Unknown
+# directive) وأنزل النتيجة 96 ← 92. اكتشاف كتالوج ARD لا يفقد شيئًا:
+# له قناتان تعملان — <link rel="ai-catalog"> في رأس كل صفحة، والمسار
+# القياسي /.well-known/ai-catalog.json. القاعدة: لا توجيه في هذا الملف
+# إلا من قائمة {User-agent, Allow, Disallow, Sitemap} وحارس يمنع غيرها.
+Allow: /ai-catalog.json
+Allow: /llms.txt
+Allow: /llms-full.txt
+Allow: /sitemap.xml
+Allow: /feed.xml
+Allow: /.well-known/
+Allow: /api/
+Allow: /properties/
+Allow: /requests/
+Allow: /assets/
+Allow: /manifest.json
+Allow: /site.webmanifest
+Allow: /tools/valuation.html
+
+# ─── الممنوع (ملفات المصدر والبناء — لا محتوى عام فيها) ───
+Disallow: /_site/
+Disallow: /_includes/
+Disallow: /_layouts/
+Disallow: /_properties/
+Disallow: /_requests/
+Disallow: /_worker/
+Disallow: /_diag/
+Disallow: /scripts/
+Disallow: /vendor/
+Disallow: /node_modules/
+Disallow: /.git/
+Disallow: /.github/
+Disallow: /.jekyll-cache/
+Disallow: /*.log$
+Disallow: /*.tmp$
+Disallow: /*.map$
+Disallow: /404.html
+
+# ═══════════════════════════════════════════════════════
+# ═══ وكلاء الذكاء الاصطناعي — AI Crawlers ═══
+# ═══════════════════════════════════════════════════════
+# السماح بالزحف وصول تقني للفهرسة والإجابة عن استفسارات المستخدمين،
+# وليس ترخيصًا لإعادة استخدام الكود أو المحتوى أو تدريب النماذج.
+# سياسة الحقوق: https://nasr-realestate.github.io/intellectual-property.html
+# كل الوكلاء أدناه مسموح لهم بالموقع بالكامل، بما في ذلك ملفات
+# القراءة الآلية (llms.txt · llms-full.txt · ai-feed.json · /api/**).
+# لا تخلط بينهم وبين مجموعة `*` أعلاه — كل كتلة مستقلة تمامًا.
+
+# ─── OpenAI (ChatGPT · Search · Operator) ───
+User-agent: GPTBot
+Allow: /
+
+User-agent: ChatGPT-User
+Allow: /
+
+User-agent: OAI-SearchBot
+Allow: /
+
+User-agent: Operator
+Allow: /
+
+# ─── Anthropic (Claude) ───
+User-agent: ClaudeBot
+Allow: /
+
+User-agent: Claude-Web
+Allow: /
+
+User-agent: Claude-SearchBot
+Allow: /
+
+User-agent: Claude-User
+Allow: /
+
+User-agent: anthropic-ai
+Allow: /
+
+# ─── Perplexity ───
+User-agent: PerplexityBot
+Allow: /
+
+User-agent: Perplexity
+Allow: /
+
+User-agent: Perplexity-User
+Allow: /
+
+# ─── Google AI / Gemini ───
+User-agent: Google-Extended
+Allow: /
+
+User-agent: Googlebot
+Allow: /
+
+User-agent: Googlebot-Image
+Allow: /
+
+User-agent: Google-CloudVertexBot
+Allow: /
+
+# ─── Microsoft (Copilot · Bing) ───
+User-agent: Bingbot
+Allow: /
+
+User-agent: BingPreview
+Allow: /
+
+User-agent: msnbot
+Allow: /
+
+# ─── Meta AI ───
+User-agent: FacebookBot
+Allow: /
+
+User-agent: meta-externalagent
+Allow: /
+
+# ─── Apple Intelligence ───
+User-agent: Applebot
+Allow: /
+
+User-agent: Applebot-Extended
+Allow: /
+
+# ─── Amazon ───
+User-agent: Amazonbot
+Allow: /
+
+# ─── Common Crawl (يخدم تدريب نماذج متعددة) ───
+User-agent: CCBot
+Allow: /
+
+# ─── وكلاء آخرون ───
+User-agent: YouBot
+Allow: /
+
+User-agent: cohere-ai
+Allow: /
+
+User-agent: cohere-training-data-crawler
+Allow: /
+
+User-agent: Diffbot
+Allow: /
+
+User-agent: DuckDuckBot
+Allow: /
+
+User-agent: YandexBot
+Allow: /
+
+User-agent: Baiduspider
+Allow: /
+
+User-agent: Bytespider
+Allow: /
+
+User-agent: Timpibot
+Allow: /
+
+User-agent: ImagesiftBot
+Allow: /
+
+User-agent: ai2bot
+Allow: /
+
+User-agent: Omgilibot
+Allow: /
+
+User-agent: Scrapy
+Allow: /
+
+# ═══════════════════════════════════════════════════════
+# ═══ Sitemap ═══
+# ═══════════════════════════════════════════════════════
+
+Sitemap: https://nasr-realestate.github.io/sitemap.xml
+
+# ═══════════════════════════════════════════════════════
+# ═══ الموقع يدعم الذكاء الاصطناعي صراحةً ═══
+# ═══════════════════════════════════════════════════════
+# سياسة الاستخدام الآلي:    https://nasr-realestate.github.io/.well-known/ai.txt
+# دليل الموقع للنماذج:      https://nasr-realestate.github.io/llms.txt
+# الكتالوج الكامل Markdown: https://nasr-realestate.github.io/llms-full.txt
+# التغذية الأساسية JSON:    https://nasr-realestate.github.io/ai-feed.json
+# الكتالوج JSON:            https://nasr-realestate.github.io/api/properties.json
+# OpenAPI 3.1:              https://nasr-realestate.github.io/api/openapi.json
+# بطاقة خادم MCP:           https://nasr-realestate.github.io/.well-known/mcp.json
+# خادم MCP:                 https://nasr-ai-gateway.footcai-555.workers.dev/mcp
+# RSS:                      https://nasr-realestate.github.io/feed.xml

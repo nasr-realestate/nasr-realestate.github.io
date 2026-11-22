@@ -1,0 +1,34 @@
+
+# scratch artifacts from local worker setup dry-runs
+kv.json
+live.raw
+live2.raw
+meta.json
+sec-out.json
+snap.json
+snap2.json
+up.json
+live.sha
+live2.sha
+
+# ── تبعيات npm (خادم التطوير المحلي server.js) ──
+# لا يُحفظ في Git: مجلد node_modules ضخم ويبطّئ الاستنساخ والبناء.
+node_modules/
+# قفل التبعيات يُحفظ (2026-10-16): يحوّل npm من `install` غير محدَّد إلى
+# `npm ci` قابل للتكرار في CI، ويُغلق تنبيه SonarCloud S6505. مسار النشر
+# (deploy.yml) لا يستخدم npm إطلاقًا — القفل لخطوات الاختبار/الأدوات فقط.
+
+# ── ناتج البناء المحلي (Jekyll أو المُصيَّر المحلي للفحوص) ──
+_site/
+
+# ── بايت كود Python من أداة قياس الهوية الصوتية (تعمل خارج CI) ──
+__pycache__/
+*.pyc
+google_drive/
+
+
+# local client imports (real names — never committed)
+imports/
+
+# Drive downloads land here (real client data — never committed)
+google_drive/

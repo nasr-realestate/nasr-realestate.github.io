@@ -1,0 +1,207 @@
+---
+layout: default
+body_class: page-requests
+title: "طلبات العملاء في مدينة نصر"
+description: "قائمة محدثة بطلبات الشراء والإيجار الحالية من عملاء جادين ومستعدين للتعاقد."
+permalink: /requests/
+image: "/assets/img/social-requests.jpg"
+hide_navbar: true
+---
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "CollectionPage",
+  "@id": "{{ site.url }}{{ page.url }}#collection",
+  "url": "{{ site.url }}{{ page.url }}",
+  "name": {{ page.title | jsonify }},
+  "description": {{ page.description | jsonify }},
+  "inLanguage": "ar-EG",
+  "isPartOf": { "@id": "{{ site.url }}/#website" },
+  "about": { "@id": "{{ site.url }}/#semsar-talabk" }
+}
+</script>
+
+{%- assign expiry_seconds    = 604800 -%}
+{%- assign current_timestamp = site.time | date: "%s" | plus: 0 -%}
+{%- assign all_requests      = site.requests | sort: 'date' | reverse -%}
+{%- assign active_count      = 0 -%}
+{%- for req in all_requests -%}
+  {%- assign req_timestamp  = req.date | date: "%s" | plus: 0 -%}
+  {%- assign age_in_seconds = current_timestamp | minus: req_timestamp -%}
+  {%- if age_in_seconds < expiry_seconds -%}
+    {%- assign active_count = active_count | plus: 1 -%}
+  {%- endif -%}
+{%- endfor -%}
+
+<div class="rl-container">
+
+  <nav class="rl-breadcrumb">
+    <a href="{{ '/' | relative_url }}"><i class="fas fa-home"></i> الرئيسية</a>
+    <span class="sep">›</span>
+    <span class="current">طلبات العملاء</span>
+  </nav>
+
+  <header class="rl-header">
+    <h1 class="rl-title"><i class="fas fa-bullhorn"></i> طلبات العملاء الجادة</h1>
+    <p class="rl-subtitle">هؤلاء عملاء جاهزون للتعاقد فوراً — هل تملك عقاراً يطابق مواصفاتهم؟</p>
+    <div class="rl-count-badge">
+      <i class="fas fa-clipboard-list"></i>
+      <span id="rlCount">{{ active_count }} طلب نشط</span>
+    </div>
+  </header>
+
+  <div class="rl-toolbar">
+    <div class="rl-search-row">
+      <div class="rl-search">
+        <i class="fas fa-search"></i>
+        <input type="text" id="rlSearch" placeholder="ابحث بالعنوان، المنطقة، أو الميزانية..." autocomplete="off">
+      </div>
+      <div class="rl-sort">
+        <i class="fas fa-sort-amount-down"></i>
+        <select id="rlSort">
+          <option value="newest">الأحدث</option>
+          <option value="budget-desc">الأعلى ميزانية</option>
+          <option value="budget-asc">الأقل ميزانية</option>
+        </select>
+      </div>
+    </div>
+    <div class="rl-chips">
+      <button class="rl-chip active" data-filter="all"><i class="fas fa-th-large"></i> الكل</button>
+      <button class="rl-chip" data-filter="residential"><i class="fas fa-home"></i> طلبات سكنية</button>
+      <button class="rl-chip" data-filter="commercial"><i class="fas fa-briefcase"></i> تجاري وإداري</button>
+    </div>
+  </div>
+
+  <section class="rl-grid" id="rlGrid">
+    {%- for req in all_requests -%}
+      {%- assign req_timestamp  = req.date | date: "%s" | plus: 0 -%}
+      {%- assign age_in_seconds = current_timestamp | minus: req_timestamp -%}
+      {%- if age_in_seconds < expiry_seconds -%}
+        {%- assign cat_class = "residential" -%}
+        {%- assign badge_text = "🏠 طلب سكني" -%}
+        {%- if req.title contains "محل" or req.title contains "مكتب" or req.title contains "مقر" or req.title contains "تجاري" or req.title contains "إداري" or req.title contains "عيادة" or req.property_type == "shop" or req.property_type == "office" or req.property_type == "clinic" -%}
+          {%- assign cat_class = "commercial" -%}
+          {%- assign badge_text = "💼 طلب تجاري/إداري" -%}
+        {%- elsif req.title contains "فيلا" or req.title contains "دوبلكس" or req.property_type == "villa" -%}
+          {%- assign badge_text = "🏡 طلب فيلا" -%}
+        {%- endif -%}
+        {%- assign budget_num = req.budget_num | default: 0 -%}
+        {%- assign req_date_iso = req.date | date: "%s" -%}
+        <a href="{{ req.url | relative_url }}" class="rl-card" data-category="{{ cat_class }}" data-budget="{{ budget_num }}" data-date="{{ req_date_iso }}" data-title="{{ req.title | escape }}" data-location="{{ req.location | default: 'مدينة نصر' | escape }}">
+          <span class="rl-card-badge"><i class="fas fa-bullhorn"></i> {{ badge_text }}</span>
+          <h3 class="rl-card-title">{{ req.title }}</h3>
+          <div class="rl-card-meta">
+            {% if req.location %}<div class="rl-card-meta-row"><i class="fas fa-map-marker-alt"></i><span>{{ req.location }}</span></div>{% endif %}
+            {% if req.area_min %}<div class="rl-card-meta-row"><i class="fas fa-ruler-combined"></i><span>المساحة من: {{ req.area_min }} م²</span></div>{% endif %}
+            {% if req.rooms_min %}<div class="rl-card-meta-row"><i class="fas fa-bed"></i><span>الغرف: {{ req.rooms_min }}+</span></div>{% endif %}
+          </div>
+          <div class="rl-card-footer">
+            <span class="rl-card-budget">{{ req.budget | default: "حسب العرض المناسب" }}</span>
+            <span class="rl-card-arrow"><i class="fas fa-arrow-left"></i></span>
+          </div>
+          {% if req.date %}<div class="rl-card-date"><i class="far fa-calendar"></i> {{ req.date | date: "%d/%m/%Y" }}</div>{% endif %}
+        </a>
+      {%- endif -%}
+    {%- endfor -%}
+
+    <div class="rl-empty" id="rlEmpty" style="display:none;">
+      <i class="fas fa-search-minus"></i>
+      <h2>لا توجد نتائج مطابقة</h2>
+      <p>جرّب تعديل البحث أو الفلاتر</p>
+    </div>
+
+    {% if active_count == 0 %}
+    <div class="rl-empty" id="rlNoRequests">
+      <i class="fas fa-clipboard-check"></i>
+      <h2>لا توجد طلبات نشطة حالياً</h2>
+      <p>
+        جميع الطلبات السابقة تم تلبيتها أو انتهت صلاحيتها.
+        بدل الانتظار — أرسل مواصفاتك لطارق وسيبحث لك في قاعدة عقارات مدينة نصر.
+      </p>
+      <a href="https://wa.me/201147758857?text={{ 'السلام عليكم أ. طارق، وصلت إليك من صفحة طلبات العملاء في موقع سمسار طلبك وأبحث عن عقار في مدينة نصر بالمواصفات التالية:' | url_encode }}"
+         target="_blank" rel="noopener noreferrer" class="rl-empty-cta">
+        <i class="fab fa-whatsapp"></i> أرسل مواصفاتك على واتساب
+      </a>
+    </div>
+    {% endif %}
+  </section>
+
+  <section class="rl-cta-section">
+    <h2 class="rl-cta-title">لديك عقار وليس هناك طلب مطابق؟</h2>
+    <p class="rl-cta-text">اعرض عقارك وسيتواصل معك أ. طارق طنطاوي خلال 24 ساعة</p>
+    <div class="rl-cta-buttons">
+      <a href="{{ '/properties/' | relative_url }}" class="rl-cta-btn secondary"><i class="fas fa-building"></i> شاهد العقارات</a>
+      <a href="{{ '/add-your-property.html' | relative_url }}" class="rl-cta-btn primary"><i class="fas fa-plus-circle"></i> اعرض عقارك</a>
+    </div>
+  </section>
+</div>
+
+<script>
+(function(){
+  var searchInput = document.getElementById('rlSearch');
+  var sortSelect  = document.getElementById('rlSort');
+  var chips       = document.querySelectorAll('.rl-chip');
+  var grid        = document.getElementById('rlGrid');
+  var emptyState  = document.getElementById('rlEmpty');
+  var countBadge  = document.getElementById('rlCount');
+  var currentFilter = 'all', currentSearch = '', currentSort = 'newest';
+  var totalCount = grid.querySelectorAll('.rl-card').length;
+
+  function applyFilters(){
+    var cards = Array.prototype.slice.call(grid.querySelectorAll('.rl-card'));
+    var visibleCount = 0;
+    cards.forEach(function(card){
+      var cat = card.dataset.category || '';
+      var title = (card.dataset.title || '').toLowerCase();
+      var loc = (card.dataset.location || '').toLowerCase();
+      var match = true;
+      if (currentFilter !== 'all') match = match && (cat === currentFilter);
+      if (match && currentSearch) {
+        var q = currentSearch.toLowerCase();
+        match = title.indexOf(q) > -1 || loc.indexOf(q) > -1;
+      }
+      card.style.display = match ? '' : 'none';
+      if (match) visibleCount++;
+    });
+    var visibleCards = cards.filter(function(c){ return c.style.display !== 'none'; });
+    visibleCards.sort(function(a,b){
+      if (currentSort === 'budget-desc') return (parseInt(b.dataset.budget)||0) - (parseInt(a.dataset.budget)||0);
+      if (currentSort === 'budget-asc') return (parseInt(a.dataset.budget)||0) - (parseInt(b.dataset.budget)||0);
+      return (parseInt(b.dataset.date)||0) - (parseInt(a.dataset.date)||0);
+    });
+    visibleCards.forEach(function(c){ grid.appendChild(c); });
+    // ⚠️ إصلاح: كانت تظهر معاً رسالتا "لا توجد نتائج مطابقة" و"لا توجد طلبات نشطة"
+    // لأن الشرط لم يكن يتحقق من أن القائمة فارغة أصلاً.
+    if (emptyState) {
+      emptyState.style.display = (totalCount > 0 && visibleCount === 0) ? 'block' : 'none';
+    }
+    if (countBadge) countBadge.textContent = visibleCount + ' طلب نشط';
+  }
+
+  var searchTimer;
+  if (searchInput) searchInput.addEventListener('input', function(e){
+    clearTimeout(searchTimer);
+    searchTimer = setTimeout(function(){
+      currentSearch = e.target.value.trim();
+      applyFilters();
+    }, 250);
+  });
+
+  if (sortSelect) sortSelect.addEventListener('change', function(e){
+    currentSort = e.target.value;
+    applyFilters();
+  });
+
+  chips.forEach(function(chip){
+    chip.addEventListener('click', function(){
+      chips.forEach(function(c){ c.classList.remove('active'); });
+      chip.classList.add('active');
+      currentFilter = chip.dataset.filter;
+      applyFilters();
+    });
+  });
+
+  if (totalCount > 0) applyFilters();
+})();
+</script>

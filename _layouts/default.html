@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" class="{{ page.body_class | default: 'default-page' }} site-shell layout-{{ page.layout }}">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#075e54" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#054d44" media="(prefers-color-scheme: dark)">
+
+  <!-- ═══ PWA — مانيفست + Service Worker (2026-09-26)
+       كان الموقع بلا Service Worker إطلاقاً: زر «تثبيت التطبيق» يظهر
+       (لوجود مانيفست)، لكن التطبيق المثبّت لا يفتح.
+       الوسوم والتسجيل كلها في _includes/pwa.html ═══ -->
+  {% include pwa.html %}
+
+  {% seo %}
+
+  {% include schema-global.html %}
+
+  <!-- ═══════════════════════════════════════════════
+       ملاحظة إصلاح (2026-09-24):
+       كان هذا المكان يُكرّر og:image / twitter:image / og:type / twitter:card
+       بعد ما يُصدِره قالب SEO (jekyll-seo-tag) — والنتيجة وسمان لكل خاصية،
+       والأول (من seo) كان يشير في صفحات العقارات إلى social-home.webp (404).
+       الآن قالب SEO (jekyll-seo-tag) هو المصدر الوحيد، ويُغذّى من page.image في Front Matter.
+       ═══════════════════════════════════════════════ -->
+
+  <meta name="google-site-verification" content="ozxUgrS2657mo8HYSvgjhYSeYv1FCcc8ig_3wjmSoGA">
+
+  <!-- ═══════════════════════════════════════════════════════
+       طبقة الذكاء الاصطناعي (2026-10-16)
+       ───────────────────────────────────────────────────────
+       1) max-snippet:-1 / max-image-preview:large: تسمح لمحركات البحث
+          والنماذج بعرض المقتطف والصورة كاملة بدل قصّها — بدونها تُختصر
+          إجابات المساعدين عن الوحدات إلى سطر بلا أسعار.
+       2) rel="alternate": تُعرّف كل صفحة بنسختها المقروءة آليًا (JSON،
+          Markdown، llms.txt) فيجدها الوكيل دون تخمين المسارات.
+       3) rel="ai-catalog": إشارة ARD (اقتراح specVersion 1.0) إلى كتالوج
+          حقيقي /.well-known/ai-catalog.json يولّده build-ai-artifacts — كانت
+          تشير إلى /api/properties.json (ليس كتالوج ARD) فرسب تدقيق Lighthouse
+          13.5 «ard-schema»، فأُعيدت الإشارة إلى ملف مطابق للمخطّط (2026-10-21).
+       ═══════════════════════════════════════════════════════ -->
+  {%- comment -%}
+    2026-10-20 — كان الوسم ثابتًا index,follow على كل صفحة، حتى 404 والوحدات خارج
+    مدينة نصر. الآن: page.robots إن وُجد، والوحدات خارج النطاق (حسب نفس سياسة D1 في
+    _data/listing_facets.json) تبقى متاحة لمن معه الرابط لكن noindex.
+  {%- endcomment -%}
+  {%- assign _robots = page.robots -%}
+  {%- if page.collection == "properties" -%}
+    {%- assign _facet = site.data.listing_facets.listings[page.slug] -%}
+    {%- if _facet and _facet.in_area == false -%}{%- assign _robots = "noindex, follow" -%}{%- endif -%}
+  {%- endif %}
+  <meta name="robots" content="{{ _robots | default: 'index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1' }}">
+  {% include rights-meta.html %}
+
+  <link rel="alternate" type="application/json" href="{{ '/ai-feed.json' | absolute_url }}" title="AI Feed — بيانات كل العقارات (JSON)">
+  <link rel="alternate" type="text/markdown" href="{{ '/llms-full.txt' | absolute_url }}" title="الكتالوج الكامل (Markdown)">
+  <link rel="alternate" type="text/plain" href="{{ '/llms.txt' | absolute_url }}" title="llms.txt — دليل الموقع للنماذج">
+  <link rel="describedby" type="application/json" href="{{ '/api/index.json' | absolute_url }}" title="دليل واجهة العقارات">
+  <link rel="ai-catalog" type="application/json" href="{{ '/.well-known/ai-catalog.json' | absolute_url }}">
+  <link rel="mcp-server" href="https://nasr-ai-gateway.footcai-555.workers.dev/mcp">
+  {%- if page.collection == "properties" %}
+  <link rel="alternate" type="application/json" href="{{ '/api/properties/' | append: page.slug | append: '.json' | absolute_url }}" title="بيانات هذه الوحدة (JSON)">
+  <link rel="alternate" type="text/markdown" href="{{ '/api/properties/' | append: page.slug | append: '.md' | absolute_url }}" title="بيانات هذه الوحدة (Markdown)">
+  {%- endif %}
+
+  <!-- ═══ Favicons — وسوم موحّدة من _includes/favicon.html (2026-09-25)
+       SVG + PNG 16/32 + ICO 16/32/48 + Apple 180 + Manifest في الجذر —
+       الهدف: شعار الموقع في نتائج Google بدل شعار GitHub الافتراضي ═══ -->
+  {% include favicon.html %}
+
+  <!-- أداء (2026-10-02): يُوفّر رحلة ذهاب/إياب (DNS+TLS ≈ 300 مللي ثانية على الجوال)
+       قبل أول طلب لـ GTM بدلاً من اكتشافه متأخراً أثناء التحليل -->
+  <link rel="preconnect" href="https://www.googletagmanager.com">
+
+  <!-- CSS المحلي أولاً (غير محجوب لجهة خارجية)
+       ⚠️ أداء (2026-10-24): لم يبقَ ملف واحد لكل الموقع. يُبنى من style.css
+       ملف core.min.css + ملف لكل نوع صفحة، ويُحمَّل للصفحة ما تحتاجه فقط
+       (الرئيسية 58 ك.ب بدل 193 ك.ب). التفاصيل في _includes/css.html.
+       المصدر الذي يُعدَّل هو style.css، ثم:  node scripts/build-css.mjs
+       (ويبقى style.min.css مبنيًا كاحتياط للصفحات غير المسجّلة) -->
+  {% include css.html %}
+
+  {% include cairo.html %}
+
+  <!-- ═══ الأيقونات (2026-10-24): ملف مقتطع محلي بدل 3 أصول من cdnjs
+       كان: all.min.css (~100 ك.ب) + fa-solid-900.woff2 (153 ك.ب) + fa-brands (115 ك.ب)
+             = ≈368 ك.ب لكل صفحة، وأغلبها أيقونات لا نستخدمها (1950 أيقونة، نستخدم 171).
+       الآن: fa-subset.css (9 ك.ب) + خطّان مقتطعان (17 ك.ب + 1 ك.ب) = ≈27 ك.ب.
+       المولّد: python3 scripts/fonts/subset-icons.py — أي أيقونة جديدة تحتاج تشغيله
+       (اختبار scripts/tests/icons-subset.test.mjs يمنع النشر لو نسيت). -->
+  <link rel="preload" href="{{ '/assets/fonts/fa-solid-subset.woff2' | relative_url }}"
+        as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="{{ '/assets/css/fa-subset.css' | relative_url }}">
+
+  <!-- Same analytics container: GTM-5BTRF7NP. Queue events immediately; yield
+       to fonts/paint before fetching analytics. No fixed score-oriented delay. -->
+  {% include analytics.html %}
+
+  
+</head>
+
+<body class="{{ page.body_class | default: 'default-page' }} site-shell layout-{{ page.layout }}">
+
+  <!-- Google Tag Manager (noscript) — الجزء الرسمي الثاني من تركيب الحاوية
+       GTM-5BTRF7NP: يقيس المتصفحات المعطّلة JavaScript. 2026-10-22 تدقيق GA4/GTM. -->
+  <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-5BTRF7NP" height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+
+  <!-- ═══ القائمة الموحدة (نفسها في كل الصفحات) ═══ -->
+  {% include floating-menu.html %}
+
+  <!-- شريط التنقل — مُزال (القائمة ☰ تكفي) -->
+
+  <!-- المحتوى الرئيسي -->
+  <main>{{ content }}</main>
+
+  <!-- التذييل -->
+  {% include footer.html %}
+
+  <!-- ═══ تنبيهات Web Push — بانر الدعوة + السكربت (2026-10-10)
+       يُدرَج هنا فقط — تخطيط الوكيل app.html مستثنى حتى لا تتأثر
+       المحادثة. إذن المتصفح يُطلب عند الضغط فقط وليس عند التحميل. ═══ -->
+  {% include push-notifications.html %}
+
+  <!-- ═══ المُضيف الذكي لسمسار طلبك (Welcome Nudge — V2 نصّي بلا صوت)
+       يواكب الزائر عبر رحلة التصفح (الرئيسية، معرض العقارات، صفحات المناطق،
+       تفاصيل العقار، والطلبات) بأربع خطوات مرتبة: مداعبة وترحيب ← فهم النية ←
+       رسم الطريق ← تحفيز هادئ عند المقارنة. لا يُدرَج في لوحة CRM أو النماذج
+       أو الوكيل الذكي. للإطفاء الفوري: ?nudge=off · وللمعاينة: ?nudge=preview ═══ -->
+  {%- if page.welcome_nudge or page.layout == "property_page" or page.layout == "landing" or page.layout == "request_page" or page.body_class contains "page-properties" or page.body_class contains "page-requests" -%}
+    {% include welcome-nudge.html %}
+  {%- endif %}
+
+  <!-- ═══════════════════════════════════════════════
+       زر الوكيل الذكي — يظهر في كل الصفحات
+       ═══════════════════════════════════════════════ -->
+  <a href="{{ '/agent.html' | relative_url }}"
+     class="agent-float-btn"
+     aria-label="تواصل مع طارق طنطاوي — الوكيل الذكي"
+     title="تحدث مع طارق طنطاوي الآن">
+
+    <!-- صورة طارق -->
+    <!-- ⚠️ إصلاح: كان loading="lazy" على عنصر ثابت (fixed) ظاهر فوراً → يؤخر ظهور الزر.
+         وأضيف width/height لمنع أي CLS. -->
+    <img src="{{ '/assets/img/team/tareq-160.webp' | relative_url }}"
+         alt="طارق طنطاوي"
+         width="54" height="54"
+         loading="eager" decoding="async">
+
+    <!-- شارة Level 7 -->
+    <span class="badge-level">7</span>
+
+    <!-- شارة واتساب -->
+    <span class="badge-wa">
+      <i class="fab fa-whatsapp"></i>
+    </span>
+
+    <!-- شارة "متصل" -->
+    <span class="status-badge">
+      <span class="status-dot"></span>
+      متصل
+    </span>
+
+    <!-- Tooltip -->
+    <span class="tooltip">تحدث مع طارق 👋</span>
+  </a>
+
+</body>
+</html>
