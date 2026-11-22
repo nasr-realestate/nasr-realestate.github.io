@@ -6,16 +6,38 @@
 
    ⚠️ قواعد السلامة المطبقة هنا:
    • لا كاش لأي طلب غير GET، ولا لأي أصل خارجي (الخطوط / الـ Worker / Firebase).
-   • لا كاش للمسارات الحساسة: /upload-images و /api/ ... إلخ.
-   • لا نحفظ إلا الاستجابات الناجحة (200) من نفس الأصل (basic).
-   • الاستراتيجية: Network-First مع السقوط على الكاش عند انقطاع الشبكة.
+   • لا كاش للمسارات الحساسة: /upload-images و /api ... إلخ.
+   • لا كاش للوسائط الصوتية/المرئية (‏14MB صوت + 5MB فيديو) — المتصفح يكفي.
+   • لا نحفظ إلا الاستجابات الناجحة (200, basic) بلا cache-control: no-store.
+   • الاستراتيجية: Network-First للصفحات، Stale-While-Revalidate للأصول.
+   • سقف ثابت لعدد المدخلات (LRU تقريبي) فلا تتضخم مساحة التخزين بلا حد.
    ═══════════════════════════════════════════════════════════════ */
 
-// ⚠️ 2026-10-24: رُفع إلى v4 بعد تقسيم الأنماط حسب نوع الصفحة. بدونه يظل
-// الزائر العائد يخدم HTML قديمًا من الكاش يشير إلى style.min.css بينما
-// الصفحات الجديدة تستخدم route-*.min.css — فلا يتغيّر شيء عنده ولا يرى التحسين.
-const CACHE_NAME = 'smsar-v4';
+// ═══ 2026-11-22 — إعادة بناء سياسة الكاش ═══════════════════════════════
+// ما كان معطوبًا قبل هذا التاريخ:
+//   1) كل استجابة 200 من نفس الأصل تُحفظ **بلا سقف ولا انتهاء**؛ زائر يتصفّح
+//      عشرات الوحدات يملأ حصة التخزين (أصل الموقع 64MB، منها 14MB صوت و5MB
+//      فيديو) وكل cache.put فاشل كان يُبتلع بصمت.
+//   2) اسم الكاش `smsar-v4` يدوي: يُنسى رفعه بعد النشر، فتُخدَم قشرة قديمة.
+//      الآن الاسم مشتق من /.well-known/deploy-info.json (SHA النشر) تلقائيًا.
+//   3) activate كان يمسح **كل** كاشات الأصل (حتى غير الخاصة بالموقع).
+//   4) فحص NEVER_CACHE كان `indexOf(p)===0` فيمسح /apiary لو وُجد، ولا يمنع
+//      الوسائط الثقيلة أصلًا.
+//   5) قائمة المسارات المحظورة لا تشمل /assets/audio و/assets/video.
+// ═══════════════════════════════════════════════════════════════════════
+
+const CACHE_PREFIX = 'smsar-';
+// احتياطي حين لا يوجد ختم نشر (نشر الفرع legacy لا يولّد deploy-info.json).
+// ⚠️ ارفعه عند أي تغيير في قائمة PRECACHE_URLS فقط؛ تغييرات المحتوى العادية
+//    تُلتقط تلقائيًا عبر Network-First وبصمة النشر حين تتوفر.
+const DEFAULT_CACHE_NAME = 'smsar-shell-v5';
+let CACHE_NAME = DEFAULT_CACHE_NAME;
+
 const OFFLINE_URL = '/agent.html';
+const DEPLOY_INFO_URL = '/.well-known/deploy-info.json';
+
+// سقف مدخلات الكاش — يمنع التضخم على حساب مساحة المستخدم.
+const MAX_CACHE_ENTRIES = 80;
 
 const PRECACHE_URLS = [
   '/',
@@ -31,32 +53,102 @@ const PRECACHE_URLS = [
   '/manifest.json',
 ];
 
-// ملفات/مسارات محظور تخزينها في الكاش (بيانات مستخدم أو رفع صور أو API)
-const NEVER_CACHE = ['/upload-images', '/api/'];
+// مسارات/امتدادات لا تُخزَّن أبدًا (بيانات مستخدم، رفع صور، API، وسائط ثقيلة)
+const NEVER_CACHE_PREFIXES = ['/upload-images', '/api'];
+const NEVER_CACHE_EXTENSION = /\.(mp3|mp4|webm|wav|ogg|oga|m4a|aac|flac|zip|vcf|pdf)$/i;
+
+/** مقارنة بحدود المسار: /api و/api/... فقط، لا /apiary. */
+function startsWithSegment(pathname, prefix) {
+  return pathname === prefix || pathname.startsWith(`${prefix}/`);
+}
+
+function isNeverCached(url) {
+  if (NEVER_CACHE_PREFIXES.some((prefix) => startsWithSegment(url.pathname, prefix))) return true;
+  return NEVER_CACHE_EXTENSION.test(url.pathname);
+}
+
+function isNavigationRequest(request, url) {
+  if (request.mode === 'navigate' || request.destination === 'document') return true;
+  if (url.pathname === '/' || url.pathname.endsWith('/')) return true;
+  return url.pathname.endsWith('.html');
+}
+
+/** لا نحفظ إلا استجابة سليمة من نفس الأصل وقابلة للتخزين. */
+function isCacheableResponse(response) {
+  if (!response || response.status !== 200 || response.type !== 'basic') return false;
+  const cacheControl = String(response.headers.get('cache-control') || '');
+  if (/no-store|no-cache|private/i.test(cacheControl)) return false;
+  return true;
+}
+
+/** تقليم تقريبي LRU: أقدم المدخلات تُحذف أولًا (cache.keys بترتيب الإدراج). */
+async function trimCache(cache) {
+  const keys = await cache.keys();
+  const overflow = keys.length - MAX_CACHE_ENTRIES;
+  if (overflow <= 0) return 0;
+  let removed = 0;
+  for (const key of keys.slice(0, overflow)) {
+    if (await cache.delete(key)) removed += 1;
+  }
+  return removed;
+}
+
+async function putInCache(request, response) {
+  try {
+    const cache = await caches.open(CACHE_NAME);
+    await cache.put(request, response);
+    await trimCache(cache);
+  } catch (_) {
+    // حصة ممتلئة أو طلب غير قابل للتخزين — لا نكسر الاستجابة أبدًا.
+  }
+}
+
+/** اسم الكاش = بصمة النشر إن توفرت، وإلا الاحتياطي الثابت. */
+async function resolveCacheName() {
+  try {
+    const res = await fetch(DEPLOY_INFO_URL, { cache: 'no-store' });
+    if (res && res.ok) {
+      const info = await res.json();
+      const stamp = String(info.sha || info.run_id || '')
+        .toLowerCase()
+        .replace(/[^a-z0-9]/g, '')
+        .slice(0, 12);
+      if (stamp) return `${CACHE_PREFIX}${stamp}`;
+    }
+  } catch (_) {
+    // لا ختم نشر (بناء الفرع legacy) — نكمل بالاحتياطي
+  }
+  return DEFAULT_CACHE_NAME;
+}
 
 // ─── التثبيت: تجهيز الكاش بالقشرة الأساسية ───
 self.addEventListener('install', (event) => {
-  event.waitUntil(
-    caches.open(CACHE_NAME)
-      .then((cache) => Promise.all(
-        PRECACHE_URLS.map((url) =>
-          // كل ملف على حدة — فشل ملف واحد لا يُسقط التثبيت كله
-          cache.add(new Request(url, { cache: 'reload' })).catch(() => {})
-        )
-      ))
-      .then(() => self.skipWaiting())
-  );
+  event.waitUntil((async () => {
+    CACHE_NAME = await resolveCacheName();
+    const cache = await caches.open(CACHE_NAME);
+    await Promise.all(
+      PRECACHE_URLS.map((url) =>
+        // كل ملف على حدة — فشل ملف واحد لا يُسقط التثبيت كله
+        cache.add(new Request(url, { cache: 'reload' })).catch(() => {})
+      )
+    );
+    await trimCache(cache);
+    await self.skipWaiting();
+  })());
 });
 
-// ─── التنشيط: مسح الكاشات القديمة + السيطرة على الصفحات المفتوحة ───
+// ─── التنشيط: مسح كاشات الموقع القديمة فقط + السيطرة على الصفحات المفتوحة ───
 self.addEventListener('activate', (event) => {
-  event.waitUntil(
-    caches.keys()
-      .then((keys) => Promise.all(
-        keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k))
-      ))
-      .then(() => self.clients.claim())
-  );
+  event.waitUntil((async () => {
+    const keys = await caches.keys();
+    await Promise.all(
+      keys
+        // كاشاتنا نحن فقط — لا نمسح كاش تطبيق آخر على نفس الأصل
+        .filter((key) => key.startsWith(CACHE_PREFIX) && key !== CACHE_NAME)
+        .map((key) => caches.delete(key))
+    );
+    await self.clients.claim();
+  })());
 });
 
 // ═══════════════════════════════════════════════════════════════
@@ -78,6 +170,15 @@ function safeNotificationUrl(raw) {
     }
   } catch (_) { /* ignore */ }
   return PUSH_SITE_ORIGIN + '/';
+}
+
+/** decodeURIComponent يرمي على نص مثل "%E0%A4%A" — لا نكسر الضغط بسببه. */
+function decodeSafe(value) {
+  try {
+    return decodeURIComponent(String(value || ''));
+  } catch (_) {
+    return String(value || '');
+  }
 }
 
 self.addEventListener('push', (event) => {
@@ -109,7 +210,7 @@ self.addEventListener('notificationclick', (event) => {
     self.clients.matchAll({ type: 'window', includeUncontrolled: true })
       .then((clientList) => {
         for (const client of clientList) {
-          if (decodeURIComponent(client.url) === decodeURIComponent(targetUrl) && 'focus' in client) {
+          if (decodeSafe(client.url) === decodeSafe(targetUrl) && 'focus' in client) {
             return client.focus();
           }
         }
@@ -118,7 +219,43 @@ self.addEventListener('notificationclick', (event) => {
   );
 });
 
-// ─── الجلب: Network-First مع fallback للكاش ───
+// ═══════════════════════════════════════════════════════════════
+//  الجلب — Network-First للصفحات، Stale-While-Revalidate للأصول
+// ═══════════════════════════════════════════════════════════════
+async function networkFirst(request, url) {
+  try {
+    const response = await fetch(request);
+    if (isCacheableResponse(response)) {
+      await putInCache(request, response.clone());
+    }
+    return response;
+  } catch (err) {
+    const cached = await caches.match(request);
+    if (cached) return cached;
+    if (isNavigationRequest(request, url)) {
+      const offline = await caches.match(OFFLINE_URL);
+      if (offline) return offline;
+    }
+    throw err;
+  }
+}
+
+async function staleWhileRevalidate(request) {
+  const cached = await caches.match(request);
+  const network = fetch(request).then(async (response) => {
+    if (isCacheableResponse(response)) {
+      await putInCache(request, response.clone());
+    }
+    return response;
+  });
+  // مع كاش موجود: نرد فورًا ونحدّث في الخلفية دون كسر الطلب لو فشل التحديث
+  if (cached) {
+    network.catch(() => {});
+    return cached;
+  }
+  return network;
+}
+
 self.addEventListener('fetch', (event) => {
   const request = event.request;
 
@@ -130,26 +267,13 @@ self.addEventListener('fetch', (event) => {
   // نفس الأصل فقط (الخطوط/الـ Cloudflare Worker/Firebase تُترك للمتصفح)
   if (url.origin !== self.location.origin) return;
 
-  // ممنوع كاش للرفع أو الـ API أو طلبات النطاقات (Range)
-  if (NEVER_CACHE.some((p) => url.pathname.indexOf(p) === 0)) return;
-  if (request.headers.has('range')) return;
+  // ممنوع كاش للرفع أو الـ API أو الوسائط أو طلبات النطاقات (Range)
+  if (isNeverCached(url)) return;
+  if (request.headers.has('range') || request.headers.has('authorization')) return;
 
-  event.respondWith(
-    fetch(request)
-      .then((response) => {
-        // نحفظ فقط الاستجابات الناجحة من نفس الأصل
-        if (response && response.status === 200 && response.type === 'basic') {
-          const clone = response.clone();
-          caches.open(CACHE_NAME)
-            .then((cache) => cache.put(request, clone))
-            .catch(() => {});
-        }
-        return response;
-      })
-      .catch(() =>
-        caches.match(request).then((cached) =>
-          cached || (request.mode === 'navigate' ? caches.match(OFFLINE_URL) : undefined)
-        )
-      )
-  );
+  if (isNavigationRequest(request, url)) {
+    event.respondWith(networkFirst(request, url));
+    return;
+  }
+  event.respondWith(staleWhileRevalidate(request));
 });
