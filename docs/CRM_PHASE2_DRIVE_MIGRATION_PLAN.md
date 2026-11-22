@@ -1,5 +1,8 @@
 # CRM Phase 2 — خطة الترحيل الآمن إلى `nasr-crm-test-db` (0010 + 0011)
 
+حالة الوثيقة: متقاعدة — خطة غير منفذة كانت تستهدف القاعدة المتقاعدة nasr-crm-test-db؛ بُنيت -v2 بديلًا (docs/os/ISSUES.md: I1).
+
+
 **Status: PLAN ONLY — nothing in §3, §5 or §10 has been executed.** No migration was applied, no seed was
 written, no database was exported, no deploy ran, nothing was merged, and no Drive file content was read in
 order to produce this document. The only code changes on this branch as part of preparing it are the reviewed

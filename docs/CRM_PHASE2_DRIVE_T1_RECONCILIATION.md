@@ -1,5 +1,8 @@
 # Phase 2 — T1: Drive ↔ registry reconciliation (final, both sides from their original source)
 
+حالة الوثيقة: مرجعية فقط — تقرين مطابقة منجز لحظته.
+
+
 Task: T1 of `CRM_PHASE2_DRIVE_INTAKE_PLAN.md`. Read-only, no writes, no file contents.
 Result: **Drive holds 101 files, the live registry holds 99 rows, and the plan reflects that real
 difference**: `unchanged=99`, `register_new=2`, every other action `0`.

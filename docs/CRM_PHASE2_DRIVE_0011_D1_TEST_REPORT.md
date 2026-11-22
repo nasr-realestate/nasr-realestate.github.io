@@ -1,5 +1,8 @@
 # Draft 0011 on the Cloudflare D1 engine — rehearsal report (nothing applied anywhere real)
 
+حالة الوثيقة: مرجعية فقط — تمرين D1 منجز، لم يُطبق شيء على القواعد.
+
+
 Companion to `CRM_PHASE2_DRIVE_0010_D1_TEST_REPORT.md`; read that one first for why a D1-engine harness
 exists at all and for the governance frame, which is unchanged: **no migration applied, no write to
 `nasr-crm-test-db`, `nasr-market-db` and the backup untouched, no file content read, no contact imported,
