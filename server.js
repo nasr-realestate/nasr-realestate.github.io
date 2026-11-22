@@ -690,8 +690,10 @@ const PUBLISHED_ROOT_DOCS = new Set([
 const BLOCKED_EXTENSION = /\.(mjs|py|sh|sql|toml|ya?ml|log|vcf)$/i;
 
 function isBlockedPreviewPath(pathname) {
-  const clean = pathname.replace(/\/+$/, '') || '/';
-  const parts = clean.split('/').filter(Boolean);
+  // إزالة الشرطات الأخيرة بحلقة بدل تعبير نمطي (sonarjs/super-linear-regex)
+  let clean = String(pathname || '');
+  while (clean.length > 1 && clean.endsWith('/')) clean = clean.slice(0, -1);
+  const parts = (clean || '/').split('/').filter(Boolean);
   if (!parts.length) return false;
   if (BLOCKED_SEGMENTS.has(parts[0])) return true;
   if (parts[0] === 'tools' && parts[1] === 'contact-labels') return true;

@@ -8,7 +8,8 @@
 # القاعدة هنا (محدَّثة 2026-10-18):
 #   • لا إخفاقات معروفة ولا استثناءات: الإخفاقان القديمان (نص الترحيب
 #     وشريط الحالة) أُصلحا في المحور هـ، والسويت كاملة خضراء محليًا
-#     (358 اختبارًا، 0 فشل). أي فشل — قديم أو جديد — يُسقط البناء فورًا.
+#     (1256 اختبارًا، 0 فشل، 0 تخطي بعد تثبيت حزم بايثون في 2026-11-22).
+#     أي فشل — قديم أو جديد — يُسقط البناء فورًا.
 #   • لا نستخدم --test-skip-pattern بعد الآن حتى لا يختفي فشل مستقبلي بصمت.
 # ══════════════════════════════════════════════════════════════════════
 name: Worker & page tests
@@ -46,6 +47,12 @@ jobs:
         with:
           python-version: "3.11"
 
+      # (2026-11-22) setup-python يثبّت المفسّر فقط. كانت حزم راسم النص العربي
+      # الخمس (uharfbuzz/freetype-py/numpy/fonttools/brotli) غير مثبّتة، فتمرّ
+      # اختبارات التخطيط العربي الثلاثة بـSKIP في كل تشغيل — حارس معطّل بصمت.
+      - name: Install Python deps for the Arabic text-layout gate
+        run: python3 -m pip install --disable-pip-version-check -r scripts/audio/requirements.txt
+
       # التبعيات هنا للتطوير/الاختبار فقط (server.js واختبار تكافؤ قارئ
       #    front matter) — وخطوة نشر الموقع (deploy.yml) لا تحتاج npm إطلاقًا.
       #    `npm ci` يثبّت الإصدارات من package-lock.json المحفوظ (2026-10-16)
@@ -80,6 +87,17 @@ jobs:
             while IFS= read -r line; do
               printf '::error title=Python subtest::%s\n' "${line//%/%25}"
             done < <(grep -E '(FAIL|ERROR): test_[A-Za-z0-9_]+' /tmp/blocking-suite.log | sed -E 's/.*((FAIL|ERROR): test_[A-Za-z0-9_]+).*/\1/' | sort -u | head -20 || true)
+            exit 1
+          fi
+
+      # (2026-11-22) بوابة صريحة: الحارس العربي يجب أن يعمل فعلًا، لا أن يُتجاوز.
+      # اختفاء SKIP بصمت هو ما جعل هذه الاختبارات معطّلة لأشهر.
+      - name: Arabic text-layout gate must run (no silent skip)
+        run: |
+          set -o pipefail
+          node --test scripts/tests/arabic-text-layout.test.mjs 2>&1 | tee /tmp/arabic-layout.log
+          if grep -q '# SKIP' /tmp/arabic-layout.log; then
+            echo '::error title=SKIP في حارس النص العربي::تخطي اختبار التخطيط يعني أن الحارس معطّل — ثبّت حزم scripts/audio/requirements.txt'
             exit 1
           fi
 

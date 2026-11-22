@@ -32,3 +32,11 @@ imports/
 
 # Drive downloads land here (real client data — never committed)
 google_drive/
+
+# ── حالة wrangler/miniflare المحلية (D1 محلي + كاش) ──
+# (2026-11-22) كانت 12 ملف sqlite/-wal/-shm متتبَّعة في Git: لا قيمة لها في
+# المستودع، وتتغيّر مع كل تشغيل محلي، وتوحي بأن قاعدة بيانات «داخل» Git.
+_worker/.wrangler/
+
+# تقرير التحقق بعد النشر (يُرفع كـartifact في deploy.yml، لا يُحفظ في Git)
+verify-report.json
