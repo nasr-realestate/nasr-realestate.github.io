@@ -702,7 +702,7 @@ app.get('/ai.txt', (req, res) => {
 //  حماية سطح المعاينة (2026-11-22)
 //  ──────────────────────────────────────────────────────────────────────
 //  كان الخادم يخدم المستودع كله عبر express.static(path.resolve('.')):
-//  /server.js · /package.json · /_worker/worker.js · /CRM_DATA_GOVERNANCE.md
+//  /server.js · /package.json · /_worker/worker.js · /docs/CRM_DATA_GOVERNANCE.md
 //  · وأي ملف في _properties (ملاحظات المالك) — كلها 200. وكان /:page يحل
 //  المسار بـpath.resolve فيخدم أي *.html على القرص خارج المستودع.
 //  المعاينة تسمع على 0.0.0.0 وتُشارَك برابط عام، والتسريب ليس نظريًا.
@@ -713,6 +713,9 @@ const ROOT_DIR = path.resolve('.');
 const BLOCKED_SEGMENTS = new Set([
   '_worker', '_properties', '_requests', '_data', '_includes', '_layouts',
   '_diag', '_site', 'node_modules', 'vendor', 'scripts',
+  // 2026-11-22 — الوثائق الداخلية (CRM + runbooks) انتقلت من الجذر إلى docs/،
+  // والمجلد مستبعد في _config.yml ⇒ لا ينشره Pages، فلا تخدمه المعاينة أيضًا.
+  'docs',
 ]);
 
 /** ملفات جذر لا تُنشر: مصدر الخادم، أقفال التبعيات، إعدادات الأدوات. */
@@ -723,7 +726,7 @@ const BLOCKED_ROOT_FILES = new Set([
 
 /** ملفات Markdown تُنشر فعلًا (ليست في _config.yml exclude) — ما عداها محجوب. */
 const PUBLISHED_ROOT_DOCS = new Set([
-  'AGENT_DISCOVERY.md', 'ROSTER_WEEKLY_RUNBOOK.md', 'THIRD_PARTY_NOTICES.md',
+  'AGENT_DISCOVERY.md', 'THIRD_PARTY_NOTICES.md',
 ]);
 
 /** امتدادات مصدر لا تُخدم أبدًا من المعاينة. */

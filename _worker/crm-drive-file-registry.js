@@ -773,7 +773,7 @@ async function sha256HexOfBytes(bytes) {
 }
 
 // The registry's only stable handle for a Drive object. The real id stays in `drive_file_id` and never
-// appears in a log, a report or Git — same rule as the phase-4 refs (`CRM_DATA_GOVERNANCE.md` §5.5.2).
+// appears in a log, a report or Git — same rule as the phase-4 refs (`docs/CRM_DATA_GOVERNANCE.md` §5.5.2).
 //
 // The scheme is `hashIdentifier('drive_ref', id)` from `crm-wa-vcard-analysis.js`:
 // `sha256("crm-p4-v1\ndrive_ref\n" + id)`. It is restated here on Web APIs because that module is

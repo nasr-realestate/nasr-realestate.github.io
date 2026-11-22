@@ -9,7 +9,7 @@
   `wrangler d1 migrations apply` على المجلد كاملًا فتطبّقها على قاعدة CRM التي لا يوجد
   فيها جدول `areas`. تُطبَّق على قاعدة السوق وحدها بمسار مستقل.
 - `0011_crm_drive_file_intake_review.sql` — **لا تُروَّج** إلا بعد أن قراءة `status_without_version = 0`
-  على قاعدة الاختبار (أي بعد زرع `drive_ref` وإعادة §5 من `0010`)؛ الشرط في `CRM_PHASE2_DRIVE_MIGRATION_PLAN.md` §3 خطوة 8.
+  على قاعدة الاختبار (أي بعد زرع `drive_ref` وإعادة §5 من `0010`)؛ الشرط في `docs/CRM_PHASE2_DRIVE_MIGRATION_PLAN.md` §3 خطوة 8.
 
 وفي هذا المجلد قاعدة الترويج نفسها: كل هجرة جديدة تبدأ هنا ولا تدخل `_worker/migrations/` إلا بموافقة صريحة.
 
@@ -40,9 +40,9 @@ node _worker/tests-draft/crm-drive-versions-0010.rehearsal.mjs     # 45 فحصً
 node _worker/tests-draft/crm-file-review-0011.rehearsal.mjs        # 35 فحصًا: لا ربط بلا إنسان
 python3 _worker/tests-draft/crm-review-sql-0009.d1-rehearsal.py    # 116 فحصًا، محرك D1 في مجلد مؤقت
 python3 _worker/tests-draft/crm-drive-versions-0010.d1-rehearsal.py  # 69 فحصًا على D1: 0010 (تقرير:
-                                                                     #   CRM_PHASE2_DRIVE_0010_D1_TEST_REPORT.md)
+                                                                     #   docs/CRM_PHASE2_DRIVE_0010_D1_TEST_REPORT.md)
 python3 _worker/tests-draft/crm-file-review-0011.d1-rehearsal.py     # 83 فحصًا على D1: 0011 (تقرير:
-                                                                     #   CRM_PHASE2_DRIVE_0011_D1_TEST_REPORT.md)
+                                                                     #   docs/CRM_PHASE2_DRIVE_0011_D1_TEST_REPORT.md)
 python3 _worker/tests-draft/crm-0009-backup-restore.rehearsal.py   # 33 فحصًا، حزمة احتياطية مُسيَّجة
 node _worker/tests-draft/crm-drive-file-versions.d1-service.mjs    # 27 فحصًا على D1 لطبقة الخدمة نفسها
 node --test _worker/tests/crm-drive-file-versions.test.mjs         # 17 فحصًا في-process (node:sqlite)
@@ -52,7 +52,7 @@ node --test _worker/tests/crm-drive-registry-envelope-sync.test.mjs  # 8: مغل
 ```
 
 **الخطة التشغيلية للترحيل الآمن** (نسخة احتياطية مُتحقَّق منها ← 0010 ← زرع ← §5 ← 0011 ← تحقق):
-`CRM_PHASE2_DRIVE_MIGRATION_PLAN.md` — فيها أوامر كل خطوة، وشروط التوقف، والتراجع لكل مرحلة، وما لا يُسمح به
+`docs/CRM_PHASE2_DRIVE_MIGRATION_PLAN.md` — فيها أوامر كل خطوة، وشروط التوقف، والتراجع لكل مرحلة، وما لا يُسمح به
 (لا `nasr-market-db`، لا قراءة محتوى، لا تغيير إعدادات، لا deploy، لا دمج). وتُثبّت الفخّ الذي لا يظهر إلا أثناء
 التنفيذ: بعد 0010 مباشرة يكون `status_without_version = 99` **متوقعًا**، لذلك الخطوات 3→7 جلسة واحدة متصلة،
 ولابد أن يكون `_worker/ingest-queue/drive-registry-sealed.txt` على `IDLE` قبل البدء. إذا تعارض هذا الملف مع
@@ -150,7 +150,7 @@ SQL مُعاد كتابتها) على محرك D1: كل عبارة تُرسل ع
 4. **لا** تُضاف أسماء الجداول/المشغّلات يدويًا إلى أي مكان آخر: فاحص CI يقرأ الأسماء المعلنة من
    ملف الهجرة ويقارنها بـ `sqlite_master` الحيّ، فانحرافٌ واحد يُفشل التشغيل.
 5. **قبل** أي push يمسّ `_worker/crm-ui/**` أو `_worker/crm-worker.js`: بوابة `crm-test-deploy`
-   يجب أن تكون قائمة ومحميّة (قرار المستخدم، `CRM_PHASE4_REVIEW_SECURITY.md` §5).
+   يجب أن تكون قائمة ومحميّة (قرار المستخدم، `docs/CRM_PHASE4_REVIEW_SECURITY.md` §5).
 
 ---
 

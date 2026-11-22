@@ -10,7 +10,7 @@
 //
 // What this file is NOT: it is not the sealed card ciphertext. Phase 4 stored digests and
 // classification only -- no seal table existed -- so no tool can rebuild revealable original bytes.
-// Sealing belongs to Phase 2 intake (see CRM_PHASE4_REVIEW_TEST_REPORT.md). The DB side of the old
+// Sealing belongs to Phase 2 intake (see docs/CRM_PHASE4_REVIEW_TEST_REPORT.md). The DB side of the old
 // register (which CRM contact each candidate pointed at) is not derivable here either: it needs one
 // read-only SELECT against `nasr-crm-test-db-v2`, and `--candidates` accepts that export.
 //

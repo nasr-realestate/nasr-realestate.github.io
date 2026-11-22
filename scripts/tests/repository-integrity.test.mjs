@@ -40,7 +40,7 @@ const REQUIRED_FILES = [
   'sw.js',
   'AGENTS.md',
   'README.md',
-  'CRM_DATA_GOVERNANCE.md',
+  'docs/CRM_DATA_GOVERNANCE.md',
   'scripts/build-ai-artifacts.mjs',
   'scripts/check-built-site.mjs',
   'scripts/lib/ai-docs.mjs',

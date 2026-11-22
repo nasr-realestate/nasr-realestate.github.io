@@ -1,11 +1,11 @@
 // Tests: حوكمة بيانات CRM ومجلد Google Drive وإحالة تعليمات الوكلاء
 //
 // يتحقق هذا الاختبار من:
-//   1) وجود الوثيقة المرجعية CRM_DATA_GOVERNANCE.md وملف AGENTS.md في جذر المستودع،
+//   1) وجود الوثيقة المرجعية docs/CRM_DATA_GOVERNANCE.md وملف AGENTS.md في جذر المستودع،
 //      وصحة جميع مسارات الإحالة النسبية بينهما.
 //   2) التزام AGENTS.md بمبدأ المصدر المرجعي الواحد (إحالة مختصرة دون نسخ الوثيقة)
 //      والإفصاح الصريح عن قيود التحميل التلقائي في البيئات المختلفة.
-//   3) استيفاء CRM_DATA_GOVERNANCE.md لدورة العمل الإلزامية، وقواعد سلامة البيانات الـ12،
+//   3) استيفاء docs/CRM_DATA_GOVERNANCE.md لدورة العمل الإلزامية، وقواعد سلامة البيانات الـ12،
 //      وحدود قواعد البيانات متطابقةً مع _worker/wrangler.crm.toml، ومخطط سجل معالجة الملفات
 //      القابل للتنفيذ فعليًا على محرك SQLite/D1 وصيغة JSON القياسية.
 //   4) خلو الوثيقتين من أي أسرار أو روابط Drive حية أو بيانات عملاء شخصية، واستثنائهما
@@ -24,30 +24,30 @@ import { fileURLToPath } from 'node:url';
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = path.resolve(HERE, '..', '..');
 
-const GOVERNANCE_PATH = path.join(REPO_ROOT, 'CRM_DATA_GOVERNANCE.md');
+const GOVERNANCE_PATH = path.join(REPO_ROOT, 'docs', 'CRM_DATA_GOVERNANCE.md');
 const AGENTS_PATH = path.join(REPO_ROOT, 'AGENTS.md');
 const WRANGLER_CRM_PATH = path.join(REPO_ROOT, '_worker', 'wrangler.crm.toml');
 const CONFIG_YML_PATH = path.join(REPO_ROOT, '_config.yml');
 
-test('CRM_DATA_GOVERNANCE.md و AGENTS.md موجودان في جذر المستودع وبلا YAML front matter', () => {
-  assert.ok(fs.existsSync(GOVERNANCE_PATH), 'CRM_DATA_GOVERNANCE.md غير موجود في جذر المستودع');
+test('docs/CRM_DATA_GOVERNANCE.md و AGENTS.md موجودان وبلا YAML front matter', () => {
+  assert.ok(fs.existsSync(GOVERNANCE_PATH), 'docs/CRM_DATA_GOVERNANCE.md غير موجود');
   assert.ok(fs.existsSync(AGENTS_PATH), 'AGENTS.md غير موجود في جذر المستودع');
 
   const gov = fs.readFileSync(GOVERNANCE_PATH, 'utf8');
   const agents = fs.readFileSync(AGENTS_PATH, 'utf8');
 
-  assert.ok(!gov.startsWith('---'), 'CRM_DATA_GOVERNANCE.md يجب ألا يبدأ بـ front matter');
+  assert.ok(!gov.startsWith('---'), 'docs/CRM_DATA_GOVERNANCE.md يجب ألا يبدأ بـ front matter');
   assert.ok(!agents.startsWith('---'), 'AGENTS.md يجب ألا يبدأ بـ front matter');
-  assert.ok(gov.length > 3000, 'CRM_DATA_GOVERNANCE.md مختصر أكثر من اللازم ولا يغطي السياسة كاملة');
+  assert.ok(gov.length > 3000, 'docs/CRM_DATA_GOVERNANCE.md مختصر أكثر من اللازم ولا يغطي السياسة كاملة');
 });
 
-test('AGENTS.md يحيل بمسار صحيح ومختصر إلى CRM_DATA_GOVERNANCE.md دون نسخها ويفصح عن قيود التحميل التلقائي', () => {
+test('AGENTS.md يحيل بمسار صحيح ومختصر إلى docs/CRM_DATA_GOVERNANCE.md دون نسخها ويفصح عن قيود التحميل التلقائي', () => {
   const gov = fs.readFileSync(GOVERNANCE_PATH, 'utf8');
   const agents = fs.readFileSync(AGENTS_PATH, 'utf8');
 
   // جمع كل الروابط النسبية بصيغة Markdown داخل AGENTS.md والتحقق من وجود ملفاتها فعليًا
   const links = [...agents.matchAll(/\]\((\.\/[^)#\s]+)\)/g)].map((m) => m[1]);
-  assert.ok(links.includes('./CRM_DATA_GOVERNANCE.md'), 'AGENTS.md لا يتضمن رابطًا نسبيًا إلى ./CRM_DATA_GOVERNANCE.md');
+  assert.ok(links.includes('./docs/CRM_DATA_GOVERNANCE.md'), 'AGENTS.md لا يتضمن رابطًا نسبيًا إلى ./docs/CRM_DATA_GOVERNANCE.md');
 
   for (const rel of links) {
     const resolved = path.resolve(REPO_ROOT, rel);
@@ -62,7 +62,7 @@ test('AGENTS.md يحيل بمسار صحيح ومختصر إلى CRM_DATA_GOVERN
   assert.match(agents, /لا يكون التحميل التلقائي مضمونًا|لا تُحمّل نص/);
 });
 
-test('CRM_DATA_GOVERNANCE.md يغطي اسم المجلد التاريخي والحالي، ودورة العمل، والقواعد الـ12، وحدود قواعد البيانات', () => {
+test('docs/CRM_DATA_GOVERNANCE.md يغطي اسم المجلد التاريخي والحالي، ودورة العمل، والقواعد الـ12، وحدود قواعد البيانات', () => {
   const gov = fs.readFileSync(GOVERNANCE_PATH, 'utf8');
   const wranglerCrm = fs.readFileSync(WRANGLER_CRM_PATH, 'utf8');
 
@@ -96,14 +96,14 @@ test('CRM_DATA_GOVERNANCE.md يغطي اسم المجلد التاريخي وا�
   assert.match(gov, /خارج نطاق إدارة CRM/);
 });
 
-test('مخطط سجل معالجة الملفات (SQL DDL + JSON) في CRM_DATA_GOVERNANCE.md صالح آليًا ويفرض قيود السلامة', () => {
+test('مخطط سجل معالجة الملفات (SQL DDL + JSON) في docs/CRM_DATA_GOVERNANCE.md صالح آليًا ويفرض قيود السلامة', () => {
   const gov = fs.readFileSync(GOVERNANCE_PATH, 'utf8');
 
   const sqlMatch = gov.match(/```sql\r?\n([\s\S]*?)```/);
-  assert.ok(sqlMatch, 'مخطط SQL لسجل معالجة الملفات مفقود في CRM_DATA_GOVERNANCE.md');
+  assert.ok(sqlMatch, 'مخطط SQL لسجل معالجة الملفات مفقود في docs/CRM_DATA_GOVERNANCE.md');
 
   const jsonMatch = gov.match(/```json\r?\n([\s\S]*?)```/);
-  assert.ok(jsonMatch, 'مثال JSON القياسي لسجل معالجة الملفات مفقود في CRM_DATA_GOVERNANCE.md');
+  assert.ok(jsonMatch, 'مثال JSON القياسي لسجل معالجة الملفات مفقود في docs/CRM_DATA_GOVERNANCE.md');
 
   const parsedJson = JSON.parse(jsonMatch[1]);
   for (const requiredKey of [
@@ -196,5 +196,9 @@ test('خلو الوثيقتين من الأسرار وروابط Drive الحي�
     .split(/\r?\n/)
     .map((line) => line.trim());
   assert.ok(configLines.includes('- AGENTS.md'), 'AGENTS.md غير مستبعد في _config.yml');
-  assert.ok(configLines.includes('- CRM_DATA_GOVERNANCE.md'), 'CRM_DATA_GOVERNANCE.md غير مستبعد في _config.yml');
+  // 2026-11-22 — الاستبعاد صار للمجلد كله (`docs`) بعد نقل الوثيقة إليه، لا سطرًا لكل ملف.
+  assert.ok(
+    configLines.includes('- docs') || configLines.includes('- docs/CRM_DATA_GOVERNANCE.md'),
+    'docs/ (وفيه docs/CRM_DATA_GOVERNANCE.md) غير مستبعد في _config.yml',
+  );
 });

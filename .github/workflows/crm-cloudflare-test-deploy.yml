@@ -235,7 +235,7 @@ jobs:
           fi
           echo "authorised by the typed confirmation string; a re-run of this run would replay the same" \
             "inputs, so the crm-test-deploy Environment approval is the per-run control (see §4 of" \
-            " CRM_PHASE4_REVIEW_SQL_APPROVAL.md)."
+            " docs/CRM_PHASE4_REVIEW_SQL_APPROVAL.md)."
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:

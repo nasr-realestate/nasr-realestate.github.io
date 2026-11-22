@@ -2,7 +2,7 @@
 // privacy-minimal analysis payload for `crm_drive_file_registry` + the Phase 4
 // analysis tables (migration 0008).
 //
-// CONTRACT (CRM_DATA_GOVERNANCE.md §2.2, §3, §4.1, §4.2, §5.4):
+// CONTRACT (docs/CRM_DATA_GOVERNANCE.md §2.2, §3, §4.1, §4.2, §5.4):
 //  * Content digests come from actual bytes only; Drive metadata is never used as a
 //    content hash.
 //  * Identity leaves this module only as a SHA-256 digest (phone/name) or a counter.

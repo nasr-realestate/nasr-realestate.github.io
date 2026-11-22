@@ -436,7 +436,7 @@ test('L2-16 strict 201 survives; no fixed synthetic phones; no OR IGNORE / dead 
   const support = read('scripts/a5-live-support.mjs');
   assert.match(live10, /assert\.equal\(cRes\.status, 201, `synth-contact-/);
   // The live10 dashboard invariant is now relational rather than a frozen 21 (see
-  // CRM_A5_L2_RESULT_LEDGER.md §7.1, revised 2026-11-06): the dashboard must agree with the list
+  // docs/CRM_A5_L2_RESULT_LEDGER.md §7.1, revised 2026-11-06): the dashboard must agree with the list
   // endpoint it summarises. A broken summary query still fails, at any data volume including zero.
   assert.match(live10, /assert\.equal\(unm\.length, dashUnmatched, 'dash-vs-list-unmatched'\)/);
   assert.match(live10, /assert\.equal\(contactlessOpps\.length, dashContactless, 'dash-vs-list-contactless'\)/);
