@@ -331,8 +331,16 @@ const FM_BASE = {
   status: "available",
 };
 
-async function syncViaHttp(env, { method = "POST", query = "" } = {}) {
-  const res = await worker.fetch(new Request(`https://sync.test/sync${query}`, { method }), env);
+// (2026-11-22) العامل صار يفشل مغلقًا: /sync لا يعمل بلا سر مضبوط. كل اختبارات
+// هذا الملف تحاكي عاملًا منشورًا بإعداد سليم، فيُضاف السر هنا افتراضيًا — إلا
+// الاختبارات التي تفحص غياب السر صراحةً فتمرر env.SYNC_TOKEN كما تريد.
+const TEST_SYNC_TOKEN = "test-sync-token";
+
+async function syncViaHttp(env, { method = "POST", query = "", token } = {}) {
+  const configured = env.SYNC_TOKEN === undefined ? { ...env, SYNC_TOKEN: TEST_SYNC_TOKEN } : env;
+  const bearer = token === undefined ? configured.SYNC_TOKEN : token;
+  const headers = bearer ? { authorization: `Bearer ${bearer}` } : {};
+  const res = await worker.fetch(new Request(`https://sync.test/sync${query}`, { method, headers }), configured);
   return { status: res.status, body: await res.json() };
 }
 
@@ -686,8 +694,12 @@ test("SYNC_TOKEN: يحمي التشغيل اليدوي", async () => {
   const gh = installGitHubMock([{ name: "a.md", content: md({ ...FM_BASE, id: '"a-1"' }) }]);
   const db = makeD1();
   try {
-    const denied = await syncViaHttp({ DB: db, SYNC_TOKEN: "s3cret", SYNC_ALLOW_DDL: "1" });
+    // token: "" = بلا ترويسة Authorization إطلاقًا (الطلب المرفوض)
+    const denied = await syncViaHttp({ DB: db, SYNC_TOKEN: "s3cret", SYNC_ALLOW_DDL: "1" }, { token: "" });
     assert.equal(denied.status, 401);
+    assert.equal(db.state.listings.length, 0);
+    const wrong = await syncViaHttp({ DB: db, SYNC_TOKEN: "s3cret", SYNC_ALLOW_DDL: "1" }, { token: "nope" });
+    assert.equal(wrong.status, 401);
     assert.equal(db.state.listings.length, 0);
     const res = await worker.fetch(new Request("https://sync.test/sync", {
       method: "POST", headers: { authorization: "Bearer s3cret" },
@@ -697,6 +709,35 @@ test("SYNC_TOKEN: يحمي التشغيل اليدوي", async () => {
   } finally {
     gh.restore();
   }
+});
+
+// (2026-11-22) السلوك الجديد: الكتابة تفشل مغلقة بدل أن تُفتح بغياب السر.
+test("SYNC_TOKEN غائب ⇒ /sync مغلق 503 (لا كتابة إنتاج بلا سر)", async () => {
+  const gh = installGitHubMock([{ name: "a.md", content: md({ ...FM_BASE, id: '"a-1"' }) }]);
+  const db = makeD1();
+  try {
+    const env = { DB: db, SYNC_ALLOW_DDL: "1" };
+    const res = await worker.fetch(new Request("https://sync.test/sync", { method: "POST" }), env);
+    assert.equal(res.status, 503);
+    assert.equal((await res.json()).error, "sync_not_configured");
+    assert.equal(db.state.listings.length, 0, "لا كتابة إطلاقًا");
+
+    // التشغيل بالتوكن في الـquery توقف: كان يُسجَّل في السجلات ويُسرَّب في الـreferrer
+    const viaQuery = await worker.fetch(
+      new Request(`https://sync.test/sync?token=${TEST_SYNC_TOKEN}`, { method: "POST" }),
+      { DB: db, SYNC_TOKEN: TEST_SYNC_TOKEN, SYNC_ALLOW_DDL: "1" },
+    );
+    assert.equal(viaQuery.status, 401);
+    assert.equal(db.state.listings.length, 0);
+  } finally {
+    gh.restore();
+  }
+});
+
+test("SYNC_TOKEN غائب ⇒ /verify يبقى متاحًا لأنه قراءة فقط", async () => {
+  const db = makeD1();
+  const res = await worker.fetch(new Request("https://sync.test/verify", { method: "GET" }), { DB: db });
+  assert.notEqual(res.status, 401, "قراءة فقط بلا سر لا تُحجب");
 });
 
 // ───────────────────────────────────────────────────────────────────────────

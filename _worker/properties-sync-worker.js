@@ -170,13 +170,30 @@ const json = (data, status = 200, extra = {}) =>
 
 function corsHeaders(request) {
   const origin = request?.headers?.get("origin") || "";
-  const allowed = DEFAULT_ALLOWED_ORIGINS.includes(origin) ? origin : DEFAULT_ALLOWED_ORIGINS[0];
-  return {
-    "access-control-allow-origin": allowed,
+  // (2026-11-22) كان يرد أصلًا مسموحًا حتى للطلبات من أصل غير مسموح، فيبدو
+  // الإعداد سليمًا في السجلات ويصير خطيرًا لحظة إضافة credentials أو '*'.
+  // الأصل غير المسموح لا يُمنح ترويسة إطلاقًا — المتصفح يحجب كما هو متوقع.
+  const headers = {
     "access-control-allow-methods": "GET, POST, OPTIONS",
     "access-control-allow-headers": "content-type, authorization",
     "vary": "origin",
   };
+  if (origin && DEFAULT_ALLOWED_ORIGINS.includes(origin)) {
+    headers["access-control-allow-origin"] = origin;
+  }
+  return headers;
+}
+
+/** مقارنة ثابتة الزمن لأسرار النص (نفس دلالة worker.js). */
+function timingSafeEqualStr(a, b) {
+  const sa = String(a ?? "");
+  const sb = String(b ?? "");
+  let diff = sa.length ^ sb.length;
+  const n = Math.max(sa.length, sb.length);
+  for (let i = 0; i < n; i += 1) {
+    diff |= (sa.charCodeAt(i) || 0) ^ (sb.charCodeAt(i) || 0);
+  }
+  return diff === 0;
 }
 
 function nowIso() {
@@ -1508,13 +1525,21 @@ export default {
       return new Response(null, { status: 204, headers: cors });
     }
 
-    // حماية التشغيل اليدوي: لو SYNC_TOKEN مضبوط، فهو مطلوب
-    const authorized = (() => {
-      if (!env.SYNC_TOKEN) return true;
-      const header = request.headers.get("authorization") || "";
-      const token = header.startsWith("Bearer ") ? header.slice(7) : url.searchParams.get("token") || "";
-      return token === env.SYNC_TOKEN;
-    })();
+    // ═══ حماية التشغيل اليدوي — تفشل مغلقة (2026-11-22) ═══
+    // كان السطر `if (!env.SYNC_TOKEN) return true` يعني: أي ضياع أو إعادة تسمية
+    // للسر يفتح POST /sync (كتابة على قاعدة الإنتاج nasr-market-db) للعالم،
+    // ويكفي أن ينسى أحدهم `wrangler secret put`. وكان التوكن يُقبل من
+    // `?token=` (يسجَّل في سجلات الـCDN ويُسرَّب في الـreferrer) ويُقارن بـ===.
+    // الآن: كتابة /sync تتطلب سرًّا مضبوطًا ومقارنة ثابتة الزمن، والتوكن من
+    // الترويسة فقط، والمسار المقروء /verify يبقى مفتوحًا حين لا سر (قراءة فقط).
+    const syncToken = typeof env.SYNC_TOKEN === "string" ? env.SYNC_TOKEN.trim() : "";
+    const tokenConfigured = syncToken.length > 0;
+    const providedToken = String(request.headers.get("authorization") || "")
+      .replace(/^Bearer\s+/i, "")
+      .trim();
+    const authorized = tokenConfigured
+      && providedToken.length > 0
+      && timingSafeEqualStr(providedToken, syncToken);
 
     try {
       if (request.method === "GET" && (url.pathname === "/" || url.pathname === "/health")) {
@@ -1528,7 +1553,8 @@ export default {
 
       // تقرير تحقق قراءة فقط — يُنفَّذ على D1 الحقيقي بدون أي كتابة (بديل مستقل عن صلاحية D1 API)
       if ((request.method === "GET" || request.method === "POST") && url.pathname === "/verify") {
-        if (!authorized) return json({ error: "unauthorized" }, 401, cors);
+        // قراءة فقط: تُحمى حين يوجد سر، وتبقى متاحة حين لا يوجد (لا تكتب شيئًا)
+        if (tokenConfigured && !authorized) return json({ error: "unauthorized" }, 401, cors);
         if (!env.DB) return json({ error: "missing_DB_binding" }, 500, cors);
         return json(
           await verificationReport(env, {
@@ -1544,6 +1570,8 @@ export default {
       }
 
       if (url.pathname === "/sync") {
+        // الكتابة تفشل مغلقة: بلا سر مضبوط لا يوجد أي تشغيل يدوي على الإنتاج
+        if (!tokenConfigured) return json({ error: "sync_not_configured" }, 503, cors);
         if (!authorized) return json({ error: "unauthorized" }, 401, cors);
         const dryRun = request.method === "GET"
           ? url.searchParams.get("dryRun") !== "0"

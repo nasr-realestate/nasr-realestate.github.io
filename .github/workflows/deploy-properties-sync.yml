@@ -6,7 +6,9 @@
 #   ARENA_CLOUDFLARE / CLOUDFLARE_API_TOKEN  (Workers Scripts: Edit + D1: Edit)
 #   CLOUDFLARE_ACCOUNT_ID (optional — resolved from the token when unset)
 # Optional:
-#   SYNC_TOKEN            (protects POST /sync; stored as a Worker secret when present)
+#   SYNC_TOKEN            **مطلوب** لـPOST /sync منذ 2026-11-22 (فشل مغلق):
+#                         غياب السر ⇒ 503 sync_not_configured بدل تشغيل مفتوح.
+#                         يُضبط كـWorker secret: wrangler secret put SYNC_TOKEN
 #
 # NOTE: an account-owned API token cannot call the user-level /memberships endpoint that
 # wrangler uses to guess the account id, so the account id is resolved here through
