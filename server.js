@@ -410,40 +410,80 @@ app.get('/assets/data/catalog.json', async (req, res, next) => {
 // Static assets
 app.use('/assets', express.static(path.resolve('assets')));
 
-// Proxy for Cloudflare Workers (CORS & reliable backend connectivity)
-app.use('/api/proxy/agent', async (req, res) => {
-  try {
-    const targetUrl = 'https://royal-snow-ea32.footcai-555.workers.dev' + req.url;
-    const response = await fetch(targetUrl, {
-      method: req.method,
-      headers: {
-        'Content-Type': req.headers['content-type'] || 'application/json',
-      },
-      body: ['POST', 'PUT', 'PATCH'].includes(req.method) ? JSON.stringify(req.body) : undefined,
-    });
-    const data = await response.text();
-    res.status(response.status).set('Content-Type', response.headers.get('content-type') || 'application/json').send(data);
-  } catch (err) {
-    res.status(502).json({ error: 'Proxy error', message: err.message });
-  }
-});
+// ═══ Proxy for Cloudflare Workers — معاينة محلية فقط ═══════════════════════
+// 2026-11-22 — تقوية (كانت النسختان مكرّرتين حرفيًا وناقصتين):
+//   • بلا أي مهلة: طلب لـWorker معلَّق يمسك الاتصال بلا حد (والمتصفح ينتظر).
+//   • يمرّر err.message للعميل — تفاصيل داخلية/عناوين لا تُعرض لزائر المعاينة.
+//   • يبني الهدف بـ`base + req.url` بلا تحقق من شكل المسار.
+//   • يعيد إرسال content-type العميل رغم أن الجسم يُسلسَل JSON دائمًا.
+const WORKER_PROXY_TARGETS = {
+  '/api/proxy/agent': 'https://royal-snow-ea32.footcai-555.workers.dev',
+  '/api/proxy/valuation': 'https://noisy-bush-fd84.footcai-555.workers.dev',
+};
+const PROXY_METHODS = new Set(['GET', 'HEAD', 'POST', 'OPTIONS']);
+const PROXY_MAX_PATH_LENGTH = 512;
+const SAFE_PROXY_PATH = /^\/[\w.~\-/]*$/;
+const PROXY_TIMEOUT_MS = 15_000;
 
-app.use('/api/proxy/valuation', async (req, res) => {
-  try {
-    const targetUrl = 'https://noisy-bush-fd84.footcai-555.workers.dev' + req.url;
-    const response = await fetch(targetUrl, {
-      method: req.method,
-      headers: {
-        'Content-Type': req.headers['content-type'] || 'application/json',
-      },
-      body: ['POST', 'PUT', 'PATCH'].includes(req.method) ? JSON.stringify(req.body) : undefined,
-    });
-    const data = await response.text();
-    res.status(response.status).set('Content-Type', response.headers.get('content-type') || 'application/json').send(data);
-  } catch (err) {
-    res.status(502).json({ error: 'Proxy error', message: err.message });
-  }
-});
+// حقن للاختبارات فقط: بديل fetch ومهلة قصيرة. يُعيد دالة استرجاع.
+let proxyRuntime = { fetchImpl: null, timeoutMs: PROXY_TIMEOUT_MS };
+export function configurePreviewProxy(next = {}) {
+  const previous = proxyRuntime;
+  proxyRuntime = { ...proxyRuntime, ...next };
+  return () => { proxyRuntime = previous; };
+}
+
+function isSafeProxyPath(rawUrl, originalUrl) {
+  const raw = typeof rawUrl === 'string' ? rawUrl : '';
+  if (!raw || raw.length > PROXY_MAX_PATH_LENGTH) return false;
+  // نتحقق من المسار وحده (الاستعلام مسموح)، ثم نرفض ما يوحّده Express قبلنا:
+  // `//` تُطوى إلى `/`، فطلب //evil.example/x يخرج كـ/evil.example/x — لا نمرّره.
+  const pathPart = raw.split('?')[0];
+  if (!SAFE_PROXY_PATH.test(pathPart)) return false;
+  if (String(originalUrl || '').includes('//')) return false;
+  const segments = pathPart.split('/');
+  if (segments.some((segment) => segment === '.' || segment === '..')) return false;
+  return true;
+}
+
+function createWorkerProxy(baseUrl) {
+  return async (req, res) => {
+    if (req.method === 'OPTIONS') return res.status(204).end();
+    if (!PROXY_METHODS.has(req.method)) return res.status(405).json({ error: 'method_not_allowed' });
+    if (!isSafeProxyPath(req.url, req.originalUrl)) return res.status(400).json({ error: 'invalid_path' });
+
+    const send = proxyRuntime.fetchImpl || fetch;
+    const hasBody = req.method !== 'GET' && req.method !== 'HEAD';
+    try {
+      const upstream = await send(`${baseUrl}${req.url}`, {
+        method: req.method,
+        headers: { 'content-type': 'application/json', accept: 'application/json' },
+        body: hasBody ? JSON.stringify(req.body ?? {}) : undefined,
+        signal: AbortSignal.timeout(proxyRuntime.timeoutMs),
+      });
+      const data = await upstream.text();
+      // جسم الـWorker يُعاد كما هو، لكن كنص JSON دائمًا: لو أعاد الـWorker HTML
+      // لَعُرض تحت أصل المعاينة نفسه (صفحة من أصلنا نتحكم بها نحن — لا هو).
+      return res
+        .status(upstream.status)
+        .set('content-type', 'application/json; charset=utf-8')
+        .set('x-content-type-options', 'nosniff')
+        .set('cache-control', 'no-store')
+        .send(data);
+    } catch (err) {
+      const timedOut = err?.name === 'TimeoutError' || err?.name === 'AbortError';
+      // التفاصيل في سجل المعاينة فقط — لا تعود للعميل
+      console.warn(`[preview-proxy] ${req.method} ${baseUrl}${req.url} → ${err?.name || 'error'}: ${err?.message || err}`);
+      return res
+        .status(timedOut ? 504 : 502)
+        .json({ error: timedOut ? 'upstream_timeout' : 'upstream_unavailable' });
+    }
+  };
+}
+
+for (const [route, target] of Object.entries(WORKER_PROXY_TARGETS)) {
+  app.use(route, createWorkerProxy(target));
+}
 
 // App routes
 app.get('/', async (req, res, next) => {

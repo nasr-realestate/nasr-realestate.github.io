@@ -7,7 +7,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { once } from 'node:events';
-import { app } from '../../server.js';
+import { app, configurePreviewProxy } from '../../server.js';
 
 const server = app.listen(0, '127.0.0.1');
 await once(server, 'listening');
@@ -117,4 +117,131 @@ test('الصفحات والملفات المنشورة فعلًا ما زالت 
     await res.arrayBuffer();
   }
   assert.deepEqual(broken, [], `ملفات منشورة توقفت: ${broken.join(' · ')}`);
+});
+
+// ─────────────────────────────────────────────────────────────────────────
+// بروكسي الـWorkers (2026-11-22)
+// لم يكن له أي اختبار. القياس قبل الإصلاح: بلا مهلة، ويمرّر err.message
+// للعميل، ويبني الهدف بلا تحقق من المسار.
+// ─────────────────────────────────────────────────────────────────────────
+test('proxy: يمرّر المسار والجسم إلى الـWorker الصحيح ويمنع التخزين', async () => {
+  const calls = [];
+  const restore = configurePreviewProxy({
+    fetchImpl: async (url, init) => {
+      calls.push({ url, init });
+      return {
+        status: 201,
+        headers: { get: (name) => (String(name).toLowerCase() === 'content-type' ? 'application/json' : null) },
+        text: async () => '{"ok":true,"id":"x1"}',
+      };
+    },
+  });
+  try {
+    const res = await fetch(`${BASE}/api/proxy/agent/chat`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ message: 'عايز شقة' }),
+    });
+    assert.equal(res.status, 201);
+    assert.equal(res.headers.get('cache-control'), 'no-store');
+    assert.deepEqual(await res.json(), { ok: true, id: 'x1' });
+
+    assert.equal(calls.length, 1);
+    assert.equal(calls[0].url, 'https://royal-snow-ea32.footcai-555.workers.dev/chat');
+    assert.equal(calls[0].init.method, 'POST');
+    assert.equal(calls[0].init.body, JSON.stringify({ message: 'عايز شقة' }));
+    assert.equal(calls[0].init.headers['content-type'], 'application/json');
+    assert.ok(calls[0].init.signal, 'يجب تمرير AbortSignal للمهلة');
+  } finally {
+    restore();
+  }
+});
+
+test('proxy: جسم الـWorker لا يُعرض كصفحة تحت أصل المعاينة', async () => {
+  const restore = configurePreviewProxy({
+    fetchImpl: async () => ({
+      status: 200,
+      headers: { get: () => 'text/html; charset=utf-8' },
+      text: async () => '<script>alert(document.domain)</script>',
+    }),
+  });
+  try {
+    const res = await fetch(`${BASE}/api/proxy/agent/chat`, { method: 'GET' });
+    assert.match(res.headers.get('content-type'), /^application\/json/);
+    assert.equal(res.headers.get('x-content-type-options'), 'nosniff');
+  } finally {
+    restore();
+  }
+});
+
+test('proxy: فشل الـWorker يُعاد 502 بلا تفاصيل داخلية', async () => {
+  const restore = configurePreviewProxy({
+    fetchImpl: async () => { throw new Error('connect ECONNREFUSED 10.0.0.7:443 secret-internal'); },
+  });
+  try {
+    const res = await fetch(`${BASE}/api/proxy/valuation/estimate`, { method: 'POST' });
+    assert.equal(res.status, 502);
+    const body = await res.json();
+    assert.deepEqual(body, { error: 'upstream_unavailable' }, 'لا يُسرَّب err.message');
+    assert.equal(JSON.stringify(body).includes('ECONNREFUSED'), false);
+  } finally {
+    restore();
+  }
+});
+
+test('proxy: تجاوز المهلة يُعاد 504 لا انتظارًا مفتوحًا', async () => {
+  const restore = configurePreviewProxy({
+    timeoutMs: 20,
+    fetchImpl: (url, init) => new Promise((resolve, reject) => {
+      init.signal.addEventListener('abort', () => {
+        const err = new Error('The operation was aborted due to timeout');
+        err.name = 'TimeoutError';
+        reject(err);
+      });
+    }),
+  });
+  try {
+    const started = Date.now();
+    const res = await fetch(`${BASE}/api/proxy/agent/chat`, { method: 'POST' });
+    assert.equal(res.status, 504);
+    assert.deepEqual(await res.json(), { error: 'upstream_timeout' });
+    assert.ok(Date.now() - started < 2000, 'المعاملة أُغلقت بالمهلة لا بالانتظار');
+  } finally {
+    restore();
+  }
+});
+
+test('proxy: مسار غير آمن أو أسلوب غير مسموح يُرفض قبل الوصول للـWorker', async () => {
+  let called = 0;
+  const restore = configurePreviewProxy({
+    fetchImpl: async () => { called += 1; throw new Error('يجب ألا تُستدعى'); },
+  });
+  try {
+    // مسار مشفّر: يرفضه الحارس صراحةً
+    const encoded = await fetch(`${BASE}/api/proxy/agent/%2e%2e%2fetc`, { method: 'POST' });
+    assert.equal(encoded.status, 400);
+    assert.deepEqual(await encoded.json(), { error: 'invalid_path' });
+
+    // مسار يوحّده Express قبل الحارس (`../` تُطوى) — يُرفض بالـ404 ولا يصل للـWorker
+    const normalized = await fetch(`${BASE}/api/proxy/agent/%2e%2e/%2e%2e/etc`, { method: 'POST' });
+    assert.ok([400, 404].includes(normalized.status), `الحالة ${normalized.status}`);
+
+    // `//` تُطوى إلى `/` — الحارس يقرأ req.originalUrl فيرفض
+    const doubleSlash = await fetch(`${BASE}/api/proxy/agent//evil.example/x`, { method: 'POST' });
+    assert.equal(doubleSlash.status, 400);
+    assert.deepEqual(await doubleSlash.json(), { error: 'invalid_path' });
+
+    const tooLong = await fetch(`${BASE}/api/proxy/agent/${'a'.repeat(600)}`, { method: 'POST' });
+    assert.equal(tooLong.status, 400);
+
+    const methodNotAllowed = await fetch(`${BASE}/api/proxy/agent/chat`, { method: 'DELETE' });
+    assert.equal(methodNotAllowed.status, 405);
+
+    const preflight = await fetch(`${BASE}/api/proxy/agent/chat`, { method: 'OPTIONS' });
+    assert.equal(preflight.status, 204);
+
+    assert.equal(called, 0, 'لا يصل أي طلب مرفوض إلى الـWorker');
+  } finally {
+    restore();
+  }
 });
