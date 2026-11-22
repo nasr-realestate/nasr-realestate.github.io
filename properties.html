@@ -1,0 +1,83 @@
+---
+layout: default
+body_class: page-properties
+title: "عقارات للبيع والإيجار في مدينة نصر — شقق ومحلات ومكاتب"
+description: "معرض عروض مدينة نصر لدى سمسار طلبك: شقق للبيع والإيجار، محلات ومكاتب، بالسعر والمساحة والموقع لكل عرض. ابحث بالغرف والمساحة والسعر وتواصل مع طارق طنطاوي مباشرة."
+permalink: /properties/
+image: "/assets/img/social-properties.jpg"
+hide_navbar: true
+catalog_page: 1
+---
+
+{%- comment -%}
+═══════════════════════════════════════════════════════
+  2026-10-20 — المعرض صار مُرقّمًا (24 عرضًا/صفحة) وعقارات مدينة نصر فقط:
+  الجسم في _includes/catalog-body.html، والـ ItemList في _includes/schema-catalog.html
+  (عناصر هذه الصفحة فقط بدل 104 كائن كامل = 164KB من JSON-LD).
+  كائن Dataset أدناه يصف واجهات البيانات (ai-feed/api) لا هذه الصفحة.
+═══════════════════════════════════════════════════════
+{%- endcomment -%}
+{% include schema-catalog.html %}
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Dataset",
+  "@id": "{{ site.url }}/ai-feed.json#dataset",
+  "name": "سمسار طلبك — بيانات العقارات المعروضة",
+  "alternateName": "Semsar Talabk property listings dataset",
+  "description": "بيانات كل الوحدات العقارية المعروضة على موقع سمسار طلبك (مدينة نصر) بصيغة JSON: المعرّف، العنوان، النوع، المعاملة (بيع/إيجار)، السعر الرقمي، المساحة، الغرف، الحمامات، التشطيب، الدور، الموقع، الصورة، والرابط. تتحدّث تلقائيًا مع كل نشر للموقع.",
+  "url": "{{ site.url }}/ai-feed.json",
+  "sameAs": [
+    "{{ site.url }}/api/properties.json",
+    "{{ site.url }}/llms-full.txt",
+    "{{ site.url }}/api/openapi.json"
+  ],
+  "identifier": "semsar-talabk-properties",
+  "version": "3.0",
+  "license": {{ site.data.rights.policy_url | jsonify }},
+  "isAccessibleForFree": true,
+  "creator": { "@id": "{{ site.url }}/#semsar-talabk" },
+  "publisher": { "@id": "{{ site.url }}/#semsar-talabk" },
+  {%- assign _first_year = site.properties | map: "date" | sort | first | date: "%Y" | default: "2014" -%}
+  {%- assign _this_year = site.time | date: "%Y" -%}
+  {%- assign _temporal = _first_year | append: "/" | append: _this_year -%}
+  "temporalCoverage": {{ _temporal | jsonify }},
+  "spatialCoverage": {
+    "@type": "Place",
+    "name": "مدينة نصر، القاهرة، مصر",
+    "geo": { "@type": "GeoCoordinates", "latitude": 30.067317, "longitude": 31.339143 }
+  },
+  "variableMeasured": [
+    {"@type": "PropertyValue", "name": "priceNumeric", "description": "سعر الطلب بالجنيه المصري (شهري لو إيجار)", "unitCode": "EGP"},
+    {"@type": "PropertyValue", "name": "areaNumeric", "description": "المساحة بالمتر المربع", "unitCode": "MTK"},
+    {"@type": "PropertyValue", "name": "roomsNumeric", "description": "عدد الغرف"},
+    {"@type": "PropertyValue", "name": "bathsNumeric", "description": "عدد الحمامات"},
+    {"@type": "PropertyValue", "name": "transaction", "description": "sale أو rent"},
+    {"@type": "PropertyValue", "name": "propertyType", "description": "apartment / villa / shop / office / warehouse / clinic"}
+  ],
+  "distribution": [
+    {
+      "@type": "DataDownload",
+      "name": "AI Feed (JSON)",
+      "encodingFormat": "application/json",
+      "contentUrl": "{{ site.url }}/ai-feed.json"
+    },
+    {
+      "@type": "DataDownload",
+      "name": "الكامل (Markdown)",
+      "encodingFormat": "text/markdown",
+      "contentUrl": "{{ site.url }}/llms-full.txt"
+    },
+    {
+      "@type": "DataDownload",
+      "name": "OpenAPI 3.1",
+      "encodingFormat": "application/json",
+      "contentUrl": "{{ site.url }}/api/openapi.json"
+    }
+  ],
+  "size": { "@type": "QuantitativeValue", "value": {{ site.properties | size }}, "unitText": "وحدة عقارية (الكتالوج الآلي كاملًا)" }
+}
+</script>
+
+{% include catalog-body.html %}

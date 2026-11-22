@@ -1,0 +1,873 @@
+---
+layout: app
+body_class: page-add
+title: "اعرض عقارك للبيع أو الإيجار في مدينة نصر"
+permalink: /add-your-property.html
+hide_navbar: true
+image: "/assets/img/social-add-property.jpg"
+description: اعرض عقارك في مدينة نصر خلال ثوانٍ. تقييم فوري وتسويق مباشر عبر أ. طارق طنطاوي.
+---
+
+<div class="clean-wrapper">
+  <header class="form-header u-mb24">
+    <h1>🏢 اعرض عقارك في مدينة نصر</h1>
+    <p>
+      خطوات بسيطة لتقييم وتسويق عقارك مباشرة مع <strong>أ. طارق طنطاوي</strong>
+    </p>
+  </header>
+
+  <!-- ═══ 💎 قيّم عقارك أولاً — تحويل لأداة التقييم (بياناتك محفوظة وترجع تكمل) ═══ -->
+  <a class="valuation-cta" href="/tools/valuation.html?from=add-your-property">
+    <span class="valuation-cta-icon">💎</span>
+    <span class="valuation-cta-text">
+      <strong>قيّم عقارك أولاً</strong>
+      <small>اعرف السعر العادل لعقارك في دقيقة — وارجع كمّل العرض (بياناتك محفوظة تلقائيًا)</small>
+    </span>
+    <i class="fas fa-arrow-left valuation-cta-arrow" aria-hidden="true"></i>
+  </a>
+
+  <div class="clean-card">
+    <div class="step-progress-bar">
+      <div class="progress-fill" id="progressFill"></div>
+      <div class="step-node active" id="node1">1</div>
+      <div class="step-node" id="node2">2</div>
+      <div class="step-node" id="node3">3</div>
+    </div>
+
+    <form id="interactiveAddForm">
+
+      <!-- ═══════ STEP 1 ═══════ -->
+      <div class="form-step active" id="step1">
+        <h3>1. نوع المعاملة والعقار</h3>
+        <p>اختر نوع المعاملة ونوع العقار:</p>
+
+        <div class="options-grid" id="typeOptions">
+          <div class="option-btn selected" data-value="sale">🏠 للبيع</div>
+          <div class="option-btn" data-value="rent">🔑 للإيجار</div>
+        </div>
+
+        <div class="options-grid u-mt12" id="propertyTypeOptions">
+          <div class="option-btn selected" data-value="شقة">🏢 شقة</div>
+          <div class="option-btn" data-value="فيلا">🏡 فيلا</div>
+          <div class="option-btn" data-value="دوبلكس">🏘️ دوبلكس</div>
+          <div class="option-btn" data-value="روف">🌅 روف</div>
+          <div class="option-btn" data-value="محل تجاري">🏪 محل تجاري</div>
+          <div class="option-btn" data-value="مكتب إداري">💼 مكتب إداري</div>
+          <div class="option-btn" data-value="مخزن">📦 مخزن</div>
+        </div>
+
+        <div id="priceHint" class="price-hint">
+          <i class="fas fa-lightbulb"></i>
+          <span>⚠️ الحد الأدنى للبيع: 4 مليون ج.م | للإيجار: 15,000 ج.م شهرياً</span>
+        </div>
+
+        <div class="u-mt18">
+          <label>📍 المنطقة والشارع</label>
+          <input type="text" id="propLocation" class="clean-input" placeholder="مثال: مدينة نصر – شارع مكرم عبيد" required>
+          <div class="input-hint">مثال: المنطقة السادسة، عباس العقاد، مكرم عبيد، مصطفى النحاس</div>
+        </div>
+
+        <div class="step-actions">
+          <button type="button" class="btn-next" onclick="nextStep(2)">
+            التالي <i class="fas fa-arrow-left"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- ═══════ STEP 2 ═══════ -->
+      <div class="form-step" id="step2">
+        <h3>2. تفاصيل العقار</h3>
+        <p>أدخل البيانات المطلوبة للتقييم السريع:</p>
+
+        <div class="form-subgrid u-mt14">
+          <div>
+            <label>المساحة (م²)</label>
+            <input type="number" id="propArea" class="clean-input" placeholder="180" required>
+          </div>
+          <div>
+            <label id="priceLabel">السعر المطلوب (ج.م)</label>
+            <input type="text" id="propPrice" class="clean-input" placeholder="4,000,000" required>
+          </div>
+        </div>
+
+        <div id="priceWarning" class="price-warning">
+          ⚠️ السعر المدخل أقل من الحد الأدنى المعتاد لدينا. قد لا يتم قبول العقار، لكن يمكنك الإرسال وسنوافيك بالرأي.
+        </div>
+
+        <div class="form-subgrid u-mt12" id="residentialFields">
+          <div>
+            <label>عدد الغرف</label>
+            <select id="propRooms" class="clean-input">
+              <option value="1">1</option>
+              <option value="2">2</option>
+              <option value="3" selected>3</option>
+              <option value="4">4</option>
+              <option value="5+">5+</option>
+            </select>
+          </div>
+          <div>
+            <label>عدد الحمامات</label>
+            <select id="propBaths" class="clean-input">
+              <option value="1">1</option>
+              <option value="2" selected>2</option>
+              <option value="3">3</option>
+              <option value="4+">4+</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="u-mt12" id="floorField">
+          <label>الدور</label>
+          <select id="propFloor" class="clean-input">
+            <option value="أرضي">أرضي</option>
+            <option value="أول">أول</option>
+            <option value="ثاني">ثاني</option>
+            <option value="ثالث" selected>ثالث</option>
+            <option value="رابع">رابع</option>
+            <option value="خامس+">خامس فما فوق</option>
+          </select>
+        </div>
+
+        <div class="u-mt12" id="finishingField">
+          <label>حالة التشطيب</label>
+          <div class="options-grid" id="finishingOptions">
+            <div class="option-btn selected" data-value="ألترا سوبر لوكس">💎 ألترا سوبر لوكس</div>
+            <div class="option-btn" data-value="سوبر لوكس">✨ سوبر لوكس</div>
+            <div class="option-btn" data-value="نصف تشطيب">🛠️ نصف تشطيب</div>
+            <div class="option-btn" data-value="طوب أحمر">🧱 طوب أحمر</div>
+          </div>
+        </div>
+
+        <div class="conditional-block" id="rentFurnishedBlock">
+          <label>حالة التسليم</label>
+          <div class="options-grid" id="furnishedOptions">
+            <div class="option-btn selected" data-value="مفروش">🛋️ مفروشة</div>
+            <div class="option-btn" data-value="فاضي (قانون جديد)">📦 فاضية (قانون جديد)</div>
+          </div>
+        </div>
+
+        <div class="conditional-block" id="rentFurnishedQualityBlock">
+          <label>مستوى الأثاث</label>
+          <div class="options-grid" id="furnitureQualityOptions">
+            <div class="option-btn selected" data-value="فاخر">💎 فاخر</div>
+            <div class="option-btn" data-value="جيد جداً">✨ جيد جداً</div>
+            <div class="option-btn" data-value="جيد">👍 جيد</div>
+            <div class="option-btn" data-value="اقتصادي">🔹 اقتصادي</div>
+          </div>
+        </div>
+
+        <div class="conditional-block" id="rentDurationBlock">
+          <label>مدة العقد المطلوبة</label>
+          <div class="options-grid" id="durationOptions">
+            <div class="option-btn selected" data-value="سنة">سنة</div>
+            <div class="option-btn" data-value="سنتين">سنتين</div>
+            <div class="option-btn" data-value="3 سنين">3 سنين</div>
+            <div class="option-btn" data-value="4 سنين">4 سنين</div>
+            <div class="option-btn" data-value="5 سنين">5 سنين</div>
+          </div>
+        </div>
+
+        <div class="conditional-block" id="commercialBlock">
+          <label>النشاط الحالي</label>
+          <input type="text" id="businessType" class="clean-input" placeholder="مثال: مطعم، صيدلية، شركة محاماة...">
+        </div>
+
+        <div class="conditional-block" id="shopFrontageBlock">
+          <label>الواجهة</label>
+          <div class="options-grid" id="frontageOptions">
+            <div class="option-btn selected" data-value="ناصية">🚪 ناصية</div>
+            <div class="option-btn" data-value="واجهة واحدة">🚪 واجهة واحدة</div>
+          </div>
+        </div>
+
+        <div class="conditional-block" id="officeCountBlock">
+          <label>عدد المكاتب</label>
+          <select id="officesCount" class="clean-input">
+            <option value="1">1</option>
+            <option value="2" selected>2</option>
+            <option value="3">3</option>
+            <option value="4">4</option>
+            <option value="5+">5+</option>
+          </select>
+        </div>
+
+        <div class="conditional-block" id="warehouseTypeBlock">
+          <label>مناسب لتخزين إيه؟</label>
+          <input type="text" id="warehouseType" class="clean-input" placeholder="مثال: مواد غذائية، أثاث، إلكترونيات...">
+        </div>
+
+        <div class="u-mt12">
+          <label>📝 ملاحظات إضافية (اختياري)</label>
+          <input type="text" id="propNotes" class="clean-input" placeholder="مثال: يوجد أسانسير، واجهة بحرية، تشطيب فاخر...">
+        </div>
+
+        <div class="step-actions">
+          <button type="button" class="btn-prev" onclick="prevStep(1)">سابق</button>
+          <button type="button" class="btn-next" onclick="nextStep(3)">
+            التالي <i class="fas fa-arrow-left"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- ═══════ STEP 3 ═══════ -->
+      <div class="form-step" id="step3">
+        <h3>3. بيانات التواصل والصور</h3>
+        <p>بياناتك محمية بالكامل وتصل مباشرة إلى أ. طارق طنطاوي.</p>
+
+        <div class="u-mt14">
+          <label>👤 اسم المالك</label>
+          <input type="text" id="ownerName" class="clean-input" placeholder="الاسم الكريم" required>
+        </div>
+
+        <div class="u-mt14">
+          <label>📱 رقم الواتساب</label>
+          <input type="tel" id="ownerPhone" class="clean-input" placeholder="01xxxxxxxxx" maxlength="11" oninput="this.value=this.value.replace(/[^0-9]/g,'')" required>
+          <div class="input-hint">11 رقم يبدأ بـ 01 (سيتم التواصل عبره فوراً).</div>
+        </div>
+
+        <div class="u-mt14">
+          <label>📷 صور العقار (اختياري — حتى 5 صور)</label>
+          <div class="img-upload-zone" onclick="document.getElementById('fileInput').click()">
+            <input type="file" id="fileInput" accept="image/*" multiple>
+            <span class="upload-icon">📸</span>
+            <div class="upload-text">اضغط لاختيار الصور</div>
+            <div class="upload-hint">JPG, PNG — حتى 5 صور</div>
+          </div>
+          <div class="img-preview-grid" id="imgPreviewGrid"></div>
+        </div>
+
+        <!-- ⚠️ إصلاح (2026-09-24): النموذج كان يجمع الاسم ورقم الهاتف وصور العقار
+             بدون أي إشعار أو موافقة. أُضيفت موافقة صريحة + رابط سياسة الخصوصية. -->
+        <label class="consent-row" for="privacyConsent">
+          <input type="checkbox" id="privacyConsent" name="privacyConsent" required>
+          <span class="consent-text">
+            أوافق على إرسال بياناتي وصور العقار إلى <strong>سمسار طلبك</strong> لأغراض
+            التقييم والتواصل العقاري، وفق
+            <a href="/privacy-policy.html" target="_blank" rel="noopener">سياسة الخصوصية</a>.
+          </span>
+        </label>
+        <div class="consent-error" id="consentError" style="display:none;">
+          <i class="fas fa-exclamation-circle"></i>
+          يجب الموافقة على سياسة الخصوصية قبل الإرسال.
+        </div>
+
+        <div class="step-actions">
+          <button type="button" class="btn-prev" onclick="prevStep(2)">سابق</button>
+          <button type="submit" id="submitBtn" class="btn-next wa-btn-submit">
+            <i class="fab fa-whatsapp"></i>
+            إرسال للواتساب مباشرة
+          </button>
+        </div>
+      </div>
+
+      <div class="security-badge">
+        <i class="fas fa-user-shield"></i>
+        بياناتك آمنة ولا تظهر للعلن. نتواصل معك خلال 24 ساعة.
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- ═══ Success Modal ═══ -->
+<div class="success-overlay" id="successModal">
+  <div class="success-modal">
+    <div class="success-icon">
+      <i class="fas fa-check-circle"></i>
+    </div>
+    <h2 class="success-title">تم استلام بياناتك ✅</h2>
+    <p class="success-message" id="successMessage">
+      جاري فتح واتساب لإرسال التفاصيل لطارق...
+    </p>
+    <p class="success-countdown" id="successCountdown"></p>
+    <button class="success-btn" onclick="openWhatsAppFromModal()">
+      <i class="fab fa-whatsapp"></i>
+      فتح واتساب الآن
+    </button>
+    <button class="success-btn secondary" onclick="closeSuccessAndReset()">
+      إغلاق
+    </button>
+  </div>
+</div>
+
+<script>
+const WORKER_URL    = "https://royal-snow-ea32.footcai-555.workers.dev/";
+const CORRECT_PHONE = "201147758857";
+const DRAFT_KEY     = "addPropertyDraft_v20";
+const MAX_IMAGES    = 5;
+
+// إحصائيات Local Guide — تحقق 2026-10-12 من https://www.google.com/maps/contrib/100792782130997747487/
+// الملف الشخصي الموثق (المستوى Level 7): https://maps.app.goo.gl/8QWS1BCPBViggDfa7
+// ⚠️ ليست تقييم النشاط (4.7 من 102 مراجعة عملاء) — ذلك في _includes/schema-global.html
+const GOOGLE_PROFILE = {
+  url: "https://maps.app.goo.gl/8QWS1BCPBViggDfa7",
+  badge: "Google Local Guide Level 7",
+  photosCount: 430,
+  reviewsCount: 151,
+  formattedViews: "أكثر من 17 مليون",
+};
+
+let currentStep              = 1;
+let selectedType             = "sale";
+let selectedPropertyType     = "شقة";
+let selectedFinishing        = "سوبر لوكس";
+let selectedFurnished        = "مفروش";
+let selectedFurnitureQuality = "فاخر";
+let selectedDuration         = "سنة";
+let selectedFrontage         = "ناصية";
+let pendingImages            = [];
+let lastWaMessage            = "";
+let lastWaUrl                = "";
+
+function toEnNum(s) {
+  return String(s||"").replace(/[٠-٩]/g, d => String("٠١٢٣٤٥٦٧٨٩".indexOf(d)));
+}
+function parseNum(v) {
+  if (typeof v === "number") return v;
+  if (!v) return 0;
+  const c = toEnNum(String(v)).replace(/,/g,"").replace(/[^\d.]/g,"");
+  const n = parseFloat(c);
+  return isNaN(n) ? 0 : n;
+}
+function fmtNum(v) {
+  if (!v && v !== 0) return "0";
+  const n = parseNum(v);
+  return toEnNum(n < 100000 ? String(n) : n.toLocaleString("en-US"));
+}
+function hasVal(v) {
+  return v !== undefined && v !== null && String(v).trim() !== "" && String(v).trim() !== "—";
+}
+function fmtVal(v) { return hasVal(v) ? toEnNum(String(v).trim()) : "—"; }
+function isResidential(pt) { return ["شقة","فيلا","دوبلكس","روف"].includes(pt); }
+function isCommercial(pt)  { return ["محل تجاري","مكتب إداري","مخزن"].includes(pt); }
+function isShop(pt)        { return pt === "محل تجاري"; }
+function isOffice(pt)      { return pt === "مكتب إداري"; }
+function isWarehouse(pt)   { return pt === "مخزن"; }
+function isVilla(pt)       { return pt === "فيلا"; }
+function isDuplex(pt)      { return pt === "دوبلكس"; }
+
+function getRequestLabel(type, propertyType, furnished, isOwner = false) {
+  const isRent = type === "rent" || type === "owner_rent" || type === "tenant" || type === "buyer_rent";
+  const pt = propertyType || "عقار";
+  let emoji = "📋";
+  if (isRent && pt === "شقة" && furnished === "مفروش") emoji = "🛏️";
+  else if (isRent && pt === "شقة" && (furnished === "فاضي (قانون جديد)" || furnished === "فاضي")) emoji = "🏚️";
+  else {
+    const emojiMap = {
+      "شقة": "🏠", "فيلا": "🏡", "دوبلكس": "🏡", "روف": "🌅",
+      "محل تجاري": "🏪", "مكتب إداري": "🏢", "مخزن": "🏭"
+    };
+    emoji = emojiMap[pt] || (isRent ? "🔑" : "🏠");
+  }
+  const action = isOwner ? (isRent ? "تأجير" : "بيع") : (isRent ? "إيجار" : "شراء");
+  const prefix = isOwner ? "عرض" : "طلب";
+  if (isRent && (pt === "شقة" || pt === "فيلا" || pt === "دوبلكس" || pt === "روف")) {
+    if (furnished === "مفروش") return `${emoji} ${prefix} ${action} ${pt} مفروش`;
+    if (furnished === "فاضي (قانون جديد)" || furnished === "فاضي") return `${emoji} ${prefix} ${action} ${pt} فاضي (قانون جديد)`;
+  }
+  return `${emoji} ${prefix} ${action} ${pt}`;
+}
+
+function buildWAMsg(ctx, data, imgUrls = []) {
+  const isOwner = ctx === "owner_sale" || ctx === "owner_rent";
+  const isSale  = ctx === "owner_sale" || ctx === "buyer";
+  const isRent  = ctx === "owner_rent" || ctx === "tenant";
+  const pt      = data.propertyType || "عقار";
+  const requestLabel = getRequestLabel(isRent ? "rent" : "sale", pt, data.furnished, isOwner);
+  // جملة المصدر: المالك يوضح أنه سجّل بيانات عقاره من صفحة «اعرض عقارك»
+  const ownerLine = isOwner
+    ? `أنا مالك وأرغب في ${isSale ? "بيع" : "تأجير"} عقاري، وقد سجّلت بياناته من صفحة "اعرض عقارك" على موقع سمسار طلبك.`
+    : `أنا عميل من موقع "سمسار طلبك".`;
+
+  const lines = [
+    `السلام عليكم أ. طارق،`,
+    ownerLine,
+    ``,
+    `━━━━━━━━━━━━━━━━━━━━`,
+    `*${requestLabel}*`,
+    `━━━━━━━━━━━━━━━━━━━━`,
+    ``,
+    `📋 *المواصفات المطلوبة:*`,
+    `┌───────────────────`,
+    `│ 🏷️ النوع: ${pt}`
+  ];
+
+  if (isOwner) {
+    if (hasVal(data.location)) lines.push(`│ 📍 الموقع: ${data.location}`);
+    if (hasVal(data.area))     lines.push(`│ 📐 المساحة: ${fmtVal(data.area)} م²`);
+    if (isShop(pt)) {
+      if (hasVal(data.shopType))     lines.push(`│ 🏪 الموقع: ${data.shopType}`);
+      if (hasVal(data.businessType)) lines.push(`│ 💼 النشاط: ${data.businessType}`);
+      if (hasVal(data.frontage))     lines.push(`│ 🚪 الواجهة: ${data.frontage}`);
+    }
+    if (isOffice(pt)) {
+      if (hasVal(data.officeType))   lines.push(`│ 🏢 النوع: ${data.officeType}`);
+      if (hasVal(data.businessType)) lines.push(`│ 💼 النشاط: ${data.businessType}`);
+      if (hasVal(data.officesCount)) lines.push(`│ 🚪 عدد المكاتب: ${fmtVal(data.officesCount)}`);
+    }
+    if (isWarehouse(pt)) {
+      if (hasVal(data.storageType))   lines.push(`│ 🏭 الموقع: ${data.storageType}`);
+      if (hasVal(data.warehouseType)) lines.push(`│ 📦 التخزين: ${data.warehouseType}`);
+    }
+    if (isVilla(pt) && hasVal(data.villaType))   lines.push(`│ 🏡 النوع: ${data.villaType}`);
+    if (isDuplex(pt) && hasVal(data.duplexType)) lines.push(`│ 🏡 نوع الدوبلكس: ${data.duplexType}`);
+    if (pt === "روف" && hasVal(data.roofType))   lines.push(`│ 🌅 طبيعة الروف: ${data.roofType}`);
+    if (isRent && data.furnished === "مفروش") {
+      lines.push(`│ 🛋️ نوع الإيجار: مفروش`);
+      if (hasVal(data.rentPeriods))      lines.push(`│ 📅 المدة: ${data.rentPeriods}`);
+      if (hasVal(data.furnitureQuality)) lines.push(`│ 🪑 الأثاث: ${data.furnitureQuality}`);
+      if (hasVal(data.priceMonthly))     lines.push(`│ 💰 الإيجار الشهري: ${fmtNum(data.priceMonthly)} ج.م`);
+      if (!hasVal(data.priceMonthly) && hasVal(data.price)) lines.push(`│ 💰 السعر: ${fmtNum(data.price)} ج.م`);
+    } else if (isRent && data.furnished === "فاضي (قانون جديد)") {
+      lines.push(`│ 🛋️ نوع الإيجار: فاضي (قانون جديد)`);
+      if (hasVal(data.duration)) lines.push(`│ 📅 مدة العقد: ${data.duration}`);
+      if (hasVal(data.price))    lines.push(`│ 💰 الإيجار الشهري: ${fmtNum(data.price)} ج.م`);
+    } else if (isRent && hasVal(data.price)) {
+      lines.push(`│ 💰 الإيجار الشهري: ${fmtNum(data.price)} ج.م`);
+    } else if (isSale && hasVal(data.price)) {
+      lines.push(`│ 💰 السعر المطلوب: ${fmtNum(data.price)} ج.م`);
+    }
+    if (isResidential(pt) && !isVilla(pt)) {
+      if (hasVal(data.rooms)) lines.push(`│ 🛏️ الغرف: ${fmtVal(data.rooms)}`);
+      if (hasVal(data.baths)) lines.push(`│ 🛁 الحمامات: ${fmtVal(data.baths)}`);
+    }
+    if (isVilla(pt) && hasVal(data.baths)) lines.push(`│ 🛁 الحمامات: ${fmtVal(data.baths)}`);
+    if (hasVal(data.floor))     lines.push(`│ 🏢 الدور: ${data.floor}`);
+    if (hasVal(data.finishing)) lines.push(`│ ✨ التشطيب: ${data.finishing}`);
+    if (hasVal(data.notes) && data.notes !== "لا") lines.push(`│ 📝 ملاحظات: ${data.notes}`);
+  }
+  lines.push(`└───────────────────`);
+
+  const hasAnyContact = hasVal(data.ownerName) || hasVal(data.ownerPhone);
+  if (hasAnyContact) {
+    lines.push("", `👤 *بيانات العميل:*`);
+    if (hasVal(data.ownerName))  lines.push(`• الاسم: ${data.ownerName}`);
+    if (hasVal(data.ownerPhone)) lines.push(`• الرقم: ${data.ownerPhone}`);
+  }
+
+  if (imgUrls?.length) {
+    lines.push("", `📷 *الصور المرفقة:* ${imgUrls.length} صورة`);
+    imgUrls.forEach((u, i) => lines.push(`${i+1}. ${u}`));
+  }
+
+  lines.push("", `━━━━━━━━━━━━━━━━━━━━`);
+  lines.push(`🏆 *طارق طنطاوي* — ${GOOGLE_PROFILE.badge}`);
+  lines.push(`📸 ${GOOGLE_PROFILE.photosCount} صورة | ✍️ ${GOOGLE_PROFILE.reviewsCount} مراجعة كتبها`);
+  lines.push(`👁️ ${GOOGLE_PROFILE.formattedViews} مشاهدة على Google Maps`);
+  lines.push(`🗺️ ${GOOGLE_PROFILE.url}`);
+  lines.push(`━━━━━━━━━━━━━━━━━━━━`);
+
+  return lines.join("\n");
+}
+
+function saveDraft() {
+  try {
+    const data = {
+      type: selectedType, propertyType: selectedPropertyType,
+      finishing: selectedFinishing, furnished: selectedFurnished,
+      furnitureQuality: selectedFurnitureQuality, duration: selectedDuration,
+      frontage: selectedFrontage,
+      propLocation:  document.getElementById('propLocation')?.value  || '',
+      propArea:      document.getElementById('propArea')?.value      || '',
+      propPrice:     document.getElementById('propPrice')?.value     || '',
+      propRooms:     document.getElementById('propRooms')?.value     || '',
+      propBaths:     document.getElementById('propBaths')?.value     || '',
+      propFloor:     document.getElementById('propFloor')?.value     || '',
+      businessType:  document.getElementById('businessType')?.value  || '',
+      officesCount:  document.getElementById('officesCount')?.value  || '',
+      warehouseType: document.getElementById('warehouseType')?.value || '',
+      propNotes:     document.getElementById('propNotes')?.value     || '',
+      ownerName:     document.getElementById('ownerName')?.value     || '',
+      ownerPhone:    document.getElementById('ownerPhone')?.value    || ''
+    };
+    localStorage.setItem(DRAFT_KEY, JSON.stringify(data));
+  } catch (e) {}
+}
+
+function loadSavedData() {
+  const saved = localStorage.getItem(DRAFT_KEY);
+  if (!saved) return;
+  try {
+    const d = JSON.parse(saved);
+    if (d.type)             selectedType             = d.type;
+    if (d.propertyType)     selectedPropertyType     = d.propertyType;
+    if (d.finishing)        selectedFinishing        = d.finishing;
+    if (d.furnished)        selectedFurnished        = d.furnished;
+    if (d.furnitureQuality) selectedFurnitureQuality = d.furnitureQuality;
+    if (d.duration)         selectedDuration         = d.duration;
+    if (d.frontage)         selectedFrontage         = d.frontage;
+    ['propLocation','propArea','propPrice','businessType','warehouseType','propNotes','ownerName','ownerPhone'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el && d[id]) el.value = d[id];
+    });
+    ['propRooms','propBaths','propFloor','officesCount'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el && d[id]) el.value = d[id];
+    });
+  } catch (e) {}
+}
+
+function updateSelectedButtons() {
+  const setSel = (sel, val) => {
+    document.querySelectorAll(sel).forEach(b => {
+      b.classList.toggle('selected', b.dataset.value === val);
+    });
+  };
+  setSel('#typeOptions .option-btn', selectedType);
+  setSel('#propertyTypeOptions .option-btn', selectedPropertyType);
+  setSel('#finishingOptions .option-btn', selectedFinishing);
+  setSel('#furnishedOptions .option-btn', selectedFurnished);
+  setSel('#furnitureQualityOptions .option-btn', selectedFurnitureQuality);
+  setSel('#durationOptions .option-btn', selectedDuration);
+  setSel('#frontageOptions .option-btn', selectedFrontage);
+}
+
+function syncPropertyTypeUI() {
+  const isRent = selectedType === 'rent';
+  const pt     = selectedPropertyType;
+  const isRes  = isResidential(pt);
+
+  const resFields = document.getElementById('residentialFields');
+  if (resFields) resFields.style.display = isRes ? 'grid' : 'none';
+
+  const floorField = document.getElementById('floorField');
+  if (floorField) floorField.style.display = (pt === 'شقة') ? 'block' : 'none';
+
+  const finishingField = document.getElementById('finishingField');
+  if (finishingField) finishingField.style.display = isRes ? 'block' : 'none';
+
+  const furnBlock = document.getElementById('rentFurnishedBlock');
+  if (furnBlock) furnBlock.classList.toggle('visible', isRent && isRes);
+
+  const qualBlock = document.getElementById('rentFurnishedQualityBlock');
+  if (qualBlock) qualBlock.classList.toggle('visible', isRent && isRes && selectedFurnished === 'مفروش');
+
+  const durBlock = document.getElementById('rentDurationBlock');
+  if (durBlock) durBlock.classList.toggle('visible', isRent && isRes && selectedFurnished === 'فاضي (قانون جديد)');
+
+  const commBlock = document.getElementById('commercialBlock');
+  if (commBlock) commBlock.classList.toggle('visible', isCommercial(pt));
+
+  const frontBlock = document.getElementById('shopFrontageBlock');
+  if (frontBlock) frontBlock.classList.toggle('visible', isShop(pt));
+
+  const offBlock = document.getElementById('officeCountBlock');
+  if (offBlock) offBlock.classList.toggle('visible', isOffice(pt));
+
+  const whBlock = document.getElementById('warehouseTypeBlock');
+  if (whBlock) whBlock.classList.toggle('visible', isWarehouse(pt));
+
+  const priceLabel = document.getElementById('priceLabel');
+  if (priceLabel) priceLabel.innerText = isRent ? 'الإيجار الشهري (ج.م)' : 'السعر المطلوب (ج.م)';
+
+  updatePriceHint();
+}
+
+function updatePriceHint() {
+  const hint = document.getElementById('priceHint');
+  if (!hint) return;
+  if (selectedType === 'rent') {
+    hint.innerHTML = '<i class="fas fa-lightbulb"></i> <span>⚠️ الحد الأدنى للإيجار: 15,000 ج.م شهرياً</span>';
+  } else {
+    hint.innerHTML = '<i class="fas fa-lightbulb"></i> <span>⚠️ الحد الأدنى للبيع: 4 مليون ج.م</span>';
+  }
+}
+
+function bindOptions(containerId, callback) {
+  document.querySelectorAll(`#${containerId} .option-btn`).forEach(btn => {
+    btn.addEventListener('click', function() {
+      document.querySelectorAll(`#${containerId} .option-btn`).forEach(b => b.classList.remove('selected'));
+      this.classList.add('selected');
+      callback(this.dataset.value);
+      saveDraft();
+    });
+  });
+}
+
+function validatePrice() {
+  const raw = document.getElementById('propPrice').value.replace(/,/g, '').trim();
+  if (!raw) return false;
+  const num = toNumeric(raw);
+  return selectedType === 'rent' ? num >= 15000 : num >= 4000000;
+}
+
+function toNumeric(str) {
+  if (!str) return 0;
+  const cleaned = String(str)
+    .replace(/[٠-٩]/g, d => String("٠١٢٣٤٥٦٧٨٩".indexOf(d)))
+    .replace(/,/g, "")
+    .replace(/[^\d.]/g, "");
+  return parseFloat(cleaned) || 0;
+}
+
+function nextStep(step) {
+  if (step === 2 && !document.getElementById('propLocation').value.trim()) {
+    alert('برجاء كتابة المنطقة أو الشارع أولاً.');
+    return;
+  }
+  if (step === 3) {
+    if (!document.getElementById('propArea').value || !document.getElementById('propPrice').value) {
+      alert('برجاء إدخال المساحة والسعر المطلوب.');
+      return;
+    }
+    const warning = document.getElementById('priceWarning');
+    if (warning) warning.style.display = validatePrice() ? 'none' : 'block';
+  }
+  showStep(step);
+}
+
+function prevStep(step) { showStep(step); }
+
+function showStep(step) {
+  document.querySelectorAll('.form-step').forEach(s => s.classList.remove('active'));
+  const target = document.getElementById(`step${step}`);
+  if (target) target.classList.add('active');
+
+  document.querySelectorAll('.step-node').forEach(n => n.classList.remove('active'));
+  for (let i = 1; i <= step; i++) {
+    const node = document.getElementById(`node${i}`);
+    if (node) node.classList.add('active');
+  }
+
+  const fill = document.getElementById('progressFill');
+  if (fill) fill.style.width = `${((step - 1) / 2) * 100}%`;
+
+  currentStep = step;
+  saveDraft();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function handleFiles(e) {
+  const files = [...(e.target.files || [])];
+  if (!files.length) return;
+  if (pendingImages.length + files.length > MAX_IMAGES) {
+    alert(`الحد الأقصى ${MAX_IMAGES} صور`);
+    return;
+  }
+  files.forEach(f => {
+    if (!f.type.startsWith('image/')) return;
+    const reader = new FileReader();
+    reader.onload = ev => {
+      const base64 = ev.target.result.split(',')[1];
+      pendingImages.push({ base64, preview: ev.target.result });
+      renderImgPreview();
+    };
+    reader.readAsDataURL(f);
+  });
+  e.target.value = '';
+}
+
+function renderImgPreview() {
+  const grid = document.getElementById('imgPreviewGrid');
+  if (!grid) return;
+  grid.innerHTML = '';
+  pendingImages.forEach((img, i) => {
+    const el = document.createElement('div');
+    el.className = 'img-preview-item';
+    el.innerHTML = `
+      <img src="${img.preview}" alt="صورة ${i+1}">
+      <button type="button" class="img-preview-remove" onclick="removeImg(${i})">✕</button>
+    `;
+    grid.appendChild(el);
+  });
+}
+
+function removeImg(i) {
+  pendingImages.splice(i, 1);
+  renderImgPreview();
+}
+
+async function uploadImages() {
+  if (!pendingImages.length) return [];
+  try {
+    const r = await fetch(WORKER_URL.replace(/\/$/, '') + '/upload-images', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ images: pendingImages.map(x => x.base64) })
+    });
+    if (!r.ok) return [];
+    const j = await r.json();
+    return j.urls || [];
+  } catch { return []; }
+}
+
+function showSuccessModal(waMessage) {
+  lastWaMessage = waMessage;
+  lastWaUrl = `https://wa.me/${CORRECT_PHONE}?text=${encodeURIComponent(waMessage)}`;
+  const modal = document.getElementById('successModal');
+  const msg = document.getElementById('successMessage');
+  if (msg) msg.innerText = 'اضغط على زر واتساب لإرسال التفاصيل لطارق. الرسالة جاهزة!';
+  if (modal) modal.classList.add('show');
+  // ⚠️ إصلاح: كان التحويل يتم بعد 0.9 ثانية فقط — لا تتيح للمستخدم قراءة الرسالة أو الإلغاء.
+  let countdown = 3;
+  const hint = document.getElementById('successCountdown');
+  const tick = () => {
+    if (hint) hint.textContent = 'جاري فتح واتساب تلقائياً خلال ' + countdown + ' ثانية...';
+    countdown -= 1;
+    if (countdown < 0) { window.location.href = lastWaUrl; }
+    else { setTimeout(tick, 1000); }
+  };
+  tick();
+}
+
+function openWhatsAppFromModal() {
+  if (lastWaUrl) window.location.href = lastWaUrl;
+}
+
+function closeSuccessAndReset() {
+  const modal = document.getElementById('successModal');
+  if (modal) modal.classList.remove('show');
+  localStorage.removeItem(DRAFT_KEY);
+}
+
+function setupSubmitHandler() {
+  const form = document.getElementById('interactiveAddForm');
+  if (!form) return;
+
+  form.addEventListener('submit', async function(e) {
+    e.preventDefault();
+
+    const ownerName  = document.getElementById('ownerName').value.trim();
+    const ownerPhone = document.getElementById('ownerPhone').value.trim();
+    const location   = document.getElementById('propLocation').value.trim();
+    const areaRaw    = document.getElementById('propArea').value.trim();
+    const priceRaw   = document.getElementById('propPrice').value.trim();
+    const notes      = document.getElementById('propNotes').value.trim();
+
+    if (!ownerName || !ownerPhone || !location || !areaRaw || !priceRaw) {
+      alert('برجاء ملء جميع الحقول المطلوبة.');
+      return;
+    }
+    if (!/^01[0-9]{9}$/.test(ownerPhone)) {
+      alert('رقم الموبايل مش صح، اكتبه تاني (11 رقم يبدأ بـ 01)');
+      return;
+    }
+
+    // ⚠️ تحقق من الموافقة على سياسة الخصوصية قبل إرسال أي بيانات
+    const consentBox = document.getElementById('privacyConsent');
+    const consentErr = document.getElementById('consentError');
+    if (consentBox && !consentBox.checked) {
+      if (consentErr) consentErr.style.display = 'block';
+      if (consentBox.parentElement) {
+        consentBox.parentElement.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+      consentBox.focus();
+      return;
+    }
+    if (consentErr) consentErr.style.display = 'none';
+
+    const submitBtn = document.getElementById('submitBtn');
+    submitBtn.disabled = true;
+    submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> جاري المعالجة...';
+
+    const propertyData = {
+      propertyType: selectedPropertyType,
+      location,
+      area: toNumeric(areaRaw),
+      price: String(toNumeric(priceRaw)),
+      ownerName,
+      ownerPhone,
+      notes
+    };
+
+    if (isResidential(selectedPropertyType)) {
+      propertyData.rooms     = document.getElementById('propRooms').value;
+      propertyData.baths     = document.getElementById('propBaths').value;
+      propertyData.finishing = selectedFinishing;
+      if (selectedPropertyType === 'شقة') {
+        propertyData.floor = document.getElementById('propFloor').value;
+      }
+    }
+
+    if (selectedType === 'rent' && isResidential(selectedPropertyType)) {
+      propertyData.furnished = selectedFurnished;
+      if (selectedFurnished === 'مفروش') {
+        propertyData.furnitureQuality = selectedFurnitureQuality;
+        propertyData.rentPeriods      = 'شهري';
+        propertyData.priceMonthly     = String(toNumeric(priceRaw));
+      } else if (selectedFurnished === 'فاضي (قانون جديد)') {
+        propertyData.duration = selectedDuration;
+      }
+    }
+
+    if (selectedPropertyType === 'محل تجاري') {
+      propertyData.businessType = document.getElementById('businessType').value.trim() || 'تجاري';
+      propertyData.frontage     = selectedFrontage;
+      propertyData.shopType     = selectedFrontage === 'ناصية' ? 'ناصية' : 'واجهة على شارع رئيسي';
+    }
+    if (selectedPropertyType === 'مكتب إداري') {
+      propertyData.businessType = document.getElementById('businessType').value.trim() || 'إداري';
+      propertyData.officesCount = document.getElementById('officesCount').value;
+      propertyData.officeType   = 'مبنى إداري مرخص';
+    }
+    if (selectedPropertyType === 'مخزن') {
+      propertyData.warehouseType = document.getElementById('warehouseType').value.trim() || 'عام';
+      propertyData.storageType   = 'مستقل / جمالون';
+    }
+
+    let imageUrls = [];
+    if (pendingImages.length) {
+      submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> جاري رفع الصور...';
+      imageUrls = await uploadImages();
+    }
+
+    const ctx = selectedType === 'rent' ? 'owner_rent' : 'owner_sale';
+    const waMessage = buildWAMsg(ctx, propertyData, imageUrls);
+
+    try {
+      await fetch(WORKER_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          source: 'form-complete',
+          type: selectedType,
+          data: propertyData,
+          imageUrls: imageUrls
+        })
+      });
+    } catch (err) {
+      console.warn('[Form] Worker log failed:', err);
+    }
+
+    showSuccessModal(waMessage);
+    localStorage.removeItem(DRAFT_KEY);
+
+    submitBtn.disabled = false;
+    submitBtn.innerHTML = '<i class="fab fa-whatsapp"></i> إرسال للواتساب مباشرة';
+  });
+}
+
+function init() {
+  loadSavedData();
+
+  bindOptions('typeOptions', v => { selectedType = v; syncPropertyTypeUI(); });
+  bindOptions('propertyTypeOptions', v => { selectedPropertyType = v; syncPropertyTypeUI(); });
+  bindOptions('finishingOptions', v => { selectedFinishing = v; });
+  bindOptions('furnishedOptions', v => { selectedFurnished = v; syncPropertyTypeUI(); });
+  bindOptions('furnitureQualityOptions', v => { selectedFurnitureQuality = v; });
+  bindOptions('durationOptions', v => { selectedDuration = v; });
+  bindOptions('frontageOptions', v => { selectedFrontage = v; });
+
+  document.getElementById('fileInput')?.addEventListener('change', handleFiles);
+
+  updateSelectedButtons();
+  syncPropertyTypeUI();
+  setupSubmitHandler();
+
+  document.querySelectorAll('.clean-input').forEach(input => {
+    input.addEventListener('input', saveDraft);
+    input.addEventListener('change', saveDraft);
+  });
+}
+
+window.nextStep              = nextStep;
+window.prevStep              = prevStep;
+window.removeImg             = removeImg;
+window.openWhatsAppFromModal = openWhatsAppFromModal;
+window.closeSuccessAndReset  = closeSuccessAndReset;
+
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', init);
+} else {
+  init();
+}
+</script>

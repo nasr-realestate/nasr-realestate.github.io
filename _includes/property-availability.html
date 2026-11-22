@@ -1,0 +1,19 @@
+{%- comment -%}
+  Non-modal availability invitation, not an availability assertion. Keep it in
+  the description flow, not above the first viewport or over existing widgets.
+  Archived/out-of-area listings and explicit opt-outs do not get this invitation.
+{%- endcomment -%}
+{%- assign availability_facet = site.data.listing_facets.listings[page.slug] -%}
+{%- assign availability_status = page.status | default: '' | strip | downcase -%}
+{%- unless availability_facet.in_area == false or page.availability_prompt == false or availability_status == 'sold' or availability_status == 'rented' or availability_status == 'unavailable' -%}
+<aside class="pp-availability" data-availability-prompt
+       data-property="{{ page.slug | default: page.id | escape }}"
+       aria-labelledby="ppAvailabilityTitle">
+  <button type="button" class="pp-availability-close" data-availability-close
+          aria-label="إغلاق تنبيه التأكد من التوافر">×</button>
+  <h2 id="ppAvailabilityTitle">العقار مناسب لطلبك؟</h2>
+  <p data-availability-message role="status" aria-live="polite" aria-atomic="true">قبل ترتيب المعاينة، نتأكد لك من أن العقار ما زال متاحًا. استخدم زر «اسأل عن التفاصيل والتوافر» للتواصل معنا.</p>
+</aside>
+<noscript><style>body.layout-property_page .pp-availability { visibility: visible; }</style></noscript>
+<script src="{{ '/assets/js/property-availability.js?v=20261025-unified' | relative_url }}" defer></script>
+{%- endunless -%}

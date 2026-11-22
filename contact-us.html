@@ -1,0 +1,264 @@
+---
+layout: default
+body_class: page-contact
+title: "تواصل معنا"
+description: "تواصل مباشرة مع أ. طارق طنطاوي وفريق سمسار طلبك في مدينة نصر عبر واتساب أو الهاتف لمساعدتك في كافة احتياجاتك العقارية."
+permalink: /contact-us.html
+image: "/assets/img/social-contact.jpg"
+---
+
+{%- comment -%}
+═══════════════════════════════════════════════════════
+  Schema — ContactPage فقط
+  (Person + RealEstateAgent موجودة في schema-global.html)
+═══════════════════════════════════════════════════════
+{%- endcomment -%}
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "ContactPage",
+  "@id": "{{ site.url }}{{ page.url }}#contact",
+  "url": "{{ site.url }}{{ page.url }}",
+  "name": {{ page.title | jsonify }},
+  "description": {{ page.description | jsonify }},
+  "inLanguage": "ar-EG",
+  "isPartOf": { "@id": "{{ site.url }}/#website" },
+  "about": { "@id": "{{ site.url }}/#semsar-talabk" },
+  "mainEntity": {
+    "@type": "RealEstateAgent",
+    "@id": "{{ site.url }}/#semsar-talabk",
+    "contactPoint": {
+      "@type": "ContactPoint",
+      "telephone": "+201147758857",
+      "contactType": "customer service",
+      "availableLanguage": ["ar", "en"],
+      "areaServed": "EG"
+    }
+  }
+}
+</script>
+
+<div class="ct-container">
+
+  <!-- ═══ Breadcrumb ═══ -->
+  <nav class="ct-breadcrumb" aria-label="مسار التنقل">
+    <a href="{{ '/' | relative_url }}"><i class="fas fa-home"></i> الرئيسية</a>
+    <span class="sep">›</span>
+    <span class="current">تواصل معنا</span>
+  </nav>
+
+  <!-- ═══ Hero ═══ -->
+  <header class="ct-hero">
+    <div class="ct-hero-badge">
+      <i class="fas fa-headset"></i>
+      رد فوري · خدمة 24/7
+    </div>
+    <h1>نحن هنا لخدمتك</h1>
+    <p>
+      تواصل مباشرة مع <strong class="u-goldtext">أ. طارق طنطاوي</strong> وفريقه — استشارة مجانية لأي احتياج عقاري.
+    </p>
+  </header>
+
+  <!-- ═══ Main Contact (طارق) ═══ -->
+  <section>
+    <h2 class="ct-section-title">
+      <i class="fas fa-user-tie"></i>
+      التواصل المباشر
+    </h2>
+
+    <div class="ct-main-card">
+      <img src="{{ '/assets/img/team/tareq-160.webp' | relative_url }}"
+           alt="أ/ طارق طنطاوي"
+           class="ct-main-avatar"
+           loading="lazy">
+
+      <div class="ct-main-info">
+        <div class="ct-main-name">
+          أ/ طارق طنطاوي
+          <a href="https://maps.app.goo.gl/8QWS1BCPBViggDfa7"
+             target="_blank" rel="noopener noreferrer"
+             class="ct-main-badge u-cred-badge"
+             title="Google Local Guide Level 7 — الملف الشخصي الموثق لطارق طنطاوي على خرائط جوجل"
+             aria-label="Google Local Guide Level 7 — افتح الملف الشخصي الموثق لطارق طنطاوي على خرائط جوجل">⭐ Google Local Guide Level 7</a>
+        </div>
+        <div class="ct-main-role">
+          المؤسس والمستشار العقاري الاستراتيجي
+        </div>
+        <div class="ct-main-stats">
+          🏆 <a href="https://maps.app.goo.gl/8QWS1BCPBViggDfa7" target="_blank" rel="noopener noreferrer" class="u-cred-inline" title="أكثر من 17 مليون مشاهدة — الملف الشخصي الموثق لطارق طنطاوي على خرائط جوجل"><strong>أكثر من 17 مليون</strong> مشاهدة على Google Maps</a><br>
+          ⭐ <a href="https://maps.app.goo.gl/jQBJvzfxA4vzo6Qe7" target="_blank" rel="noopener noreferrer" class="u-cred-inline" title="تقييمات العملاء على Google — صفحة نشاط «سمسار طلبك» (4.7 من 102 مراجعة)"><strong>4.7</strong> من <strong>102</strong> مراجعة</a> · خبير منذ <a href="https://maps.app.goo.gl/jQBJvzfxA4vzo6Qe7" target="_blank" rel="noopener noreferrer" class="u-cred-inline" title="سمسار طلبك — البراند على خرائط جوجل · سنة التأسيس 2014"><strong>2014</strong></a>
+        </div>
+      </div>
+
+      <div class="ct-main-actions">
+        <a href="https://wa.me/201147758857?text={{ 'السلام عليكم أ. طارق، وصلت إليك من صفحة تواصل معنا في موقع سمسار طلبك وأرغب في استشارة عقارية' | url_encode }}"
+           target="_blank"
+           rel="noopener noreferrer"
+           class="ct-action-btn wa">
+          <i class="fab fa-whatsapp"></i>
+          واتساب
+        </a>
+        <a href="tel:+201147758857" class="ct-action-btn call">
+          <i class="fas fa-phone-alt"></i>
+          اتصل الآن
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══ Info Grid ═══ -->
+  <section>
+    <h2 class="ct-section-title">
+      <i class="fas fa-address-card"></i>
+      معلومات الاتصال
+    </h2>
+
+    <div class="ct-info-grid">
+
+      <div class="ct-info-card">
+        <div class="ct-info-icon">
+          <i class="fab fa-whatsapp"></i>
+        </div>
+        <div class="ct-info-body">
+          <div class="ct-info-label">واتساب</div>
+          <div class="ct-info-value">
+            <a href="https://wa.me/201147758857?text={{ 'السلام عليكم أ. طارق، وصلت إليك من صفحة تواصل معنا في موقع سمسار طلبك وأرغب في استشارة عقارية' | url_encode }}" target="_blank" rel="noopener noreferrer">01147758857</a>
+          </div>
+          <div class="ct-info-sub">الطريقة الأسرع للرد</div>
+        </div>
+      </div>
+
+      <div class="ct-info-card">
+        <div class="ct-info-icon">
+          <i class="fas fa-phone-alt"></i>
+        </div>
+        <div class="ct-info-body">
+          <div class="ct-info-label">اتصال هاتفي</div>
+          <div class="ct-info-value">
+            <a href="tel:+201147758857">01147758857</a>
+          </div>
+          <div class="ct-info-sub">للحالات المستعجلة</div>
+        </div>
+      </div>
+
+      <div class="ct-info-card">
+        <div class="ct-info-icon">
+          <i class="fas fa-map-marker-alt"></i>
+        </div>
+        <div class="ct-info-body">
+          <div class="ct-info-label">العنوان</div>
+          <div class="ct-info-value">16 ش. محمد حسن الجمل</div>
+          <div class="ct-info-sub">المنطقة السادسة · مدينة نصر · القاهرة</div>
+        </div>
+      </div>
+
+      <div class="ct-info-card">
+        <div class="ct-info-icon">
+          <i class="fas fa-envelope"></i>
+        </div>
+        <div class="ct-info-body">
+          <div class="ct-info-label">البريد الإلكتروني</div>
+          <div class="ct-info-value">
+            <a href="mailto:samsar.talabak@mailo.com" class="u-mail">samsar.talabak@mailo.com</a>
+          </div>
+          <div class="ct-info-sub">للاستفسارات الرسمية</div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ═══ Working Hours ═══ -->
+  <div class="ct-hours">
+    <i class="fas fa-clock ct-hours-icon"></i>
+    <div class="ct-hours-content">
+      <div class="ct-hours-title">مواعيد العمل</div>
+      <div class="ct-hours-text">
+        <strong>السبت – الخميس:</strong> 12:00 ظهراً — 9:00 مساءً &nbsp;|&nbsp; <strong>الجمعة:</strong> مغلق
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ Team ═══ -->
+  <section>
+    <h2 class="ct-section-title">
+      <i class="fas fa-users"></i>
+      فريق الخبراء
+    </h2>
+
+    <div class="ct-team-grid">
+
+      <div class="ct-team-card">
+        <img src="{{ '/assets/img/team/walid.webp' | relative_url }}"
+             alt="أ/ وليد فيصل"
+             class="ct-team-avatar"
+             loading="lazy">
+        <div class="ct-team-name">أ/ وليد فيصل</div>
+        <span class="ct-team-role">خبير البيع المباشر</span>
+        <p class="ct-team-desc">متخصص في التفاوض وإتمام الصفقات السكنية الكبرى.</p>
+        <a href="https://wa.me/201147758857?text={{ 'السلام عليكم، أرغب في التواصل مع أ. وليد فيصل — وصلت من صفحة تواصل معنا في موقع سمسار طلبك' | url_encode }}"
+           target="_blank"
+           rel="noopener noreferrer"
+           class="ct-team-btn">
+          <i class="fab fa-whatsapp"></i>
+          تواصل مع وليد
+        </a>
+      </div>
+
+      <div class="ct-team-card">
+        <img src="{{ '/assets/img/team/alaa.webp' | relative_url }}"
+             alt="أ/ اميره يحي"
+             class="ct-team-avatar"
+             loading="lazy">
+        <div class="ct-team-name">أ/ اميره يحي</div>
+        <span class="ct-team-role">تسويق وإيجارات</span>
+        <p class="ct-team-desc">خبيرة تسويق المقرات الإدارية والمحلات التجارية.</p>
+        <a href="https://wa.me/201147758857?text={{ 'السلام عليكم، أرغب في التواصل مع أ. اميره يحي — وصلت من صفحة تواصل معنا في موقع سمسار طلبك' | url_encode }}"
+           target="_blank"
+           rel="noopener noreferrer"
+           class="ct-team-btn">
+          <i class="fab fa-whatsapp"></i>
+          تواصل مع اميره
+        </a>
+      </div>
+
+      <div class="ct-team-card">
+        <img src="{{ '/assets/img/team/mohamed.webp' | relative_url }}"
+             alt="أ/ محمد عادل"
+             class="ct-team-avatar"
+             loading="lazy">
+        <div class="ct-team-name">أ/ محمد عادل</div>
+        <span class="ct-team-role">تقييم ومتابعة</span>
+        <p class="ct-team-desc">متخصص دراسات السوق وتقييم أسعار الوحدات.</p>
+        <a href="https://wa.me/201147758857?text={{ 'السلام عليكم، أرغب في التواصل مع أ. محمد عادل — وصلت من صفحة تواصل معنا في موقع سمسار طلبك' | url_encode }}"
+           target="_blank"
+           rel="noopener noreferrer"
+           class="ct-team-btn">
+          <i class="fab fa-whatsapp"></i>
+          تواصل مع محمد
+        </a>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ═══ Final CTA ═══ -->
+  <section class="ct-cta">
+    <h2>جاهز تبدأ <span>رحلتك العقارية؟</span></h2>
+    <p>سواء تبحث عن شقة، تريد البيع، أو تحتاج استشارة — فريقنا في خدمتك.</p>
+    <div class="ct-cta-buttons">
+      <a href="https://wa.me/201147758857?text={{ 'السلام عليكم أ. طارق، وصلت إليك من صفحة تواصل معنا في موقع سمسار طلبك وأرغب في استشارة عقارية' | url_encode }}"
+         target="_blank"
+         rel="noopener noreferrer"
+         class="ct-action-btn wa">
+        <i class="fab fa-whatsapp"></i>
+        تواصل عبر واتساب
+      </a>
+      <a href="tel:+201147758857" class="ct-action-btn call">
+        <i class="fas fa-phone-alt"></i>
+        اتصل الآن
+      </a>
+    </div>
+  </section>
+
+</div>

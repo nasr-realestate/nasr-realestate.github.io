@@ -1,0 +1,287 @@
+---
+layout: default
+body_class: page-pgimages
+title: "معرض صور عقارات مدينة نصر"
+description: تصفح جميع العقارات المعروضة من سمسار طلبك - شقق، فيلات، محلات، مكاتب
+permalink: /property-images.html
+hide_navbar: true
+---
+<!-- ⚠️ إصلاح (2026-09-24): كان هذا الملف يحتوي على مستند HTML كامل (DOCTYPE + html + head + body) داخل قالب default → وثيقتان متداخلتان، 3 وسوم <head> و2 وسوم <body> ووسم <title> مكرّر. تمت إزالة الغلاف الداخلي. -->
+
+  
+
+<!-- ═══ Header ═══ -->
+<header class="pg-header">
+  <button class="pg-back" onclick="goBackSmart()" aria-label="رجوع">
+    <i class="fas fa-arrow-right"></i>
+  </button>
+  <div class="pg-title">
+    <h1>🏠 معرض العقارات</h1>
+    <p>تصفح جميع العروض المتاحة</p>
+  </div>
+  <div class="pg-count" id="pgCount">...</div>
+</header>
+
+<!-- ═══ Toolbar ═══ -->
+<div class="pg-toolbar">
+  <div class="pg-search">
+    <i class="fas fa-search"></i>
+    <input type="text" id="pgSearch" placeholder="ابحث بالعنوان أو المنطقة..." autocomplete="off">
+  </div>
+  <div class="pg-chips" id="pgChips">
+    <button class="pg-chip active" data-filter="all">الكل</button>
+    <button class="pg-chip" data-filter="sale">🏠 للبيع</button>
+    <button class="pg-chip" data-filter="rent">🔑 للإيجار</button>
+    <button class="pg-chip" data-filter="apartment">🏢 شقق</button>
+    <button class="pg-chip" data-filter="villa">🏡 فيلات</button>
+    <button class="pg-chip" data-filter="shop">🏪 محلات</button>
+    <button class="pg-chip" data-filter="office">💼 مكاتب</button>
+    <button class="pg-chip" data-filter="storage">📦 مخازن</button>
+  </div>
+</div>
+
+<!-- ═══ Container ═══ -->
+<main class="pg-container">
+  <div class="pg-loading" id="pgLoading">
+    <div class="pg-spinner"></div>
+    <div>جاري تحميل العقارات...</div>
+  </div>
+
+  <div class="pg-grid" id="pgGrid" style="display:none;"></div>
+
+  <div class="pg-empty" id="pgEmpty" style="display:none;">
+    <i class="fas fa-home"></i>
+    <h2>لا توجد عقارات</h2>
+    <p id="pgEmptyMsg">لم يتم العثور على نتائج مطابقة</p>
+  </div>
+</main>
+
+<!-- ═══ Back to top ═══ -->
+<button class="pg-top" id="pgTop" onclick="scrollToTop()" aria-label="للأعلى">
+  <i class="fas fa-arrow-up"></i>
+</button>
+
+<script>
+// ═══════════════════════════════════════════
+// CONFIG
+// ═══════════════════════════════════════════
+const AI_FEED_URL = "/ai-feed.json";
+const FALLBACK_IMG = "/assets/img/logo.webp";
+// 2026-10-20: ai-feed يضم كل الوحدات (منها 12 خارج مدينة نصر لأغراض الأرشيف/الذكاء الاصطناعي).
+// واجهة الموقع تعرض مدينة نصر فقط — نفس القائمة التي يبنيها _data/listing_facets.json.
+const IN_AREA = new Set({{ site.data.listing_facets.catalog.order | jsonify }});
+const SITE_URL = "https://nasr-realestate.github.io";
+
+// ═══ صور آمنة للسياق الحالي (2026-10-22) ═══
+// ai-feed يصدر روابط صور مطلقة على نطاق الإنتاج (https://nasr-realestate.github.io/...).
+// داخل المعاينة المحلية لا يوجد وصول لذلك النطاق، فتظهر كل بطاقة بشعار الشركة.
+// نحَوِّل أي رابط لنفس الموقع إلى مسار نسبي: يعمل على الإنتاج وعلى المعاينة،
+// ويمنع أيضًا «mixed-content» لو تغيّر النطاق أو البروتوكول مستقبلًا.
+const SAME_SITE_HOST = 'nasr-realestate.github.io';
+function localImage(u) {
+  const raw = String(u || '').trim();
+  if (!raw) return '';
+  try {
+    const abs = new URL(raw, window.location.origin);
+    if (abs.host === SAME_SITE_HOST || abs.host === window.location.host) return abs.pathname + abs.search;
+    return raw;
+  } catch { return raw; }
+}
+
+// ═══ STATE ═══
+let allProperties = [];
+let filteredProperties = [];
+let currentFilter = "all";
+let searchQuery = "";
+
+// ⚠️ إصلاح (2026-10-07): كانت الصفحة الرئيسية مكتوبة يدوياً "/" داخل الكود
+// (تتكسر مع أي baseurl) وكان فحص «نفس الموقع» يعمل بـ includes() فيكفي أن يظهر
+// اسم النطاق في أي جزء من رابط المُحيل (referrer) ليُقبل — فحص origin أدق.
+const SITE_HOME = "{{ '/' | relative_url }}";
+const SAME_ORIGIN = window.location.origin;
+
+// ═══ SMART BACK ═══
+function goBackSmart() {
+  try {
+    if (document.referrer) {
+      const ref = new URL(document.referrer);
+      const cameFromSameSite = ref.origin === SAME_ORIGIN;
+      const cameFromThisPage = ref.pathname === window.location.pathname;
+      // رجوع حقيقي فقط لو جئنا من نفس الموقع ولم تكن الصفحة نفسها (حتى لا نلفّ في حلقة)
+      if (cameFromSameSite && !cameFromThisPage && window.history.length > 1) {
+        window.history.back();
+        return;
+      }
+    }
+  } catch (err) { /* رابط مُحيل غير صالح → نتصرّف كأننا بلا تاريخ */ }
+
+  // لا تاريخ تصفح داخل الموقع → الصفحة الرئيسية
+  window.location.href = SITE_HOME;
+}
+
+// ═══ LOAD DATA ═══
+async function loadProperties() {
+  try {
+    const res = await fetch(AI_FEED_URL + "?_=" + Date.now(), { cache: "no-cache" });
+    if (!res.ok) throw new Error("فشل تحميل البيانات");
+    const feed = await res.json();
+    allProperties = (feed.properties || []).filter(p => p && p.image && IN_AREA.has(p.slug));
+
+    if (!allProperties.length) {
+      showEmpty("لا توجد عقارات متاحة حالياً");
+      return;
+    }
+
+    document.getElementById("pgCount").textContent = allProperties.length + " عقار";
+    applyFilters();
+
+  } catch (err) {
+    console.error("[Feed Error]:", err);
+    showEmpty("تعذّر تحميل العقارات — تحقق من الاتصال");
+  }
+}
+
+// ═══ FILTERS ═══
+function applyFilters() {
+  filteredProperties = allProperties.filter(p => {
+    // فلتر النوع
+    if (currentFilter !== "all") {
+      if (currentFilter === "sale" && p.transaction !== "sale") return false;
+      if (currentFilter === "rent" && p.transaction !== "rent") return false;
+      if (["apartment","villa","shop","office","storage"].includes(currentFilter)) {
+        if (p.propertyType !== currentFilter) return false;
+      }
+    }
+
+    // فلتر البحث
+    if (searchQuery) {
+      const q = searchQuery.toLowerCase();
+      const searchable = [p.title, p.location, p.zone, p.slug].filter(Boolean).join(" ").toLowerCase();
+      if (!searchable.includes(q)) return false;
+    }
+
+    return true;
+  });
+
+  renderCards();
+}
+
+// ═══ RENDER ═══
+function renderCards() {
+  const grid = document.getElementById("pgGrid");
+  const loading = document.getElementById("pgLoading");
+  const empty = document.getElementById("pgEmpty");
+
+  loading.style.display = "none";
+
+  if (!filteredProperties.length) {
+    grid.style.display = "none";
+    empty.style.display = "block";
+    document.getElementById("pgEmptyMsg").textContent =
+      searchQuery ? `لا نتائج لـ "${searchQuery}"` : "لا توجد عقارات مطابقة للفلتر";
+    return;
+  }
+
+  empty.style.display = "none";
+  grid.style.display = "grid";
+  grid.innerHTML = "";
+
+  filteredProperties.forEach((p, idx) => {
+    const card = createCard(p, idx);
+    grid.appendChild(card);
+  });
+}
+
+function createCard(p, idx) {
+  const card = document.createElement("a");
+  card.className = "pg-card";
+  card.href = p.url || `/properties/${p.slug}/`;
+  card.style.animationDelay = (idx * 0.03) + "s";
+
+  // بادج بيع/إيجار
+  const isRent = p.transaction === "rent";
+  const badgeClass = isRent ? "pg-card-badge rent" : "pg-card-badge";
+  const badgeText = isRent ? "🔑 للإيجار" : "🏠 للبيع";
+
+  // السعر
+  let priceDisplay = p.price || "";
+  if (p.priceNumeric && p.priceNumeric > 0) {
+    priceDisplay = Number(p.priceNumeric).toLocaleString("en-US") + " ج.م";
+  } else if (p.price) {
+    priceDisplay = p.price;
+  }
+
+  card.innerHTML = `
+    <div class="pg-card-img">
+      <img src="${escapeAttr(localImage(p.image).replace("/assets/img/properties/", "/assets/img/properties/cards/"))}" 
+           alt="${escapeAttr(p.title)}" 
+           loading="lazy"
+           onerror="if(!this.dataset.f){this.dataset.f=1;this.src='${escapeAttr(localImage(p.image))}';}else{this.onerror=null;this.src='${FALLBACK_IMG}';this.style.objectFit='contain';this.style.padding='30px';}">
+      <span class="${badgeClass}">${badgeText}</span>
+    </div>
+    <div class="pg-card-body">
+      <h3 class="pg-card-title">${escapeHtml(p.title || "عقار")}</h3>
+      <p class="pg-card-location">
+        <i class="fas fa-map-marker-alt"></i>
+        ${escapeHtml(p.location || p.zone || "مدينة نصر")}
+      </p>
+      <div class="pg-card-footer">
+        <span class="pg-card-price">${escapeHtml(priceDisplay)}</span>
+        <span class="pg-card-arrow"><i class="fas fa-arrow-left"></i></span>
+      </div>
+    </div>
+  `;
+
+  return card;
+}
+
+function escapeHtml(str) {
+  return String(str || "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+}
+function escapeAttr(str) {
+  return String(str || "").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+}
+
+// ═══ EMPTY ═══
+function showEmpty(msg) {
+  document.getElementById("pgLoading").style.display = "none";
+  document.getElementById("pgGrid").style.display = "none";
+  document.getElementById("pgEmpty").style.display = "block";
+  if (msg) document.getElementById("pgEmptyMsg").textContent = msg;
+}
+
+// ═══ SEARCH ═══
+let searchTimeout;
+document.getElementById("pgSearch").addEventListener("input", (e) => {
+  clearTimeout(searchTimeout);
+  searchQuery = e.target.value.trim();
+  searchTimeout = setTimeout(applyFilters, 250);
+});
+
+// ═══ CHIPS ═══
+document.querySelectorAll(".pg-chip").forEach(chip => {
+  chip.addEventListener("click", () => {
+    document.querySelectorAll(".pg-chip").forEach(c => c.classList.remove("active"));
+    chip.classList.add("active");
+    currentFilter = chip.dataset.filter;
+    applyFilters();
+  });
+});
+
+// ═══ BACK TO TOP ═══
+function scrollToTop() {
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+window.addEventListener("scroll", () => {
+  const btn = document.getElementById("pgTop");
+  if (window.scrollY > 500) btn.classList.add("show");
+  else btn.classList.remove("show");
+});
+
+// ═══ INIT ═══
+loadProperties();
+
+// Expose
+window.goBackSmart = goBackSmart;
+window.scrollToTop = scrollToTop;
+</script>

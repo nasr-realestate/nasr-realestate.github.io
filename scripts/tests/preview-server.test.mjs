@@ -1,0 +1,120 @@
+// Tests: خادم المعاينة (server.js) — الاستجابات لا تُقطع تحت التحميل
+//
+// سبب الوجود (2026-10-24): وسيط ضغط gzip الذي أُضيف للمعاينة كان يحذف
+// Content-Length بعد بدء ترويسات استجابة متدفقة، فيرمي استثناءً ويقطع الاتصال —
+// فظهر في CI «fetch failed» أثناء زحف الروابط (اختبار preview-parity)، محليًا
+// فقط عند تزامن عالٍ. هذه الاختبارات تمنع رجوع العيب.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { once } from 'node:events';
+import { app } from '../../server.js';
+
+const server = app.listen(0, '127.0.0.1');
+await once(server, 'listening');
+const BASE = `http://127.0.0.1:${server.address().port}`;
+test.after(() => new Promise((resolve) => server.close(resolve)));
+
+const gz = { headers: { 'accept-encoding': 'gzip' } };
+
+test('gzip: استجابات نصية مضغوطة، وثنائية كما هي', async () => {
+  const css = await fetch(`${BASE}/assets/css/style.min.css`, gz);
+  assert.equal(css.status, 200);
+  assert.equal(css.headers.get('content-encoding'), 'gzip');
+  const cssText = await css.text();
+  assert.ok(cssText.length > 10000, 'الجسم بعد فك الضغط سليم');
+
+  const mp3 = await fetch(`${BASE}/assets/audio/properties/10th-district-180m.mp3`, { headers: { range: 'bytes=0-99', 'accept-encoding': 'gzip' } });
+  assert.equal(mp3.status, 206);
+  assert.equal(mp3.headers.get('content-encoding'), null, 'طلبات Range لا تُضغط أبدًا');
+  assert.match(String(mp3.headers.get('content-range')), /^bytes 0-99\//);
+
+  const head = await fetch(`${BASE}/assets/css/style.min.css`, { method: 'HEAD', headers: { 'accept-encoding': 'gzip' } });
+  assert.equal(head.status, 200);
+});
+
+test('gzip: 200 طلبًا متزامنًا على أنواع مختلفة ⇒ صفر إخفاق', async () => {
+  const urls = [
+    '/', '/agent.html', '/properties/', '/requests/',
+    '/api/properties.json', '/api/properties/abdel-azim-ghalmi-200m-expat.md',
+    '/assets/css/style.min.css', '/llms-full.txt', '/ai-feed.json', '/sw.js',
+  ];
+  const results = await Promise.all(
+    Array.from({ length: 200 }, (_, i) => fetch(BASE + urls[i % urls.length], {
+      headers: { 'accept-encoding': 'gzip' },
+      signal: AbortSignal.timeout(20000),
+    }).then(async (res) => {
+      await res.arrayBuffer();
+      return res.status === 200 ? null : `${urls[i % urls.length]} → ${res.status}`;
+    }).catch((err) => `${urls[i % urls.length]} → ${err.message}`)),
+  );
+  const failures = results.filter(Boolean);
+  assert.deepEqual(failures.slice(0, 5), [], `استجابات مقطوعة (${failures.length}/200)`);
+});
+
+test('gzip: المحتوى المضغوط يُفكّ إلى نفس البايتات', async () => {
+  const plain = await (await fetch(`${BASE}/assets/css/style.min.css`, { headers: { 'accept-encoding': 'identity' } })).text();
+  const zipped = await (await fetch(`${BASE}/assets/css/style.min.css`, gz)).text();
+  assert.equal(zipped.length, plain.length);
+  assert.equal(zipped, plain);
+});
+
+// ─────────────────────────────────────────────────────────────────────────
+// حماية سطح المعاينة (2026-11-22)
+// قياس قبل الإصلاح: /server.js و/package.json و/_worker/worker.js و
+// /CRM_DATA_GOVERNANCE.md كلها 200، و/%2e%2e%2fsecret.html خدم ملفًا خارج
+// المستودع. الاختبارات هنا تثبّت الإصلاح وتمنع رجوعه.
+// ─────────────────────────────────────────────────────────────────────────
+test('المعاينة لا تخدم مصدر الخادم ولا الـWorkers ولا الوثائق الداخلية', async () => {
+  const blocked = [
+    '/server.js',
+    '/package.json',
+    '/package-lock.json',
+    '/eslint.config.mjs',
+    '/_worker/worker.js',
+    '/_worker/wrangler.crm.toml',
+    '/_properties/2026-03-07-villa-rehab-gate9-model-h.md',
+    '/_data/listing_facets.json',
+    '/_layouts/default.html',
+    '/scripts/build-ai-artifacts.mjs',
+    '/CRM_DATA_GOVERNANCE.md',
+    '/AGENTS.md',
+    '/tools/contact-labels/build-vcf.py',
+  ];
+  const exposed = [];
+  for (const url of blocked) {
+    const res = await fetch(BASE + url);
+    if (res.status !== 404) exposed.push(`${url} → ${res.status}`);
+    await res.arrayBuffer();
+  }
+  assert.deepEqual(exposed, [], `مسارات داخلية ما زالت مكشوفة: ${exposed.join(' · ')}`);
+});
+
+test('لا path traversal: المسارات النسبية المشفّرة تُرفض', async () => {
+  const attempts = [
+    '/%2e%2e%2fsecret-marker.html',
+    '/..%2fsecret-marker.html',
+    '/%2e%2e%2f%2e%2e%2ftmp%2fsecret-marker.html',
+    '/%2e%2e%2fserver.js',
+    '/..%2f..%2fetc%2fpasswd',
+  ];
+  for (const url of attempts) {
+    const res = await fetch(BASE + url, { redirect: 'manual' });
+    await res.arrayBuffer();
+    assert.equal(res.status, 404, `${url} يجب أن يكون 404 لا ${res.status}`);
+  }
+});
+
+test('الصفحات والملفات المنشورة فعلًا ما زالت تُخدم', async () => {
+  const expected = [
+    '/about-us.html', '/about-us', '/sw.js', '/manifest.json', '/robots.txt',
+    '/site.webmanifest', '/ai.txt', '/llms.txt', '/llms-full.txt', '/humans.txt',
+    '/THIRD_PARTY_NOTICES.md',
+  ];
+  const broken = [];
+  for (const url of expected) {
+    const res = await fetch(BASE + url);
+    if (res.status !== 200) broken.push(`${url} → ${res.status}`);
+    await res.arrayBuffer();
+  }
+  assert.deepEqual(broken, [], `ملفات منشورة توقفت: ${broken.join(' · ')}`);
+});
