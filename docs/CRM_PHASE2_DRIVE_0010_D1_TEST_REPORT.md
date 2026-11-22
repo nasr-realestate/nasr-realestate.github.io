@@ -1,5 +1,8 @@
 # Draft 0010 on the Cloudflare D1 engine — rehearsal report (nothing applied anywhere real)
 
+حالة الوثيقة: مرجعية فقط — تمرين D1 منجز، لم يُطبق شيء على القواعد.
+
+
 Scope of this task, exactly: **run the already-written draft `0010_crm_drive_file_versions.sql` and its
 contract against the database engine production actually uses**, in a throwaway local file, and report
 what that engine does differently from `node:sqlite`. No migration was applied to any real database.

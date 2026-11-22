@@ -1,5 +1,8 @@
 # Phase 2 / T2 blockers — design + local proofs (nothing applied)
 
+حالة الوثيقة: معلقة — تصميم، لا شيء مطبق.
+
+
 Scope of this task, exactly: **design and local tests only.** No migration was applied, nothing was
 written to `nasr-crm-test-db`, no file content was read, no Drive call was made, nothing was deployed,
 PR #132 was not merged. Two draft migrations were written into `_worker/migrations-draft/` — the
