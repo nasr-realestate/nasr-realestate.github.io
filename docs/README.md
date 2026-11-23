@@ -92,4 +92,4 @@
 2. **أضف سطر `حالة الوثيقة:` بقيمة من التصنيف الخماسي** — وإلا أسقط الحارس البناء.
 3. لا تضف front matter: هذه أرشيف، لا صفحات.
 4. لا تُضف سطرًا في `exclude` — الحارس يفشل إن أضفت ملفًا بعينه وأغفلت آخر.
-5. شغّل `node --test scripts/tests/internal-docs-not-published.test.mjs scripts/tests/os-registry-structure.test.mjs`.
+5. شغّل `node --test scripts/tests/internal-docs-not-published.test.mjs scripts/tests/os-registry-structure.test.mjs scripts/tests/docs-consistency.test.mjs`.

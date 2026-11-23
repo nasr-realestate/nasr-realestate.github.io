@@ -18,8 +18,8 @@
 
 | الحقيقة | الدليل المقيس |
 |---|---|
-| طبقة A5 (طلبات العميل، خط التفاعل الموحَّد، المتابعات، مراجعة Drive عبر API) مكتوبة ومختبَرة | `15cf209` + `9a0955d` + `ce83520` + `fe6d97f`؛ **775/775** في `npm test` (منها 6 فحوص عقد حيّ L1…L6 و4 حراسات عدم-النشر) |
-| جهة القاعدة من A5 **حيّة** على `nasr-crm-test-db` | 0012/0013/0014 مطبَّقة عبر CI؛ `migs=14`، `latest=0014_fix_drive_review_session_expiry_units.sql` في سطر حواجز p3 |
+| طبقة A5 (طلبات العميل، خط التفاعل الموحَّد، المتابعات، مراجعة Drive عبر API) مكتوبة ومختبَرة | `15cf209` + `9a0955d` + `ce83520` + `fe6d97f`؛ **775/775** في `npm test` (منها 6 فحوص عقد حيّ L1…L6 و4 حراسات عدم-النشر؛ قياس 2026-11-03) |
+| جهة القاعدة من A5 تستهدف `nasr-crm-test-db-v2` (اسم `wrangler.crm.toml` الحالي) | 0012/0013/0014 مطبَّقة عبر CI؛ `migs=14`، `latest=0014_fix_drive_review_session_expiry_units.sql` في سطر حواجز p3 (قياس ما قبل التحويل إلى `-v2`؛ إعادة الفحص الحي معلقة — `docs/os/ISSUES.md` I7) |
 | جهة **الكود المنشور** (Worker) من A5 **غير منشورة** | آخر تشغيل نشر أخضر في سجل Actions هو ما عند `c2e37d1` (2026-10-30)، أي قبل A5؛ ولا شيء من الفرع في `master` (`git merge-base --is-ancestor` = false) — رقم التشغيل لا يُنسخ هنا حتى لا يُقرأ تسلسلُ أرقام كرقم هاتف |
 | الحواجز المرجعية لم تتحرك | `c=60, ph=64, o=83, cl=19, cv=76, unm=21, m=2984`؛ `nasr-market-db` بـ `mdb0`؛ النسخة الاحتياطية `nasr-crm-test-db-backup-20261101` بلا كتابة |
 | CI على HEAD | `node-tests` ✓، `Worker & page tests` ✓ (push و pull_request)، `SQL barriers · D1 rehearsal · backup round-trip` ✓ على `c1c1304` بعد إصلاح حتمية C3؛ و`gh pr checks 133` = 10 ناجح / 1 skipping / 0 فاشل |
@@ -112,7 +112,7 @@ hash=$(node -e 'const{createHmac}=require("node:crypto"),{readFileSync}=require(
 process.stdout.write(createHmac("sha256",readFileSync("/tmp/crm_session_secret","utf8").trim())
   .update("session:"+readFileSync("/tmp/a5_state.token","utf8").trim()).digest("hex"))')
 [ -n "$hash" ] || exit 2
-npx --yes wrangler@4 d1 execute nasr-crm-test-db --remote --config _worker/wrangler.crm.toml \
+npx --yes wrangler@4 d1 execute nasr-crm-test-db-v2 --remote --config _worker/wrangler.crm.toml \
   --command "UPDATE crm_sessions SET created_at = CAST(strftime('%s','now') - 7200 AS INTEGER), expires_at = CAST(strftime('%s','now') - 60 AS INTEGER) WHERE token_hash = '$hash' AND revoked_at IS NULL;"
 EXP
 # ابدأ باستعلام عدّاي يتأكد أنه يصيب صفًّا واحدًا قبل أي UPDATE:

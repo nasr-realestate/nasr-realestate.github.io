@@ -9,6 +9,7 @@
 > - لا تضع نسخة احتياطية حقيقية أو ملف محادثة أو `state.json` داخل مجلد المستودع.
 > - لا تستخدم `rclone sync` أو `rclone delete` أو أي أمر حذف على Drive.
 > - أول نقل حقيقي لا يحدث إلا بعد نجاح `--dry-run` ثم `--prepare-only`.
+> - اختبارات Python هذه تُشغَّل أيضًا ضمن `npm test` عبر الغلاف `scripts/tests/antix-wa-sync.test.mjs` — فالنجاح الأخضر لـ`npm test` يشملها ولا تعتبر خارج CI.
 
 ---
 

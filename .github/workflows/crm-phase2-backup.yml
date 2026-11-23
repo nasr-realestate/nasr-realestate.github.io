@@ -1,11 +1,8 @@
 name: CRM Phase 2 Full Backup and Isolated Restore Verification
 
 on:
-  push:
-    branches:
-      - arena/1c171b6c-nasr-realestate-github-io
-    paths:
-      - .github/workflows/crm-phase2-backup.yml
+  # 2026-11-22: أُزيل زناد push لفرع arena/1c171b6c المدموج (PR #132، squash-merge 2026-11-02 —
+  # مرشّح ميت — docs/os/ISSUES.md I9)؛ التشغيل اليدوي workflow_dispatch فقط.
   workflow_dispatch:
     inputs:
       single_slot_backup:

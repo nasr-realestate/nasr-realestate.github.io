@@ -2,7 +2,7 @@
 
 **الحالة (2026-11-02، بعد الاعتماد A3):** `0009` و`0010` رُوِّجتا إلى `_worker/migrations/`
 (`git mv` فقط، بلا تحرير للنصّ) — ترويج `0010` يعني أن `crm-phase3-registry.yml` سيطبّقه على
-`nasr-crm-test-db` في CI؛ هذا هو التطبيق المقصود، وليس هذا المجلد. بقيت هنا مسوّدة واحدة معلَّقة:
+`nasr-crm-test-db-v2` في CI؛ هذا هو التطبيق المقصود، وليس هذا المجلد. بقيت هنا مسوّدة واحدة معلَّقة:
 
 - `0015_areas_streets.sql` — **ليست هجرة CRM أصلًا**: تخصّ قاعدة السوق `nasr-market-db`
   (جدول `areas`)، ولا يجوز أن تدخل `_worker/migrations/` لأن كل سير عمل هناك ينفّذ
@@ -24,7 +24,7 @@
 
 كل سير عمل يطبّق الهجرات ينفّذ `wrangler d1 migrations apply` على **المجلد كاملًا**:
 
-- `.github/workflows/crm-phase4-analysis.yml` (المؤقت المعزول، ثم `nasr-crm-test-db` فقط)
+- `.github/workflows/crm-phase4-analysis.yml` (المؤقت المعزول، ثم `nasr-crm-test-db-v2` فقط)
 - `.github/workflows/crm-phase3-registry.yml`
 - `.github/workflows/crm-cloudflare-test-d1.yml`
 - `.github/workflows/crm-cloudflare-test-deploy.yml` (على `master`، بعد موافقة Environment)
@@ -167,4 +167,4 @@ SQL مُعاد كتابتها) على محرك D1: كل عبارة تُرسل ع
 | الحزمة الكاملة | `734/734` (`fail 0`) مع 0011 داخل `_worker/migrations/` | `npm test` |
 | طابور ingest مختوم لا يكتب شيئًا عرضيًا | `IDLE` | `_worker/ingest-queue/drive-registry-sealed.txt` |
 
-التطبيق على `nasr-crm-test-db` يتم حصريًا عبر CI (خطوة `d1 migrations apply` في `crm-phase3-registry.yml`، وهي نفس القناة التي طبّقت 0010). لا تُطبَّق يدويًا من أي جهاز. ملاحظة صريحة للجلسة التالية: `crm-phase4-analysis.yml` ينفّذ `d1 migrations apply` في الخطوة 9 **قبل** فرع المؤشر `.crm/p4-diagnostic-read-only`، فوصف المؤشر بأنه "قراءة فقط" لا يشمل تلك الخطوة؛ من يريد brake حقيقيًا على تطبيق migration عبر p4 يجب أن ينقل الفحص إلى ما قبل الخطوة 9 (لم يُفعَّل هنا لأنه يغيّر سلوك مرحلة مغلقة).
+التطبيق على `nasr-crm-test-db-v2` يتم حصريًا عبر CI (خطوة `d1 migrations apply` في `crm-phase3-registry.yml`، وهي نفس القناة التي طبّقت 0010). لا تُطبَّق يدويًا من أي جهاز. ملاحظة صريحة للجلسة التالية: `crm-phase4-analysis.yml` ينفّذ `d1 migrations apply` في الخطوة 9 **قبل** فرع المؤشر `.crm/p4-diagnostic-read-only`، فوصف المؤشر بأنه "قراءة فقط" لا يشمل تلك الخطوة؛ من يريد brake حقيقيًا على تطبيق migration عبر p4 يجب أن ينقل الفحص إلى ما قبل الخطوة 9 (لم يُفعَّل هنا لأنه يغيّر سلوك مرحلة مغلقة).

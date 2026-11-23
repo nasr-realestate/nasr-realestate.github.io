@@ -1,11 +1,8 @@
 name: CRM isolated test D1 provisioning
 
 on:
-  push:
-    branches:
-      - arena/a9241018-nasr-realestate-github-io
-    paths:
-      - .github/workflows/crm-cloudflare-test-d1.yml
+  # 2026-11-22: أُزيل زناد push لفرع arena/a9241018 المدموج (مرشّح ميت — docs/os/ISSUES.md I9)؛
+  # التشغيل اليدوي workflow_dispatch فقط.
   workflow_dispatch:
 
 permissions:

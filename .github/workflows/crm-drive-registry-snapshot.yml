@@ -18,12 +18,8 @@ name: CRM Drive registry snapshot (read-only D1 read, published as a PR comment)
 # The formatter module refuses a non-SELECT statement, a forbidden column, an empty registry and any
 # output containing Arabic, an 11-digit run, an e-mail or the raw id, and its own selftest runs first.
 on:
-  push:
-    branches:
-      - arena/1c171b6c-nasr-realestate-github-io
-    paths:
-      - .github/workflows/crm-drive-registry-snapshot.yml
-      - scripts/crm/drive-registry-snapshot.mjs
+  # 2026-11-22: أُزيل زناد push لفرع arena/1c171b6c المدموج (PR #132، squash-merge 2026-11-02 —
+  # مرشّح ميت — docs/os/ISSUES.md I9)؛ التشغيل اليدوي workflow_dispatch فقط.
   workflow_dispatch:
 
 permissions:
