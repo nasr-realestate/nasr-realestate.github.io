@@ -1,13 +1,14 @@
 #!/usr/bin/env node
-// Prevent a classification-only workflow edit from deploying a Worker or syncing D1.
+// Prevent classification-only or test-only edits from deploying a Worker or syncing D1.
+// Tests still run in CI; changing expected fixture counts is not production authorization.
 // An explicit bootstrap marker is needed once while installing this guard itself.
 import { execFileSync } from 'node:child_process';
 import { pathToFileURL } from 'node:url';
 
 const workflow = '.github/workflows/deploy-properties-sync.yml';
+const testPath = '_worker/tests/properties-sync.test.mjs';
 const workerPaths = new Set([
   '_worker/properties-sync-worker.js',
-  '_worker/tests/properties-sync.test.mjs',
   '_worker/wrangler.sync.toml',
 ]);
 const classificationKeys = ['IN_SCOPE_IDS', 'OUT_OF_SCOPE_IDS', 'INVALID_IDS', 'NULL_AREA_IDS'];
@@ -23,7 +24,10 @@ export function decide({ event, files, beforeWorkflow, afterWorkflow, bootstrap 
     if (bootstrap) throw new Error('Bootstrap marker with Worker changes; refusing to deploy');
     return 'run';
   }
-  if (!files.includes(workflow)) throw new Error('Unexpected push scope; refusing to deploy');
+  if (!files.includes(workflow)) {
+    if (!bootstrap && files.includes(testPath)) return 'skip';
+    throw new Error('Unexpected push scope; refusing to deploy');
+  }
   if (bootstrap || normalize(beforeWorkflow) === normalize(afterWorkflow)) return 'skip';
   return 'run';
 }

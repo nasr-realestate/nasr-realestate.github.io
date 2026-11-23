@@ -2,16 +2,17 @@
   "_comment": "مولّد آليًا — لا تعدّله يدويًا. node scripts/build-listing-facets.mjs",
   "min_listings_for_index": 6,
   "totals": {
-    "all": 121,
-    "in_area": 109,
+    "all": 122,
+    "in_area": 110,
     "out_of_area": 12,
     "in_area_sale": 89,
-    "in_area_rent": 20
+    "in_area_rent": 21
   },
   "catalog": {
     "per_page": 24,
     "total_pages": 5,
     "order": [
+      "apartment-rent-furnished-mostafa-nahas-33k",
       "apartment-rent-tawfik-buildings-25k",
       "koresh-hassanein-heikal-220m",
       "hay-sabe-moqadas-qabari-200m",
@@ -158,12 +159,12 @@
       }
     },
     "apartments-for-rent": {
-      "count": 12,
+      "count": 13,
       "indexable": true,
       "sale": 0,
-      "rent": 12,
+      "rent": 13,
       "by_type": {
-        "apartment": 12
+        "apartment": 13
       },
       "sale_price": null,
       "rent_price": {
@@ -267,12 +268,12 @@
       }
     },
     "mostafa-el-nahas": {
-      "count": 8,
+      "count": 9,
       "indexable": true,
       "sale": 6,
-      "rent": 2,
+      "rent": 3,
       "by_type": {
-        "apartment": 6,
+        "apartment": 7,
         "office": 1,
         "shop": 1
       },
@@ -684,8 +685,8 @@
       ],
       "related": [
         "degla-landmark-122m-rent",
-        "furnished-apartment-rent-hayat-compound-safarat-200m",
-        "luxury-apartment-rent-al-azhar-street-nasr-city-200m"
+        "apartment-rent-furnished-mostafa-nahas-33k",
+        "furnished-apartment-rent-hayat-compound-safarat-200m"
       ]
     },
     "golden-square-garden-156m": {
@@ -1786,9 +1787,9 @@
         "mostafa-el-nahas"
       ],
       "related": [
+        "apartment-rent-furnished-mostafa-nahas-33k",
         "apartment-rent-tawfik-buildings-25k",
-        "police-towers-rent-280m",
-        "rent-furnished-batrawy-30k"
+        "police-towers-rent-280m"
       ]
     },
     "apartment-sale-attiya-salwahi-180m": {
@@ -1951,6 +1952,30 @@
         "hay-sabe-moqadas-qabari-200m",
         "muqrafi-hassan-maamoun-150m",
         "apartment-sale-lusaka-6th-district-160m"
+      ]
+    },
+    "apartment-rent-furnished-mostafa-nahas-33k": {
+      "id": "mostafa-nahas-furnished-33k",
+      "in_area": true,
+      "out_of_area_reasons": [],
+      "deal": "rent",
+      "type": "apartment",
+      "furnished": "furnished",
+      "price": 33000,
+      "area": null,
+      "rooms": 3,
+      "baths": 3,
+      "date": "2026-11-23",
+      "card_image": "/assets/img/properties/cards/mostafa-nahas-furnished-33k.webp",
+      "image": "/assets/img/properties/mostafa-nahas-furnished-33k.webp",
+      "segments": [
+        "apartments-for-rent",
+        "mostafa-el-nahas"
+      ],
+      "related": [
+        "apartment-rent-mostafa-nahas-main-25k",
+        "furnished-apartment-rent-hayat-compound-safarat-200m",
+        "luxury-apartment-rent-al-azhar-street-nasr-city-200m"
       ]
     },
     "admin-hq-enppi": {
@@ -2231,8 +2256,8 @@
       ],
       "related": [
         "rent-furnished-batrawy-30k",
-        "furnished-apartment-rent-hayat-compound-safarat-200m",
-        "luxury-apartment-rent-al-azhar-street-nasr-city-200m"
+        "apartment-rent-furnished-mostafa-nahas-33k",
+        "furnished-apartment-rent-hayat-compound-safarat-200m"
       ]
     },
     "duplex-safarat-invest-220m": {
