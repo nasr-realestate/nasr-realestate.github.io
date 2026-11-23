@@ -45,6 +45,23 @@ jobs:
           set -o pipefail
           ./gradlew :app:testDebugUnitTest :app:assembleDebug --no-daemon --stacktrace 2>&1 | tee "$RUNNER_TEMP/phonebook-build.log"
 
+      - name: Enable emulator acceleration
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-phonebook-kvm.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Test imports on Android emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: pixel_2
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
+          disable-animations: true
+          script: bash -o pipefail -c 'cd phonebook-android && ./gradlew :app:connectedDebugAndroidTest --no-daemon --stacktrace 2>&1 | tee "$RUNNER_TEMP/phonebook-emulator.log"'
+
       # Summarize compiler/dependency errors in the check when a build fails.
       - name: Summarize build failure
         if: failure()
@@ -56,9 +73,18 @@ jobs:
               echo "::error::$line"
             done || true
           fi
+          if [ -f "$RUNNER_TEMP/phonebook-emulator.log" ]; then
+            grep -E '(^e: |error:|^FAILURE:|^\* What went wrong:|^> |^Caused by:|Execution failed for task)' "$RUNNER_TEMP/phonebook-emulator.log" | head -n 25 | while IFS= read -r line; do
+              line="${line//'%'/'%25'}"
+              line="${line//$'\r'/'%0D'}"
+              echo "::error::$line"
+            done || true
+          fi
           python3 - <<'PY'
           import glob, xml.etree.ElementTree as ET
-          for path in glob.glob('app/build/test-results/testDebugUnitTest/TEST-*.xml'):
+          paths = glob.glob('app/build/test-results/testDebugUnitTest/TEST-*.xml')
+          paths += glob.glob('app/build/outputs/androidTest-results/connected/**/*.xml', recursive=True)
+          for path in paths:
               for case in ET.parse(path).getroot().iter('testcase'):
                   failure = case.find('failure')
                   if failure is not None:

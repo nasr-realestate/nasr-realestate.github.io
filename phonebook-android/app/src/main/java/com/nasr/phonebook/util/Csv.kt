@@ -1,15 +1,13 @@
 package com.nasr.phonebook.util
 
-/**
- * تصدير واستيراد CSV.
- * الصف الأول أسماء الأعمدة، وكل حقل بيتحط بين علامات تنصيص لو فيه فاصلة أو علامة تنصيص أو سطر جديد.
- */
+/** App-generated CSV. Import is strict about column order and preserves quoted newlines. */
 object Csv {
 
     val HEADER = listOf(
         "name", "phone", "phone2", "type", "interest", "budget",
-        "status", "next_followup", "notes"
+        "status", "next_followup", "notes", "organization", "extra_phones"
     )
+    private val originalHeader = HEADER.take(9)
 
     fun escape(value: String): String {
         val needsQuote = value.contains(',') || value.contains('"') ||
@@ -20,36 +18,59 @@ object Csv {
 
     fun line(values: List<String>): String = values.joinToString(",") { escape(it) }
 
-    /**
-     * تقسيم سطر CSV مع احترام علامات التنصيص.
-     * بسيط وكافٍ لبيانات متولدة من نفس التطبيق.
-     */
-    fun parseLine(line: String): List<String> {
-        val out = ArrayList<String>()
-        val sb = StringBuilder()
-        var inQuotes = false
-        var i = 0
-        while (i < line.length) {
-            val ch = line[i]
-            when {
-                ch == '"' && inQuotes && i + 1 < line.length && line[i + 1] == '"' -> {
-                    sb.append('"'); i++
+    /** Original nine-column exports and newer extended exports are supported. */
+    fun parse(text: String): List<List<String>> {
+        val rows = ArrayList<List<String>>()
+        var fields = ArrayList<String>()
+        val field = StringBuilder()
+        var quoted = false
+        var i = if (text.startsWith('\uFEFF')) 1 else 0
+
+        fun endField() {
+            fields.add(field.toString())
+            field.setLength(0)
+        }
+        fun endRow() {
+            endField()
+            if (fields.any { it.isNotBlank() }) rows.add(fields)
+            fields = ArrayList()
+        }
+
+        while (i < text.length) {
+            when (val ch = text[i]) {
+                '"' -> {
+                    if (quoted && i + 1 < text.length && text[i + 1] == '"') {
+                        field.append('"')
+                        i++
+                    } else if (quoted) {
+                        quoted = false
+                    } else if (field.isEmpty()) {
+                        quoted = true
+                    } else {
+                        throw IllegalArgumentException("ملف CSV يحتوي على علامة اقتباس غير صحيحة")
+                    }
                 }
-                ch == '"' -> inQuotes = !inQuotes
-                ch == ',' && !inQuotes -> {
-                    out.add(sb.toString()); sb.setLength(0)
+                ',' -> if (quoted) field.append(ch) else endField()
+                '\r', '\n' -> if (quoted) {
+                    field.append(ch)
+                } else {
+                    endRow()
+                    if (ch == '\r' && i + 1 < text.length && text[i + 1] == '\n') i++
                 }
-                else -> sb.append(ch)
+                else -> field.append(ch)
             }
             i++
         }
-        out.add(sb.toString())
-        return out
+        require(!quoted) { "ملف CSV غير مكتمل: نص بين علامتي اقتباس لم يُغلق" }
+        if (field.isNotEmpty() || fields.isNotEmpty()) endRow()
+        require(rows.isNotEmpty()) { "ملف CSV فارغ" }
+        val headers = rows.first().map { it.trim().lowercase() }
+        require(headers.take(originalHeader.size) == originalHeader) {
+            "اختر ملف CSV مُصدّرًا من التطبيق؛ ترتيب أعمدة هذا الملف غير مدعوم"
+        }
+        rows.drop(1).forEach { row ->
+            require(row.size >= originalHeader.size) { "ملف CSV يحتوي على صف غير مكتمل؛ لم يتم الاستيراد" }
+        }
+        return rows.drop(1)
     }
-
-    fun parse(text: String): List<List<String>> =
-        text.lines()
-            .filter { it.isNotBlank() }
-            .drop(1) // الصف الأول عناوين
-            .map { parseLine(it) }
 }

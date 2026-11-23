@@ -82,6 +82,21 @@ class ContactRepository(context: Context) {
         }
     }
 
+    /** Import a previously validated app CSV without merging equal phone numbers. */
+    fun importContacts(contacts: List<Contact>): Int {
+        db.beginTransaction()
+        try {
+            contacts.forEach { contact ->
+                val values = contact.toValues().apply { put("created_at", System.currentTimeMillis()) }
+                db.insertOrThrow(DbHelper.TABLE, null, values)
+            }
+            db.setTransactionSuccessful()
+        } finally {
+            db.endTransaction()
+        }
+        return contacts.size
+    }
+
     data class VCardImportResult(val added: Int, val photosSaved: Int, val photosUnavailable: Int)
 
     /**
@@ -160,6 +175,8 @@ class ContactRepository(context: Context) {
         db.rawQuery("SELECT COUNT(*) FROM ${DbHelper.TABLE}", null).use { c ->
             if (c.moveToFirst()) c.getInt(0) else 0
         }
+
+    fun close() = db.close()
 
     private fun Contact.toValues(): ContentValues = ContentValues().apply {
         put("name", name.trim())

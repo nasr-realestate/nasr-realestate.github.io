@@ -273,8 +273,8 @@ class MainActivity : AppCompatActivity() {
             MaterialAlertDialogBuilder(this)
                 .setTitle("تصدير CSV")
                 .setMessage(
-                    "يحفظ هذا الملف الحقول الأساسية فقط. لا يشمل الصور أو المؤسسة أو الأرقام الإضافية " +
-                        "أو بيانات VCF الأصلية. احتفظ بملف VCF الأصلي؛ CSV ليس نسخة كاملة منه."
+                    "يحفظ هذا الملف الحقول الظاهرة في التطبيق، لكنه لا يشمل الصور " +
+                        "أو بيانات VCF الأصلية كاملة. احتفظ بملف VCF الأصلي؛ CSV ليس نسخة كاملة منه."
                 )
                 .setPositiveButton("تصدير") { _, _ -> exportLauncher.launch("nasr-phonebook.csv") }
                 .setNegativeButton("إلغاء", null)
@@ -282,7 +282,14 @@ class MainActivity : AppCompatActivity() {
             true
         }
         R.id.action_import -> {
-            importLauncher.launch(arrayOf("text/csv", "text/comma-separated-values", "text/plain", "application/csv"))
+            MaterialAlertDialogBuilder(this)
+                .setTitle("استيراد CSV")
+                .setMessage("اختر ملف CSV مُصدّرًا من التطبيق. هتتضاف كل الصفوف، حتى المكررة؛ إعادة الاستيراد تضيف نسخًا جديدة.")
+                .setPositiveButton("اختار ملف") { _, _ ->
+                    importLauncher.launch(arrayOf("text/csv", "text/comma-separated-values", "text/plain", "application/csv"))
+                }
+                .setNegativeButton("إلغاء", null)
+                .show()
             true
         }
         R.id.action_import_vcard -> {
@@ -334,7 +341,10 @@ class MainActivity : AppCompatActivity() {
                 rows.forEach { c ->
                     w.append(
                         Csv.line(
-                            listOf(c.name, c.phone, c.phone2, c.type, c.interest, c.budget, c.status, c.nextFollowUp, c.notes)
+                            listOf(
+                                c.name, c.phone, c.phone2, c.type, c.interest, c.budget, c.status,
+                                c.nextFollowUp, c.notes, c.organization, c.extraPhones.joinToString("\n")
+                            )
                         )
                     )
                     w.newLine()
@@ -476,50 +486,56 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun importFrom(uri: Uri) {
-        try {
-            val text = contentResolver.openInputStream(uri)?.bufferedReader()?.use { it.readText() }
-                ?: throw IllegalStateException("openInputStream رجع null")
-            val rows = Csv.parse(text)
-            var added = 0
-            var skipped = 0
-            rows.forEach { cols ->
-                if (cols.size < 2) return@forEach
-                val name = cols.getOrElse(0) { "" }.trim()
-                val phone = cols.getOrElse(1) { "" }.trim()
-                if (name.isBlank() || phone.isBlank()) {
-                    skipped++
-                    return@forEach
-                }
-                // لو الرقم موجود بالفعل → تجاهل بدل التكرار
-                if (repo.findByPhone(phone) != null) {
-                    skipped++
-                    return@forEach
-                }
-                repo.save(
+        val progress = MaterialAlertDialogBuilder(this)
+            .setTitle("استيراد CSV")
+            .setMessage("جاري قراءة البيانات وإضافتها…")
+            .setCancelable(false)
+            .show()
+        Thread({
+            try {
+                val text = contentResolver.openInputStream(uri)?.use { stream ->
+                    InputStreamReader(CappedInputStream(stream, 16L * 1024 * 1024), Charsets.UTF_8).use { it.readText() }
+                } ?: throw IllegalStateException("تعذر فتح الملف")
+                val contacts = Csv.parse(text).map { cols ->
                     Contact(
-                        id = 0,
-                        name = name,
-                        phone = phone,
-                        phone2 = cols.getOrElse(2) { "" }.trim(),
-                        type = cols.getOrElse(3) { "" }.trim(),
-                        interest = cols.getOrElse(4) { "" }.trim(),
-                        budget = cols.getOrElse(5) { "" }.trim(),
-                        status = cols.getOrElse(6) { "" }.trim(),
-                        nextFollowUp = cols.getOrElse(7) { "" }.trim(),
-                        notes = cols.getOrElse(8) { "" }.trim(),
+                        name = cols[0].trim().ifBlank { "بدون اسم" },
+                        phone = cols[1].trim(),
+                        phone2 = cols[2].trim(),
+                        type = cols[3].trim(),
+                        interest = cols[4].trim(),
+                        budget = cols[5].trim(),
+                        status = cols[6].trim(),
+                        nextFollowUp = cols[7].trim(),
+                        notes = cols[8],
+                        organization = cols.getOrElse(9) { "" }.trim(),
+                        extraPhones = cols.getOrElse(10) { "" }.lines().map { it.trim() }.filter { it.isNotEmpty() },
                         updatedAt = System.currentTimeMillis()
                     )
-                )
-                added++
+                }
+                val added = repo.importContacts(contacts)
+                runOnUiThread {
+                    if (!isFinishing && !isDestroyed) {
+                        progress.dismiss()
+                        refresh()
+                        MaterialAlertDialogBuilder(this)
+                            .setTitle("تم استيراد CSV")
+                            .setMessage("اتضاف $added عميل، بما فيهم المكررون واللي بدون رقم.")
+                            .setPositiveButton("تمام", null)
+                            .show()
+                    }
+                }
+            } catch (e: Exception) {
+                runOnUiThread {
+                    if (!isFinishing && !isDestroyed) {
+                        progress.dismiss()
+                        MaterialAlertDialogBuilder(this)
+                            .setTitle("تعذر استيراد CSV")
+                            .setMessage("لم تُضَف بيانات. ${e.message.orEmpty()}")
+                            .setPositiveButton("تمام", null)
+                            .show()
+                    }
+                }
             }
-            refresh()
-            MaterialAlertDialogBuilder(this)
-                .setTitle("تم الاستيراد")
-                .setMessage("اتضاف $added عميل.\nاتجاهل $skipped (ناقصين أو مكررين).")
-                .setPositiveButton("تمام", null)
-                .show()
-        } catch (e: Exception) {
-            Toast.makeText(this, "فشل الاستيراد: ${e.message}", Toast.LENGTH_LONG).show()
-        }
+        }, "csv-import").start()
     }
 }
