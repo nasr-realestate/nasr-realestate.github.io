@@ -1,19 +1,19 @@
 name: Build Android APK
 
-# البناء على سيرفر GitHub (64-bit) لأن أدوات Android SDK غير متاحة لمعمارية 32-bit.
-# الناتج: artifact اسمه app-debug فيه app-debug.apk.
+# Build on a 64-bit GitHub runner; the source project remains usable locally too.
 on:
   workflow_dispatch:
   push:
-    branches:
-      - "arena/4b88024f-nasr-realestate-github-io"
     paths:
       - "phonebook-android/**"
       - ".github/workflows/build-android.yml"
 
+permissions:
+  contents: read
+
 jobs:
   build:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 45
 
     defaults:
@@ -25,29 +25,47 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Set up JDK 17
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: "17"
 
-      - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
-
-      - name: Verify toolchain
+      # The hosted Ubuntu image already supplies the Android SDK and licenses.
+      - name: Verify Android SDK
         run: |
           java -version
-          echo "ANDROID_HOME=$ANDROID_HOME"
-          echo "sdk.dir=$ANDROID_HOME" > local.properties
+          if [ -z "${ANDROID_HOME:-}" ] || [ ! -f "$ANDROID_HOME/platforms/android-34/android.jar" ]; then
+            echo "::error::Android SDK platform 34 is not available on the runner."
+            exit 1
+          fi
+          printf 'sdk.dir=%s\n' "$ANDROID_HOME" > local.properties
 
       - name: Build debug APK
-        run: ./gradlew assembleDebug --no-daemon --stacktrace
+        run: |
+          set -o pipefail
+          ./gradlew :app:assembleDebug --no-daemon --stacktrace 2>&1 | tee "$RUNNER_TEMP/phonebook-build.log"
 
-      - name: Rename APK
-        run: cp app/build/outputs/apk/debug/app-debug.apk nasr-phonebook.apk
+      # Summarize compiler/dependency errors in the check when a build fails.
+      - name: Summarize build failure
+        if: failure()
+        run: |
+          if [ -f "$RUNNER_TEMP/phonebook-build.log" ]; then
+            grep -E '(^e: |error:|^FAILURE:|^\* What went wrong:|^> |^Caused by:|Execution failed for task)' "$RUNNER_TEMP/phonebook-build.log" | head -n 25 | while IFS= read -r line; do
+              line="${line//'%'/'%25'}"
+              line="${line//$'\r'/'%0D'}"
+              echo "::error::$line"
+            done || true
+          fi
+
+      - name: Prepare APK
+        run: |
+          cp app/build/outputs/apk/debug/app-debug.apk nasr-phonebook.apk
+          sha256sum nasr-phonebook.apk
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: nasr-phonebook
           path: phonebook-android/nasr-phonebook.apk
+          if-no-files-found: error
           retention-days: 90

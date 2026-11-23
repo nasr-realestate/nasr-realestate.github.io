@@ -129,6 +129,7 @@ adb install -r app/build/outputs/apk/debug/app-debug.apk
 | مسح بيانات التطبيق | `adb shell pm clear com.nasr.phonebook` |
 
 > `installDebug` بيحتاج الموبايل متوصل ومتأذن — بيبني ويثبت على طول.
+> **تنبيه:** إلغاء التثبيت أو مسح البيانات يمسح العملاء من الجهاز. صدّر نسخة CSV احتياطية أولًا.
 
 ---
 
@@ -199,6 +200,5 @@ export PATH="$PATH:$HOME/Library/Android/sdk/platform-tools"  # macOS
 
 ## ملاحظة عن `gradlew`
 
-الـ `gradlew` هنا مش الـ wrapper الرسمي — ده سكربت بيحمّل Gradle 8.7 مرة واحدة لـ
-`~/.gradle/wrapper/dists/` وبعدين يشغّله. السبب: `gradle-wrapper.jar` ملف ثنائي
-مش موجود في المستودع. النتيجة واحدة من ناحية الاستخدام.
+المشروع بيحتوي على Gradle Wrapper الرسمي: بيحمّل Gradle 8.7 أول مرة،
+وبيتحقق من بصمة ملف التحميل قبل تشغيله، وبعدها يستخدم النسخة المحمّلة.

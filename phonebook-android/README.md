@@ -41,9 +41,8 @@
 1. افتح Android Studio.
 2. `File → Open` واختر مجلد **`phonebook-android`** ده بالظبط (مش المجلد اللي فوقه).
 3. استنى لحد ما Gradle Sync يخلص (أول مرة ممكن ياخد 5–15 دقيقة).
-4. لو ظهر سؤال عن Gradle wrapper: اختار **Use default Gradle wrapper (recommended)**.
-   (المشروع فيه `gradlew` جاهز بيحمّل Gradle 8.7 لوحده — `gradle-wrapper.jar` مش موجود
-   لأنه ملف ثنائي، والسكربت بيعوّضه.)
+4. لو ظهر سؤال عن Gradle wrapper: اختار **Use Gradle from: Gradle Wrapper**.
+   الـ wrapper الرسمي موجود في المشروع وبينزّل Gradle 8.7 ويتحقق من سلامة التحميل.
 5. وصل الموبايل بالـ USB، واختاره من قايمة الأجهزة فوق.
 6. دوس **▶ Run** (أو `Shift+F10`).
 
