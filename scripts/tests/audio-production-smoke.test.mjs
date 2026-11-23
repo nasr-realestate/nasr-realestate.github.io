@@ -19,7 +19,7 @@ const html = `<html><audio id="ppAudio" preload="none" src="${audioPath}"></audi
 ${grab(front, 'audio_script')} ${grab(front, 'audio_duration')}
 ${imagePath} نهاية ديسمبر 2026 1 يناير 2027</html>`;
 
-function listingFetch({ page = html, audioBytes = audio, imageBytes = image, rangeBytes = audio.subarray(0, 1024) } = {}) {
+function listingFetch({ page = html, audioBytes = audio, imageBytes = image, rangeBytes = audio.subarray(0, 1024), audioMime = 'audio/mpeg' } = {}) {
   return async (url, options = {}) => {
     const pathname = new URL(url).pathname;
     if (pathname === `/properties/${SLUG}/`) return new Response(page, { status: 200 });
@@ -27,13 +27,15 @@ function listingFetch({ page = html, audioBytes = audio, imageBytes = image, ran
     if (pathname === audioPath && options.headers?.Range) {
       return new Response(rangeBytes, { status: 206, headers: { 'content-range': `bytes 0-1023/${audioBytes.length}` } });
     }
-    if (pathname === audioPath) return new Response(audioBytes, { status: 200, headers: { 'content-type': 'audio/mpeg' } });
+    if (pathname === audioPath) return new Response(audioBytes, { status: 200, headers: { 'content-type': audioMime } });
     throw new Error(`unexpected URL: ${url}`);
   };
 }
 
 test('live property smoke accepts only a consistent page, image, and ranged MP3', async () => {
   await checkPropertyAudio(SLUG, listingFetch());
+  await checkPropertyAudio(SLUG, listingFetch({ audioMime: 'audio/mp3' }));
+  await assert.rejects(checkPropertyAudio(SLUG, listingFetch({ audioMime: 'text/html' })), /MIME=text\/html/);
   await assert.rejects(checkPropertyAudio(SLUG, listingFetch({ page: html.replace(imagePath, '') })), /الصورة المختارة/);
   await assert.rejects(checkPropertyAudio(SLUG, listingFetch({ page: html + '<summary>هل السعر قابل للتفاوض؟</summary>' })), /تفاوض/);
   await assert.rejects(checkPropertyAudio(SLUG, listingFetch({ page: html + '<summary>ما هي عمولة سمسار طلبك؟</summary>' })), /عمولة/);

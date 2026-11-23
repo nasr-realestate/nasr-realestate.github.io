@@ -12,7 +12,7 @@
 //    بـ ENOENT عند أي تشغيل يدوي بعد الحذف. صار الآن يميّز حالتين ولا يفترض واحدة:
 //      • حيّ: صفحة الطلب موجودة ⇒ كل التحققات كما كانت بالضبط (مشغّل + نص + 17 ثانية).
 //      • منتهٍ: ملف الطلب محذوف ⇒ يتأكد أن الصفحة **لم تعد تُنشر**، ويبقي فحص الأصل
-//        الصوتي المنشور (200 + audio/mpeg + SHA-256 + Range) لأنه ما زال رابطًا عامًا.
+//        الصوتي المنشور (200 + audio/mpeg أو audio/mp3 + SHA-256 + Range) لأنه ما زال رابطًا عامًا.
 //    لا يُخفَّف أي تحقق قائم في الحالتين.
 //
 // ⚠️ 2026-10-18 — إصلاح عطل قائم: هذا الفحص كان يحمل بصمة SHA-256 وتسمية مدة
@@ -128,14 +128,15 @@ async function checkPages() {
 async function checkAudio() {
   const response = await get(audioUrl);
   assert.equal(response.status, 200);
-  assert.match(response.headers.get('content-type') ?? '', /audio\/mpeg/, 'MP3 MIME');
+  const contentType = response.headers.get('content-type') ?? '';
+  assert.match(contentType, /^audio\/(?:mpeg|mp3)(?:\s*;|$)/i, `MP3 MIME: ${contentType || '<none>'}`);
   const bytes = Buffer.from(await response.arrayBuffer());
   assert.equal(sha(bytes), expectedHash, 'production MP3 hash differs from committed asset');
   const range = await get(audioUrl, { headers: { Range: 'bytes=0-1023' } });
   assert.equal(range.status, 206, 'production Range request');
   assert.equal(range.headers.get('content-range'), `bytes 0-1023/${bytes.length}`);
   assert.deepEqual(Buffer.from(await range.arrayBuffer()), bytes.subarray(0, 1024));
-  console.log(`Production: ${audioUrl} HTTP 200 audio/mpeg, Range 206, SHA-256 ${expectedHash}.`);
+  console.log(`Production: ${audioUrl} HTTP 200 ${contentType}, Range 206, SHA-256 ${expectedHash}.`);
 }
 
 /**
@@ -181,7 +182,10 @@ export async function checkPropertyAudio(slug, fetchImpl = fetch) {
   }
 
   const response = await get(audioPath, undefined, fetchImpl);
-  assert.match(response.headers.get('content-type') ?? '', /audio\/mpeg/, `${audioPath}: MIME`);
+  const contentType = response.headers.get('content-type') ?? '';
+  // Match verify-deployment.mjs: both are common MP3 media types. SHA, ID3,
+  // content length and byte-range checks below still validate the actual file.
+  assert.match(contentType, /^audio\/(?:mpeg|mp3)(?:\s*;|$)/i, `${audioPath}: MIME=${contentType || '<none>'}`);
   const bytes = Buffer.from(await response.arrayBuffer());
   assert.equal(sha(bytes), entry.sha256, `${audioPath}: بصمة الإنتاج ≠ الأصل الملتزم في المستودع`);
   assert.equal(bytes.length, entry.bytes, `${audioPath}: حجم الإنتاج ≠ الحجم الملتزم`);
@@ -192,10 +196,10 @@ export async function checkPropertyAudio(slug, fetchImpl = fetch) {
   assert.equal(range.status, 206, `${audioPath}: طلب Range`);
   assert.equal(range.headers.get('content-range'), `bytes 0-1023/${bytes.length}`, `${audioPath}: content-range`);
   assert.deepEqual(Buffer.from(await range.arrayBuffer()), bytes.subarray(0, 1024), `${audioPath}: محتوى Range`);
-  console.log(`Production: ${pagePath} + ${audioPath} HTTP 200, audio/mpeg, Range 206, SHA-256 ${entry.sha256.slice(0, 16)}… (${label}).`);
+  console.log(`Production: ${pagePath} + ${audioPath} HTTP 200, ${contentType}, Range 206, SHA-256 ${entry.sha256.slice(0, 16)}… (${label}).`);
   // Expose the successful individual property in check-run annotations too;
   // runner logs may not be downloadable from the review environment.
-  if (process.env.GITHUB_ACTIONS === 'true') console.log(`::notice title=Live property audio verified::${slug}`);
+  if (process.env.GITHUB_ACTIONS === 'true') console.log(`::notice title=Live property audio verified::${slug} (${contentType})`);
 }
 
 async function main() {
