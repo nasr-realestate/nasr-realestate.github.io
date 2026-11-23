@@ -22,4 +22,9 @@
         android:id="@+id/action_import"
         android:title="@string/menu_import"
         app:showAsAction="never" />
+
+    <item
+        android:id="@+id/action_import_vcard"
+        android:title="@string/menu_import_vcard"
+        app:showAsAction="never" />
 </menu>

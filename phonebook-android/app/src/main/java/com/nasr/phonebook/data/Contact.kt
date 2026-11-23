@@ -16,7 +16,9 @@ data class Contact(
     val status: String,
     val nextFollowUp: String,
     val notes: String,
-    val updatedAt: Long
+    val updatedAt: Long,
+    val organization: String = "",
+    val extraPhones: List<String> = emptyList()
 ) {
     companion object {
         fun empty(): Contact = Contact(

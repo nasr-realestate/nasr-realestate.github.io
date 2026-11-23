@@ -6,11 +6,9 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Bundle
-import android.provider.CallLog
 import android.telecom.TelecomManager
 import android.view.Menu
 import android.view.MenuItem
-import android.widget.ArrayAdapter
 import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
@@ -23,6 +21,10 @@ import com.nasr.phonebook.data.ContactRepository
 import com.nasr.phonebook.databinding.ActivityMainBinding
 import com.nasr.phonebook.util.Csv
 import com.nasr.phonebook.util.Phone
+import com.nasr.phonebook.util.VCard
+import java.io.FilterInputStream
+import java.io.InputStream
+import java.io.InputStreamReader
 
 class MainActivity : AppCompatActivity() {
 
@@ -34,7 +36,8 @@ class MainActivity : AppCompatActivity() {
 
     private val adapter = ContactAdapter(
         onClick = { showActions(it) },
-        onLongClick = { openEditor(it.id) }
+        onLongClick = { openEditor(it.id) },
+        photoForId = { repo.photoForId(it) }
     )
 
     private val requestCallPermission =
@@ -55,6 +58,11 @@ class MainActivity : AppCompatActivity() {
     private val importLauncher =
         registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
             if (uri != null) importFrom(uri) else Toast.makeText(this, "أُلغي الاستيراد", Toast.LENGTH_SHORT).show()
+        }
+
+    private val importVCardLauncher =
+        registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+            if (uri != null) readVCard(uri) else Toast.makeText(this, "أُلغي الاستيراد", Toast.LENGTH_SHORT).show()
         }
 
     private val types by lazy {
@@ -129,16 +137,18 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun showActions(contact: Contact) {
-        val number = contact.phone.ifBlank { contact.phone2 }
+        val numbers = (listOf(contact.phone, contact.phone2) + contact.extraPhones)
+            .filter { it.isNotBlank() }.distinct()
         val items = ArrayList<String>()
         val actions = ArrayList<() -> Unit>()
 
-        if (number.isNotBlank()) {
-            items.add("اتصال مباشر")
+        numbers.forEach { number ->
+            val suffix = if (numbers.size == 1) "" else " — ${Phone.display(number)}"
+            items.add("اتصال مباشر$suffix")
             actions.add { call(number) }
-            items.add("اختيار الشريحة")
+            items.add("اختيار الشريحة$suffix")
             actions.add { callWithSimPicker(number) }
-            items.add("واتساب")
+            items.add("واتساب$suffix")
             actions.add { openWhatsApp(number) }
         }
         items.add("تعديل")
@@ -260,11 +270,23 @@ class MainActivity : AppCompatActivity() {
             true
         }
         R.id.action_export -> {
-            exportLauncher.launch("nasr-phonebook.csv")
+            MaterialAlertDialogBuilder(this)
+                .setTitle("تصدير CSV")
+                .setMessage(
+                    "يحفظ هذا الملف الحقول الأساسية فقط. لا يشمل الصور أو المؤسسة أو الأرقام الإضافية " +
+                        "أو بيانات VCF الأصلية. احتفظ بملف VCF الأصلي؛ CSV ليس نسخة كاملة منه."
+                )
+                .setPositiveButton("تصدير") { _, _ -> exportLauncher.launch("nasr-phonebook.csv") }
+                .setNegativeButton("إلغاء", null)
+                .show()
             true
         }
         R.id.action_import -> {
             importLauncher.launch(arrayOf("text/csv", "text/comma-separated-values", "text/plain", "application/csv"))
+            true
+        }
+        R.id.action_import_vcard -> {
+            explainVCardImport()
             true
         }
         R.id.action_duplicate_scan -> {
@@ -321,6 +343,135 @@ class MainActivity : AppCompatActivity() {
             Toast.makeText(this, "اتصدّر ${rows.size} عميل", Toast.LENGTH_LONG).show()
         } catch (e: Exception) {
             Toast.makeText(this, "فشل التصدير: ${e.message}", Toast.LENGTH_LONG).show()
+        }
+    }
+
+    private fun explainVCardImport() {
+        MaterialAlertDialogBuilder(this)
+            .setTitle("استيراد دفتر VCF")
+            .setMessage(
+                "الاستيراد بيضيف البطاقات للتطبيق فقط، ولا يغيّر الملف الأصلي أو جهات اتصال الهاتف.\n\n" +
+                    "هنعرض الاسم والأرقام والمؤسسة والملاحظات والصور المضمّنة المدعومة. " +
+                    "باقي حقول البطاقة محفوظة محليًا بصيغتها الأصلية، لكنها قد لا تظهر هنا.\n\n" +
+                    "الاستيراد مرة تانية هيضيف نسخًا مكررة. احتفظ بالملف الأصلي؛ تصدير CSV لا يشمل كل التفاصيل والصور."
+            )
+            .setPositiveButton("اختار ملف") { _, _ -> importVCardLauncher.launch(arrayOf("*/*")) }
+            .setNegativeButton("إلغاء", null)
+            .show()
+    }
+
+    private fun readVCard(uri: Uri) {
+        val progress = MaterialAlertDialogBuilder(this)
+            .setTitle("قراءة الدفتر")
+            .setMessage("جاري قراءة الملف… سيظهر عدد البطاقات قبل الاستيراد.")
+            .setCancelable(false)
+            .show()
+        Thread({
+            try {
+                val entries = contentResolver.openInputStream(uri)?.use { stream ->
+                    InputStreamReader(CappedInputStream(stream, 16L * 1024 * 1024), Charsets.UTF_8).use {
+                        VCard.parse(it)
+                    }
+                } ?: throw IllegalStateException("تعذر فتح الملف")
+                runOnUiThread {
+                    if (!isFinishing && !isDestroyed) {
+                        progress.dismiss()
+                        previewVCard(entries)
+                    }
+                }
+            } catch (e: Exception) {
+                runOnUiThread {
+                    if (!isFinishing && !isDestroyed) {
+                        progress.dismiss()
+                        showVCardError(e.message ?: "تعذرت قراءة الملف")
+                    }
+                }
+            }
+        }, "vcard-read").start()
+    }
+
+    private fun previewVCard(entries: List<VCard.Entry>) {
+        val noPhone = entries.count { it.phones.isEmpty() }
+        val photos = entries.count { it.photoBase64 != null }
+        MaterialAlertDialogBuilder(this)
+            .setTitle("راجع الدفتر قبل الاستيراد")
+            .setMessage(
+                "عدد البطاقات: ${entries.size}\n" +
+                    "بطاقات بدون رقم: $noPhone\n" +
+                    "صور مضمّنة مقروءة: $photos (بعض الصيغ قد لا تظهر)\n\n" +
+                    "هتتضاف كل البطاقات، حتى الأرقام المكررة، من غير حذف البيانات الحالية. " +
+                    "لو استوردت الملف مرتين هتظهر نسختان."
+            )
+            .setPositiveButton("استيراد") { _, _ -> saveVCards(entries) }
+            .setNegativeButton("إلغاء", null)
+            .show()
+    }
+
+    private fun saveVCards(entries: List<VCard.Entry>) {
+        val progress = MaterialAlertDialogBuilder(this)
+            .setTitle("استيراد الدفتر")
+            .setMessage("جاري إضافة البطاقات. من فضلك سيب التطبيق مفتوحًا.")
+            .setCancelable(false)
+            .show()
+        Thread({
+            try {
+                val result = repo.importVCards(entries)
+                runOnUiThread {
+                    if (!isFinishing && !isDestroyed) {
+                        progress.dismiss()
+                        refresh()
+                        val missing = if (result.photosUnavailable > 0) {
+                            "\nلم نتمكن من عرض ${result.photosUnavailable} صورة؛ الأصل ما زال في الملف."
+                        } else ""
+                        MaterialAlertDialogBuilder(this)
+                            .setTitle("تم الاستيراد")
+                            .setMessage(
+                                "اتضاف ${result.added} بطاقة.\n" +
+                                    "صور مضمّنة محفوظة للعرض: ${result.photosSaved}.$missing\n\n" +
+                                    "الملف الأصلي لم يتغير. احتفظ به كنسخة احتياطية."
+                            )
+                            .setPositiveButton("تمام", null)
+                            .show()
+                    }
+                }
+            } catch (e: Exception) {
+                runOnUiThread {
+                    if (!isFinishing && !isDestroyed) {
+                        progress.dismiss()
+                        showVCardError("فشل الاستيراد ولم تُضَف أي بطاقات. ${e.message.orEmpty()}")
+                    }
+                }
+            }
+        }, "vcard-save").start()
+    }
+
+    private fun showVCardError(message: String) {
+        MaterialAlertDialogBuilder(this)
+            .setTitle("تعذر استيراد VCF")
+            .setMessage(message)
+            .setPositiveButton("تمام", null)
+            .show()
+    }
+
+    /** Refuse very large files before they can exhaust the device's memory. */
+    private class CappedInputStream(input: InputStream, private val limit: Long) : FilterInputStream(input) {
+        private var total = 0L
+
+        private fun count(bytes: Int) {
+            if (bytes > 0) total += bytes
+            require(total <= limit) { "حجم الملف أكبر من 16 ميجابايت؛ اختر نسخة أصغر من الدفتر" }
+        }
+
+        override fun read(): Int {
+            val value = super.read()
+            if (value != -1) count(1)
+            return value
+        }
+
+        override fun read(buffer: ByteArray, offset: Int, length: Int): Int {
+            val n = super.read(buffer, offset, length)
+            count(n)
+            return n
         }
     }
 

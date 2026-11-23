@@ -40,10 +40,10 @@ jobs:
           fi
           printf 'sdk.dir=%s\n' "$ANDROID_HOME" > local.properties
 
-      - name: Build debug APK
+      - name: Test and build debug APK
         run: |
           set -o pipefail
-          ./gradlew :app:assembleDebug --no-daemon --stacktrace 2>&1 | tee "$RUNNER_TEMP/phonebook-build.log"
+          ./gradlew :app:testDebugUnitTest :app:assembleDebug --no-daemon --stacktrace 2>&1 | tee "$RUNNER_TEMP/phonebook-build.log"
 
       # Summarize compiler/dependency errors in the check when a build fails.
       - name: Summarize build failure
@@ -56,6 +56,16 @@ jobs:
               echo "::error::$line"
             done || true
           fi
+          python3 - <<'PY'
+          import glob, xml.etree.ElementTree as ET
+          for path in glob.glob('app/build/test-results/testDebugUnitTest/TEST-*.xml'):
+              for case in ET.parse(path).getroot().iter('testcase'):
+                  failure = case.find('failure')
+                  if failure is not None:
+                      message = f"{case.get('name')}: {failure.get('message', '')}"
+                      message = message.replace('%', '%25').replace('\r', '%0D').replace('\n', '%0A')
+                      print(f'::error::{message[:2000]}')
+          PY
 
       - name: Prepare APK
         run: |

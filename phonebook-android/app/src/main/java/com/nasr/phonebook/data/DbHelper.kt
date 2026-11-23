@@ -12,7 +12,7 @@ class DbHelper(context: Context) : SQLiteOpenHelper(context, DB_NAME, null, DB_V
 
     companion object {
         const val DB_NAME = "nasr_phonebook.db"
-        const val DB_VERSION = 1
+        const val DB_VERSION = 2
         const val TABLE = "contacts"
     }
 
@@ -30,6 +30,10 @@ class DbHelper(context: Context) : SQLiteOpenHelper(context, DB_NAME, null, DB_V
                 status TEXT NOT NULL DEFAULT '',
                 next_followup TEXT NOT NULL DEFAULT '',
                 notes TEXT NOT NULL DEFAULT '',
+                organization TEXT NOT NULL DEFAULT '',
+                extra_phones TEXT NOT NULL DEFAULT '[]',
+                photo BLOB,
+                source_vcard TEXT NOT NULL DEFAULT '',
                 created_at INTEGER NOT NULL DEFAULT 0,
                 updated_at INTEGER NOT NULL DEFAULT 0
             )
@@ -41,6 +45,12 @@ class DbHelper(context: Context) : SQLiteOpenHelper(context, DB_NAME, null, DB_V
     }
 
     override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
-        // الإصدار 1 — لا ترقيات بعد.
+        if (oldVersion < 2) {
+            // Additive migration: old contacts and edits are retained.
+            db.execSQL("ALTER TABLE $TABLE ADD COLUMN organization TEXT NOT NULL DEFAULT ''")
+            db.execSQL("ALTER TABLE $TABLE ADD COLUMN extra_phones TEXT NOT NULL DEFAULT '[]'")
+            db.execSQL("ALTER TABLE $TABLE ADD COLUMN photo BLOB")
+            db.execSQL("ALTER TABLE $TABLE ADD COLUMN source_vcard TEXT NOT NULL DEFAULT ''")
+        }
     }
 }

@@ -3,19 +3,19 @@ package com.nasr.phonebook.data
 import android.content.ContentValues
 import android.content.Context
 import android.database.Cursor
+import android.graphics.BitmapFactory
+import android.util.Base64
+import com.nasr.phonebook.util.VCard
+import org.json.JSONArray
 
-/**
- * كل التعامل مع قاعدة البيانات في مكان واحد.
- * الاستدعاءات متزامنة عمدًا — قاعدة محلية صغيرة، والكمية محدودة.
- * لو الكبيرة بقت آلاف السجلات، انقلها إلى coroutine بعدين.
- */
+/** Local SQLite storage; vCard imports are committed as one transaction. */
 class ContactRepository(context: Context) {
 
-    private val db = DbHelper(context).writableDatabase
+    private val db = DbHelper(context.applicationContext).writableDatabase
 
     private val projection = arrayOf(
         "_id", "name", "phone", "phone2", "type", "interest", "budget",
-        "status", "next_followup", "notes", "updated_at"
+        "status", "next_followup", "notes", "updated_at", "organization", "extra_phones"
     )
 
     /** قائمة العملاء مع بحث نصي وفلتر نوع، مرتبة بموعد المتابعة ثم الاسم. */
@@ -25,9 +25,9 @@ class ContactRepository(context: Context) {
 
         val q = search?.trim().orEmpty()
         if (q.isNotEmpty()) {
-            where.append("(name LIKE ? OR phone LIKE ? OR phone2 LIKE ? OR interest LIKE ? OR notes LIKE ?)")
+            where.append("(name LIKE ? OR phone LIKE ? OR phone2 LIKE ? OR extra_phones LIKE ? OR organization LIKE ? OR interest LIKE ? OR notes LIKE ?)")
             val like = "%$q%"
-            repeat(5) { args.add(like) }
+            repeat(7) { args.add(like) }
         }
 
         val t = type?.trim().orEmpty()
@@ -55,10 +55,7 @@ class ContactRepository(context: Context) {
             if (c.moveToFirst()) c.toContact() else null
         }
 
-    /**
-     * البحث عن عميل برقم تليفون — بآخر 8 أرقام، عشان يتطابق
-     * سواء الرقم متسجل بـ 010 أو +20 أو بمسافات.
-     */
+    /** Lookup is only a suggestion; vCard import never drops cards on a phone match. */
     fun findByPhone(rawNumber: String): Contact? {
         val digits = rawNumber.filter { it.isDigit() }
         if (digits.length < 8) return null
@@ -78,12 +75,83 @@ class ContactRepository(context: Context) {
         val values = contact.toValues()
         return if (contact.id == 0L) {
             values.put("created_at", System.currentTimeMillis())
-            db.insert(DbHelper.TABLE, null, values)
+            db.insertOrThrow(DbHelper.TABLE, null, values)
         } else {
             db.update(DbHelper.TABLE, values, "_id = ?", arrayOf(contact.id.toString()))
             contact.id
         }
     }
+
+    data class VCardImportResult(val added: Int, val photosSaved: Int, val photosUnavailable: Int)
+
+    /**
+     * Insert every parsed card, including duplicates and cards without a phone.
+     * If any insert fails, the complete transaction rolls back. Original vCard
+     * text is stored locally for unsupported fields; no source file is modified.
+     * Run this method off the main thread.
+     */
+    fun importVCards(entries: List<VCard.Entry>): VCardImportResult {
+        require(entries.isNotEmpty())
+        var photosSaved = 0
+        var photosUnavailable = 0
+        db.beginTransaction()
+        try {
+            entries.forEach { entry ->
+                val contact = Contact(
+                    name = entry.name,
+                    phone = entry.phones.getOrElse(0) { "" },
+                    phone2 = entry.phones.getOrElse(1) { "" },
+                    extraPhones = entry.phones.drop(2),
+                    type = "",
+                    interest = "",
+                    budget = "",
+                    status = "",
+                    nextFollowUp = "",
+                    notes = entry.notes,
+                    organization = entry.organization,
+                    updatedAt = System.currentTimeMillis()
+                )
+                val values = contact.toValues().apply {
+                    put("created_at", System.currentTimeMillis())
+                    put("source_vcard", entry.raw)
+                    entry.photoBase64?.let { encoded ->
+                        val photo = decodePhoto(encoded)
+                        if (photo != null) {
+                            put("photo", photo)
+                            photosSaved++
+                        } else {
+                            photosUnavailable++
+                        }
+                    }
+                }
+                db.insertOrThrow(DbHelper.TABLE, null, values)
+            }
+            db.setTransactionSuccessful()
+        } finally {
+            db.endTransaction()
+        }
+        return VCardImportResult(entries.size, photosSaved, photosUnavailable)
+    }
+
+    private fun decodePhoto(encoded: String): ByteArray? {
+        // Keep unusually large or unsupported photos in source_vcard, but don't decode them.
+        if (encoded.length > 1_400_000) return null
+        return try {
+            val bytes = Base64.decode(encoded, Base64.DEFAULT)
+            if (bytes.isEmpty() || bytes.size > 1_000_000) return null
+            val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+            BitmapFactory.decodeByteArray(bytes, 0, bytes.size, bounds)
+            if (bounds.outWidth <= 0 || bounds.outHeight <= 0) null else bytes
+        } catch (_: IllegalArgumentException) {
+            null
+        }
+    }
+
+    /** Photos are fetched separately, so scrolling does not load source vCards. */
+    fun photoForId(id: Long): ByteArray? =
+        db.query(DbHelper.TABLE, arrayOf("photo"), "_id = ?", arrayOf(id.toString()), null, null, null).use { c ->
+            if (c.moveToFirst() && !c.isNull(0)) c.getBlob(0) else null
+        }
 
     fun delete(id: Long): Int =
         db.delete(DbHelper.TABLE, "_id = ?", arrayOf(id.toString()))
@@ -97,6 +165,8 @@ class ContactRepository(context: Context) {
         put("name", name.trim())
         put("phone", phone.trim())
         put("phone2", phone2.trim())
+        put("extra_phones", JSONArray(extraPhones.map { it.trim() }.filter { it.isNotEmpty() }).toString())
+        put("organization", organization.trim())
         put("type", type.trim())
         put("interest", interest.trim())
         put("budget", budget.trim())
@@ -104,6 +174,7 @@ class ContactRepository(context: Context) {
         put("next_followup", nextFollowUp.trim())
         put("notes", notes.trim())
         put("updated_at", System.currentTimeMillis())
+        // Never overwrite photo or source_vcard when editing visible contact fields.
     }
 
     private fun Cursor.toContact(): Contact = Contact(
@@ -117,6 +188,15 @@ class ContactRepository(context: Context) {
         status = getString(getColumnIndexOrThrow("status")) ?: "",
         nextFollowUp = getString(getColumnIndexOrThrow("next_followup")) ?: "",
         notes = getString(getColumnIndexOrThrow("notes")) ?: "",
-        updatedAt = getLong(getColumnIndexOrThrow("updated_at"))
+        updatedAt = getLong(getColumnIndexOrThrow("updated_at")),
+        organization = getString(getColumnIndexOrThrow("organization")) ?: "",
+        extraPhones = parsePhones(getString(getColumnIndexOrThrow("extra_phones")))
     )
+
+    private fun parsePhones(json: String?): List<String> = try {
+        val array = JSONArray(json ?: "[]")
+        (0 until array.length()).map { array.optString(it, "") }.filter { it.isNotBlank() }
+    } catch (_: Exception) {
+        emptyList()
+    }
 }

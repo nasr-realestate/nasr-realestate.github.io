@@ -6,8 +6,11 @@
 
     <string name="editor_title">بيانات العميل</string>
     <string name="field_name">الاسم *</string>
-    <string name="field_phone">رقم الموبايل *</string>
+    <string name="field_phone">رقم الموبايل</string>
     <string name="field_phone2">رقم تاني (اختياري)</string>
+    <string name="field_extra_phones">أرقام إضافية (كل رقم في سطر)</string>
+    <string name="field_organization">المؤسسة / المجموعة</string>
+    <string name="contact_photo">صورة جهة الاتصال</string>
     <string name="field_type">نوع العميل</string>
     <string name="field_interest">الوحدة / المنطقة اللي طلبها</string>
     <string name="field_budget">الميزانية (شهريًا أو إجمالي)</string>
@@ -22,6 +25,7 @@
     <string name="menu_duplicates">فحص الأرقام المكررة</string>
     <string name="menu_export">تصدير نسخة CSV</string>
     <string name="menu_import">استيراد CSV</string>
+    <string name="menu_import_vcard">استيراد دفتر VCF</string>
 
     <string name="call_log_title">سجل المكالمات</string>
     <string name="call_log_empty">مفيش مكالمات مسجلة على الجهاز.</string>

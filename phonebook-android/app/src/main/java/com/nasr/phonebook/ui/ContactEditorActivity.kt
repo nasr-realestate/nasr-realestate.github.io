@@ -78,6 +78,8 @@ class ContactEditorActivity : AppCompatActivity() {
         binding.editName.setText(c.name)
         binding.editPhone.setText(c.phone)
         binding.editPhone2.setText(c.phone2)
+        binding.editExtraPhones.setText(c.extraPhones.joinToString("\n"))
+        binding.editOrganization.setText(c.organization)
         binding.editInterest.setText(c.interest)
         binding.editBudget.setText(c.budget)
         binding.editNotes.setText(c.notes)
@@ -129,7 +131,10 @@ class ContactEditorActivity : AppCompatActivity() {
         status = statuses.getOrNull(binding.spinnerStatus.selectedItemPosition) ?: "",
         nextFollowUp = followUpDate,
         notes = binding.editNotes.text?.toString().orEmpty(),
-        updatedAt = System.currentTimeMillis()
+        updatedAt = System.currentTimeMillis(),
+        organization = binding.editOrganization.text?.toString().orEmpty(),
+        extraPhones = binding.editExtraPhones.text?.toString().orEmpty().lines()
+            .map { it.trim() }.filter { it.isNotEmpty() }
     )
 
     private fun save() {
@@ -137,10 +142,6 @@ class ContactEditorActivity : AppCompatActivity() {
 
         if (contact.name.isBlank()) {
             binding.editName.error = "الاسم مطلوب"
-            return
-        }
-        if (contact.phone.isBlank() && contact.phone2.isBlank()) {
-            binding.editPhone.error = "اكتب رقم تليفون واحد على الأقل"
             return
         }
         if (contact.phone.isNotBlank() && Phone.toE164(contact.phone).length < 8) {
