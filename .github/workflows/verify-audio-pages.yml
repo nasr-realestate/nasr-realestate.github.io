@@ -191,5 +191,10 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: '22'
-      - name: Verify real production pages, MP3 GET/Range/MIME and checksum
-        run: node _diag/check-audio-production.mjs
+      # Separate results: an expired request cannot obscure whether a new
+      # property's page, image, and audio actually passed their live checks.
+      - name: Verify live property pages, images and MP3 checksums
+        run: node _diag/check-audio-production.mjs --properties-only
+      - name: Verify current or retired request pages and archived MP3
+        if: ${{ !cancelled() }}
+        run: node _diag/check-audio-production.mjs --requests-only
