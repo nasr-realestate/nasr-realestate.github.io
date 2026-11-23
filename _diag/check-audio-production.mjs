@@ -41,6 +41,7 @@ const PRODUCTION_LOG = JSON.parse(await readFile('_data/audio_voice_log.json', '
 const SPEC_REFERENCE_SLUG = JSON.parse(await readFile('_data/voice_identity.json', 'utf8')).reference.slug;
 
 const PRODUCTION_AUDIO_SLUGS = [
+  'apartment-rent-furnished-mostafa-nahas-33k', // الإعلان المؤجل إلى يناير 2027
   'apartment-sale-hassan-hassanein-heikal-200m', // أُعيد توليده 2026-10-17
   'golden-square-garden-156m',                   // أول إعلان عبر مسار الإنتاج الموحّد 2026-10-18
 ];
@@ -133,6 +134,22 @@ async function checkPropertyAudio(slug) {
   assert.ok(html.includes(`<audio id="ppAudio" preload="none" src="${audioPath}"></audio>`), `${pagePath}: المشغّل مفقود`);
   assert.ok(html.includes(script), `${pagePath}: نص الإعلان غير ظاهر`);
   assert.ok(html.includes(label), `${pagePath}: تسمية المدة ${label} غير ظاهرة`);
+  if (/^hide_price_negotiation_faq:\s*true\s*$/m.test(front)) {
+    assert.ok(!html.includes('<summary>هل السعر قابل للتفاوض؟</summary>'), `${pagePath}: ظهر سؤال تفاوض مستبعد`);
+  }
+  if (/^hide_commission_faq:\s*true\s*$/m.test(front)) {
+    assert.ok(!html.includes('<summary>ما هي عمولة سمسار طلبك؟</summary>'), `${pagePath}: ظهر سؤال عمولة مستبعد`);
+  }
+  if (slug === 'apartment-rent-furnished-mostafa-nahas-33k') {
+    assert.ok(html.includes('1 يناير 2027') && html.includes('نهاية ديسمبر 2026'), `${pagePath}: موعد الإتاحة غير ظاهر`);
+    const imagePath = `/assets/img/properties/${grab(front, 'image_file')}`;
+    assert.ok(html.includes(imagePath), `${pagePath}: الصورة المختارة غير مرتبطة بالصفحة`);
+    const image = await get(imagePath);
+    assert.match(image.headers.get('content-type') ?? '', /^image\/webp/, `${imagePath}: MIME`);
+    const imageBytes = Buffer.from(await image.arrayBuffer());
+    assert.equal(sha(imageBytes), sha(await readFile(`.${imagePath}`)), `${imagePath}: الصورة المنشورة لا تطابق الأصل`);
+    console.log(`Production: ${imagePath} HTTP 200 image/webp and SHA-256 match.`);
+  }
 
   const response = await get(audioPath);
   assert.match(response.headers.get('content-type') ?? '', /audio\/mpeg/, `${audioPath}: MIME`);

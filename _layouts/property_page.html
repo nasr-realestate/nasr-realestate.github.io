@@ -452,12 +452,14 @@ hide_navbar: true
       </div>
     </details>
 
+    {% unless page.hide_commission_faq %}
     <details class="pp-faq-item">
       <summary>ما هي عمولة سمسار طلبك؟</summary>
       <div class="pp-faq-answer">
         عمولة البيع 1.5% من قيمة البيع — تُحدد بعد المعاينة والتقييم. لا توجد رسوم مبدئية، والعمولة تُدفع فقط بعد إتمام البيع. عمولة الإيجار تُتفق حسب المدة ونوع الوحدة.
       </div>
     </details>
+    {% endunless %}
 
     <details class="pp-faq-item">
       <summary>هل يمكن توفير عقارات مشابهة؟</summary>

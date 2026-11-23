@@ -19,6 +19,8 @@ finish: "أرضيات بورسلين"
 furnished: true
 available_from: "2027-01-01"
 status: scheduled
+hide_price_negotiation_faq: true
+hide_commission_faq: true
 meta_title: "شقة مفروشة 3 غرف للإيجار في مصطفى النحاس | مدينة نصر"
 description: "شقة مفروشة للإيجار في مصطفى النحاس بمدينة نصر، 3 غرف وريسبشن 3 قطع و3 حمامات. متاحة من 1 يناير 2027 بعقد سنة، والإيجار 33,000 جنيه شهريًا غير شامل الاستهلاك الشخصي."
 audio_ad: true
