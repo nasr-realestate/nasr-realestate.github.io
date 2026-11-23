@@ -134,6 +134,12 @@ defaults:
       path: "crm.html"
     values:
       sitemap: false
+  # 2026-11-23 — دليل عمل مؤقت لبيع وحدة بعمارات الإمداد والتموين: صفحة ساكنة
+  # بلا front matter، noindex، وخارج sitemap.xml. تُحذف بعد إتمام العملية.
+  - scope:
+      path: "guide-imdad-tamween.html"
+    values:
+      sitemap: false
   # صفحة متابعة الفرص محلية فقط، بلا بيانات منشورة، وخارج sitemap.
   - scope:
       path: "opportunities.html"
