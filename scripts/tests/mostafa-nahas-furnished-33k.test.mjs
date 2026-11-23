@@ -33,6 +33,8 @@ test('البيانات المعلنة دقيقة وتستثني المساحة �
   assert.equal(data.finish, 'أرضيات بورسلين');
   assert.equal(data.status, 'scheduled');
   assert.equal(data.available_from, '2027-01-01');
+  assert.equal(data.hide_price_negotiation_faq, true, 'لا يوحي العرض بتفاوض غير مؤكد');
+  assert.equal(data.hide_commission_faq, true, 'لا يضيف العرض رسومًا أو عمولة غير مذكورة');
   assert.match(data.title, /يناير 2027/); // يظهر موعد الإتاحة حتى في بطاقات المعرض
   assert.match(data.description, /1 يناير 2027.*بعقد سنة/);
   assert.match(data.description, /غير شامل الاستهلاك الشخصي/);
@@ -144,6 +146,9 @@ test('معاينة الصفحة: Schema ورسالة واتساب بلا مسا�
     assert.match(html, /1 يناير 2027/);
     assert.match(html, /غير شامل الاستهلاك الشخصي/);
     assert.match(html, /الأفضلية لأسرة/);
+    assert.doesNotMatch(html, /<summary>هل السعر قابل للتفاوض؟<\/summary>/, 'لا سؤال عام يوحي بتفاوض لم يؤكده المالك');
+    assert.doesNotMatch(html, /<summary>ما هي عمولة سمسار طلبك؟<\/summary>/, 'لا سؤال عمولة عام ضمن هذا العرض');
+    assert.doesNotMatch(html, /عمولة الإيجار تُتفق/, 'لا تُضاف شروط عمولة للإعلان');
     const schemas = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map((m) => JSON.parse(m[1]));
     const listing = schemas.find((s) => s['@type'] === 'RealEstateListing');
     assert.ok(listing);
@@ -171,6 +176,13 @@ test('معاينة الصفحة: Schema ورسالة واتساب بلا مسا�
     assert.equal(audio.status, 206);
     assert.match(audio.headers.get('content-type'), /^audio\/mpeg/);
     assert.doesNotMatch(read('_layouts/landing.html'), /العروض المتاحة الآن/);
+
+    // The new commission opt-out is per-listing; other pages keep existing FAQs.
+    const control = await fetch(`${base}/properties/apartment-rent-tawfik-buildings-25k/`);
+    assert.equal(control.status, 200);
+    const controlHtml = await control.text();
+    assert.match(controlHtml, /<summary>هل السعر قابل للتفاوض؟<\/summary>/);
+    assert.match(controlHtml, /<summary>ما هي عمولة سمسار طلبك؟<\/summary>/);
   } finally {
     await new Promise((resolve) => server.close(resolve));
   }

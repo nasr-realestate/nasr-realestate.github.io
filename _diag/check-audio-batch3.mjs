@@ -74,6 +74,16 @@ for (const name of collection) {
   assert.ok(front, `${name}: front matter missing`);
   const slug = grab(front, 'slug');
   const page = await readFile(path.join(outDir, 'properties', slug, 'index.html'), 'utf8');
+  // Owner-specific omissions must survive the actual Jekyll build, not just
+  // the local preview renderer: generic FAQs must not add unsupported terms.
+  if (/^hide_price_negotiation_faq:\s*true\s*$/m.test(front)) {
+    assert.ok(!page.includes('<summary>هل السعر قابل للتفاوض؟</summary>'), `${slug}: negotiation FAQ was not hidden`);
+    assert.ok(!page.includes('يمكن مناقشة السعر مع المالك مباشرة.'), `${slug}: unconfirmed negotiation text leaked`);
+  }
+  if (/^hide_commission_faq:\s*true\s*$/m.test(front)) {
+    assert.ok(!page.includes('<summary>ما هي عمولة سمسار طلبك؟</summary>'), `${slug}: commission FAQ was not hidden`);
+    assert.ok(!page.includes('عمولة الإيجار تُتفق'), `${slug}: unconfirmed commission text leaked`);
+  }
   const enabled = /^audio_ad:\s*true\s*$/m.test(front);
   if (!enabled) {
     assert.ok(!page.includes('id="ppAudioBox"') && !page.includes('id="ppAudio"'), `${slug}: player leaked`);

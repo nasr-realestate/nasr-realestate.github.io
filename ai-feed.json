@@ -27,7 +27,7 @@
     "scope_note": "تسري هذه السياسة على الأعمال الأصلية التي يملكها صاحب المشروع فقط. وتظل حقوق المكتبات والخطوط والأيقونات والمواد المرخّصة والوقائع العقارية وأصول العقارات وصورها لأصحابها الأصليين، ولا ينشئ هذا التوثيق ملكية لحقوق الغير أو سندًا لملكية عقار.",
     "citation": "سمسار طلبك — طارق طنطاوي، مع رابط الصفحة الأصلية"
   },
-  "generated_at": "2026-11-23T20:00:08.738Z",
+  "generated_at": "2026-11-23T20:27:18.867Z",
   "total_count": 122,
   "last_updated": "2026-11-23",
   "endpoints": {
@@ -299,7 +299,7 @@
       "url": "https://nasr-realestate.github.io/properties/apartment-rent-furnished-mostafa-nahas-33k/",
       "slug": "apartment-rent-furnished-mostafa-nahas-33k",
       "source_path": "_properties/2026-11-23-apartment-rent-furnished-mostafa-nahas-33k.md",
-      "source_sha256": "30c6f3d2f9b04392eee2974351bbfe08da608c124974fbe970e9d25daba9e6f6",
+      "source_sha256": "a258e38b2e2d2597f2660f25d8bf582088c9db0e2062bc32318284f6f9f77eb9",
       "transaction": "rent",
       "propertyType": "apartment",
       "category": "apartments-rent",
