@@ -1,0 +1,11 @@
+# انسخ الملف ده باسم local.properties في نفس المجلد وحط مسار الـ SDK بتاعك.
+# Android Studio بيعمله أوتوماتيك، بس لو بتبني من الترمنال لازم تعمله بنفسك.
+#
+# المسارات الافتراضية:
+#   Windows : C:/Users/<اسم المستخدم>/AppData/Local/Android/Sdk
+#   macOS   : /Users/<اسم المستخدم>/Library/Android/sdk
+#   Linux   : /home/<اسم المستخدم>/Android/Sdk
+#
+# استخدم / مش \ في المسار (Java properties بتفهم الاتنين، بس الـ / أضمن).
+
+sdk.dir=C:/Users/YOUR_USER/AppData/Local/Android/Sdk

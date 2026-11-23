@@ -42,6 +42,8 @@
 2. `File → Open` واختر مجلد **`phonebook-android`** ده بالظبط (مش المجلد اللي فوقه).
 3. استنى لحد ما Gradle Sync يخلص (أول مرة ممكن ياخد 5–15 دقيقة).
 4. لو ظهر سؤال عن Gradle wrapper: اختار **Use default Gradle wrapper (recommended)**.
+   (المشروع فيه `gradlew` جاهز بيحمّل Gradle 8.7 لوحده — `gradle-wrapper.jar` مش موجود
+   لأنه ملف ثنائي، والسكربت بيعوّضه.)
 5. وصل الموبايل بالـ USB، واختاره من قايمة الأجهزة فوق.
 6. دوس **▶ Run** (أو `Shift+F10`).
 
@@ -57,6 +59,16 @@
 3. `File → Sync Project with Gradle Files` ثم **▶ Run**.
 
 ---
+
+## من غير Android Studio (ترمنال + USB)
+
+كل الخطوات بالتفصيل في **[TERMINAL.md](TERMINAL.md)**. باختصار:
+
+```bash
+cd phonebook-android
+./gradlew assembleDebug          # ويندوز: gradlew.bat assembleDebug
+adb install -r app/build/outputs/apk/debug/app-debug.apk
+```
 
 ## إخراج APK للتثبيت على الموبايل
 
@@ -87,7 +99,9 @@ phonebook-android/
 ├── settings.gradle.kts
 ├── build.gradle.kts              ← إصدارات AGP/Gradle/Kotlin
 ├── gradle.properties
+├── gradlew / gradlew.bat          ← بيحمّل Gradle 8.7 مرة واحدة
 ├── gradle/wrapper/gradle-wrapper.properties
+├── local.properties.example       ← انسخه لـ local.properties وحط مسار SDK
 └── app/
     ├── build.gradle.kts
     └── src/main/
@@ -109,7 +123,7 @@ phonebook-android/
 
 | المشكلة | الحل |
 |---|---|
-| `Gradle wrapper not found` | الطريقة البديلة فوق، أو `File → Sync Project with Gradle Files`. |
+| `Gradle wrapper not found` | `File → Sync Project with Gradle Files`. لو استمر: `./gradlew assembleDebug` من الترمنال — فيه `gradlew` بيحمّل Gradle لوحده. |
 | `Could not resolve com.android.tools.build:gradle:8.5.2` | مفيش إنترنت، أو Firewall بيمنع `dl.google.com`. |
 | `Unsupported class file major version` | الـ JDK مش 17. `File → Settings → Build Tools → Gradle → Gradle JDK`. |
 | `Duplicate class` بعد إضافة مكتبة | ما تضيفش مكتبات فيها `appcompat` تاني — موجودة بالفعل. |

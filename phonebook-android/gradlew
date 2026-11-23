@@ -1,0 +1,43 @@
+#!/usr/bin/env sh
+# Bootstrapped Gradle wrapper — بيحمّل Gradle 8.7 مرة واحدة بعدين يشغّله.
+# ليه مش الـ wrapper الرسمي؟ لأن gradle-wrapper.jar ملف ثنائي مش موجود في المستودع.
+set -e
+
+APP_HOME="$(cd "$(dirname "$0")" && pwd)"
+PROPS="$APP_HOME/gradle/wrapper/gradle-wrapper.properties"
+
+if [ ! -f "$PROPS" ]; then
+  echo "ERROR: gradle/wrapper/gradle-wrapper.properties not found" >&2
+  exit 1
+fi
+
+URL=$(grep '^distributionUrl=' "$PROPS" | cut -d= -f2- | sed 's/\\:/:/g')
+VERSION=$(basename "$URL" | sed 's/-bin\.zip$//')
+
+GRADLE_HOME="${GRADLE_USER_HOME:-$HOME/.gradle}"
+CACHE="$GRADLE_HOME/wrapper/dists/$VERSION"
+DIST="$CACHE/gradle-$VERSION"
+
+if [ ! -x "$DIST/bin/gradle" ]; then
+  echo ">> Downloading Gradle $VERSION (first run only)..."
+  mkdir -p "$CACHE"
+  ZIP="$CACHE/gradle-download.zip"
+  if command -v curl >/dev/null 2>&1; then
+    curl -fL --retry 3 --connect-timeout 20 -o "$ZIP" "$URL"
+  elif command -v wget >/dev/null 2>&1; then
+    wget -O "$ZIP" "$URL"
+  else
+    echo "ERROR: need curl or wget installed" >&2
+    exit 1
+  fi
+  if command -v unzip >/dev/null 2>&1; then
+    unzip -q -o "$ZIP" -d "$CACHE"
+  else
+    echo "ERROR: need unzip installed" >&2
+    exit 1
+  fi
+  rm -f "$ZIP"
+  echo ">> Gradle installed at $DIST"
+fi
+
+exec "$DIST/bin/gradle" "$@"
