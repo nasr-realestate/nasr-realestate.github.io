@@ -1,0 +1,939 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>دليل بيع وحدة — عمارات الإمداد والتموين</title>
+<style>
+  :root{
+    --bg:#0b0f14;
+    --panel:#141a22;
+    --panel-2:#1b232e;
+    --line:#2a3442;
+    --gold:#d4af37;
+    --gold-2:#f0d878;
+    --text:#f2ede2;
+    --muted:#9aa7b5;
+    --green:#3fb27f;
+    --red:#e06c6c;
+    --radius:14px;
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    margin:0;
+    background:
+      radial-gradient(1200px 600px at 85% -10%, rgba(212,175,55,.12), transparent 60%),
+      radial-gradient(900px 500px at 0% 110%, rgba(212,175,55,.07), transparent 60%),
+      var(--bg);
+    color:var(--text);
+    font-family:"Segoe UI",Tahoma,"Noto Kufi Arabic","Cairo",Arial,sans-serif;
+    line-height:1.75;
+  }
+  .hero{
+    padding:34px 18px 22px;
+    border-bottom:1px solid var(--line);
+    background:linear-gradient(180deg, rgba(212,175,55,.07), transparent);
+  }
+  .hero-inner{max-width:980px;margin:0 auto;}
+  .badge{
+    display:inline-block;
+    padding:5px 12px;
+    border:1px solid rgba(212,175,55,.45);
+    border-radius:999px;
+    color:var(--gold-2);
+    background:rgba(212,175,55,.08);
+    font-size:.78rem;
+    letter-spacing:.2px;
+  }
+  h1{
+    margin:14px 0 6px;
+    font-size:clamp(1.45rem, 3.4vw, 2.2rem);
+    line-height:1.35;
+    color:#fff;
+  }
+  .sub{margin:0;color:var(--muted);font-size:.98rem;max-width:820px;}
+  .progress-wrap{max-width:980px;margin:22px auto 0;height:8px;background:#1d2530;border-radius:999px;overflow:hidden;}
+  .progress-bar{height:100%;width:0%;background:linear-gradient(90deg,var(--gold),var(--gold-2));transition:width .35s ease;border-radius:999px;}
+  .progress-label{max-width:980px;margin:8px auto 0;color:var(--muted);font-size:.8rem;display:flex;justify-content:space-between;gap:10px;}
+
+  .shell{max-width:980px;margin:0 auto;padding:22px 18px 90px;}
+  .stepper{display:flex;gap:6px;overflow-x:auto;padding:6px 2px 14px;scrollbar-width:thin;}
+  .stepper button{
+    flex:0 0 auto;
+    border:1px solid var(--line);
+    background:var(--panel);
+    color:var(--muted);
+    padding:8px 12px;
+    border-radius:999px;
+    font-size:.8rem;
+    cursor:pointer;
+    white-space:nowrap;
+    transition:all .2s ease;
+    font-family:inherit;
+  }
+  .stepper button:hover{border-color:var(--gold);color:var(--gold-2);}
+  .stepper button.active{background:var(--gold);color:#111;border-color:var(--gold);font-weight:700;}
+  .stepper button.done{border-color:rgba(63,178,127,.6);color:var(--green);}
+
+  .step{display:none;animation:fadeIn .3s ease;}
+  .step.active{display:block;}
+  @keyframes fadeIn{from{opacity:0;transform:translateY(6px);}to{opacity:1;transform:none;}}
+
+  .card{
+    background:var(--panel);
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    padding:20px;
+    margin:16px 0;
+  }
+  .card h2{margin:0 0 6px;font-size:1.18rem;color:#fff;}
+  .card h3{margin:18px 0 6px;font-size:1rem;color:var(--gold-2);}
+  .card p{margin:6px 0;}
+  .muted{color:var(--muted);}
+  .small{font-size:.82rem;}
+  .gold{color:var(--gold-2);}
+  .green{color:var(--green);}
+  .red{color:var(--red);}
+
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;margin:14px 0;}
+  .info-card{background:var(--panel-2);border:1px solid var(--line);border-radius:12px;padding:16px;}
+  .info-card strong{display:block;color:var(--gold-2);margin-bottom:4px;font-size:.95rem;}
+  .info-card span{color:var(--muted);font-size:.86rem;}
+
+  .field{display:block;margin:12px 0;}
+  .field > span{display:block;color:var(--muted);font-size:.82rem;margin-bottom:5px;}
+  input[type="text"],input[type="date"],input[type="tel"],textarea,select{
+    width:100%;
+    background:#0f151c;
+    border:1px solid var(--line);
+    color:var(--text);
+    border-radius:10px;
+    padding:11px 13px;
+    font-family:inherit;
+    font-size:.95rem;
+    outline:none;
+    transition:border .2s ease, box-shadow .2s ease;
+  }
+  textarea{min-height:92px;resize:vertical;line-height:1.7;}
+  input:focus,textarea:focus,select:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(212,175,55,.13);}
+  input::placeholder,textarea::placeholder{color:#6f7d8c;}
+
+  .choices{display:grid;gap:8px;margin:12px 0;}
+  .choice,.check{
+    display:flex;
+    align-items:flex-start;
+    gap:10px;
+    background:var(--panel-2);
+    border:1px solid var(--line);
+    border-radius:10px;
+    padding:11px 13px;
+    cursor:pointer;
+    transition:border .2s ease, background .2s ease;
+    font-size:.93rem;
+  }
+  .choice:hover,.check:hover{border-color:rgba(212,175,55,.55);}
+  .choice:has(input:checked),.check:has(input:checked){border-color:var(--gold);background:rgba(212,175,55,.08);}
+  .choice input,.check input{margin-top:5px;accent-color:var(--gold);flex:0 0 auto;}
+
+  .checklist{display:grid;gap:8px;margin:12px 0;}
+  .two-col{grid-template-columns:repeat(auto-fit,minmax(260px,1fr));}
+
+  .note{
+    border-right:3px solid var(--gold);
+    background:rgba(212,175,55,.06);
+    padding:12px 14px;
+    border-radius:8px;
+    color:var(--text);
+    font-size:.9rem;
+    margin:12px 0;
+  }
+  .note.warn{border-right-color:var(--red);background:rgba(224,108,108,.07);}
+  .note.ok{border-right-color:var(--green);background:rgba(63,178,127,.07);}
+
+  .nav{
+    display:flex;
+    justify-content:space-between;
+    gap:12px;
+    margin-top:26px;
+    padding-top:18px;
+    border-top:1px solid var(--line);
+  }
+  .btn{
+    border:1px solid var(--line);
+    background:var(--panel-2);
+    color:var(--text);
+    padding:11px 22px;
+    border-radius:10px;
+    font-family:inherit;
+    font-size:.95rem;
+    cursor:pointer;
+    transition:all .2s ease;
+  }
+  .btn:hover{border-color:var(--gold);color:var(--gold-2);}
+  .btn.primary{background:var(--gold);color:#111;border-color:var(--gold);font-weight:700;}
+  .btn.primary:hover{background:var(--gold-2);color:#111;}
+  .btn.ghost{background:transparent;}
+  .btn.danger{border-color:rgba(224,108,108,.5);color:var(--red);}
+  .btn.danger:hover{background:rgba(224,108,108,.1);}
+  .btn:disabled{opacity:.35;cursor:not-allowed;}
+
+  .report-card{background:#fff;color:#111;border-radius:var(--radius);padding:22px;border:1px solid #ddd;}
+  .report-card h2{color:#111;}
+  .report-card .muted{color:#555;}
+  #reportText{
+    white-space:pre-wrap;
+    direction:rtl;
+    font-family:"Segoe UI",Tahoma,Arial,sans-serif;
+    font-size:.92rem;
+    line-height:1.9;
+    background:#fafafa;
+    border:1px solid #e3e3e3;
+    border-radius:10px;
+    padding:16px;
+    margin:12px 0;
+    max-height:none;
+    overflow:visible;
+  }
+  .report-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px;}
+  .report-actions .btn{background:#111;color:#fff;border-color:#111;}
+  .report-actions .btn:hover{background:#333;color:#fff;}
+  .report-actions .btn.danger{background:#fff;color:#b3261e;border-color:#d9a09c;}
+  .report-actions .btn.danger:hover{background:#fff1f0;}
+
+  .toast{
+    position:fixed;
+    bottom:22px;
+    right:50%;
+    transform:translateX(50%);
+    background:var(--gold);
+    color:#111;
+    padding:10px 18px;
+    border-radius:999px;
+    font-size:.9rem;
+    font-weight:700;
+    box-shadow:0 8px 30px rgba(0,0,0,.45);
+    opacity:0;
+    pointer-events:none;
+    transition:opacity .25s ease, transform .25s ease;
+    z-index:99;
+  }
+  .toast.show{opacity:1;transform:translateX(50%) translateY(-6px);}
+
+  .footer{max-width:980px;margin:0 auto;padding:18px;color:var(--muted);font-size:.78rem;border-top:1px solid var(--line);}
+  .kicker{font-size:.78rem;color:var(--gold-2);letter-spacing:.4px;margin:0 0 4px;}
+
+  @media (max-width:560px){
+    .hero{padding:26px 16px 18px;}
+    .shell{padding:16px 14px 70px;}
+    .card{padding:16px;}
+    .nav{flex-direction:column-reverse;}
+    .nav .btn{width:100%;}
+  }
+
+  @media print{
+    body{background:#fff;color:#000;}
+    .hero,.stepper,.nav,.footer,.toast,.no-print,.report-actions{display:none!important;}
+    .step{display:none!important;}
+    #step-9{display:block!important;}
+    .shell{max-width:100%;padding:0;}
+    .report-card{border:none;padding:0;}
+    #reportText{background:#fff;border:none;font-size:11.5pt;line-height:1.8;padding:0;}
+    h1,h2{color:#000;}
+  }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="hero-inner">
+    <span class="badge">ورقة عمل داخلية — تُحذف بعد إتمام العملية</span>
+    <h1>دليل بيع وحدة — عمارات الإمداد والتموين</h1>
+    <p class="sub">
+      صفحة تفاعلية بسيطة بتقسّم الموضوع خطوات: من الأوراق اللي لازم تاخديها، لحد الأسئلة اللي بتسأليها في صندوق الإسكان،
+      لحد خطة بيع بكرة للبائع والمشتري. ابدئي من الخطوة الأولى وكمّلي لحد التقرير النهائي.
+    </p>
+    <div class="progress-wrap"><div class="progress-bar" id="progressBar"></div></div>
+    <div class="progress-label"><span id="progressText">الخطوة ١ من ١٠</span><span id="savedAt">الحفظ تلقائي على جهازك</span></div>
+  </div>
+</header>
+
+<main class="shell">
+  <div class="stepper" id="stepper" aria-label="خطوات الدليل"></div>
+
+  <!-- ============ 0 ============ -->
+  <section class="step active" data-step="0" id="step-0">
+    <div class="card">
+      <p class="kicker">قبل أي خطوة</p>
+      <h2>إيه اللي بنعمله بالظبط؟</h2>
+      <p class="muted">
+        الشقة في عمارات الإمداد والتموين (خلف سيتي ستارز — طريق النصر / امتداد مكرم عبيد).
+        العمارات دي تشييد القوات المسلحة سنة 1992، و<strong>الأرض ملك القوات المسلحة</strong>.
+        الشقة نفسها غالبًا بعقد من <strong>صندوق إسكان أفراد القوات المسلحة</strong>.
+      </p>
+      <div class="grid">
+        <div class="info-card">
+          <strong>١) البيع مش بيع عقار عادي</strong>
+          <span>مش عقد ابتدائي + توكيل + شهر عقاري. البيع بيتعمل <b>تنازل عن عقد الصندوق</b>.</span>
+        </div>
+        <div class="info-card">
+          <strong>٢) الوحدة فقط — مش الأرض</strong>
+          <span>البيع بينصب على الوحدة السكنية فقط. الأرض تفضل ملك القوات المسلحة، ومفيش حصة أرض للمشتري.</span>
+        </div>
+        <div class="info-card">
+          <strong>٣) بعد التنازل</strong>
+          <span>الصندوق بيطلع عقد نهائي جديد باسم المشتري، وبعدها الوحدة تتسجل في الشهر العقاري.</span>
+        </div>
+      </div>
+      <div class="note">
+        <strong>قاعدة الصفحة:</strong> أي رقم أو شرط أو رسم مكتوب هنا هو <u>معلومة للتحقق</u>، مش قرار نهائي.
+        الرقم الصح هو اللي بيتقال في الصندوق. اكتبيه في خانته عشان يظهر في التقرير.
+      </div>
+      <div class="note warn">
+        <strong>مهم:</strong> لو اتضح إن الشقة ملكية خاصة (مش من الصندوق)، المسار بيتغير تمامًا لل بيع العادي:
+        عقد ابتدائي + توكيل + تسجيل بالشهر العقاري. لذلك الخطوة الأولى هي تحديد نوع العقد.
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 1 ============ -->
+  <section class="step" data-step="1" id="step-1">
+    <div class="card">
+      <p class="kicker">الخطوة ١</p>
+      <h2>حقيبة الأوراق</h2>
+      <p class="muted">جهزي كل ده قبل ما تروحي. علّمي على اللي جاهز.</p>
+      <div class="checklist two-col">
+        <label class="check"><input type="checkbox" data-key="paper_contract"><span>أصل عقد الوحدة (العقد النهائي أو الإداري من الصندوق).</span></label>
+        <label class="check"><input type="checkbox" data-key="paper_receipts"><span>كل إيصالات سداد الأقساط.</span></label>
+        <label class="check"><input type="checkbox" data-key="paper_id"><span>بطاقة الرقم القومي — أصل + صورة.</span></label>
+        <label class="check"><input type="checkbox" data-key="paper_buyer_id"><span>صورة بطاقة المشتري (لو متاحة).</span></label>
+        <label class="check"><input type="checkbox" data-key="paper_utilities"><span>إيصالات الكهرباء والمياه والغاز.</span></label>
+        <label class="check"><input type="checkbox" data-key="paper_letters"><span>أي خطابات أو مراسلات من الصندوق.</span></label>
+        <label class="check"><input type="checkbox" data-key="paper_notes"><span>ورقة وقلم / موبايل لتسجيل الإجابات.</span></label>
+        <label class="check"><input type="checkbox" data-key="paper_bag"><span>حقيبة أو ملف تحفظي فيه كل الورق.</span></label>
+      </div>
+      <div class="note warn">
+        <strong>قاعدة:</strong> ماتسلميش أي ورقة أصلية إلا بإيصال مكتوب فيه اسم الورقة وتاريخ الاستلام واسم الموظف.
+      </div>
+      <label class="field"><span>ملاحظات على الأوراق</span><textarea data-key="paper_notes_text" placeholder="مثال: ناقص إيصال قسط 2024، أو العقد باسم شخص تاني..."></textarea></label>
+    </div>
+  </section>
+
+  <!-- ============ 2 ============ -->
+  <section class="step" data-step="2" id="step-2">
+    <div class="card">
+      <p class="kicker">الخطوة ٢</p>
+      <h2>نوع العقد — أول حاجة تتأكدي منها</h2>
+      <p class="muted">نوع العقد هو اللي بيحدد المسار كله. اختاري اللي عندك، ولو مش عارفة اختاري «مش عارفة» واسألي في الصندوق.</p>
+      <div class="choices">
+        <label class="choice"><input type="radio" name="contractType" value="final" data-key="contractType"><span><strong>عقد نهائي من الصندوق</strong> — وخالص الأقساط.</span></label>
+        <label class="choice"><input type="radio" name="contractType" value="admin" data-key="contractType"><span><strong>عقد إداري</strong> — لا صحة توقيع، ولا مسجل بالشهر العقاري.</span></label>
+        <label class="choice"><input type="radio" name="contractType" value="signature" data-key="contractType"><span><strong>صحة توقيع</strong> — عقد ابتدائي عليه صحة توقيع.</span></label>
+        <label class="choice"><input type="radio" name="contractType" value="registered" data-key="contractType"><span><strong>عقد مسجل بالشهر العقاري</strong> — فيه رقم شهر وتاريخه.</span></label>
+        <label class="choice"><input type="radio" name="contractType" value="unknown" data-key="contractType"><span><strong>مش عارفة</strong> — هصوّر العقد وهسأل في الصندوق.</span></label>
+      </div>
+      <div class="grid">
+        <label class="field"><span>رقم العقد / تاريخه (لو موجود)</span><input type="text" data-key="contract_number" placeholder="مثال: عقد رقم ... بتاريخ ..."></label>
+        <label class="field"><span>اسم صاحب العقد في الصندوق</span><input type="text" data-key="contract_holder" placeholder="الاسم كما هو مكتوب في العقد"></label>
+      </div>
+      <div class="note">
+        <strong>ليه السؤال ده مهم؟</strong> لأن التنازل من الصندوق بيتم على أساس العقد. لو العقد إداري أو مش خالص،
+        الصندوق ممكن يطلب تصحيح الوضع الأول قبل أي بيع.
+      </div>
+      <div class="note ok">
+        <strong>لو العقد مسجل:</strong> يبقى المسار العادي — عقد بيع ابتدائي + توكيل + تسجيل بالشهر العقاري.
+        في الحالة دي الصفحة دي بتفيدك في الأسئلة والرسوم فقط.
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 3 ============ -->
+  <section class="step" data-step="3" id="step-3">
+    <div class="card">
+      <p class="kicker">الخطوة ٣</p>
+      <h2>الأقساط والمستحقات</h2>
+      <p class="muted">الصندوق عادةً مش بيسمح بالتنازل قبل خلاص كل المستحقات. تاكدي من الوضع قبل ما تروحي.</p>
+      <div class="choices">
+        <label class="choice"><input type="radio" name="installments" value="paid" data-key="installments"><span><strong>خالصة</strong> — كل الأقساط مدفوعة.</span></label>
+        <label class="choice"><input type="radio" name="installments" value="remaining" data-key="installments"><span><strong>لسه فيه أقساط</strong> — محتاجة سداد باقي.</span></label>
+        <label class="choice"><input type="radio" name="installments" value="arrears" data-key="installments"><span><strong>فيه متأخرات</strong> — أقساط متأخرة أو رسوم صيانة.</span></label>
+        <label class="choice"><input type="radio" name="installments" value="unknown" data-key="installments"><span><strong>مش عارفة</strong> — هسأل في الصندوق.</span></label>
+      </div>
+      <div class="grid">
+        <label class="field"><span>آخر قسط مدفوع (تاريخ / مبلغ)</span><input type="text" data-key="last_payment" placeholder="مثال: آخر قسط ... بتاريخ ..."></label>
+        <label class="field"><span>إجمالي المتبقي (لو معروف)</span><input type="text" data-key="remaining_amount" placeholder="مثال: ... جنيه"></label>
+      </div>
+      <label class="field"><span>ملاحظات على الأقساط</span><textarea data-key="installments_notes" placeholder="مثال: فيه رسوم صيانة سنة ...، أو قسط متأخر شهر ..."></textarea></label>
+    </div>
+  </section>
+
+  <!-- ============ 4 ============ -->
+  <section class="step" data-step="4" id="step-4">
+    <div class="card">
+      <p class="kicker">الخطوة ٤</p>
+      <h2>صندوق إسكان أفراد القوات المسلحة</h2>
+      <p class="muted">
+        المصادر المنشورة بتذكر مقر الصندوق في <strong>الخليفة المأمون — مصر الجديدة</strong>.
+        أكدي العنوان والمواعيد والقسم المسؤول عن عمارات الإمداد والتموين قبل ما تروحي.
+      </p>
+      <div class="grid">
+        <label class="field"><span>العنوان (بعد التأكيد)</span><input type="text" data-key="fund_address" placeholder="مثال: ..."></label>
+        <label class="field"><span>مواعيد العمل</span><input type="text" data-key="fund_hours" placeholder="مثال: السبت–الخميس ..."></label>
+        <label class="field"><span>القسم / الموظف المسؤول</span><input type="text" data-key="fund_officer" placeholder="مثال: قسم التنازلات — أ/ ..."></label>
+        <label class="field"><span>رقم الهاتف (لو وُجد)</span><input type="tel" data-key="fund_phone" placeholder="اكتبي الرقم كما هو معلن في الصندوق"></label>
+      </div>
+
+      <h3>الأسئلة اللي لازم تسأليها في الصندوق</h3>
+      <p class="muted small">علّمي على السؤال بعد ما تاخدي عليه إجابة، واكتبي الإجابة في خانة الملاحظات تحت.</p>
+      <div class="checklist two-col">
+        <label class="check"><input type="checkbox" data-key="q1"><span>العقد اللي معايا نهائي ولا إداري؟</span></label>
+        <label class="check"><input type="checkbox" data-key="q2"><span>الأقساط خالصة ولا فيه متأخرات؟</span></label>
+        <label class="check"><input type="checkbox" data-key="q3"><span>رسوم التنازل كام؟ (نسبة + مبلغ بالجنيه)</span></label>
+        <label class="check"><input type="checkbox" data-key="q4"><span>هل فيه رسوم عقد 1%؟</span></label>
+        <label class="check"><input type="checkbox" data-key="q5"><span>لو المشتري مدني، فيه مبلغ إضافي؟ كام؟</span></label>
+        <label class="check"><input type="checkbox" data-key="q6"><span>هل البيع لضباط فقط ولا للمدنيين؟</span></label>
+        <label class="check"><input type="checkbox" data-key="q7"><span>هل فيه فترة حظر على البيع؟</span></label>
+        <label class="check"><input type="checkbox" data-key="q8"><span>الوحدة مسجلة بالشهر العقاري ولا لأ؟</span></label>
+        <label class="check"><input type="checkbox" data-key="q9"><span>هل الوحدة عليها حصة في الأرض؟</span></label>
+        <label class="check"><input type="checkbox" data-key="q10"><span>الأوراق المطلوبة بالظبط إيه؟</span></label>
+        <label class="check"><input type="checkbox" data-key="q11"><span>مدة الإجراء كام يوم/أسبوع؟</span></label>
+        <label class="check"><input type="checkbox" data-key="q12"><span>هل ينفع توكيل عن البائع؟</span></label>
+        <label class="check"><input type="checkbox" data-key="q13"><span>هل محتاج موافقة من جهة تانية؟</span></label>
+        <label class="check"><input type="checkbox" data-key="q14"><span>هل فيه رسوم صيانة متأخرة على الوحدة؟</span></label>
+        <label class="check"><input type="checkbox" data-key="q15"><span>العقد الجديد بيطلع نفس اليوم ولا بعد فترة؟</span></label>
+        <label class="check"><input type="checkbox" data-key="q16"><span>هل بتطلع خطابات كهرباء ومياه لنقل العدادات؟</span></label>
+      </div>
+      <label class="field"><span>إجاباتك من الصندوق (اكتبي بالتفصيل)</span><textarea data-key="fund_answers" placeholder="مثال: رسوم التنازل ...، مدة الإجراء ...، الأوراق ..."></textarea></label>
+      <div class="note">
+        <strong>نصيحة:</strong> خدي معاكي ورقة وقلم أو موبايل، واكتبي اسم الموظف ورقم الطلب/الملف وتاريخ الزيارة.
+        لو حد رفض الإجابة، اطلبي اسمه والمسمى الوظيفي بهدوء.
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 5 ============ -->
+  <section class="step" data-step="5" id="step-5">
+    <div class="card">
+      <p class="kicker">الخطوة ٥</p>
+      <h2>الرسوم والمبالغ</h2>
+      <p class="muted">
+        المصادر المنشورة بتذكر <strong>10% من قيمة العقد + 1% رسوم عقد</strong>، ولو المشتري مدني ممكن يكون فيه مبلغ إضافي.
+        <u>الأرقام دي بتتغير</u> — اكتبي الرقم اللي هيقالك في الصندوق.
+      </p>
+      <div class="grid">
+        <label class="field"><span>رسوم التنازل (نسبة أو مبلغ)</span><input type="text" data-key="fee_transfer" placeholder="مثال: 10% من قيمة العقد، أو ... جنيه"></label>
+        <label class="field"><span>رسوم العقد</span><input type="text" data-key="fee_contract" placeholder="مثال: 1%، أو ... جنيه"></label>
+        <label class="field"><span>مبلغ إضافي لو المشتري مدني</span><input type="text" data-key="fee_civilian" placeholder="مثال: ... جنيه، أو «لا يوجد»"></label>
+        <label class="field"><span>طريقة الدفع</span><input type="text" data-key="fee_payment" placeholder="مثال: كاش / شيك / تحويل"></label>
+        <label class="field"><span>مدة الإجراء</span><input type="text" data-key="fee_duration" placeholder="مثال: أسبوع / شهر"></label>
+      </div>
+      <div class="checklist">
+        <label class="check"><input type="checkbox" data-key="fee_paid"><span>اتدفعت رسوم التنازل.</span></label>
+        <label class="check"><input type="checkbox" data-key="fee_receipt"><span>اتاخد إيصال عن كل مبلغ مدفوع.</span></label>
+        <label class="check"><input type="checkbox" data-key="fee_estimate"><span>اتاخد تقدير مكتوب أو رقم رسمي للرسوم.</span></label>
+      </div>
+      <div class="note warn">
+        <strong>ممنوع:</strong> ماتدفعي أي مبلغ من غير إيصال رسمي باسم الصندوق. ولو حد طلب «رسم إضافي» من غير إيصال، رفضي واكتبي التفاصيل.
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 6 ============ -->
+  <section class="step" data-step="6" id="step-6">
+    <div class="card">
+      <p class="kicker">الخطوة ٦</p>
+      <h2>المشتري</h2>
+      <p class="muted">نوع المشتري ممكن يفرق في الرسوم والمبلغ الإضافي. اسألي الصندوق قبل ما تثبتي السعر.</p>
+      <div class="choices">
+        <label class="choice"><input type="radio" name="buyerType" value="officer" data-key="buyerType"><span><strong>ضابط / عسكري</strong></span></label>
+        <label class="choice"><input type="radio" name="buyerType" value="civilian" data-key="buyerType"><span><strong>مدني</strong></span></label>
+        <label class="choice"><input type="radio" name="buyerType" value="unknown" data-key="buyerType"><span><strong>مش محدد</strong> — هسأل في الصندوق.</span></label>
+      </div>
+      <div class="grid">
+        <label class="field"><span>اسم المشتري (اختياري)</span><input type="text" data-key="buyer_name" placeholder="الاسم أو «—»"></label>
+        <label class="field"><span>رقم المشتري (اختياري)</span><input type="tel" data-key="buyer_phone" placeholder="للتواصل فقط — لا يُنشر"></label>
+      </div>
+      <h3>أوراق المشتري</h3>
+      <div class="checklist two-col">
+        <label class="check"><input type="checkbox" data-key="b1"><span>بطاقة الرقم القومي — أصل.</span></label>
+        <label class="check"><input type="checkbox" data-key="b2"><span>صورة بطاقة الرقم القومي.</span></label>
+        <label class="check"><input type="checkbox" data-key="b3"><span>بيانات التواصل (رقم / عنوان).</span></label>
+        <label class="check"><input type="checkbox" data-key="b4"><span>أي مستندات إضافية طلبها الصندوق.</span></label>
+      </div>
+      <div class="note">
+        <strong>تنبيه للبائع:</strong> متثبتيش سعر نهائي قبل ما تعرفي هل المشتري مدني ولا عسكري، وهل فيه مبلغ إضافي للمدني.
+        المبلغ ده ممكن يأثر على صافي البائع.
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 7 ============ -->
+  <section class="step" data-step="7" id="step-7">
+    <div class="card">
+      <p class="kicker">الخطوة ٧</p>
+      <h2>بعد التنازل — الخطوات اللي بعد الصندوق</h2>
+      <p class="muted">علّمي على كل خطوة لما تخلص. دي القايمة اللي المفروض ترجعي بيها.</p>
+      <div class="checklist two-col">
+        <label class="check"><input type="checkbox" data-key="a1"><span>استلام عقد نهائي جديد باسم المشتري.</span></label>
+        <label class="check"><input type="checkbox" data-key="a2"><span>خطاب كهرباء لنقل العداد.</span></label>
+        <label class="check"><input type="checkbox" data-key="a3"><span>خطاب مياه لنقل العداد.</span></label>
+        <label class="check"><input type="checkbox" data-key="a4"><span>خطاب غاز (لو موجود).</span></label>
+        <label class="check"><input type="checkbox" data-key="a5"><span>سداد رسوم التنازل + إيصال.</span></label>
+        <label class="check"><input type="checkbox" data-key="a6"><span>تحديد موعد الشهر العقاري.</span></label>
+        <label class="check"><input type="checkbox" data-key="a7"><span>كشف تحديد مساحي للوحدة.</span></label>
+        <label class="check"><input type="checkbox" data-key="a8"><span>تقديم طلب التسجيل بالشهر العقاري.</span></label>
+        <label class="check"><input type="checkbox" data-key="a9"><span>سداد رسوم الشهر العقاري.</span></label>
+        <label class="check"><input type="checkbox" data-key="a10"><span>ضريبة التصرفات العقارية (لو وُجدت).</span></label>
+        <label class="check"><input type="checkbox" data-key="a11"><span>نقل العدادات باسم المشتري.</span></label>
+        <label class="check"><input type="checkbox" data-key="a12"><span>تسليم الوحدة.</span></label>
+      </div>
+      <div class="grid">
+        <label class="field"><span>تاريخ التنازل</span><input type="date" data-key="transfer_date"></label>
+        <label class="field"><span>رقم الطلب / الملف</span><input type="text" data-key="transfer_ref" placeholder="مثال: ..."></label>
+        <label class="field"><span>اسم الموظف</span><input type="text" data-key="transfer_officer" placeholder="مثال: أ/ ..."></label>
+        <label class="field"><span>تاريخ المتابعة</span><input type="date" data-key="followup_date"></label>
+      </div>
+      <label class="field"><span>ملاحظات بعد الزيارة</span><textarea data-key="after_notes" placeholder="مثال: العقد الجديد بيطلع بعد أسبوع، والشهر العقاري محتاج كشف مساحي..."></textarea></label>
+    </div>
+  </section>
+
+  <!-- ============ 8 ============ -->
+  <section class="step" data-step="8" id="step-8">
+    <div class="card">
+      <p class="kicker">الخطوة ٨</p>
+      <h2>خطة بكرة — البائع والمشتري</h2>
+      <p class="muted">اكتبي التفاصيل عشان يوم البيع يكون واضح للطرفين. عدّلي البنود حسب اللي يقال في الصندوق.</p>
+      <div class="grid">
+        <label class="field"><span>البائع / الوحدة</span><input type="text" data-key="seller" placeholder="مثال: شقة ... عمارات الإمداد والتموين"></label>
+        <label class="field"><span>المشتري</span><input type="text" data-key="buyer_plan" placeholder="الاسم"></label>
+        <label class="field"><span>السعر المتفق</span><input type="text" data-key="price" placeholder="مثال: ... جنيه"></label>
+        <label class="field"><span>العربون</span><input type="text" data-key="deposit" placeholder="مثال: ... جنيه"></label>
+        <label class="field"><span>الباقي</span><input type="text" data-key="balance" placeholder="مثال: ... جنيه"></label>
+        <label class="field"><span>طريقة الدفع</span><input type="text" data-key="payment_plan" placeholder="مثال: كاش / شيك / تحويل"></label>
+        <label class="field"><span>مكان التعاقد</span><input type="text" data-key="place" placeholder="مثال: مكتبنا / الصندوق"></label>
+        <label class="field"><span>التوقيت</span><input type="text" data-key="timing" placeholder="مثال: ... الساعة ..."></label>
+      </div>
+      <label class="field"><span>بنود مهمة في العقد (عدّليها)</span><textarea data-key="contract_clauses">
+- البيع ينصب على الوحدة السكنية فقط دون الأرض، والأرض ملك القوات المسلحة.
+- البائع يقر بخلاص الأقساط والمستحقات حتى تاريخ التعاقد.
+- المشتري يقر بعلمه بذلك وبعدم وجود حصة أرض له.
+- تحديد موعد التنازل وتسليم العقد الجديد باسم المشتري.
+- العربون والباقي وطريقة السداد وتاريخ الاستحقاق.
+- جزاءات التأخير عن أي التزام.
+- تسليم العدادات والمفاتيح.
+- عدم التعرض للمشتري بعد استلام العقد الجديد.</textarea></label>
+      <label class="field"><span>ملاحظات أخيرة</span><textarea data-key="final_notes" placeholder="أي ملاحظة للبائع أو المشتري أو الصندوق"></textarea></label>
+      <div class="note warn">
+        <strong>قبل التوقيع:</strong> تاكدي إن كل بند مكتوب بالعقد، ومفيش ورقة «فارغة» بتتوقع. لو الصندوق بيطلع عقد نموذجي، خدي نسخة واقريها قبل التوقيع.
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 9 ============ -->
+  <section class="step" data-step="9" id="step-9">
+    <div class="card report-card">
+      <p class="kicker" style="color:#8a6d1a;">الخطوة ٩ — التقرير النهائي</p>
+      <h2>تقرير جاهز للطباعة أو النسخ</h2>
+      <p class="muted">التقرير ده بيتجمع تلقائيًا من اللي كتبتيه. اطبعيه أو انسخيه وخديه معاكي.</p>
+      <pre id="reportText"></pre>
+      <div class="report-actions no-print">
+        <button class="btn" type="button" onclick="printReport()">🖨️ اطبعي / احفظي PDF</button>
+        <button class="btn" type="button" onclick="copyReport()">📋 انسخي التقرير</button>
+        <button class="btn danger" type="button" onclick="resetAll()">امسحي كل البيانات</button>
+      </div>
+      <div class="note" style="margin-top:18px;">
+        <strong>تذكير:</strong> التقرير ده ورقة عمل مش عقد. أي رقم أو شرط لازم يتأكد من الصندوق كتابةً.
+        الأرض مش جزء من البيع — الوحدة فقط.
+      </div>
+    </div>
+  </section>
+
+  <nav class="nav no-print">
+    <button class="btn ghost" type="button" id="prevBtn" onclick="prevStep()">→ السابق</button>
+    <button class="btn primary" type="button" id="nextBtn" onclick="nextStep()">التالي ←</button>
+  </nav>
+</main>
+
+<footer class="footer">
+  صفحة عمل داخلية — لا تحتوي بيانات عملاء. تُحذف بعد إتمام العملية. الحفظ على جهازك فقط (localStorage) ولا يُرسل إلى أي خادم.
+</footer>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+  "use strict";
+
+  var KEY = "guide-imdad-tamween-v1";
+  var TOTAL = 10;
+  var current = 0;
+  var state = {};
+
+  try { state = JSON.parse(localStorage.getItem(KEY) || "{}") || {}; } catch (e) { state = {}; }
+
+  // النص الافتراضي لبنود العقد — يُحفظ قبل أي load ليعود بعد المسح
+  var DEFAULT_CLAUSES = "";
+  try {
+    var clausesEl = document.querySelector('[data-key="contract_clauses"]');
+    if (clausesEl) DEFAULT_CLAUSES = clausesEl.value || "";
+  } catch (e) {}
+
+  var STEP_LABELS = [
+    "البداية", "الأوراق", "العقد", "الأقساط", "الصندوق",
+    "الرسوم", "المشتري", "بعد التنازل", "بكرة", "التقرير"
+  ];
+
+  var CONTRACT_LABELS = {
+    final: "عقد نهائي من الصندوق (خالص)",
+    admin: "عقد إداري",
+    signature: "صحة توقيع",
+    registered: "عقد مسجل بالشهر العقاري",
+    unknown: "مش عارفة — هتسأل"
+  };
+  var INSTALL_LABELS = {
+    paid: "خالصة",
+    remaining: "لسه فيه أقساط",
+    arrears: "فيه متأخرات",
+    unknown: "مش عارفة"
+  };
+  var BUYER_LABELS = {
+    officer: "ضابط / عسكري",
+    civilian: "مدني",
+    unknown: "مش محدد"
+  };
+
+  var PAPERS = [
+    ["paper_contract", "أصل عقد الوحدة"],
+    ["paper_receipts", "إيصالات سداد الأقساط"],
+    ["paper_id", "بطاقة الرقم القومي (أصل + صورة)"],
+    ["paper_buyer_id", "صورة بطاقة المشتري"],
+    ["paper_utilities", "إيصالات المرافق"],
+    ["paper_letters", "خطابات/مراسلات الصندوق"],
+    ["paper_notes", "ورقة وقلم / موبايل"],
+    ["paper_bag", "ملف أو حقيبة"]
+  ];
+  var QUESTIONS = [
+    ["q1", "العقد نهائي ولا إداري؟"],
+    ["q2", "الأقساط خالصة ولا فيه متأخرات؟"],
+    ["q3", "رسوم التنازل كام؟"],
+    ["q4", "هل فيه رسوم عقد 1%؟"],
+    ["q5", "لو المشتري مدني، فيه مبلغ إضافي؟"],
+    ["q6", "هل البيع لضباط فقط ولا للمدنيين؟"],
+    ["q7", "هل فيه فترة حظر على البيع؟"],
+    ["q8", "الوحدة مسجلة بالشهر العقاري؟"],
+    ["q9", "هل الوحدة عليها حصة في الأرض؟"],
+    ["q10", "الأوراق المطلوبة بالظبط؟"],
+    ["q11", "مدة الإجراء كام؟"],
+    ["q12", "هل ينفع توكيل عن البائع؟"],
+    ["q13", "هل محتاج موافقة من جهة تانية؟"],
+    ["q14", "هل فيه رسوم صيانة متأخرة؟"],
+    ["q15", "العقد الجديد بيطلع نفس اليوم؟"],
+    ["q16", "هل بتطلع خطابات المرافق؟"]
+  ];
+  var AFTER = [
+    ["a1", "عقد نهائي جديد باسم المشتري"],
+    ["a2", "خطاب كهرباء"],
+    ["a3", "خطاب مياه"],
+    ["a4", "خطاب غاز"],
+    ["a5", "سداد رسوم التنازل + إيصال"],
+    ["a6", "موعد الشهر العقاري"],
+    ["a7", "كشف تحديد مساحي"],
+    ["a8", "تقديم طلب التسجيل"],
+    ["a9", "سداد رسوم الشهر العقاري"],
+    ["a10", "ضريبة التصرفات العقارية"],
+    ["a11", "نقل العدادات"],
+    ["a12", "تسليم الوحدة"]
+  ];
+  var BUYER_DOCS = [
+    ["b1", "بطاقة الرقم القومي — أصل"],
+    ["b2", "صورة البطاقة"],
+    ["b3", "بيانات التواصل"],
+    ["b4", "مستندات إضافية"]
+  ];
+
+  function esc(s){
+    return String(s == null ? "" : s);
+  }
+  function val(key, fallback){
+    var v = state[key];
+    if (v === undefined || v === null || String(v).trim() === "") return fallback || "—";
+    return String(v);
+  }
+  function yes(key){
+    return state[key] ? "[✓]" : "[ ]";
+  }
+  function listLines(items){
+    return items.map(function(it){ return yes(it[0]) + " " + it[1]; }).join("\n");
+  }
+  function label(map, key){
+    var v = state[key];
+    return (v && map[v]) ? map[v] : "—";
+  }
+
+  function buildReport(){
+    var d = new Date();
+    var dateStr = d.toLocaleDateString("ar-EG", { year:"numeric", month:"long", day:"numeric" });
+    var out = [];
+    out.push("تقرير جاهز — بيع وحدة بعمارات الإمداد والتموين");
+    out.push("التاريخ: " + dateStr);
+    out.push("━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━");
+    out.push("");
+    out.push("١) الوحدة");
+    out.push("- الموقع: عمارات الإمداد والتموين — خلف سيتي ستارز — طريق النصر / امتداد مكرم عبيد — مدينة نصر");
+    out.push("- المبيع: الوحدة السكنية فقط، دون الأرض (الأرض ملك القوات المسلحة)");
+    out.push("");
+    out.push("٢) العقد والأقساط");
+    out.push("- نوع العقد: " + label(CONTRACT_LABELS, "contractType"));
+    out.push("- رقم/تاريخ العقد: " + val("contract_number"));
+    out.push("- صاحب العقد: " + val("contract_holder"));
+    out.push("- حالة الأقساط: " + label(INSTALL_LABELS, "installments"));
+    out.push("- آخر قسط مدفوع: " + val("last_payment"));
+    out.push("- المتبقي: " + val("remaining_amount"));
+    out.push("- ملاحظات: " + val("installments_notes"));
+    out.push("");
+    out.push("٣) الصندوق");
+    out.push("- العنوان: " + val("fund_address"));
+    out.push("- المواعيد: " + val("fund_hours"));
+    out.push("- المسؤول: " + val("fund_officer"));
+    out.push("- الهاتف: " + val("fund_phone"));
+    out.push("");
+    out.push("٤) الرسوم");
+    out.push("- رسوم التنازل: " + val("fee_transfer"));
+    out.push("- رسوم العقد: " + val("fee_contract"));
+    out.push("- مبلغ إضافي للمدني: " + val("fee_civilian"));
+    out.push("- طريقة الدفع: " + val("fee_payment"));
+    out.push("- مدة الإجراء: " + val("fee_duration"));
+    out.push("- اتدفعت؟ " + (state.fee_paid ? "نعم" : "لا / بعد"));
+    out.push("- إيصال؟ " + (state.fee_receipt ? "نعم" : "لا / بعد"));
+    out.push("");
+    out.push("٥) المشتري");
+    out.push("- النوع: " + label(BUYER_LABELS, "buyerType"));
+    out.push("- الاسم: " + val("buyer_name"));
+    out.push("- أوراق المشتري:");
+    out.push(listLines(BUYER_DOCS));
+    out.push("");
+    out.push("٦) أسئلة الصندوق (المعلَّم = تم السؤال)");
+    out.push(listLines(QUESTIONS));
+    out.push("");
+    out.push("إجابات الصندوق:");
+    out.push(val("fund_answers"));
+    out.push("");
+    out.push("٧) ما بعد التنازل (المعلَّم = تم)");
+    out.push(listLines(AFTER));
+    out.push("");
+    out.push("- تاريخ التنازل: " + val("transfer_date"));
+    out.push("- رقم الطلب/الملف: " + val("transfer_ref"));
+    out.push("- الموظف: " + val("transfer_officer"));
+    out.push("- تاريخ المتابعة: " + val("followup_date"));
+    out.push("- ملاحظات: " + val("after_notes"));
+    out.push("");
+    out.push("٨) خطة بكرة");
+    out.push("- البائع/الوحدة: " + val("seller"));
+    out.push("- المشتري: " + val("buyer_plan"));
+    out.push("- السعر المتفق: " + val("price"));
+    out.push("- العربون: " + val("deposit"));
+    out.push("- الباقي: " + val("balance"));
+    out.push("- طريقة الدفع: " + val("payment_plan"));
+    out.push("- مكان التعاقد: " + val("place"));
+    out.push("- التوقيت: " + val("timing"));
+    out.push("");
+    out.push("بنود العقد:");
+    out.push(val("contract_clauses"));
+    out.push("");
+    out.push("٩) ملاحظات أخيرة");
+    out.push(val("final_notes"));
+    out.push("");
+    out.push("━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━");
+    out.push("ملاحظة: التقرير ده ورقة عمل مش عقد. أي رقم أو شرط لازم يتأكد من الصندوق كتابةً.");
+    return out.join("\n");
+  }
+
+  function renderReport(){
+    var el = document.getElementById("reportText");
+    if (el) el.textContent = buildReport();
+  }
+
+  function renderStepper(){
+    var wrap = document.getElementById("stepper");
+    if (!wrap) return;
+    wrap.innerHTML = "";
+    for (var i = 0; i < TOTAL; i++) {
+      (function(i){
+        var b = document.createElement("button");
+        b.type = "button";
+        b.textContent = (i + 1) + ". " + STEP_LABELS[i];
+        b.className = (i === current ? "active" : "") + (i < current ? " done" : "");
+        b.onclick = function(){ goToStep(i); };
+        wrap.appendChild(b);
+      })(i);
+    }
+  }
+
+  function updateProgress(){
+    var pct = (current / (TOTAL - 1)) * 100;
+    var bar = document.getElementById("progressBar");
+    if (bar) bar.style.width = pct + "%";
+    var txt = document.getElementById("progressText");
+    if (txt) txt.textContent = "الخطوة " + (current + 1) + " من " + TOTAL;
+    var prev = document.getElementById("prevBtn");
+    var next = document.getElementById("nextBtn");
+    if (prev) prev.disabled = current === 0;
+    if (next) {
+      if (current === TOTAL - 1) {
+        next.textContent = "🖨️ اطبعي التقرير";
+        next.onclick = printReport;
+      } else {
+        next.textContent = "التالي ←";
+        next.onclick = nextStep;
+      }
+    }
+  }
+
+  function goToStep(i){
+    if (i < 0 || i >= TOTAL) return;
+    current = i;
+    var steps = document.querySelectorAll(".step");
+    for (var k = 0; k < steps.length; k++) {
+      steps[k].classList.toggle("active", Number(steps[k].getAttribute("data-step")) === i);
+    }
+    if (i === TOTAL - 1) renderReport();
+    renderStepper();
+    updateProgress();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  window.nextStep = function(){
+    if (current < TOTAL - 1) goToStep(current + 1);
+  };
+  window.prevStep = function(){
+    if (current > 0) goToStep(current - 1);
+  };
+
+  function collect(){
+    var out = {};
+    var fields = document.querySelectorAll("[data-key]");
+    for (var i = 0; i < fields.length; i++) {
+      var el = fields[i];
+      var key = el.getAttribute("data-key");
+      if (!key) continue;
+      if (el.type === "checkbox") out[key] = el.checked;
+      else if (el.type === "radio") { if (el.checked) out[key] = el.value; }
+      else out[key] = el.value;
+    }
+    state = out;
+  }
+
+  function save(){
+    collect();
+    try {
+      localStorage.setItem(KEY, JSON.stringify(state));
+    } catch (e) {}
+    var s = document.getElementById("savedAt");
+    if (s) {
+      var d = new Date();
+      s.textContent = "آخر حفظ: " + d.toLocaleTimeString("ar-EG", { hour:"2-digit", minute:"2-digit" });
+    }
+  }
+
+  function load(){
+    var fields = document.querySelectorAll("[data-key]");
+    for (var i = 0; i < fields.length; i++) {
+      var el = fields[i];
+      var key = el.getAttribute("data-key");
+      if (!key) continue;
+      var v = state[key];
+      if (v === undefined) continue;
+      if (el.type === "checkbox") el.checked = !!v;
+      else if (el.type === "radio") el.checked = (String(v) === el.value);
+      else el.value = v;
+    }
+  }
+
+  var toastTimer = null;
+  function toast(msg){
+    var t = document.getElementById("toast");
+    if (!t) return;
+    t.textContent = msg;
+    t.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ t.classList.remove("show"); }, 2200);
+  }
+
+  window.copyReport = function(){
+    var text = buildReport();
+    function fallback(){
+      var ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.left = "-9999px";
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand("copy"); toast("تم نسخ التقرير"); }
+      catch (e) { toast("متعذر النسخ — اختاري النص يدويًا"); }
+      document.body.removeChild(ta);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function(){ toast("تم نسخ التقرير"); }).catch(fallback);
+    } else {
+      fallback();
+    }
+  };
+
+  window.printReport = function(){
+    var steps = document.querySelectorAll(".step");
+    for (var k = 0; k < steps.length; k++) steps[k].classList.remove("active");
+    var last = document.getElementById("step-9");
+    if (last) last.classList.add("active");
+    renderReport();
+    window.print();
+    setTimeout(function(){ goToStep(TOTAL - 1); }, 300);
+  };
+
+  window.resetAll = function(){
+    if (!confirm("متأكدة إنك عايزة تمسحي كل البيانات؟ التقرير هيرجع فاضي.")) return;
+    try { localStorage.removeItem(KEY); } catch (e) {}
+    state = {};
+    var fields = document.querySelectorAll("[data-key]");
+    for (var i = 0; i < fields.length; i++) {
+      var el = fields[i];
+      if (el.type === "checkbox" || el.type === "radio") el.checked = false;
+      else el.value = "";
+    }
+    var clauses = document.querySelector('[data-key="contract_clauses"]');
+    if (clauses) clauses.value = DEFAULT_CLAUSES;
+    collect();
+    try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {}
+    renderReport();
+    toast("تم مسح البيانات");
+  };
+
+  function bind(){
+    var fields = document.querySelectorAll("[data-key]");
+    for (var i = 0; i < fields.length; i++) {
+      var el = fields[i];
+      var ev = (el.type === "radio" || el.type === "checkbox") ? "change" : "input";
+      el.addEventListener(ev, function(){
+        save();
+        if (current === TOTAL - 1) renderReport();
+      });
+    }
+    document.addEventListener("keydown", function(e){
+      if (e.key === "ArrowLeft" && current < TOTAL - 1) { /* RTL: left goes next visually */ }
+    });
+  }
+
+  load();
+  collect();
+  renderStepper();
+  updateProgress();
+  renderReport();
+  bind();
+
+  // حفظ مبدئي لو مفيش بيانات
+  if (!localStorage.getItem(KEY)) save();
+})();
+</script>
+
+</body>
+</html>
