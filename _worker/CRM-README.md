@@ -1,7 +1,7 @@
 # Private CRM API — built-in Worker authentication & isolated test setup
 
 ## Security architecture (no Cloudflare Zero Trust / no paid plan required)
-Mandatory reliance on Cloudflare Access / Zero Trust has been removed and replaced by self-contained authentication inside `_worker/crm-worker.js` using Cloudflare Workers Free Plan + D1 (`nasr-crm-test-db` only for isolated testing; `nasr-market-db` is never touched):
+Mandatory reliance on Cloudflare Access / Zero Trust has been removed and replaced by self-contained authentication inside `_worker/crm-worker.js` using Cloudflare Workers Free Plan + D1 (`nasr-crm-test-db-v2` only for isolated testing; `nasr-market-db` is never touched):
 
 - **Fail-closed secret validation (`503 auth_not_configured`):** Every route except `GET /health` fails closed with `503` unless `CRM_SESSION_SECRET` (`>= 32` chars), `CRM_ALLOWED_ORIGIN` (exact `https://` origin), `CRM_SITE_SOURCE_ID`, `CRM_NASR_AREA_IDS`, and either `CRM_ACCESS_CODE_VERIFIER` (`pbkdf2-sha256$<iterations>$<salt_b64url>$<hash_b64url>`) or `CRM_ACCESS_CODE` (`>= 24` random non-whitespace chars) are configured via Worker Secrets/vars.
 - **No secrets in JS, git, or logs:** Secrets are stored exclusively as encrypted Cloudflare Worker Secrets (`CRM_SESSION_SECRET`, `CRM_ACCESS_CODE` / `CRM_ACCESS_CODE_VERIFIER`) and verified using salted `PBKDF2-SHA256` + constant-time byte comparison.
@@ -12,7 +12,7 @@ Mandatory reliance on Cloudflare Access / Zero Trust has been removed and replac
 
 ## Isolated test resources
 - **Worker:** `nasr-crm-api-test` (`_worker/wrangler.crm.toml`)
-- **D1:** `nasr-crm-test-db` (`65bfcb14-4b48-423b-916f-00eefdb9ae1e`) with migrations `0001_crm_opportunities.sql` + `0002_crm_internal_auth.sql` and synthetic fixtures (`CRM_SITE_SOURCE_ID=9009`, `CRM_NASR_AREA_IDS=90001`).
+- **D1:** `nasr-crm-test-db-v2` (`760079c6-85f9-4a30-aa19-9a66f95d421a`) — created, migrated and seeded by `.github/workflows/crm-d1-provision-v2.yml`; `_worker/migrations/` holds `0001`–`0014` (applied via CI only). Synthetic fixtures (`CRM_SITE_SOURCE_ID=9009`, `CRM_NASR_AREA_IDS=90001`). The predecessor `nasr-crm-test-db` (`65bfcb14-4b48-423b-916f-00eefdb9ae1e`) is retired (read-only).
 - **Production isolation:** `nasr-market-db` (`ace5c9a2-c6b1-47b3-adf1-77e84ac50abf`) and all production Workers remain untouched.
 
 ## Setting or rotating your owner access code on `nasr-crm-api-test`
@@ -21,7 +21,7 @@ Never commit or paste secrets into git or chat. To set your own persistent brows
 
 ## Local testing
 ```bash
-npm test          # الحاجز الفعلي: 834 اختبارًا بلا skip (2026-11-05)
+npm test          # الحاجز الفعلي: 1,301 اختبارًا / 4 متخطاة معروفة (قياس 2026-11-22)
 npm run lint      # فحص صياغة server.js
 npm run lint:sonar  # استشاري فقط: يفشل اليوم بـ412 رائحة كود (تعقيد/ternaries)، ولا يشغّله CI
 ```
