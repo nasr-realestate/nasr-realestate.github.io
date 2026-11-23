@@ -92,7 +92,8 @@ test("قوائم تصنيف deploy-properties-sync تغطّي كل ملفات _p
 
   assert.equal(new Set(all).size, all.length, 'معرّف مكرر بين القوائم');
   assert.equal(outScope.length, 12, 'عدد خارج النطاق يجب أن يطابق اختبارات الـWorker');
-  assert.equal(invalid.length, 11, 'عدد غير الصالح يجب أن يطابق اختبارات الـWorker');
+  assert.equal(invalid.length, 12, 'عدد غير الصالح يجب أن يطابق اختبارات الـWorker');
+  assert.ok(invalid.includes('mostafa-nahas-furnished-33k'), 'المساحة محجوبة عن المصدر العام، لذلك لا تُكتب الوحدة في D1 الذي يشترطها');
 
   const dir = path.join(ROOT, '_properties');
   const files = fs.readdirSync(dir).filter((f) => f.endsWith('.md'));

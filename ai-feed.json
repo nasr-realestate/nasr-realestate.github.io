@@ -27,9 +27,9 @@
     "scope_note": "تسري هذه السياسة على الأعمال الأصلية التي يملكها صاحب المشروع فقط. وتظل حقوق المكتبات والخطوط والأيقونات والمواد المرخّصة والوقائع العقارية وأصول العقارات وصورها لأصحابها الأصليين، ولا ينشئ هذا التوثيق ملكية لحقوق الغير أو سندًا لملكية عقار.",
     "citation": "سمسار طلبك — طارق طنطاوي، مع رابط الصفحة الأصلية"
   },
-  "generated_at": "2026-11-21T20:44:11.969Z",
-  "total_count": 121,
-  "last_updated": "2026-11-21",
+  "generated_at": "2026-11-23T20:00:08.738Z",
+  "total_count": 122,
+  "last_updated": "2026-11-23",
   "endpoints": {
     "site": "https://nasr-realestate.github.io",
     "properties_page": "https://nasr-realestate.github.io/properties/",
@@ -41,21 +41,21 @@
     "mcp": "https://nasr-ai-gateway.footcai-555.workers.dev/mcp"
   },
   "facets": {
-    "total": 121,
+    "total": 122,
     "by_transaction": {
       "sale": 98,
-      "rent": 23
+      "rent": 24
     },
     "by_property_type": {
-      "apartment": 94,
+      "apartment": 95,
       "office": 10,
       "shop": 10,
       "villa": 7
     },
     "by_zone": {
       "عباس العقاد": 9,
+      "مصطفى النحاس": 9,
       "مكرم عبيد": 9,
-      "مصطفى النحاس": 8,
       "حسن المأمون": 7,
       "الحي السابع": 6,
       "المنطقة السادسة": 6,
@@ -119,6 +119,7 @@
       "الترا سوبر لوكس": 3,
       "تشطيب جيد جداً": 2,
       "تشطيب كامل (سوبر لوكس)": 2,
+      "أرضيات بورسلين": 1,
       "ألترا سوبر لوكس — أرضيات رخام": 1,
       "ألترا سوبر لوكس (تصميم هندسي)": 1,
       "ألترا سوبر لوكس (رخام وباركيه)": 1,
@@ -213,12 +214,12 @@
       "يحتاج توضيب (فرصة للتخصيص)": 1
     },
     "by_furnished": {
-      "furnished": 21,
+      "furnished": 22,
       "unfurnished": 4
     },
     "price_by_type": {
       "apartment": {
-        "count": 94,
+        "count": 95,
         "sale": {
           "min": 1100000,
           "max": 13000000,
@@ -229,7 +230,7 @@
           "min": 9000,
           "max": 35000,
           "median": 25000,
-          "count": 14
+          "count": 15
         }
       },
       "office": {
@@ -287,11 +288,43 @@
     "overall_rent_price": {
       "min": 9000,
       "max": 70000,
-      "median": 25000,
-      "count": 23
+      "median": 25500,
+      "count": 24
     }
   },
   "properties": [
+    {
+      "id": "mostafa-nahas-furnished-33k",
+      "title": "شقة مفروشة 3 غرف للإيجار بمصطفى النحاس من يناير 2027",
+      "url": "https://nasr-realestate.github.io/properties/apartment-rent-furnished-mostafa-nahas-33k/",
+      "slug": "apartment-rent-furnished-mostafa-nahas-33k",
+      "source_path": "_properties/2026-11-23-apartment-rent-furnished-mostafa-nahas-33k.md",
+      "source_sha256": "30c6f3d2f9b04392eee2974351bbfe08da608c124974fbe970e9d25daba9e6f6",
+      "transaction": "rent",
+      "propertyType": "apartment",
+      "category": "apartments-rent",
+      "location": "شارع مصطفى النحاس - أمام مستشفى النور للعيون - مدينة نصر",
+      "zone": "مصطفى النحاس",
+      "price": "33,000 ج.م / شهريًا",
+      "priceNumeric": 33000,
+      "area": "",
+      "areaNumeric": null,
+      "rooms": "3 غرف + ريسبشن 3 قطع",
+      "roomsNumeric": 3,
+      "baths": "3 حمامات",
+      "bathsNumeric": 3,
+      "floor": "الدور السابع (2 أسانسير)",
+      "finish": "أرضيات بورسلين",
+      "finishing": "أرضيات بورسلين",
+      "furnished": "furnished",
+      "description": "شقة مفروشة للإيجار في مصطفى النحاس بمدينة نصر، 3 غرف وريسبشن 3 قطع و3 حمامات. متاحة من 1 يناير 2027 بعقد سنة، والإيجار 33,000 جنيه شهريًا غير شامل الاستهلاك الشخصي.",
+      "image": "https://nasr-realestate.github.io/assets/img/properties/mostafa-nahas-furnished-33k.webp",
+      "date": "2026-11-23T00:00:00.000Z",
+      "meta_title": "شقة مفروشة 3 غرف للإيجار في مصطفى النحاس | مدينة نصر",
+      "availability_status": "needs_confirmation",
+      "last_confirmed_at": null,
+      "scope": "city"
+    },
     {
       "id": "tawfik-buildings-25k",
       "title": "شقة مفروشة للإيجار - ريسبشن وغرفتين وحمام ومطبخ - عمارات التوفيق أمام عمارة الوزراء",

@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "generated_at": "2026-11-21T20:44:11.969Z",
+  "generated_at": "2026-11-23T20:00:08.738Z",
   "purpose": "فهرس مطابقة خفيف: صف لكل وحدة داخل مدينة نصر فقط، بلا وصف. للتفاصيل اقرأ api/properties/<id>.json أو api/properties/<id>.md.",
   "full_catalog": "https://nasr-realestate.github.io/api/properties.json",
   "detail_url_template": "https://nasr-realestate.github.io/api/properties/{id}.json",
@@ -24,9 +24,21 @@
     "تاريخ النشر ليس تأكيدًا للتوافر.",
     "الاستشهاد: «سمسار طلبك» + رابط الوحدة. السياسة: https://nasr-realestate.github.io/intellectual-property.html"
   ],
-  "total_count": 109,
+  "total_count": 110,
   "withheld_out_of_scope": 12,
   "properties": [
+    {
+      "id": "apartment-rent-furnished-mostafa-nahas-33k",
+      "u": "https://nasr-realestate.github.io/properties/apartment-rent-furnished-mostafa-nahas-33k/",
+      "tx": "rent",
+      "pt": "apartment",
+      "z": "مصطفى النحاس",
+      "p": 33000,
+      "r": 3,
+      "b": 3,
+      "f": 1,
+      "d": "2026-11-23"
+    },
     {
       "id": "apartment-rent-tawfik-buildings-25k",
       "u": "https://nasr-realestate.github.io/properties/apartment-rent-tawfik-buildings-25k/",
