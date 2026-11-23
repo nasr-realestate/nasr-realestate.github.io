@@ -62,8 +62,19 @@ function readFields() {
   });
 }
 
+function readDocumentItems(id) {
+  const list = html.match(new RegExp(`<(?:ul|ol)\\b[^>]*id="${id}"[^>]*>([\\s\\S]*?)<\\/(?:ul|ol)>`));
+  assert.ok(list, `missing document list: ${id}`);
+  return [...list[1].matchAll(/<li\b[^>]*>([\s\S]*?)<\/li>/g)].map(match => ({
+    textContent: match[1].replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim(),
+  }));
+}
+
 function openGuide(saved) {
   const fields = readFields();
+  const documentValues = readDocumentItems('document-values');
+  const documentClauses = readDocumentItems('document-clauses');
+  const documentTranscription = readDocumentItems('document-transcription');
   const steps = Array.from({ length: 10 }, (_, step) => new Element({ step }));
   const elements = Object.fromEntries(['stepper', 'progressBar', 'progressText', 'savedAt', 'prevBtn', 'nextBtn', 'reportText', 'toast'].map(id => [id, new Element()]));
   elements['step-9'] = steps[9];
@@ -78,7 +89,14 @@ function openGuide(saved) {
   let copied = '';
   const window = { scrollTo() {}, print() { printed = true; } };
   const document = {
-    querySelectorAll: selector => selector === '[data-key]' ? fields : selector === '.step' ? steps : [],
+    querySelectorAll: selector => {
+      if (selector === '[data-key]') return fields;
+      if (selector === '.step') return steps;
+      if (selector === '#document-values > li') return documentValues;
+      if (selector === '#document-clauses > li') return documentClauses;
+      if (selector === '#document-transcription > li') return documentTranscription;
+      return [];
+    },
     querySelector: selector => selector === '[data-key="contract_clauses"]' ? fields.find(field => field.key === 'contract_clauses') : null,
     getElementById: id => elements[id] || null,
     createElement: () => new Element(),
@@ -183,6 +201,63 @@ test('page citations in the guide and generated report follow the original PDF o
   assert.match(line('البند ١٢ يشترط'), /\(ص ٦\)/);
   assert.match(line('البند ٦ يتناول'), /\(ص ٤\)/);
   assert.match(line('البنود ١٣ و١٥ و١٦'), /\(ص ٦\).*\(ص ٧\).*\(ص ٨\)/);
+});
+
+test('the full set of source-backed values and 21 clause explanations reaches the report without prefilling a visitor’s fields', () => {
+  const values = readDocumentItems('document-values');
+  const clauses = readDocumentItems('document-clauses');
+  assert.equal(values.length, 13);
+  assert.equal(clauses.length, 21);
+  const toArabicDigits = n => String(n).replace(/\d/g, digit => '٠١٢٣٤٥٦٧٨٩'[Number(digit)]);
+  clauses.forEach((item, index) => {
+    assert.ok(item.textContent.startsWith(`البند ${toArabicDigits(index + 1)} (`), `clause ${index + 1} is missing or out of order`);
+  });
+  const guide = openGuide();
+  const report = guide.elements.reportText.textContent;
+  for (const item of [...values, ...clauses]) {
+    assert.ok(report.includes(item.textContent), `report omitted the displayed item: ${item.textContent.slice(0, 50)}`);
+  }
+  assert.match(report, /٥\/٢\/٩٧.*السنة برقمين/);
+  assert.match(report, /خانات حدود الوحدة الأربع.*تبدو غير مملوءة/);
+  assert.match(report, /١٥ يومًا.*ليست مدة إجراء التنازل/);
+  assert.match(report, /من تاريخ استلام الطرف الثاني لها/);
+  assert.match(report, /سعر الصفقة الحالية غير معلوم/);
+  assert.match(report, /لا يحدد مبلغ الرسوم أو نسبتها/);
+  assert.equal(guide.field('contract_number').value, '');
+  assert.equal(guide.field('contract_holder').value, '');
+  assert.equal(guide.field('price').value, '');
+  assert.equal(guide.saved().contract_number, '');
+  assert.doesNotMatch(html, /[0-9٠-٩]{14}/u, 'the public guide must not contain identity numbers');
+});
+
+test('a redacted preliminary transcript of the introduction and all clauses is accessible and included in the report', () => {
+  const transcription = readDocumentItems('document-transcription');
+  assert.equal(transcription.length, 22);
+  assert.match(transcription[0].textContent, /^التمهيد \(ص ٢\):/);
+  const toArabicDigits = n => String(n).replace(/\d/g, digit => '٠١٢٣٤٥٦٧٨٩'[Number(digit)]);
+  transcription.slice(1).forEach((item, index) => {
+    assert.ok(item.textContent.startsWith(`البند ${toArabicDigits(index + 1)} (`), `transcript clause ${index + 1} is missing or out of order`);
+  });
+  assert.match(html, /<details class="contract-transcript">\s*<summary>افتحي تفريغ التمهيد والبنود ١–٢١<\/summary>/);
+  assert.match(transcription[0].textContent, /المتخذة رقم \(\[محجوب للخصوصية\]\) بالعقار رقم \(\[محجوب للخصوصية\]\)/);
+  assert.match(transcription[2].textContent, /الحدود المكتوبة بخط اليد محجوبة/);
+  assert.match(transcription[12].textContent, /لا يجوز للطرف الثالث التصرف بالبيع أو الهبة أو الرهن أو الإيجار.*سداد الرسوم المقررة بالصندوق/);
+  assert.match(transcription[15].textContent, /\[عبارة الربط غير محسومة\]/);
+  assert.match(transcription[18].textContent, /لا يحق للطرف الثالث في حالة فسخ العقد إخراج أية منقولات/);
+  assert.match(transcription[20].textContent, /\[الكلمة الأخيرة غير محسومة في الصورة\]/);
+  assert.match(transcription[21].textContent, /ثلاث نسخ تم تسليم نسخة لكل طرف/);
+  assert.doesNotMatch(html, /(?:الوحدة|العقار)\s+رقم\s*[(]?[0-9٠-٩]+/u, 'unit and building numbers must stay private');
+
+  const guide = openGuide();
+  const report = guide.elements.reportText.textContent;
+  assert.match(report, /تفريغ التمهيد والبنود ١–٢١ — أولي وغير مصدق/);
+  assert.match(report, /ملاحظات عن الحجب أو الشطب أو القراءة غير المحسومة وليست نصًا من العقد/);
+  for (const item of transcription) {
+    assert.ok(report.includes(item.textContent), `report omitted transcript part: ${item.textContent.slice(0, 50)}`);
+  }
+  assert.match(report, /عنوان تاريخي لا يثبت المقر الحالي/);
+  assert.equal(guide.field('fund_address').value, '', 'the historical office address must not prefill the current address');
+  assert.equal(guide.saved().fund_address, '');
 });
 
 test('new questions, report, copy, print and explicit reset work on a fresh visit', () => {
