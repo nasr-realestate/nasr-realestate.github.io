@@ -101,6 +101,11 @@ test('إبراهيم نوار: الإعلان الصوتي موثّق ومدته
   assert.equal(record.sha256, check.sha256);
   assert.ok(record.speakerCosineToReference >= SPEC.identityBand.thresholds.identicalVoice);
   assert.equal(record.classification, 'compatible-with-reference');
+  assert.equal(record.approval, 'owner-in-session', 'المالك وافق بعد سماع البديل قبل استبدال الصوت المنشور');
+  assert.equal(record.replacesPublishedFile, true, 'استبدال ملف منشور يجب أن يحمل أثرًا صريحًا');
+  assert.equal(record.originalSha256BeforeReplacement,
+    '4c91f99df6e9b9c1d021e66e7593f7c6f5a0ed33fb107e9c56be6f125ac50574');
+  assert.match(record.voiceId, /voice-02.*voice-03/, 'قاعدة الصوت وعينة الإصلاح موثقتان دون ادعاء صوت واحد');
 });
 
 test('إبراهيم نوار: خمس لقطات للشقة في الفيديو + الواجهة باقية في صفحة العرض', () => {

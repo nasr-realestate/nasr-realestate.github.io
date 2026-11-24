@@ -5,7 +5,8 @@
     "ومُتحقَّق منها مباشرة على الملف على القرص. أي استبدال يُقيَّد في _data/audio_voice_log.json",
     "عبر produce-audio-ad.mjs --record --replaces --original-sha256 بهذه القيمة نفسها.",
     "المرجع apartment-sale-helmy-abdel-aaty-seraj-mall-230m غير مشمول: ممنوع استبداله.",
-    "الخمسة الأخيرة (الدفعة 8) غير مشمولة."
+    "الخمسة الأخيرة (الدفعة 8) غير مشمولة.",
+    "ظل اسم الملف تاريخيًا؛ أُلحقت به لاحقًا بصمات استبدالات منفردة مثل تصحيح نطق إبراهيم نوار، مع تقرير مستقل وموافقة المالك."
   ],
   "createdAt": "2026-10-19",
   "auditReport": "_diag/audio-batch9-audit-2026-10-19.md",
@@ -589,6 +590,23 @@
       "originalSpeakerCosineToReference": 0.9679,
       "originalClassification": "compatible-with-reference",
       "originalProductionSession": "unified-pipeline (2026-11-19)"
+    },
+    {
+      "slug": "ibrahim-nawar-180m-furnished",
+      "audioFile": "assets/audio/properties/ibrahim-nawar-180m-furnished.mp3",
+      "propertySource": "_properties/2026-11-23-apartment-sale-ibrahim-nawar-180m.md",
+      "originalSha256": "4c91f99df6e9b9c1d021e66e7593f7c6f5a0ed33fb107e9c56be6f125ac50574",
+      "originalBytes": 107746,
+      "originalDurationSeconds": 26.376,
+      "originalId3Version": "2.3",
+      "originalCommDescription": "نص الإعلان",
+      "originalSpeakerCosineToReference": 0.963,
+      "originalClassification": "compatible-with-reference",
+      "originalProductionSession": "single-listing-2026-11-24",
+      "replacementSha256": "d46ea2e7c3dadb3bf760c6fd05cb9ff76cd04b68f25f11ddbff95b39e83cbd24",
+      "replacementApprovedBy": "المالك بعد سماع عينة النطق في جلسة Arena المباشرة",
+      "replacementReason": "تصحيح مخارج حروف اسم أحمد فخري فقط، مع بقاء السعر والصور والنص دون تغيير",
+      "replacementReport": "_diag/ibrahim-nawar-fakhry-pronunciation-replacement.md"
     }
   ],
   "replacementChains": {
