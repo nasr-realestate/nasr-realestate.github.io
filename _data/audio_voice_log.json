@@ -33,19 +33,19 @@
       "scope": "identityBand.ownerOverridePolicy.documentedExceptions"
     }
   ],
-  "measuredAt": "2026-11-23",
+  "measuredAt": "2026-11-24",
   "measurementTool": "scripts/audio/measure_voice_identity.py",
   "totals": {
-    "audioFiles": 136,
-    "linkedToPublishedPages": 133,
+    "audioFiles": 137,
+    "linkedToPublishedPages": 134,
     "retiredOrphans": 3,
     "ownerChosenReference": 1,
-    "producedUnderSpec": 132,
+    "producedUnderSpec": 133,
     "legacyGrandfathered": 1,
     "byClassification": {
       "reference": 1,
       "clear-difference": 27,
-      "compatible-with-reference": 105,
+      "compatible-with-reference": 106,
       "possible-deviation-review": 3
     }
   },
@@ -5167,6 +5167,41 @@
       "replacesPublishedFile": false,
       "originalSha256BeforeReplacement": null,
       "note": null
+    },
+    {
+      "slug": "ibrahim-nawar-180m-furnished",
+      "audioFile": "assets/audio/properties/ibrahim-nawar-180m-furnished.mp3",
+      "propertySource": "_properties/2026-11-23-apartment-sale-ibrahim-nawar-180m.md",
+      "origin": "produced-under-spec",
+      "productionSession": "single-listing-2026-11-24",
+      "producedAt": "2026-11-24",
+      "engine": "Arena built-in TTS",
+      "voiceId": "voice-02",
+      "voiceIdScope": "session-local",
+      "voiceIdPersistent": false,
+      "auditionRounds": 2,
+      "auditionLanguage": "ar-EG",
+      "auditionTextSource": "مقتطف من إعلان إبراهيم نوار في معاينة الصوت الثانية بهذه الجلسة",
+      "speakerCosineToReference": 0.963,
+      "sameVoiceBandMin": 0.9116,
+      "sameVoiceBandP5": 0.9351,
+      "classification": "compatible-with-reference",
+      "approval": "owner-in-session",
+      "approvalReason": null,
+      "ownerOverride": false,
+      "ownerOverrideReason": null,
+      "ownerOverrideApprovedBy": null,
+      "identityLimit": null,
+      "durationSeconds": 26.376,
+      "durationLabel": "27 ثانية",
+      "bytes": 107746,
+      "sha256": "4c91f99df6e9b9c1d021e66e7593f7c6f5a0ed33fb107e9c56be6f125ac50574",
+      "script": "عايز شقة مية وتمانين متر للبيع بالأثاث في مدينة نصر؟ في شارع إبراهيم نوار، موازي لأحمد فخري وقريب من حديقة الطفل. الدور التامن، والعمارة فيها اتنين أسانسير. تلات غرف وتلات حمامات. السعر تمانية مليون وتمانمية وخمسين ألف جنيه. تشطيب حديث واستلام فوري. لو عجبك، كلمني دلوقتي على واتساب سمسار طلبك ونحدد معاينة.",
+      "words": 52,
+      "linkedToPublishedPage": true,
+      "replacesPublishedFile": false,
+      "originalSha256BeforeReplacement": null,
+      "note": "المالك اختار هذا الصوت في معاينة الجلسة الثانية؛ التشابه المقاس مع المرجع 0.9630 أعلى من حد 0.9351. السعر ظل 8,850,000 جنيه؛ المقصود 8 ملايين حد معرض النخبة."
     }
   ]
 }
