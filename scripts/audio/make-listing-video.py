@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """
-مولّد فيديو العرض العقاري — صورة حقيقية + حركة خفيفة + نص عربي سليم + الصوت المعتمد.
+مولّد فيديو العرض العقاري — صور الوحدة الحقيقية + حركة خفيفة + نص عربي سليم + الصوت المعتمد.
 
 المبادئ (لا تُخترق):
-  1. الصورة هي صورة العرض المنشورة نفسها — لا توليد، لا توسيع، لا غرف مُختلقة.
-  2. أقصى حركة: 6% زوم على مدى الفيديو. عرض لا تلاعب بالمساحة.
+  1. الصور مسجّلة في العرض نفسه — لا توليد، لا توسيع، لا غرف مُختلقة.
+  2. أقصى حركة: 6% زوم في اللقطة. عرض لا تلاعب بالمساحة.
   3. كل رقم على الشاشة مأخوذ من front matter العرض — لا رقم مُختلق.
   4. الصوت هو الملف المعتمد (اختياريًا + موسيقى أصلية مولّدة، محفورة نطاق الكلام).
   5. لا تشغيل تلقائي في الموقع — هذا ملف يُطلب عند الطلب فقط.
@@ -15,6 +15,7 @@
 import subprocess, sys, os, json, re, argparse
 from PIL import Image
 import numpy as np
+import math
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import arabic_text as AT
@@ -55,7 +56,25 @@ def read_front_matter(slug):
         return m.group(1).strip() if m else ''
 
     return {k: g(k) for k in ('title', 'price', 'area', 'rooms', 'bathrooms', 'floor',
-                              'finish', 'location', 'image_file', 'audio_file', 'audio_script')}
+                              'finish', 'location', 'image_file', 'image_2', 'image_3',
+                              'image_4', 'image_5', 'image_6', 'video_images',
+                              'audio_file', 'audio_script')}
+
+
+def select_scenes(L):
+    """لا لقطة إلا لصورة مختلفة ومربوطة صراحةً بإعلان الوحدة."""
+    available = {L[k] for k in ('image_file', 'image_2', 'image_3', 'image_4', 'image_5', 'image_6') if L[k]}
+    scenes = [name.strip() for name in (L['video_images'] or L['image_file']).split(',')]
+    if not 1 <= len(scenes) <= 5 or any(not name for name in scenes):
+        raise SystemExit('الفيديو يجب أن يحمل من 1 إلى 5 صور حقيقية للوحدة')
+    if len(scenes) != len(set(scenes)):
+        raise SystemExit('صورة مكرّرة في الفيديو')
+    for name in scenes:
+        if name != os.path.basename(name) or not name.endswith('.webp') or name not in available:
+            raise SystemExit(f'صورة فيديو غير معتمدة في عرض الوحدة: {name}')
+        if not os.path.isfile(f'{ROOT}/assets/img/properties/{name}'):
+            raise SystemExit(f'صورة فيديو غير موجودة: {name}')
+    return scenes
 
 
 def audio_duration(path):
@@ -89,9 +108,9 @@ def show_title(L):
     return out
 
 
-def make_poster(L, out_png):
-    """كادر ثابت: الصورة الحقيقية + تدرّج + نصوص العرض."""
-    src = f"{ROOT}/assets/img/properties/{L['image_file']}"
+def make_poster(L, out_png, image_file=None):
+    """كادر للمشهد: الصورة الحقيقية + تدرّج + نصوص العرض نفسها."""
+    src = f"{ROOT}/assets/img/properties/{image_file or L['image_file']}"
     im = Image.open(src).convert('RGB')
 
     # قص لتغطية 9:16 مع الحفاظ على أقصى قدر من الصورة
@@ -178,43 +197,91 @@ def build_audio(L, slug, want_music):
     return out
 
 
+def encode_slideshow(posters, aud, dur, zoom, out):
+    """خمس لقطات بوصلات ذوبان خفيفة، مع صوت الإعلان الأصلي بلا تبديل."""
+    fps, fade = 12, 0.45
+    count = len(posters)
+    segment = (dur + (count - 1) * fade) / count
+    frames = math.ceil(segment * fps)
+    inputs, filters = [], []
+    for i, poster in enumerate(posters):
+        inputs.extend(['-loop', '1', '-framerate', str(fps), '-t', f'{segment + 0.15:.3f}', '-i', poster])
+        filters.append(
+            f"[{i}:v]zoompan=z='min(1+{zoom}*on/{frames},1+{zoom})':"
+            f"x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':"
+            f"d=1:s={W}x{H}:fps={fps},"
+            f"trim=duration={segment:.4f},settb=AVTB,setpts=PTS-STARTPTS[v{i}]"
+        )
+    inputs.extend(['-i', aud])
+    previous = 'v0'
+    for i in range(1, count):
+        label = f'blend{i}'
+        filters.append(
+            f'[{previous}][v{i}]xfade=transition=fade:duration={fade}:'
+            f'offset={i * (segment - fade):.4f}[{label}]'
+        )
+        previous = label
+    command = [FF, '-y', *inputs, '-filter_complex', ';'.join(filters),
+               '-map', f'[{previous}]', '-map', f'{count}:a:0', '-t', f'{dur:.3f}',
+               '-c:v', 'libx264', '-preset', 'slow', '-crf', '29',
+               '-pix_fmt', 'yuv420p', '-profile:v', 'baseline', '-level', '3.0',
+               '-g', str(fps * 2), '-c:a', 'aac', '-b:a', '32k', '-ac', '1',
+               '-ar', '24000', '-shortest', '-movflags', '+faststart', out]
+    try:
+        subprocess.run(command, check=True, capture_output=True)
+    except subprocess.CalledProcessError as exc:
+        raise SystemExit(exc.stderr.decode('utf8', 'replace')[-4000:]) from exc
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('slug')
     ap.add_argument('--out', required=True)
     ap.add_argument('--music', action='store_true')
     ap.add_argument('--zoom', type=float, default=0.05)
+    ap.add_argument('--plan', action='store_true', help='validate images and print scene order without rendering')
     a = ap.parse_args()
+    if not 0 <= a.zoom <= 0.06:
+        ap.error('--zoom يجب أن يكون بين 0 و0.06 لمنع تغيير إحساس حجم الغرف')
+
+    L = read_front_matter(a.slug)
+    scenes = select_scenes(L)
+    source_audio = f"{ROOT}{L['audio_file']}"
+    if a.plan:
+        print(json.dumps({'slug': a.slug, 'images': scenes, 'seconds': round(audio_duration(source_audio), 2),
+                          'music': a.music}, ensure_ascii=False))
+        return
 
     os.makedirs(TMP, exist_ok=True)
     d = os.path.dirname(a.out)
     if d:
         os.makedirs(d, exist_ok=True)
-
-    L = read_front_matter(a.slug)
-    poster = make_poster(L, f'{TMP}/{a.slug}_poster.png')
+    posters = [make_poster(L, f'{TMP}/{a.slug}_{i}_poster.png', name)
+               for i, name in enumerate(scenes)]
     aud = build_audio(L, a.slug, a.music)
     dur = audio_duration(aud)
 
-    # 12 إطارًا/ث: صورة شبه ثابتة بزوم بطيء — النصف حجمًا بلا فرق محسوس
-    fps = 12
-    frames = max(1, int(dur * fps))
-    vf = (f"zoompan=z='min(1+{a.zoom}*on/{frames},1+{a.zoom})':"
-          f"x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d=1:s={W}x{H}:fps={fps}")
-
-    subprocess.run([FF, '-y', '-loop', '1', '-i', poster, '-i', aud,
-                    '-vf', vf, '-t', f'{dur:.2f}',
-                    '-c:v', 'libx264', '-preset', 'veryslow', '-crf', '30',
-                    '-pix_fmt', 'yuv420p', '-profile:v', 'baseline', '-level', '3.0',
-                    '-g', str(fps * 2),
-                    '-c:a', 'aac', '-b:a', '32k', '-ac', '1', '-ar', '24000',
-                    '-shortest', '-movflags', '+faststart',
-                    a.out], check=True, capture_output=True)
+    if len(posters) > 1:
+        encode_slideshow(posters, aud, dur, a.zoom, a.out)
+    else:
+        # المسار القديم: الفيديوهات ذات الصورة الواحدة لا تتغير بلا صور إضافية.
+        fps = 12
+        frames = max(1, int(dur * fps))
+        vf = (f"zoompan=z='min(1+{a.zoom}*on/{frames},1+{a.zoom})':"
+              f"x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d=1:s={W}x{H}:fps={fps}")
+        subprocess.run([FF, '-y', '-loop', '1', '-i', posters[0], '-i', aud,
+                        '-vf', vf, '-t', f'{dur:.2f}',
+                        '-c:v', 'libx264', '-preset', 'veryslow', '-crf', '30',
+                        '-pix_fmt', 'yuv420p', '-profile:v', 'baseline', '-level', '3.0',
+                        '-g', str(fps * 2),
+                        '-c:a', 'aac', '-b:a', '32k', '-ac', '1', '-ar', '24000',
+                        '-shortest', '-movflags', '+faststart',
+                        a.out], check=True, capture_output=True)
 
     sz = os.path.getsize(a.out)
     print(json.dumps({'slug': a.slug, 'out': a.out, 'kb': round(sz / 1024),
-                      'bytes': sz, 'seconds': round(dur, 2), 'music': a.music},
-                     ensure_ascii=False))
+                      'bytes': sz, 'seconds': round(dur, 2), 'music': a.music,
+                      'images': scenes}, ensure_ascii=False))
 
 
 if __name__ == '__main__':

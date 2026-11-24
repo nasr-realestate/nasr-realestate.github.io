@@ -12,6 +12,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
+import { Liquid } from 'liquidjs';
 
 const require = createRequire(import.meta.url);
 
@@ -126,6 +127,30 @@ test('css: رابط كل ملف أنماط يحمل بصمة محتواه لا �
     }
   }
   assert.ok(versions.style, 'بصمة الاحتياط style.min.css');
+});
+
+test('css: القالب يعرض بصمة حقيقية لا ?v=0 — شارة التاج تتحدّث على العروض والمعرض', async () => {
+  const engine = new Liquid({ strictFilters: false });
+  engine.registerFilter('relative_url', (value) => value);
+  const template = read('_includes/css.html');
+  const css_scopes = JSON.parse(read('_data/css_scopes.json'));
+  const css_versions = JSON.parse(read('_data/css_versions.json'));
+  for (const [body_class, layout, key] of [
+    ['page-video-preview', 'default', 'videopreview'],
+    ['page-properties', 'default', 'properties'],
+    ['homepage', 'default', 'home'],
+    ['default-page', 'property_page', 'property'],
+  ]) {
+    const html = await engine.parseAndRender(template, {
+      site: { data: { css_scopes, css_versions } }, page: { body_class, layout },
+    });
+    assert.ok(html.includes(`/assets/css/route-${key}.min.css?v=${css_versions[key]}`),
+      `${key}: رابط CSS بلا بصمة فعلية؛ سيظل الزائر يرى تصميمًا قديمًا`);
+    assert.doesNotMatch(html, /\?v=0(?:["\s]|$)/);
+  }
+  const gallery = read('luxury-gallery.html');
+  assert.ok(gallery.includes('site.data.css_versions.luxury'), 'معرض النخبة ما زال يستخدم بصمة ثابتة');
+  assert.doesNotMatch(gallery, /route-luxury\.min\.css\?v=2026/);
 });
 
 test('css: الملفات المولَّدة مطابقة للمصدر (build-css --check)', () => {

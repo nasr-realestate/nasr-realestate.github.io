@@ -731,6 +731,7 @@
         "apartments-for-sale",
         "abbas-el-akkad"
       ],
+      "elite": true,
       "related": [
         "apartment-sale-abbas-elakkad-refaai-200m-roi",
         "mohie-eldin-abbas-akkad-4rooms",
@@ -1060,6 +1061,7 @@
         "apartments-for-sale",
         "makram-ebeid"
       ],
+      "elite": true,
       "related": [
         "makram-ebid-main-250m",
         "ali-amer-240m",
@@ -1646,6 +1648,7 @@
       "segments": [
         "apartments-for-sale"
       ],
+      "elite": true,
       "related": [
         "apartment-sale-ahmed-zomor-260m",
         "kabul-st-makram-ebeid-260m",
@@ -1740,6 +1743,7 @@
       "segments": [
         "apartments-for-sale"
       ],
+      "elite": true,
       "related": [
         "sanhoori-luxury-250m",
         "ibrahim-nawar-180m-furnished",
@@ -1763,6 +1767,7 @@
       "segments": [
         "apartments-for-sale"
       ],
+      "elite": true,
       "related": [
         "apartment-sale-hassan-maamoun-220m-rented-2027",
         "kabul-st-makram-ebeid-260m",
@@ -1995,6 +2000,14 @@
       "image": "/assets/img/properties/Ibrahim-Nawar-Balcony-180m.webp",
       "segments": [
         "apartments-for-sale"
+      ],
+      "elite": true,
+      "video_images": [
+        "Ibrahim-Nawar-Balcony-180m.webp",
+        "Ibrahim-Nawar-Living-180m.webp",
+        "Ibrahim-Nawar-Twin-Bedroom-180m.webp",
+        "Ibrahim-Nawar-Kitchen-180m.webp",
+        "Ibrahim-Nawar-Bathroom-180m.webp"
       ],
       "related": [
         "abbas-elakkad-220m-2026",
@@ -2514,6 +2527,7 @@
         "apartments-for-sale",
         "makram-ebeid"
       ],
+      "elite": true,
       "related": [
         "kabul-st-makram-ebeid-260m",
         "ali-amer-240m",
@@ -2942,6 +2956,7 @@
       "segments": [
         "apartments-for-sale"
       ],
+      "elite": true,
       "related": [
         "apartment-sale-mahmoud-elbadry-8th-district-380m",
         "ibrahim-nawar-180m-furnished",
@@ -3155,6 +3170,7 @@
         "apartments-for-sale",
         "el-tayaran"
       ],
+      "elite": true,
       "related": [
         "apartment-for-sale-khedr-eltouny-tayaran-120m",
         "apartment-sale-ahmed-zomor-260m",

@@ -112,7 +112,8 @@
       (it.bn ? '<span><i class="fas fa-bath" aria-hidden="true"></i> ' + it.bn + ' حمام</span>' : '');
     return '<a href="' + esc(it.u) + '" class="pl-card" data-slug="' + esc(it.u.split('/').filter(Boolean).pop()) + '">' +
       '<div class="pl-card-img-wrap">' + img +
-      '<span class="pl-card-badge ' + bc + '">' + (TL[it.y] || 'شقة') + ' ' + (it.d === 'rent' ? 'للإيجار' : 'للبيع') + '</span></div>' +
+      '<span class="pl-card-badge ' + bc + '">' + (TL[it.y] || 'شقة') + ' ' + (it.d === 'rent' ? 'للإيجار' : 'للبيع') + '</span>' +
+      (it.e === true ? '<span class="elite-badge"><i class="fas fa-crown" aria-hidden="true"></i> عرض النخبة</span>' : '') + '</div>' +
       '<div class="pl-card-body"><h3 class="pl-card-title">' + esc(it.t) + '</h3>' +
       '<div class="pl-card-specs">' + specs + '</div>' +
       '<div class="pl-card-location"><i class="fas fa-map-marker-alt" aria-hidden="true"></i><span>' + esc(it.l) + '</span></div>' +

@@ -103,6 +103,44 @@ body:not(.page-agent):not(.page-add):not(.page-luxury):not(.page-valuation):not(
 
 .gold-text { color: #42c541 !important; }
 
+/* شارة واحدة لشقق النخبة المؤهلة، بنفس الألوان والنص في صفحات العرض كلها. */
+body.page-properties .elite-badge,
+body.homepage .elite-badge,
+body.layout-property_page .elite-badge,
+body.page-luxury .elite-badge,
+body.page-video-preview .elite-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 8px 12px;
+  border: 2px solid #ffe6ac;
+  border-radius: 999px;
+  background: #e6bb68;
+  color: #201504;
+  font: 800 .78rem/1.15 'Cairo', sans-serif;
+  white-space: nowrap;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, .65);
+}
+body.page-properties .elite-badge .fa-crown,
+body.homepage .elite-badge .fa-crown,
+body.layout-property_page .elite-badge .fa-crown,
+body.page-luxury .elite-badge .fa-crown,
+body.page-video-preview .elite-badge .fa-crown { font-size: 1.15em; }
+body.page-properties .pl-card-img-wrap > .elite-badge,
+body.homepage .hp-property-img-wrap > .elite-badge,
+body.layout-property_page .pp-gallery-main > .elite-badge {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  z-index: 2;
+}
+body.page-luxury .prop-data .elite-badge {
+  margin-bottom: 12px;
+  font-size: .88rem;
+}
+body.page-video-preview .vp-card > .elite-badge { margin-bottom: 12px; }
+
 /* ═══════════════════════════════════════════════════════════════
    4. LAYOUT
    ═══════════════════════════════════════════════════════════════
@@ -8316,6 +8354,7 @@ body.page-video-preview .vp-card {
   border: 1px solid rgba(255, 255, 255, .09);
   border-radius: 18px;
   padding: 16px;
+  scroll-margin-top: 90px;
 }
 body.page-video-preview .vp-card h2 { font-size: 1.05rem; margin: 0 0 .25rem; color: #f5f7f5; }
 body.page-video-preview .vp-meta { color: #9aa69a; font-size: .82rem; margin: 0 0 12px; }
@@ -8325,6 +8364,29 @@ body.page-video-preview .vp-card video {
   background: #000;
   display: block;
   aspect-ratio: 9 / 16;
+}
+/* قبل التشغيل يبقى الفيديو صورة ثابتة؛ نُظهر الصور الخمس فوق المشغّل حتى على الهاتف. */
+body.page-video-preview .vp-scenes { margin: 0 0 10px; }
+body.page-video-preview .vp-scenes p {
+  margin: 0 0 7px;
+  color: #e6bb68;
+  font-size: .8rem;
+  font-weight: 700;
+}
+body.page-video-preview .vp-scene-strip {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 6px;
+}
+body.page-video-preview .vp-scene-strip img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 3 / 4;
+  object-fit: cover;
+  border: 1px solid rgba(230, 187, 104, .55);
+  border-radius: 7px;
+  background: #111;
 }
 body.page-video-preview .vp-facts {
   list-style: none;

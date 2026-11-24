@@ -26,6 +26,28 @@ import { __test as syncWorker } from '../../_worker/properties-sync-worker.js';
 
 const { detectOutOfScope, normalizeArabic, containsToken } = syncWorker;
 
+/** قاعدة النخبة الواحدة للمعرض وبطاقات الموقع: بيع شقة داخل مدينة نصر مع صورة، من ٨ ملايين. */
+export const ELITE_MIN_PRICE = 8_000_000;
+export function isEliteListing(listing) {
+  return listing.in_area === true && listing.deal === 'sale' &&
+    listing.type === 'apartment' && listing.price >= ELITE_MIN_PRICE && Boolean(listing.image);
+}
+
+/** لقطات الفيديو من صور الإعلان المسجّلة فعلًا؛ لا مرفقات أو ملفات غير مرتبطة بالوحدة. */
+function listingVideoImages(data, imgDir) {
+  if (!data.video_images) return null;
+  const scenes = String(data.video_images).split(',').map((name) => name.trim());
+  const registered = new Set([
+    data.image_file, data.image_2, data.image_3, data.image_4, data.image_5, data.image_6,
+  ].filter(Boolean));
+  if (scenes.length < 1 || scenes.length > 5 || new Set(scenes).size !== scenes.length ||
+    scenes.some((name) => !/^[a-z0-9][a-z0-9_-]*\.webp$/i.test(name) ||
+      !registered.has(name) || !fs.existsSync(path.join(imgDir, name)))) {
+    throw new Error(`لقطات فيديو غير صالحة أو ليست صور الإعلان: ${data.slug}`);
+  }
+  return scenes;
+}
+
 /** نص النطاق — نفس الحقول التي يفحصها Worker المزامنة (buildRecord). */
 export function scopeText(data, file) {
   return [data.location, data.title, data.description, data.meta_description, file]
@@ -109,6 +131,10 @@ export function buildListingFacets(root) {
       image: original ? `/assets/img/properties/${imageFile}` : null,
       segments: [],
     };
+    // الحقل لا يظهر إلا لشقة مؤهلة، لتستخدمه Liquid وJS والمولّد دون تخمين من العنوان.
+    if (isEliteListing(listing)) listing.elite = true;
+    const videoImages = listingVideoImages(data, imgDir);
+    if (videoImages) listing.video_images = videoImages;
     listing.segments = segmentMembers(listing, data.location || '', segments);
     if (listings[norm.slug]) throw new Error(`slug مكرر في _properties: ${norm.slug}`);
     listings[norm.slug] = listing;
