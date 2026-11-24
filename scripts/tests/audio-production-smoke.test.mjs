@@ -2,11 +2,12 @@
 // must really inspect the selected listing's live page, photo and MP3 bytes.
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
 import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import { grab } from '../../_diag/audio-check-utils.mjs';
-import { checkComparisonRequest, checkPropertyAudio, isGone, requestSlugs } from '../../_diag/check-audio-production.mjs';
+import { checkComparisonRequest, checkPropertyAudio, checkPropertyVideo, isGone, requestSlugs } from '../../_diag/check-audio-production.mjs';
 
 const SLUG = 'apartment-rent-furnished-mostafa-nahas-33k';
 const source = await readFile(`_properties/2026-11-23-${SLUG}.md`, 'utf8');
@@ -42,6 +43,31 @@ test('live property smoke accepts only a consistent page, image, and ranged MP3'
   await assert.rejects(checkPropertyAudio(SLUG, listingFetch({ imageBytes: Buffer.from('wrong image') })), /الصورة المنشورة/);
   await assert.rejects(checkPropertyAudio(SLUG, listingFetch({ audioBytes: Buffer.from('wrong audio') })), /بصمة الإنتاج/);
   await assert.rejects(checkPropertyAudio(SLUG, listingFetch({ rangeBytes: Buffer.alloc(1024) })), /محتوى Range/);
+});
+
+test('property video smoke checks both listing links, full MP4 checksum, audio and video tracks, and Range', async () => {
+  const videoSlug = 'ibrahim-nawar-180m-furnished';
+  const videoPath = `/assets/video/preview/${videoSlug}.mp4`;
+  const bytes = await readFile(`.${videoPath}`);
+  const fingerprint = createHash('sha256').update(bytes).digest('hex');
+  const videoLink = `${videoPath}?v=${fingerprint.slice(0, 8)}`;
+  const page = `<a href="${videoLink}">شاهد الفيديو</a>`;
+  const videoFetch = ({ listing = page, preview = page, mime = 'video/mp4', body = bytes, range = bytes.subarray(0, 1024) } = {}) => async (url, options = {}) => {
+    const pathname = new URL(url).pathname;
+    if (pathname === '/luxury-gallery.html') return new Response(listing);
+    if (pathname === '/video-preview.html') return new Response(preview);
+    if (pathname === videoPath && options.headers?.Range) {
+      return new Response(range, { status: 206, headers: { 'content-range': `bytes 0-1023/${body.length}` } });
+    }
+    if (pathname === videoPath) return new Response(body, { headers: { 'content-type': mime } });
+    throw new Error(`unexpected URL: ${url}`);
+  };
+  await checkPropertyVideo(videoSlug, videoFetch());
+  await assert.rejects(checkPropertyVideo(videoSlug, videoFetch({ listing: '' })), /الفيديو أو بصمة الكاش/);
+  await assert.rejects(checkPropertyVideo(videoSlug, videoFetch({ preview: '' })), /الفيديو أو بصمة الكاش/);
+  await assert.rejects(checkPropertyVideo(videoSlug, videoFetch({ mime: 'text/html' })), /MIME=text\/html/);
+  await assert.rejects(checkPropertyVideo(videoSlug, videoFetch({ body: Buffer.from('wrong video') })), /بصمة الفيديو/);
+  await assert.rejects(checkPropertyVideo(videoSlug, videoFetch({ range: Buffer.alloc(1024) })), /محتوى Range/);
 });
 
 test('only an actual 404 or 410 proves an expired request is gone', async () => {
