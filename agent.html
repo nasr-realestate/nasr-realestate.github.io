@@ -2829,12 +2829,13 @@ function localImage(u) {
     return raw;
   } catch { return raw; }
 }
-// معرض المساعد يعرض وحدات مدينة نصر فقط (ai-feed يضم أيضًا وحدات أرشيفية خارجها).
+// معرض المساعد يعرض وحدات مدينة نصر فقط؛ نفس الكتالوج يحدد عضوية النخبة أيضًا.
 const GALLERY_SCOPE_URL = "/assets/data/catalog.json";
+const GALLERY_ELITE_BADGE = '<span class="elite-badge"><i class="fas fa-crown" aria-hidden="true"></i> عرض النخبة</span>';
 function galleryScope() {
   return fetch(GALLERY_SCOPE_URL)
     .then((r) => (r.ok ? r.json() : null))
-    .then((rows) => (Array.isArray(rows) ? new Set(rows.map((x) => String(x.u || "").split("/").filter(Boolean).pop())) : null))
+    .then((rows) => (Array.isArray(rows) ? new Map(rows.map((x) => [String(x.u || "").split("/").filter(Boolean).pop(), x.e === true])) : null))
     .catch(() => null);
 }
 let _galleryLoaded = false;
@@ -2862,7 +2863,9 @@ async function fetchGalleryFeed() {
     if (!res.ok) throw new Error("feed error");
     const feed = await res.json();
     if (!scope) throw new Error("scope unavailable");
-    _galleryProperties = (feed.properties || []).filter(p => p.image && p.in_nasr_city !== false && scope.has(p.slug));
+    _galleryProperties = (feed.properties || [])
+      .filter(p => p.image && p.in_nasr_city !== false && scope.has(p.slug))
+      .map(p => ({ ...p, elite: scope.get(p.slug) === true }));
 
     if (!_galleryProperties.length) { grid.style.display = "none"; empty.style.display = "block"; return; }
 
@@ -2919,6 +2922,7 @@ function renderGalleryCards(properties) {
     card.innerHTML = `
       <img class="gallery-card-img" src="${escHtml(imgSrc)}" alt="${escHtml(title)}" loading="lazy" decoding="async"
            onerror="if(!this.dataset.f){this.dataset.f=1;this.src='${escHtml(localImage(prop.image).replace(/'/g, ''))}';}else{this.onerror=null;this.src='${FALLBACK_CARD_IMG}';this.style.objectFit='contain';this.style.padding='18px';}">
+      ${prop.elite === true ? GALLERY_ELITE_BADGE : ""}
       <div class="gallery-card-body">
         ${price ? `<div class="gallery-card-price">${escHtml(price)}</div>` : ""}
         ${propertyType || area ? `

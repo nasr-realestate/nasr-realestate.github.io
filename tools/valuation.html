@@ -208,8 +208,10 @@
     .similar-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
     .similar-card { display: flex; flex-direction: column; min-width: 0; overflow: hidden; color: var(--text); text-decoration: none; background: var(--input); border: 1px solid #303030; border-radius: 12px; transition: border-color 0.2s, transform 0.2s; }
     .similar-card:hover { border-color: var(--gold); transform: translateY(-2px); }
-    .similar-media { width: 100%; aspect-ratio: 16 / 9; overflow: hidden; background: #222; }
+    .similar-media { position: relative; width: 100%; aspect-ratio: 16 / 9; overflow: hidden; background: #222; }
     .similar-media img { width: 100%; height: 100%; display: block; object-fit: cover; }
+    /* نفس شارة التاج، في أداة التقييم المستقلة التي لا تُحمّل style.css العام. */
+    .similar-media > .elite-badge { position: absolute; left: 10px; bottom: 10px; z-index: 2; display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 6px 9px; border: 2px solid #ffe6ac; border-radius: 999px; background: #e6bb68; color: #201504; font: 800 .7rem/1.15 'Cairo', sans-serif; white-space: nowrap; box-shadow: 0 4px 15px rgba(0,0,0,.65); }
     .similar-placeholder { width: 100%; height: 100%; display: grid; place-items: center; color: var(--gold); font-size: 1.8rem; }
     .similar-body { min-width: 0; padding: 11px 12px 13px; }
     .similar-title { color: #fff; font-size: 0.85rem; font-weight: 800; line-height: 1.6; margin: 0 0 6px; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
@@ -544,6 +546,8 @@ const WORKER_AREAS_URL = 'https://noisy-bush-fd84.footcai-555.workers.dev/areas'
 const AREA_METADATA_URL = '/assets/data/market-data.json';
 const TAREK_WA = '201147758857';
 const AI_FEED_URL = '/ai-feed.json';
+const ELITE_CATALOG_URL = '/assets/data/catalog.json';
+const ELITE_BADGE_MARKUP = '<span class="elite-badge"><i class="fas fa-crown" aria-hidden="true"></i> عرض النخبة</span>';
 const TRACE_KEY = 'simsar_valuation_last_v1';
 
 const PARENT_SCOPE = 'مدينة نصر';
@@ -1288,11 +1292,18 @@ async function shareValuation() {
 
 async function fetchAiProperties() {
   if (Array.isArray(AI_PROPERTIES)) return AI_PROPERTIES;
-  const response = await fetch(AI_FEED_URL, { headers: { Accept: 'application/json' } });
+  // لا نخمّن شقق النخبة من السعر المكتوب؛ الكتالوج نفسه يحمل e من listing_facets.
+  const [response, catalog] = await Promise.all([
+    fetch(AI_FEED_URL, { headers: { Accept: 'application/json' } }),
+    fetch(ELITE_CATALOG_URL).then(r => r.ok ? r.json() : []).catch(() => []),
+  ]);
   if (!response.ok) throw new Error('AI feed HTTP ' + response.status);
   const feed = await response.json();
   if (!feed || !Array.isArray(feed.properties)) throw new Error('AI feed format is invalid');
-  AI_PROPERTIES = feed.properties;
+  const eliteSlugs = new Set((Array.isArray(catalog) ? catalog : [])
+    .filter(row => row && row.e === true)
+    .map(row => String(row.u || '').split('/').filter(Boolean).pop()));
+  AI_PROPERTIES = feed.properties.map(p => ({ ...p, elite: eliteSlugs.has(p.slug) }));
   return AI_PROPERTIES;
 }
 function getFeedTransaction(p) {
@@ -1369,9 +1380,10 @@ function makeSimilarCard(p) {
   if (imgUrl) {
     const img = document.createElement('img');
     img.src = imgUrl; img.alt = title; img.loading = 'lazy'; img.decoding = 'async';
-    img.addEventListener('error', () => media.replaceChildren(makeSimilarPlaceholder()), { once: true });
+    img.addEventListener('error', () => img.replaceWith(makeSimilarPlaceholder()), { once: true });
     media.appendChild(img);
   } else media.appendChild(makeSimilarPlaceholder());
+  if (p.elite === true) media.insertAdjacentHTML('beforeend', ELITE_BADGE_MARKUP);
   card.appendChild(media);
   const body = document.createElement('div');
   body.className = 'similar-body';
