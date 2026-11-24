@@ -146,13 +146,13 @@ test('إبراهيم نوار: بطاقة الفيديو تعرض الخمس ل�
     .find((section) => section.includes(`/assets/video/preview/${SLUG}.mp4`));
   assert.ok(card, 'فيديو الشقة لا يظهر في صفحة الفيديو');
   assert.match(card, /<video controls preload="none" playsinline/);
-  assert.ok(card.includes(`poster="{{ '/assets/img/properties/${videoScenes[1]}'`), 'صورة المعاينة لم تتغير عن البلكونة');
+  assert.ok(card.includes(`poster="{{ '/assets/img/properties/${videoScenes[1].replace('.webp', '-800w.webp')}'`), 'صورة المعاينة يجب أن تكون من الشقة بنسخة ملائمة للهاتف');
   assert.match(card, /<div class="vp-scenes"/);
   assert.ok(card.indexOf('class="vp-scenes"') < card.indexOf('<video'), 'الصور الخمس ينبغي أن تظهر قبل المشغّل على الهاتف');
   assert.match(card, /٥ لقطات للشقة في الفيديو/);
-  const thumbnailNames = [...card.matchAll(/<img src="\{\{ '\/assets\/img\/properties\/(Ibrahim-Nawar-[a-zA-Z-]+-180m)-800w\.webp'/g)]
+  const thumbnailNames = [...card.matchAll(/<img src="\{\{ '\/assets\/img\/properties\/(Ibrahim-Nawar-[a-zA-Z-]+-180m)-192w\.webp'/g)]
     .map((m) => `${m[1]}.webp`);
-  assert.deepEqual(thumbnailNames, videoScenes, 'الصور المصغّرة يجب أن تطابق ترتيب لقطات الفيديو');
+  assert.deepEqual(thumbnailNames, videoScenes, 'الصور المصغّرة الصغيرة يجب أن تطابق ترتيب لقطات الفيديو');
   assert.ok(!card.includes(rejectedPhoto.replace('.webp', '')));
   assert.match(read('assets/css/route-videopreview.min.css'), /vp-scene-strip/);
 });

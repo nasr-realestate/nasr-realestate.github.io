@@ -127,12 +127,13 @@ export function renderCards(items) {
       // الملصق وحده يُظهر صورة ثابتة حتى يبدأ الزائر التشغيل؛ نظهر صور
       // الفيديو الفعلية دون تحميل الفيديو تلقائيًا أو الإيحاء بأنه صورة واحدة.
       const scenes = Array.isArray(p.videoScenes) ? p.videoScenes : [];
-      const poster = scenes.length > 1 ? scenes[1] : (p.imageFile || '');
+      const poster = (scenes.length > 1 ? scenes[1] : (p.imageFile || ''))
+        .replace(/\.webp$/, '-800w.webp');
       const sceneStrip = scenes.length > 1 ? `
       <div class="vp-scenes" role="group" aria-label="لقطات من فيديو ${escapeHtml(title)}">
         <p>${scenes.length.toLocaleString('ar-EG')} لقطات للشقة في الفيديو · اضغط تشغيل لمشاهدتها</p>
         <div class="vp-scene-strip">
-${scenes.map((name, i) => `          <img src="{{ '/assets/img/properties/${name.replace(/\.webp$/, '-800w.webp')}' | relative_url }}" alt="لقطة ${i + 1} من فيديو الشقة" width="60" height="80" loading="lazy" decoding="async">`).join('\n')}
+${scenes.map((name, i) => `          <img src="{{ '/assets/img/properties/${name.replace(/\.webp$/, '-192w.webp')}' | relative_url }}" alt="لقطة ${i + 1} من فيديو الشقة" width="60" height="80" loading="lazy" decoding="async">`).join('\n')}
         </div>
       </div>` : '';
       return `

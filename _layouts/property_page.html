@@ -90,8 +90,7 @@ hide_navbar: true
         الأصل للشاشات الكبيرة، مع الحفاظ على نفس أبعاد العرض (بلا CLS).
         النسخ تُولَّد بـ: node scripts/images/build-image-variants.mjs
       {%- endcomment -%}
-      {%- assign img_800 = img_url | replace: '.webp', '-800w.webp' -%}
-      {%- assign img_800_url = site.baseurl | append: '/assets/img/properties/' | append: main_img | replace: '.webp', '-800w.webp' -%}
+      {%- assign img_800_url = img_url | replace: '.webp', '-800w.webp' -%}
       <img src="{{ img_url }}"
            alt="{{ page.title }}"
            id="ppMainImage"
@@ -140,20 +139,31 @@ hide_navbar: true
 
     {%- comment -%}
       صور العقار الإضافية الحقيقية فقط (image_2..image_6) — لا لقطات مُختلقة
-      ولا إعادة تدوير نسخ 800w/cards/og كأنها صور مختلفة. المصغّرات أزرار
-      قابلة للوصول بلوحة المفاتيح، والملف غير الموجود لا يُعرض.
+      ولا إعادة تدوير نسخ 800w/cards/og كأنها صور مختلفة. مصغّرات 192px فقط
+      (تُبنى بـ scripts/images/build-image-variants.mjs) ولا تُحمَّل الصورة
+      الكاملة إلا حين يختار الزائر اللقطة. الأبعاد الحقيقية لكل لقطة تمنع القص
+      وتحدّث srcset ونسبة الإطار عند الانتقال من صورة طولية إلى عرضية.
     {%- endcomment -%}
     {% if additional_imgs.size > 0 %}
     <div class="pp-gallery-thumbs" role="group" aria-label="صور العقار">
       <button type="button" class="pp-thumb active" aria-pressed="true" aria-label="الصورة 1"
-              onclick="ppSwitchImage('{{ img_url }}', this)">
-        <img src="{{ img_url }}" alt="" width="90" height="70" loading="lazy" decoding="async">
+              data-full="{{ img_url }}" data-width="{{ img_dims.w | default: 0 }}" data-height="{{ img_dims.h | default: 0 }}"
+              {% if img_dims and img_dims.w > 800 %}data-wide="{{ img_800_url }}"{% endif %}
+              onclick="ppSwitchImage(this)">
+        <img src="{{ img_url | replace: '.webp', '-192w.webp' }}" alt="" width="90" height="70" loading="lazy" decoding="async">
       </button>
       {% for extra in additional_imgs %}
-      {% assign extra_url = site.baseurl | append: "/assets/img/properties/" | append: extra %}
+      {%- assign extra_url = site.baseurl | append: "/assets/img/properties/" | append: extra -%}
+      {%- assign extra_key = extra | split: "." | first -%}
+      {%- assign extra_dims = nil -%}
+      {%- for dims_pair in site.data.image_dims -%}
+        {%- if dims_pair[0] == extra_key -%}{%- assign extra_dims = dims_pair[1] -%}{%- endif -%}
+      {%- endfor %}
       <button type="button" class="pp-thumb" aria-pressed="false" aria-label="الصورة {{ forloop.index | plus: 1 }}"
-              onclick="ppSwitchImage('{{ extra_url }}', this)">
-        <img src="{{ extra_url }}" alt="" width="90" height="70" loading="lazy" decoding="async"
+              data-full="{{ extra_url }}" data-width="{{ extra_dims.w | default: 0 }}" data-height="{{ extra_dims.h | default: 0 }}"
+              {% if extra_dims and extra_dims.w > 800 %}data-wide="{{ extra_url | replace: '.webp', '-800w.webp' }}"{% endif %}
+              onclick="ppSwitchImage(this)">
+        <img src="{{ extra_url | replace: '.webp', '-192w.webp' }}" alt="" width="90" height="70" loading="lazy" decoding="async"
              onerror="this.closest('.pp-thumb').remove()">
       </button>
       {% endfor %}
@@ -497,11 +507,28 @@ hide_navbar: true
 
 <script>
   // ═══ Gallery ═══
-  function ppSwitchImage(src, thumbEl) {
+  function ppSwitchImage(thumbEl) {
     const main = document.getElementById('ppMainImage');
-    if (main) main.src = src;
+    if (!main || !thumbEl || !thumbEl.dataset.full) return;
+    const { full, wide, width, height } = thumbEl.dataset;
+    // لا تترك srcset الخاص بالصورة الرئيسية: كان المتصفح يعرض الأولى عند الضغط
+    // على مصغّرة أخرى. حافظ على نسخة 800px في الهاتف والأصل للشاشات الكبيرة والتكبير.
+    if (wide && Number(width) > 800) {
+      main.srcset = `${wide} 800w, ${full} ${width}w`;
+      main.sizes = '(max-width: 1100px) 100vw, 1100px';
+    } else {
+      main.removeAttribute('srcset');
+    }
+    main.src = full;
+    main.dataset.full = full;
+    if (Number(width) > 0 && Number(height) > 0) {
+      main.width = Number(width);
+      main.height = Number(height);
+      main.closest('.pp-gallery-main').style.aspectRatio = `${width} / ${height}`;
+    }
     document.querySelectorAll('.pp-thumb').forEach(t => { t.classList.remove('active'); t.setAttribute('aria-pressed', 'false'); });
-    if (thumbEl) { thumbEl.classList.add('active'); thumbEl.setAttribute('aria-pressed', 'true'); }
+    thumbEl.classList.add('active');
+    thumbEl.setAttribute('aria-pressed', 'true');
   }
 
   function ppOpenLightbox(src) {

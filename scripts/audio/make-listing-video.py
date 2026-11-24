@@ -13,7 +13,7 @@
   python3 scripts/audio/make-listing-video.py <slug> --out=/tmp/x.mp4 [--music]
 """
 import subprocess, sys, os, json, re, argparse
-from PIL import Image
+from PIL import Image, ImageEnhance, ImageFilter
 import numpy as np
 import math
 
@@ -69,11 +69,22 @@ def select_scenes(L):
         raise SystemExit('الفيديو يجب أن يحمل من 1 إلى 5 صور حقيقية للوحدة')
     if len(scenes) != len(set(scenes)):
         raise SystemExit('صورة مكرّرة في الفيديو')
+    fingerprints = []
     for name in scenes:
         if name != os.path.basename(name) or not name.endswith('.webp') or name not in available:
             raise SystemExit(f'صورة فيديو غير معتمدة في عرض الوحدة: {name}')
-        if not os.path.isfile(f'{ROOT}/assets/img/properties/{name}'):
+        source = f'{ROOT}/assets/img/properties/{name}'
+        if not os.path.isfile(source):
             raise SystemExit(f'صورة فيديو غير موجودة: {name}')
+        # اسم مختلف لا يعني لقطة مختلفة: dHash يمنع إعادة ترميز الصورة نفسها
+        # باسم جديد لاستكمال العدد. الحد منخفض لتجنب رفض زوايا حقيقية للغرفة.
+        with Image.open(source) as im:
+            gray = np.asarray(im.convert('L').resize((9, 8), Image.LANCZOS), dtype=np.int16)
+        fingerprint = (gray[:, 1:] > gray[:, :-1]).ravel()
+        for old_name, old in fingerprints:
+            if np.count_nonzero(fingerprint != old) < 8:
+                raise SystemExit(f'لقطتان مكررتان أو متشابهتان جدًا: {old_name} و{name}')
+        fingerprints.append((name, fingerprint))
     return scenes
 
 
@@ -113,12 +124,21 @@ def make_poster(L, out_png, image_file=None):
     src = f"{ROOT}/assets/img/properties/{image_file or L['image_file']}"
     im = Image.open(src).convert('RGB')
 
-    # قص لتغطية 9:16 مع الحفاظ على أقصى قدر من الصورة
+    # الصورة الأفقية تفقد أكثر من نصف عرضها إذا قُصّت لتملأ فيديو 9:16؛
+    # أظهرها كاملةً بلا تحريف على خلفية ضبابية من الصورة نفسها (لا محتوى مُختلق).
+    # الصور الطولية تحتفظ بسلوك الفيديو السابق.
     tr = max(W / im.width, H / im.height)
-    im = im.resize((max(1, int(im.width * tr)), max(1, int(im.height * tr))), Image.LANCZOS)
-    x = (im.width - W) // 2
-    y = max(0, int((im.height - H) * 0.35))
-    im = im.crop((x, y, x + W, y + H))
+    cover = im.resize((max(1, int(im.width * tr)), max(1, int(im.height * tr))), Image.LANCZOS)
+    x = (cover.width - W) // 2
+    y = max(0, int((cover.height - H) * 0.35))
+    cover = cover.crop((x, y, x + W, y + H))
+    if im.width > im.height:
+        frame = im.copy()
+        frame.thumbnail((W, H), Image.LANCZOS)
+        im = ImageEnhance.Brightness(cover.filter(ImageFilter.GaussianBlur(24))).enhance(0.45)
+        im.paste(frame, ((W - frame.width) // 2, (H - frame.height) // 2 - 30))
+    else:
+        im = cover
 
     arr = np.array(im, dtype=np.float32)
 
