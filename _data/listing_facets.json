@@ -1744,6 +1744,13 @@
         "apartments-for-sale"
       ],
       "elite": true,
+      "video_images": [
+        "mahmoud-elbadry-8th-district-380m.webp",
+        "mahmoud-elbadry-lounge-seating-380m.webp",
+        "mahmoud-elbadry-bedroom-380m.webp",
+        "mahmoud-elbadry-lounge-balcony-380m.webp",
+        "mahmoud-elbadry-reception-wide-380m.webp"
+      ],
       "related": [
         "sanhoori-luxury-250m",
         "ibrahim-nawar-180m-furnished",

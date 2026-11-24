@@ -18,6 +18,8 @@
  *    3) أحجام صورة الفريق: tareq-160 (160×160 · q80).
  *    4) نسخة 800px لكل صورة عقار (‑800w.webp · q72) — تُستخدم في srcset
  *       لصورة صفحة العقار، فتنزل على الجوال ~45 ك.ب بدل 147 ك.ب.
+ *    5) مصغّرات 192px (‑192w.webp · q60) لصور المعارض متعددة اللقطات فقط؛
+ *       المصغّرات في صفحة العقار وصفحة الفيديو لا تُحمِّل الصور الكاملة.
  *
  *  التشغيل:
  *    node scripts/images/build-image-variants.mjs
@@ -28,9 +30,11 @@ import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { parseFrontMatter } from '../lib/front-matter.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const PROPS = path.join(ROOT, 'assets', 'img', 'properties');
+const LISTINGS = path.join(ROOT, '_properties');
 const CARDS = path.join(PROPS, 'cards');
 const TEAM = path.join(ROOT, 'assets', 'img', 'team');
 
@@ -38,6 +42,7 @@ const CARD = { width: 800, height: 600, quality: 78 };
 const CINEMATIC = { width: 1000, quality: 55 };
 const AVATAR = { size: 160, quality: 80 };
 const WIDE = { width: 800, quality: 72 };
+const THUMB = { width: 192, quality: 60 };
 
 let made = 0;
 let skipped = 0;
@@ -103,6 +108,42 @@ function buildWide(sourceFile, targetFile) {
   ]);
   made += 1;
   return 'built';
+}
+
+/** مصغّرة بلا قصّ أو تبديل محتوى. معارض العقارات فقط تحتاجها. */
+function buildThumb(sourceFile, targetFile) {
+  if (!fs.existsSync(sourceFile)) throw new Error(`صورة معرض مفقودة: ${sourceFile}`);
+  if (newerThan(targetFile, sourceFile)) { skipped += 1; return 'fresh'; }
+  convert([
+    sourceFile,
+    '-auto-orient',
+    '-resize', `${THUMB.width}x>`,
+    '-strip',
+    '-quality', String(THUMB.quality),
+    targetFile,
+  ]);
+  made += 1;
+  return 'built';
+}
+
+/** صور معرض متعدد فقط (مع لقطات الفيديو إن وُجدت)، لا كل صور الموقع. */
+function galleryThumbnailNames() {
+  const names = new Set();
+  for (const file of fs.readdirSync(LISTINGS).filter((f) => f.endsWith('.md'))) {
+    const { data } = parseFrontMatter(fs.readFileSync(path.join(LISTINGS, file), 'utf8'));
+    const extras = ['image_2', 'image_3', 'image_4', 'image_5', 'image_6']
+      .map((key) => data[key]).filter(Boolean);
+    const scenes = typeof data.video_images === 'string'
+      ? data.video_images.split(',').map((s) => s.trim()).filter(Boolean) : [];
+    if (!extras.length && scenes.length < 2) continue;
+    for (const name of [data.image_file, ...extras, ...scenes].filter(Boolean)) {
+      if (typeof name !== 'string' || !/^[a-z0-9][a-z0-9_-]*\.webp$/i.test(name)) {
+        throw new Error(`اسم صورة معرض غير صالح في ${file}: ${name}`);
+      }
+      names.add(name);
+    }
+  }
+  return [...names].sort();
 }
 
 function buildAvatar(sourceFile, targetFile) {
@@ -179,6 +220,13 @@ function main() {
     if (buildWide(path.join(PROPS, name), target) === 'built') wide += 1;
   }
 
+  // 1c) مصغّرات مستقلة لمعرض الصور وشريط لقطات الفيديو (192px بدل 800px/الأصل)
+  let thumbs = 0;
+  for (const name of galleryThumbnailNames()) {
+    const target = path.join(PROPS, name.replace(/\.webp$/i, '-192w.webp'));
+    if (buildThumb(path.join(PROPS, name), target) === 'built') thumbs += 1;
+  }
+
   // 2) خلفية المعرض السينمائي
   const cineSource = path.join(PROPS, 'apartment-180m-nasr-city.webp');
   const cineTarget = path.join(PROPS, 'apartment-180m-nasr-city-cinematic.webp');
@@ -191,7 +239,7 @@ function main() {
   const dimsAdded = syncImageDims();
   console.log(`ℹ️  مصادر: ${sources.length} · بطاقات جديدة: ${made} · محدَّثة مسبقًا: ${skipped} · أبعاد مُضافة: ${dimsAdded}`);
   if (built.length) console.log(`   ${built.slice(0, 8).join(', ')}${built.length > 8 ? ' …' : ''}`);
-  console.log(`✔ cinematic: ${kb(cineTarget)} · avatar: ${kb(path.join(TEAM, 'tareq-160.webp'))} · نسخ 800px: ${wide}`);
+  console.log(`✔ cinematic: ${kb(cineTarget)} · avatar: ${kb(path.join(TEAM, 'tareq-160.webp'))} · نسخ 800px: ${wide} · مصغّرات 192px: ${thumbs}`);
 }
 
 main();

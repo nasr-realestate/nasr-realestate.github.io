@@ -9,6 +9,13 @@ category: apartments
 id: "mahmoud-elbadry-8th-district-380m"
 slug: "apartment-sale-mahmoud-elbadry-8th-district-380m"
 image_file: "mahmoud-elbadry-8th-district-380m.webp"
+# أربع صور وصلتنا من مالك الوحدة؛ الصورة الرئيسية المنشورة هي الخامسة.
+# ركن الجلوس قرب البلكونة وزاوية الجلوس الأقرب صورتان مختلفتان، لا نسختان مصغرتان.
+image_2: "mahmoud-elbadry-lounge-seating-380m.webp"
+image_3: "mahmoud-elbadry-bedroom-380m.webp"
+image_4: "mahmoud-elbadry-lounge-balcony-380m.webp"
+image_5: "mahmoud-elbadry-reception-wide-380m.webp"
+video_images: "mahmoud-elbadry-8th-district-380m.webp,mahmoud-elbadry-lounge-seating-380m.webp,mahmoud-elbadry-bedroom-380m.webp,mahmoud-elbadry-lounge-balcony-380m.webp,mahmoud-elbadry-reception-wide-380m.webp"
 image: "/assets/img/properties/og/mahmoud-elbadry-8th-district-380m.jpg"
 area: "380 متر مربع"
 areaNumeric: 380
