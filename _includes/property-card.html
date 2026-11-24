@@ -42,6 +42,7 @@
     </div>
     {%- endif %}
     <span class="pl-card-badge {{ _bc }}">{{ _tl }} {{ _dl }}</span>
+    {%- if _f.elite %}{% include elite-badge.html %}{% endif -%}
   </div>
   <div class="pl-card-body">
     <{{ _ht }} class="pl-card-title">{{ _p.title }}</{{ _ht }}>

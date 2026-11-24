@@ -20,6 +20,7 @@ import fs from 'node:fs';
 import crypto from 'node:crypto';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { ELITE_MIN_PRICE } from './lib/listing-facets.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const PAGE = path.join(ROOT, 'luxury-gallery.html');
@@ -28,7 +29,7 @@ const PROPS = path.join(ROOT, 'api', 'properties.json');
 const PROPS_DIR = path.join(ROOT, '_properties');
 
 /** حدّ الفخامة: شقق بيع داخل مدينة نصر تبدأ من هذا الرقم. */
-export const LUXURY_MIN_PRICE = 8_000_000;
+export const LUXURY_MIN_PRICE = ELITE_MIN_PRICE;
 
 /** أقصى عدد شرائح — أكثر من ذلك يُثقل الصفحة بلا فائدة. */
 export const MAX_SLIDES = 10;
@@ -88,6 +89,7 @@ export function selectLuxury(facets, properties, titles = new Map()) {
   return withKey
     .filter(
       (u) =>
+        u.elite === true &&
         u.in_area === true &&
         u.deal === 'sale' &&
         u.type === 'apartment' &&

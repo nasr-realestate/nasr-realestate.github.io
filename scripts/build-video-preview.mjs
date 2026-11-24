@@ -27,6 +27,7 @@ import { fileURLToPath } from 'node:url';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const PAGE = path.join(ROOT, 'video-preview.html');
 const PROPS = path.join(ROOT, 'api', 'properties.json');
+const FACETS = path.join(ROOT, '_data', 'listing_facets.json');
 const VIDEOS = path.join(ROOT, 'assets', 'video', 'preview');
 
 const START = '  <!-- ====VIDEO-CARDS-START==== -->';
@@ -78,7 +79,7 @@ function fmtKg(bytes) {
 }
 
 /** يختار الوحدات التي لها فيديو مبني فعلًا، مرتّبة تنازليًا بالسعر. */
-export function selectVideos(properties, videosDir = VIDEOS) {
+export function selectVideos(properties, videosDir = VIDEOS, facets = JSON.parse(fs.readFileSync(FACETS, 'utf8'))) {
   const has = (slug) => fs.existsSync(path.join(videosDir, `${slug}.mp4`));
   return properties.properties
     .filter((p) => p.transaction === 'sale' && p.propertyType === 'apartment')
@@ -90,6 +91,8 @@ export function selectVideos(properties, videosDir = VIDEOS) {
         ...p,
         videoAbs: abs,
         videoSrc: `/assets/video/preview/${p.slug}.mp4?v=${fileHash(abs)}`,
+        elite: facets.listings?.[p.slug]?.elite === true,
+        videoScenes: facets.listings?.[p.slug]?.video_images || [],
         bytes: fs.statSync(abs).size,
         seconds: mp4Seconds(abs),
       };
@@ -121,12 +124,24 @@ export function renderCards(items) {
       })
         .filter(Boolean)
         .join('\n');
+      // الملصق وحده يُظهر صورة ثابتة حتى يبدأ الزائر التشغيل؛ نظهر صور
+      // الفيديو الفعلية دون تحميل الفيديو تلقائيًا أو الإيحاء بأنه صورة واحدة.
+      const scenes = Array.isArray(p.videoScenes) ? p.videoScenes : [];
+      const poster = scenes.length > 1 ? scenes[1] : (p.imageFile || '');
+      const sceneStrip = scenes.length > 1 ? `
+      <div class="vp-scenes" role="group" aria-label="لقطات من فيديو ${escapeHtml(title)}">
+        <p>${scenes.length.toLocaleString('ar-EG')} لقطات للشقة في الفيديو · اضغط تشغيل لمشاهدتها</p>
+        <div class="vp-scene-strip">
+${scenes.map((name, i) => `          <img src="{{ '/assets/img/properties/${name.replace(/\.webp$/, '-800w.webp')}' | relative_url }}" alt="لقطة ${i + 1} من فيديو الشقة" width="60" height="80" loading="lazy" decoding="async">`).join('\n')}
+        </div>
+      </div>` : '';
       return `
-    <div class="vp-card">
+    <div class="vp-card" id="vp-${escapeHtml(p.slug)}">
+      ${p.elite ? '<span class="elite-badge"><i class="fas fa-crown" aria-hidden="true"></i> عرض النخبة</span>' : ''}
       <h2>${escapeHtml(cardTitle(p))}</h2>
-      <p class="vp-meta">${escapeHtml(p.price)} · ${escapeHtml(p.area || '')}</p>
+      <p class="vp-meta">${escapeHtml(p.price)} · ${escapeHtml(p.area || '')}</p>${sceneStrip}
       <video controls preload="none" playsinline
-             poster="{{ '/assets/img/properties/${p.imageFile || ''}' | relative_url }}">
+             poster="{{ '/assets/img/properties/${poster}' | relative_url }}">
         <source src="{{ '${p.videoSrc.replace(/&/g, '&amp;')}' | relative_url }}" type="video/mp4">
         متصفحك لا يدعم تشغيل الفيديو.
       </video>

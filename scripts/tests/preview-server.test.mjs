@@ -7,7 +7,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { once } from 'node:events';
-import { app, configurePreviewProxy } from '../../server.js';
+import { app, configurePreviewProxy, isBlockedPreviewPath } from '../../server.js';
 
 const server = app.listen(0, '127.0.0.1');
 await once(server, 'listening');
@@ -95,6 +95,18 @@ test('المعاينة لا تخدم مصدر الخادم ولا الـWorkers 
     const res = await fetch(BASE + url);
     assert.equal(res.status, 200, `${url} وثيقة منشورة ويجب أن تُخدم في المعاينة`);
     await res.arrayBuffer();
+  }
+});
+
+test('المعاينة تمنع أصول الصور الخام ومشروع الهاتف الداخلي حتى لو وُجدا على القرص', async () => {
+  for (const pathname of [
+    '/_media-inbox/ibrahim-nawar-180m/photo.jpg',
+    '/phonebook-android/app/src/main/AndroidManifest.xml',
+  ]) {
+    assert.equal(isBlockedPreviewPath(pathname), true, pathname);
+    const response = await fetch(BASE + pathname);
+    assert.equal(response.status, 404, pathname);
+    await response.arrayBuffer();
   }
 });
 

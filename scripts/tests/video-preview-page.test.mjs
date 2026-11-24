@@ -29,7 +29,7 @@ test('لا أرقام هندسية للفيديو على صفحة يقرأها �
 });
 
 test('كل بطاقة تعرض ما يسأل عنه المشتري فعلًا', () => {
-  const cards = PAGE.split('<div class="vp-card">').slice(1);
+  const cards = PAGE.split(/<div class="vp-card" id="vp-[a-z0-9-]+">/).slice(1);
   assert.equal(cards.length, VIDEO_SLUGS.length, 'عدد البطاقات يجب أن يساوي عدد الفيديوهات المبنيّة');
 
   for (const card of cards) {

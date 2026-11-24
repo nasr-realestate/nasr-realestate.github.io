@@ -242,6 +242,7 @@ welcome_nudge: true
             </div>
             {% endif %}
             <span class="hp-property-badge {{ badge_type }}">{{ type_text }} {{ deal_text }}</span>
+            {%- if f.elite %}{% include elite-badge.html %}{% endif -%}
           </div>
 
           <div class="hp-property-body">

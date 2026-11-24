@@ -712,7 +712,9 @@ const ROOT_DIR = path.resolve('.');
 /** مجلدات لا تُنشر إطلاقًا: مصدر الـWorkers، مجموعات المحتوى، الأدوات، التبعيات. */
 const BLOCKED_SEGMENTS = new Set([
   '_worker', '_properties', '_requests', '_data', '_includes', '_layouts',
-  '_diag', '_site', 'node_modules', 'vendor', 'scripts',
+  '_diag', '_site', '_media-inbox', 'node_modules', 'vendor', 'scripts',
+  // نفس استثناء Jekyll: مشروع الهاتف الداخلي ليس محتوى الموقع، حتى في المعاينة.
+  'phonebook-android',
   // 2026-11-22 — الوثائق الداخلية (CRM + runbooks) انتقلت من الجذر إلى docs/،
   // والمجلد مستبعد في _config.yml ⇒ لا ينشره Pages، فلا تخدمه المعاينة أيضًا.
   'docs',
@@ -818,4 +820,4 @@ if (IS_MAIN) {
   });
 }
 
-export { app };
+export { app, isBlockedPreviewPath };

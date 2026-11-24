@@ -23,7 +23,7 @@
     {%- for css_file in css_pair[1] -%}
     {%- comment -%} بصمة محتوى من _data/css_versions.json (يكتبها build-css.mjs):
        تتغيّر فقط حين يتغيّر الملف، فلا كسر كاش بلا داعٍ ولا كاش قديم. {%- endcomment -%}
-    {%- assign css_key_ver = css_file | replace: '.min.css', '' -%}
+    {%- assign css_key_ver = css_file | replace: 'route-', '' | replace: '.min.css', '' -%}
     {%- assign css_ver = site.data.css_versions[css_key_ver] | default: '0' -%}
   <link rel="stylesheet" href="{{ '/assets/css/' | append: css_file | relative_url }}?v={{ css_ver }}">
     {%- endfor -%}

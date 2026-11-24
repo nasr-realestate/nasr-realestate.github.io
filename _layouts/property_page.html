@@ -117,6 +117,7 @@ hide_navbar: true
           {%- else -%}<i class="fas fa-home" aria-hidden="true"></i> شقة
         {%- endcase %} {% if pf.deal == "rent" %}للإيجار{% else %}للبيع{% endif %}
       </span>
+      {%- if pf.elite %}{% include elite-badge.html %}{% endif -%}
     </div>
 
     {%- comment -%} صور إضافية إن وجدت {%- endcomment -%}
@@ -133,12 +134,14 @@ hide_navbar: true
     {%- if page.image_5 and page.image_5 != "" -%}
       {%- assign additional_imgs = additional_imgs | push: page.image_5 -%}
     {%- endif -%}
+    {%- if page.image_6 and page.image_6 != "" -%}
+      {%- assign additional_imgs = additional_imgs | push: page.image_6 -%}
+    {%- endif -%}
 
     {%- comment -%}
-      2026-10-20: لا يوجد اليوم أي عقار بصور إضافية حقيقية (image_2..image_5 غير مستعملة في
-      الـ104 ملفًا، ولا صور غير مرجعة في assets/img/properties)، فلم تُضَف صور مستعارة.
-      عند إضافة صور حقيقية: image_2: "اسم-الملف.webp" في front matter يكفي — المصغّرات
-      أزرار قابلة للوصول بلوحة المفاتيح، بأبعاد ثابتة (لا CLS)، والملف غير الموجود لا يُعرض.
+      صور العقار الإضافية الحقيقية فقط (image_2..image_6) — لا لقطات مُختلقة
+      ولا إعادة تدوير نسخ 800w/cards/og كأنها صور مختلفة. المصغّرات أزرار
+      قابلة للوصول بلوحة المفاتيح، والملف غير الموجود لا يُعرض.
     {%- endcomment -%}
     {% if additional_imgs.size > 0 %}
     <div class="pp-gallery-thumbs" role="group" aria-label="صور العقار">
