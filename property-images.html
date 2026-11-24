@@ -70,6 +70,14 @@ const FALLBACK_IMG = "/assets/img/logo.webp";
 // 2026-10-20: ai-feed يضم كل الوحدات (منها 12 خارج مدينة نصر لأغراض الأرشيف/الذكاء الاصطناعي).
 // واجهة الموقع تعرض مدينة نصر فقط — نفس القائمة التي يبنيها _data/listing_facets.json.
 const IN_AREA = new Set({{ site.data.listing_facets.catalog.order | jsonify }});
+// عضوية النخبة من نفس listing_facets الذي يستخدمه المعرض العادي والرئيسية؛ لا تخمين من نص السعر.
+{%- assign _elite_slugs = "" | split: "," -%}
+{%- for _slug in site.data.listing_facets.catalog.order -%}
+  {%- assign _facet = site.data.listing_facets.listings[_slug] -%}
+  {%- if _facet.elite -%}{%- assign _elite_slugs = _elite_slugs | push: _slug -%}{%- endif -%}
+{%- endfor -%}
+const ELITE_SLUGS = new Set({{ _elite_slugs | jsonify }});
+const ELITE_BADGE_MARKUP = '<span class="elite-badge"><i class="fas fa-crown" aria-hidden="true"></i> عرض النخبة</span>';
 const SITE_URL = "https://nasr-realestate.github.io";
 
 // ═══ صور آمنة للسياق الحالي (2026-10-22) ═══
@@ -218,6 +226,7 @@ function createCard(p, idx) {
            loading="lazy"
            onerror="if(!this.dataset.f){this.dataset.f=1;this.src='${escapeAttr(localImage(p.image))}';}else{this.onerror=null;this.src='${FALLBACK_IMG}';this.style.objectFit='contain';this.style.padding='30px';}">
       <span class="${badgeClass}">${badgeText}</span>
+      ${ELITE_SLUGS.has(p.slug) ? ELITE_BADGE_MARKUP : ""}
     </div>
     <div class="pg-card-body">
       <h3 class="pg-card-title">${escapeHtml(p.title || "عقار")}</h3>

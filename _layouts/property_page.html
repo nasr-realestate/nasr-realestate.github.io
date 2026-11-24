@@ -411,6 +411,7 @@ hide_navbar: true
             <i class="fas fa-building img-ph-ico"></i>
           </div>
           {% endif %}
+          {%- if rel_f.elite %}{% include elite-badge.html %}{% endif -%}
           <div class="pp-related-body">
             <h3 class="pp-related-title">{{ prop.title | truncate: 50 }}</h3>
             <div class="pp-related-meta">
