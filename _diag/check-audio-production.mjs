@@ -52,6 +52,7 @@ const PRODUCTION_LOG = JSON.parse(await readFile('_data/audio_voice_log.json', '
 const SPEC_REFERENCE_SLUG = JSON.parse(await readFile('_data/voice_identity.json', 'utf8')).reference.slug;
 
 const PRODUCTION_AUDIO_SLUGS = [
+  'ibrahim-nawar-180m-furnished',               // شقة إبراهيم نوار: الصوت والفيديو الجديدان
   'apartment-rent-furnished-mostafa-nahas-33k', // الإعلان المؤجل إلى يناير 2027
   'apartment-sale-hassan-hassanein-heikal-200m', // أُعيد توليده 2026-10-17
   'golden-square-garden-156m',                   // أول إعلان عبر مسار الإنتاج الموحّد 2026-10-18
@@ -202,6 +203,35 @@ export async function checkPropertyAudio(slug, fetchImpl = fetch) {
   if (process.env.GITHUB_ACTIONS === 'true') console.log(`::notice title=Live property audio verified::${slug} (${contentType})`);
 }
 
+/** تأكيد ملف الفيديو الحي بالصورة والصوت وبصمة المصدر وروابط عرضه، عبر GET فقط. */
+export async function checkPropertyVideo(videoSlug, fetchImpl = fetch) {
+  assert.match(videoSlug, /^[a-z0-9-]+$/, 'video slug غير صالح');
+  const videoPath = `/assets/video/preview/${videoSlug}.mp4`;
+  const original = await readFile(`.${videoPath}`);
+  const fingerprint = sha(original);
+  const cacheBusted = `${videoPath}?v=${fingerprint.slice(0, 8)}`;
+
+  for (const pagePath of ['/luxury-gallery.html', '/video-preview.html']) {
+    const page = await get(pagePath, undefined, fetchImpl);
+    assert.ok((await page.text()).includes(cacheBusted), `${pagePath}: الفيديو أو بصمة الكاش غير ظاهرين`);
+  }
+
+  const response = await get(videoPath, undefined, fetchImpl);
+  const contentType = response.headers.get('content-type') ?? '';
+  assert.match(contentType, /^video\/mp4(?:\s*;|$)/i, `${videoPath}: MIME=${contentType || '<none>'}`);
+  const bytes = Buffer.from(await response.arrayBuffer());
+  assert.equal(sha(bytes), fingerprint, `${videoPath}: بصمة الفيديو المنشور لا تطابق الملف الأصلي`);
+  assert.ok(bytes.includes(Buffer.from('avc1')), `${videoPath}: مسار الصورة غير موجود`);
+  assert.ok(bytes.includes(Buffer.from('mp4a')), `${videoPath}: مسار الصوت غير موجود`);
+
+  const range = await get(videoPath, { headers: { Range: 'bytes=0-1023' } }, fetchImpl);
+  assert.equal(range.status, 206, `${videoPath}: طلب Range`);
+  assert.equal(range.headers.get('content-range'), `bytes 0-1023/${bytes.length}`, `${videoPath}: content-range`);
+  assert.deepEqual(Buffer.from(await range.arrayBuffer()), bytes.subarray(0, 1024), `${videoPath}: محتوى Range`);
+  console.log(`Production: ${videoPath} HTTP 200 ${contentType}, Range 206, SHA-256 ${fingerprint.slice(0, 16)}…`);
+  if (process.env.GITHUB_ACTIONS === 'true') console.log(`::notice title=Live property video verified::${videoSlug} (${contentType})`);
+}
+
 async function main() {
   const args = process.argv.slice(2);
   const mode = args[0] ?? 'all';
@@ -212,6 +242,7 @@ async function main() {
   }
   if (mode !== '--requests-only') {
     for (const productionSlug of PRODUCTION_AUDIO_SLUGS) await checkPropertyAudio(productionSlug);
+    await checkPropertyVideo('ibrahim-nawar-180m-furnished');
     // المرجع الذي اختاره المالك: يُتحقق من صفحته وأصله الصوتي كاملًا لا من وجود المشغّل فقط.
     await checkPropertyAudio(SPEC_REFERENCE_SLUG);
     const property = await get(`/properties/${SPEC_REFERENCE_SLUG}/`);
