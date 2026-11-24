@@ -281,6 +281,11 @@ exclude:
 # الاستثناء يخص المجلد الفرعي فقط؛ tools/valuation.html صفحة عامة مقصودة.
   - tools/contact-labels
 
+# 2026-11-23 — مشروع تطبيق أندرويد (دفتر عملاء محلي): كود Kotlin/Gradle وموارد
+# تطبيق، مش محتوى للزوار. Jekyll كان هينسخه حرفيًا إلى _site (مثل tools/ قبله)،
+# وده هيضخّم النشر بمئات الملفات. الكود نفسه بلا أي بيانات عملاء.
+  - phonebook-android
+
 # ⚠️ 2026-10-16 (اكتشاف من CI في verify-ai-layer.yml) — المضيدة الرابعة:
 # GitHub Pages تُفعّل تلقائيًا الإضافة jekyll-optional-front-matter (انظر
 # DEFAULT_PLUGINS في github/pages-gem v231)، وهي تحوّل **كل** ملف Markdown بلا
