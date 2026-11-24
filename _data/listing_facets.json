@@ -2,10 +2,10 @@
   "_comment": "مولّد آليًا — لا تعدّله يدويًا. node scripts/build-listing-facets.mjs",
   "min_listings_for_index": 6,
   "totals": {
-    "all": 122,
-    "in_area": 110,
+    "all": 123,
+    "in_area": 111,
     "out_of_area": 12,
-    "in_area_sale": 89,
+    "in_area_sale": 90,
     "in_area_rent": 21
   },
   "catalog": {
@@ -13,6 +13,7 @@
     "total_pages": 5,
     "order": [
       "apartment-rent-furnished-mostafa-nahas-33k",
+      "ibrahim-nawar-180m-furnished",
       "apartment-rent-tawfik-buildings-25k",
       "koresh-hassanein-heikal-220m",
       "hay-sabe-moqadas-qabari-200m",
@@ -140,12 +141,12 @@
   ],
   "segments": {
     "apartments-for-sale": {
-      "count": 78,
+      "count": 79,
       "indexable": true,
-      "sale": 78,
+      "sale": 79,
       "rent": 0,
       "by_type": {
-        "apartment": 75,
+        "apartment": 76,
         "villa": 3
       },
       "sale_price": {
@@ -754,9 +755,9 @@
         "apartments-for-sale"
       ],
       "related": [
+        "ibrahim-nawar-180m-furnished",
         "koresh-hassanein-heikal-220m",
-        "hay-sabe-moqadas-qabari-200m",
-        "muqrafi-hassan-maamoun-150m"
+        "hay-sabe-moqadas-qabari-200m"
       ]
     },
     "shop-abbas-elakkad-60m-jan26": {
@@ -1600,9 +1601,9 @@
         "apartments-for-sale"
       ],
       "related": [
+        "ibrahim-nawar-180m-furnished",
         "koresh-hassanein-heikal-220m",
-        "hay-sabe-moqadas-qabari-200m",
-        "muqrafi-hassan-maamoun-150m"
+        "hay-sabe-moqadas-qabari-200m"
       ]
     },
     "apartment-sale-moussa-el-kazem-nasr-city-280m": {
@@ -1741,8 +1742,8 @@
       ],
       "related": [
         "sanhoori-luxury-250m",
-        "abbas-elakkad-220m-2026",
-        "apartment-sale-ahmed-zomor-260m"
+        "ibrahim-nawar-180m-furnished",
+        "abbas-elakkad-220m-2026"
       ]
     },
     "apartment-sale-ahmed-zomor-260m": {
@@ -1976,6 +1977,29 @@
         "apartment-rent-mostafa-nahas-main-25k",
         "furnished-apartment-rent-hayat-compound-safarat-200m",
         "luxury-apartment-rent-al-azhar-street-nasr-city-200m"
+      ]
+    },
+    "ibrahim-nawar-180m-furnished": {
+      "id": "ibrahim-nawar-180m-furnished",
+      "in_area": true,
+      "out_of_area_reasons": [],
+      "deal": "sale",
+      "type": "apartment",
+      "furnished": "furnished",
+      "price": 8850000,
+      "area": 180,
+      "rooms": 3,
+      "baths": 3,
+      "date": "2026-11-23",
+      "card_image": "/assets/img/properties/cards/Ibrahim-Nawar-Balcony-180m.webp",
+      "image": "/assets/img/properties/Ibrahim-Nawar-Balcony-180m.webp",
+      "segments": [
+        "apartments-for-sale"
+      ],
+      "related": [
+        "abbas-elakkad-220m-2026",
+        "apartment-sale-ahmed-zomor-260m",
+        "apartment-sale-hassan-maamoun-220m-rented-2027"
       ]
     },
     "admin-hq-enppi": {
@@ -2920,8 +2944,8 @@
       ],
       "related": [
         "apartment-sale-mahmoud-elbadry-8th-district-380m",
-        "abbas-elakkad-220m-2026",
-        "apartment-sale-ahmed-zomor-260m"
+        "ibrahim-nawar-180m-furnished",
+        "abbas-elakkad-220m-2026"
       ]
     },
     "shaka-nour-deen": {

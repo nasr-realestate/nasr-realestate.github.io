@@ -1,6 +1,6 @@
 {
   "schema_version": "3.0",
-  "generated_at": "2026-11-23T20:00:08.738Z",
+  "generated_at": "2026-11-24T13:02:16.508Z",
   "rights": {
     "policy_version": "1.0",
     "updated_at": "2026-11-12",
@@ -27,21 +27,21 @@
     "scope_note": "تسري هذه السياسة على الأعمال الأصلية التي يملكها صاحب المشروع فقط. وتظل حقوق المكتبات والخطوط والأيقونات والمواد المرخّصة والوقائع العقارية وأصول العقارات وصورها لأصحابها الأصليين، ولا ينشئ هذا التوثيق ملكية لحقوق الغير أو سندًا لملكية عقار.",
     "citation": "سمسار طلبك — طارق طنطاوي، مع رابط الصفحة الأصلية"
   },
-  "total_count": 122,
+  "total_count": 123,
   "scope": {
     "name": "مدينة نصر",
-    "in_nasr_city": 110,
+    "in_nasr_city": 111,
     "out_of_nasr_city": 12
   },
   "base_url": "https://nasr-realestate.github.io",
   "facets": {
-    "total": 122,
+    "total": 123,
     "by_transaction": {
-      "sale": 98,
+      "sale": 99,
       "rent": 24
     },
     "by_property_type": {
-      "apartment": 95,
+      "apartment": 96,
       "office": 10,
       "shop": 10,
       "villa": 7
@@ -82,6 +82,7 @@
       "شارع أحمد فؤاد نسيم": 1,
       "شارع أحمد قاسم جودة": 1,
       "شارع إبراهيم بن المهدي": 1,
+      "شارع إبراهيم نوار": 1,
       "شارع إبراهيم نواره": 1,
       "شارع ابن برد": 1,
       "شارع الأزهار": 1,
@@ -140,6 +141,7 @@
       "تشطيب جيد (تحتاج لمسات تحديث)": 1,
       "تشطيب جيد (جاهزة للسكن)": 1,
       "تشطيب جيد (سكن فوري)": 1,
+      "تشطيب حديث - البيع بالأثاث": 1,
       "تشطيب حديث (جاهزة للسكن)": 1,
       "تشطيب حديث (مودرن)": 1,
       "تشطيب راقٍ (جاهزة للسكن)": 1,
@@ -208,17 +210,17 @@
       "يحتاج توضيب (فرصة للتخصيص)": 1
     },
     "by_furnished": {
-      "furnished": 22,
+      "furnished": 23,
       "unfurnished": 4
     },
     "price_by_type": {
       "apartment": {
-        "count": 95,
+        "count": 96,
         "sale": {
           "min": 1100000,
           "max": 13000000,
           "median": 5000000,
-          "count": 78
+          "count": 79
         },
         "rent": {
           "min": 9000,
@@ -277,7 +279,7 @@
       "min": 1100000,
       "max": 120000000,
       "median": 5500000,
-      "count": 94
+      "count": 95
     },
     "overall_rent_price": {
       "min": 9000,
@@ -317,6 +319,42 @@
       "imageFile": "mostafa-nahas-furnished-33k.webp",
       "audioFile": "/assets/audio/properties/apartment-rent-furnished-mostafa-nahas-33k.mp3",
       "status": "scheduled",
+      "last_confirmed_at": null,
+      "availability_status": "needs_confirmation",
+      "date": "2026-11-23T00:00:00.000Z",
+      "datePosted": "2026-11-23",
+      "scope": "city"
+    },
+    {
+      "id": "ibrahim-nawar-180m-furnished",
+      "slug": "ibrahim-nawar-180m-furnished",
+      "title": "شقة 180م للبيع بالأثاث - إبراهيم نوار موازي لأحمد فخري - مدينة نصر",
+      "metaTitle": "شقة 180م للبيع بالأثاث في إبراهيم نوار مدينة نصر | قرب سيتي ستارز",
+      "url": "https://nasr-realestate.github.io/properties/ibrahim-nawar-180m-furnished/",
+      "path": "/properties/ibrahim-nawar-180m-furnished/",
+      "transaction": "sale",
+      "propertyType": "apartment",
+      "category": "apartments",
+      "location": "شارع إبراهيم نوار - موازي لأحمد فخري - قرب حديقة الطفل وسيتي ستارز - مدينة نصر",
+      "zone": "شارع إبراهيم نوار",
+      "price": "8,850,000 ج.م",
+      "priceNumeric": 8850000,
+      "priceIsMonthly": false,
+      "currency": "EGP",
+      "area": "180 متر مربع",
+      "areaNumeric": 180,
+      "rooms": "3 غرف",
+      "roomsNumeric": 3,
+      "baths": "3 حمام",
+      "bathsNumeric": 3,
+      "floor": "الدور الثامن (2 أسانسير)",
+      "finish": "تشطيب حديث - البيع بالأثاث",
+      "furnished": "furnished",
+      "description": "شقة 180م للبيع بالأثاث في شارع إبراهيم نوار موازي لأحمد فخري، قرب حديقة الطفل وسيتي ستارز. 3 غرف و3 حمام، تشطيب حديث، دور ثامن، عمارة 2 أسانسير، استلام فوري.",
+      "image": "https://nasr-realestate.github.io/assets/img/properties/Ibrahim-Nawar-Balcony-180m.webp",
+      "imageFile": "Ibrahim-Nawar-Balcony-180m.webp",
+      "audioFile": null,
+      "status": "available",
       "last_confirmed_at": null,
       "availability_status": "needs_confirmation",
       "date": "2026-11-23T00:00:00.000Z",
