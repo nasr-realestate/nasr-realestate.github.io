@@ -39,11 +39,13 @@ function post(url, payload, timeoutMs = 35000) {
   return request(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload), timeoutMs });
 }
 const corsOk = r => r.cors === SITE || r.cors === '*';
-const excerpt = text => String(text || '').replace(/\s+/g, ' ').replace(/\b(?:\+?20|0)?1[0125][0-9]{8}\b/g, '[رقم محجوب]').slice(0, 400);
+const excerpt = text => String(text || '').replace(/\s+/g, ' ').replace(/\b(?:\+?20|0)?1[0125]\d{8}\b/g, '[رقم محجوب]').slice(0, 400);
 const validMarket = (r, expectedSize) => {
   const b = r.body || {};
   if (r.status !== 200 || b.api_contract !== 'd1-price-snapshots-v2' || b.source_table !== 'price_snapshots') return false;
-  if (!(Number(b.estimate) > 0) || !(Number(b.price_per_meter) > 0) || b.price_basis !== 'median_price_m2') return false;
+  if (!Number.isFinite(Number(b.estimate)) || Number(b.estimate) <= 0
+    || !Number.isFinite(Number(b.price_per_meter)) || Number(b.price_per_meter) <= 0
+    || b.price_basis !== 'median_price_m2') return false;
   if (Math.abs(Number(b.estimate) - Number(b.price_per_meter) * expectedSize) > expectedSize * 0.51 + 1) return false;
   return Number(b.range?.low) > 0 && Number(b.range?.high) >= Number(b.range?.low) && Number(b.sample_count) >= 0;
 };
@@ -105,8 +107,11 @@ for (const c of valuations) {
   const b = r.body || {};
   const valid = validMarket(r, c.body.size);
   const noData = safeMarketFailure(r);
+  let result = 'unexpected';
+  if (valid) result = 'estimate';
+  else if (noData) result = 'no_matching_market_data';
   record(`valuation-${c.id}`, corsOk(r) && (valid || (!c.required && noData)),
-    { http: r.status, result: valid ? 'estimate' : noData ? 'no_matching_market_data' : 'unexpected', code: b.code || r.error || null,
+    { http: r.status, result, code: b.code || r.error || null,
       area_requested: c.body.area, area_used: b.area_found ?? null, fallback: b.fallback_used ?? null,
       rent_condition: b.rent_condition ?? null, count: b.sample_count ?? null, confidence: b.confidence ?? null,
       period: b.period ?? null, calculated_at: b.calculated_at ?? null, updated_at: b.updated_at ?? null });
