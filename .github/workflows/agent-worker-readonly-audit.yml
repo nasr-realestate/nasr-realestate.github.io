@@ -22,7 +22,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     env:
-      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_API_TOKEN: ${{ secrets.ARENA_CLOUDFLARE_TOKEN || secrets.CLOUDFLARE_API_TOKEN }}
       CLOUDFLARE_ACCOUNT_ID: 717c46b0d78a6f06589b8367a1a3cc5b
       WORKER_NAME: royal-snow-ea32
       WORKER_URL: https://royal-snow-ea32.footcai-555.workers.dev
@@ -208,3 +208,77 @@ jobs:
           echo "module metadata: $MODULE_META"
           add_summary "module_http=$CONTENT_CODE module=$MODULE_META"
           publish_summary
+
+  ai-services:
+    name: Live AI services and synthetic requests (read-only)
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      # GETs and synthetic POSTs to the stateless chat/valuation routes only.
+      # Never CRM, sync, upload, push, WhatsApp, user records or deployment.
+      - name: Test live catalogue, consent, valuation and Gemini
+        run: node _diag/ai-live-services-audit.mjs
+
+  mcp-handshake:
+    name: Live MCP handshake (read-only)
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Initialize and invoke read-only MCP tools
+        run: node _diag/verify-mcp-gateway.mjs --ci --json "$RUNNER_TEMP/mcp-audit.json"
+
+  live-browser:
+    name: Live browser journeys (synthetic, no submissions)
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install isolated browser driver
+        run: npm install --prefix "$RUNNER_TEMP/ai-browser" --no-save --no-audit --no-fund --ignore-scripts puppeteer-core@24.15.0
+      - name: Exercise the public agent and valuation pages in Chromium
+        shell: bash
+        run: |
+          set -euo pipefail
+          CHROME_BIN=$(command -v google-chrome || command -v google-chrome-stable || command -v chromium || command -v chromium-browser)
+          export CHROME_BIN NODE_PATH="$RUNNER_TEMP/ai-browser/node_modules"
+          node _diag/ai-live-browser-audit.cjs
+
+  deployment-diagnostic:
+    name: Diagnose post-deploy verifier (read-only)
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Re-run verifier and expose failure reasons in a safe annotation
+        shell: bash
+        run: |
+          set -euo pipefail
+          export EXPECTED_SHA="$(git ls-remote origin refs/heads/master | cut -f1)"
+          node --input-type=module <<'NODE'
+          import { verifyDeployment } from './scripts/verify-deployment.mjs';
+          const x = await verifyDeployment({ expectedSha: process.env.EXPECTED_SHA, timeoutS: 20, delayMs: 1000, mcpAttempts: 2, mcpDelayMs: 1000 });
+          const info = { ok: x.ok, expected_sha: process.env.EXPECTED_SHA, deployed_sha: x.report.deploy_info?.sha || null,
+            feed: x.report.feed?.properties ?? null, mcp: x.report.mcp?.properties ?? null,
+            audio_checked: x.report.audio_checked, audio_failed: x.report.audio_failed, failures: x.failures };
+          const text = JSON.stringify(info).replace(/%/g, '%25').replace(/\r/g, '%0D').replace(/\n/g, '%0A');
+          console.log(`::notice title=Deployment verifier diagnostic::${text}`);
+          if (!x.ok) process.exitCode = 1;
+          NODE
