@@ -27,7 +27,7 @@
     "scope_note": "تسري هذه السياسة على الأعمال الأصلية التي يملكها صاحب المشروع فقط. وتظل حقوق المكتبات والخطوط والأيقونات والمواد المرخّصة والوقائع العقارية وأصول العقارات وصورها لأصحابها الأصليين، ولا ينشئ هذا التوثيق ملكية لحقوق الغير أو سندًا لملكية عقار.",
     "citation": "سمسار طلبك — طارق طنطاوي، مع رابط الصفحة الأصلية"
   },
-  "generated_at": "2026-11-24T13:02:16.674Z",
+  "generated_at": "2026-11-24T15:27:38.812Z",
   "total_count": 123,
   "last_updated": "2026-11-24",
   "endpoints": {
@@ -333,7 +333,7 @@
       "url": "https://nasr-realestate.github.io/properties/ibrahim-nawar-180m-furnished/",
       "slug": "ibrahim-nawar-180m-furnished",
       "source_path": "_properties/2026-11-23-apartment-sale-ibrahim-nawar-180m.md",
-      "source_sha256": "8d60a50e4b768f916463380e0c24d5718d8a2bc34285fe3892a5b62a6ee7d46b",
+      "source_sha256": "9966ef8a2aafd1aebfc8c9f5b53187931ec71a319a5cc15e8c194638fccf7da6",
       "transaction": "sale",
       "propertyType": "apartment",
       "category": "apartments",

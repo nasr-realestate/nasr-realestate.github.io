@@ -1,6 +1,6 @@
 {
   "schema_version": "3.0",
-  "generated_at": "2026-11-24T13:02:16.508Z",
+  "generated_at": "2026-11-24T15:27:38.812Z",
   "rights": {
     "policy_version": "1.0",
     "updated_at": "2026-11-12",
@@ -353,7 +353,7 @@
       "description": "شقة 180م للبيع بالأثاث في شارع إبراهيم نوار موازي لأحمد فخري، قرب حديقة الطفل وسيتي ستارز. 3 غرف و3 حمام، تشطيب حديث، دور ثامن، عمارة 2 أسانسير، استلام فوري.",
       "image": "https://nasr-realestate.github.io/assets/img/properties/Ibrahim-Nawar-Balcony-180m.webp",
       "imageFile": "Ibrahim-Nawar-Balcony-180m.webp",
-      "audioFile": null,
+      "audioFile": "/assets/audio/properties/ibrahim-nawar-180m-furnished.mp3",
       "status": "available",
       "last_confirmed_at": null,
       "availability_status": "needs_confirmation",

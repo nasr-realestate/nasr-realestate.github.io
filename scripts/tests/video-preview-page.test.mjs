@@ -16,6 +16,9 @@ import { execFileSync } from 'node:child_process';
 const ROOT = process.cwd();
 const read = (f) => fs.readFileSync(path.join(ROOT, f), 'utf8');
 const PAGE = read('video-preview.html');
+const VIDEO_SLUGS = fs.readdirSync(path.join(ROOT, 'assets/video/preview'))
+  .filter((f) => f.endsWith('.mp4'))
+  .map((f) => f.replace('.mp4', ''));
 
 test('لا أرقام هندسية للفيديو على صفحة يقرأها مشترٍ', () => {
   // الحجم والمدة وإطار/ث ورقم إصدار الترميز: كلها بلا فائدة للمشتري.
@@ -27,7 +30,7 @@ test('لا أرقام هندسية للفيديو على صفحة يقرأها �
 
 test('كل بطاقة تعرض ما يسأل عنه المشتري فعلًا', () => {
   const cards = PAGE.split('<div class="vp-card">').slice(1);
-  assert.equal(cards.length, 8, `عدد البطاقات ${cards.length} لا 8`);
+  assert.equal(cards.length, VIDEO_SLUGS.length, 'عدد البطاقات يجب أن يساوي عدد الفيديوهات المبنيّة');
 
   for (const card of cards) {
     const title = (card.match(/<h2>([^<]+)<\/h2>/) || [])[1] || '?';
@@ -45,13 +48,9 @@ test('كل بطاقة تعرض ما يسأل عنه المشتري فعلًا', 
   }
 });
 
-test('كل وحدة لها فيديو مبني تظهر — لا صفحتان من ثماني وحدات', () => {
-  const videos = fs
-    .readdirSync(path.join(ROOT, 'assets/video/preview'))
-    .filter((f) => f.endsWith('.mp4'))
-    .map((f) => f.replace('.mp4', ''));
-  assert.equal(videos.length, 8, 'عدد الفيديوهات المبنيّة تغيّر');
-  for (const slug of videos) {
+test('كل وحدة لها فيديو مبني تظهر — ومنها شقة إبراهيم نوار', () => {
+  assert.ok(VIDEO_SLUGS.includes('ibrahim-nawar-180m-furnished'), 'فيديو إبراهيم نوار مفقود');
+  for (const slug of VIDEO_SLUGS) {
     assert.ok(
       PAGE.includes(`/assets/video/preview/${slug}.mp4`),
       `الوحدة ${slug} لها فيديو ولا تظهر في الصفحة`,
@@ -84,5 +83,5 @@ test('الصفحة مطابقة لمولّدها — لا تعديل يدوي ي
 
 test('بصمة كاش على كل رابط فيديو', () => {
   const srcs = [...PAGE.matchAll(/\/assets\/video\/preview\/[a-z0-9-]+\.mp4\?v=([a-f0-9]{8})/g)];
-  assert.equal(srcs.length, 8, `روابط ببصمة: ${srcs.length} لا 8`);
+  assert.equal(srcs.length, VIDEO_SLUGS.length, `روابط ببصمة: ${srcs.length} لا ${VIDEO_SLUGS.length}`);
 });

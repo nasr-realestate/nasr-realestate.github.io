@@ -24,6 +24,10 @@ areaNumeric: 180
 roomsNumeric: 3
 bathsNumeric: 3
 status: available
+audio_ad: true
+audio_file: "/assets/audio/properties/ibrahim-nawar-180m-furnished.mp3"
+audio_duration: "27 ثانية"
+audio_script: "عايز شقة مية وتمانين متر للبيع بالأثاث في مدينة نصر؟ في شارع إبراهيم نوار، موازي لأحمد فخري وقريب من حديقة الطفل. الدور التامن، والعمارة فيها اتنين أسانسير. تلات غرف وتلات حمامات. السعر تمانية مليون وتمانمية وخمسين ألف جنيه. تشطيب حديث واستلام فوري. لو عجبك، كلمني دلوقتي على واتساب سمسار طلبك ونحدد معاينة."
 ---
 
 <div class="property-detail-wrapper">

@@ -148,6 +148,10 @@ on:
       - 'assets/audio/properties/ahly-club-ext-158m.mp3'
       - 'assets/audio/properties/hassan-al-sharif-150m.mp3'
       - 'assets/audio/properties/abbas-elakkad-220m-2026.mp3'
+      # إبراهيم نوار: ملف العرض والصوت والفيديو المسموع بمعرض النخبة
+      - '_properties/2026-11-23-apartment-sale-ibrahim-nawar-180m.md'
+      - 'assets/audio/properties/ibrahim-nawar-180m-furnished.mp3'
+      - 'assets/video/preview/ibrahim-nawar-180m-furnished.mp4'
 
 permissions:
   contents: read
@@ -177,7 +181,7 @@ jobs:
         run: bundle exec jekyll build
         env:
           JEKYLL_ENV: production
-      - name: Verify the 49 property audio pages and all other property pages
+      - name: Verify every published property audio page and all other property pages
         run: node _diag/check-audio-batch3.mjs
       - name: Verify the request audio page and the two unchanged request pages
         run: node _diag/check-audio-requests.mjs
