@@ -100,7 +100,8 @@ export function selectLuxury(facets, properties, titles = new Map()) {
     .map((u) => {
       const p = byId.get(u.slug) || byId.get(u.id) || {};
       const rawTitle = p.title || titles.get(u.slug) || titles.get(u.id) || u.slug;
-      const big = u.area >= 250 ? 'مساحة واسعة' : 'تشطيب فاخر';
+      // لا ننسب تشطيبًا فاخرًا لمجرد تجاوز السعر حد المعرض.
+      const big = u.area >= 250 ? 'مساحة واسعة' : '';
       const area = u.area ? `${u.area}م` : '';
       const desc = [area, big, p.finish || ''].filter(Boolean).join(' · ');
       // فيديو الوحدة: يُضمَّن فقط لو ملفه موجود فعلًا — لا مسار مكسور في الصفحة.
@@ -121,6 +122,7 @@ export function selectLuxury(facets, properties, titles = new Map()) {
         title: shortTitle(rawTitle, u),
         price: fmtPrice(u.price, p.price),
         priceNumeric: u.price,
+        areaNumeric: u.area,
         img: path.basename(u.image),
         desc,
         url: `/properties/${u.slug}/`,
@@ -138,7 +140,7 @@ export function selectLuxury(facets, properties, titles = new Map()) {
  * وإن لم نجدها نرجع إلى أقصر جزء مكاني معقول.
  */
 export const LANDMARKS = [
-  'عباس العقاد', 'مكرم عبيد', 'الطيران', 'مصطفى النحاس', 'حسن المأمون',
+  'إبراهيم نوار', 'عباس العقاد', 'مكرم عبيد', 'الطيران', 'مصطفى النحاس', 'حسن المأمون',
   'محمود البدري', 'أحمد الزمر', 'كابول', 'السلاب', 'عبد الرزاق السنهوري',
   'السنهوري', 'حسن الشريف', 'الحي العاشر', 'المنطقة العاشرة', 'المنطقة الأولى',
   'المنطقة الثامنة', 'المنطقة السادسة', 'المنطقة السابعة', 'مدينة نصر',
@@ -217,14 +219,21 @@ export function renderBlock(items) {
  * ItemList JSON-LD — يُبنى من نفس `items` المستخدمة في الشرائح، فلا يمكن
  * أن يختلف ما يراه محرك البحث عمّا يراه الزائر.
  */
+function minListedArea(items) {
+  const areas = items.map((p) => p.areaNumeric).filter((n) => Number.isFinite(n) && n > 0);
+  return areas.length ? Math.min(...areas) : null;
+}
+
 export function renderSchema(items) {
+  const minArea = minListedArea(items);
   const list = {
     '@context': 'https://schema.org',
     '@type': 'ItemList',
     name: 'شقق فاخرة للبيع في مدينة نصر — ابتداءً من 8 مليون جنيه',
     description:
-      'معرض شقق مدينة نصر الفاخرة: مساحات من 220م، بيع، بأسعار تبدأ من 8,000,000 جنيه مصري. ' +
-      'كل عرض بصورة حقيقية وسعر المالك المعلن، بلا وسطاء ولا أسعار مُقدَّرة.',
+      `معرض شقق مدينة نصر الفاخرة: بيع، بأسعار تبدأ من 8,000,000 جنيه مصري. ` +
+      (minArea ? `مساحات من ${minArea}م. ` : '') +
+      'كل عرض بصورة حقيقية وسعر طلب المالك، بلا أسعار مُقدَّرة.',
     url: 'https://nasr-realestate.github.io/luxury-gallery.html',
     numberOfItems: items.length,
     itemListElement: items.map((p, i) => ({
@@ -241,7 +250,7 @@ export function renderSchema(items) {
           price: p.priceNumeric,
           priceCurrency: 'EGP',
           availability: 'https://schema.org/InStock',
-          seller: { '@type': 'RealEstateAgent', name: 'سمار طلبك — طارق طنطاوي' },
+          seller: { '@type': 'RealEstateAgent', name: 'سمسار طلبك — طارق طنطاوي' },
         },
       },
     })),
@@ -258,6 +267,7 @@ export function renderSchema(items) {
  * للقراءة والزحف، وفيه روابط حقيقية لكل عرض.
  */
 export function renderSeoList(items) {
+  const minArea = minListedArea(items);
   const li = items
     .map(
       (p, i) =>
@@ -270,8 +280,8 @@ export function renderSeoList(items) {
   return `      <h2>شقق فاخرة للبيع في مدينة نصر — من 8 مليون جنيه</h2>
       <p>
         ${items.length} شقة فاخرة منشورة الآن للبيع في مدينة نصر، تبدأ من
-        8,000,000 جنيه مصري. المساحات من 220 مترًا. كل عرض بسعره المعلن من
-        صاحبه وبصورته الحقيقية — بلا أسعار مُقدَّرة ولا وحدات غير موجودة.
+        8,000,000 جنيه مصري. ${minArea ? `المساحات من ${minArea} مترًا. ` : ''}كل عرض بسعر الطلب
+        المعلن من صاحبه وبصورته الحقيقية ورابط تفاصيله.
       </p>
       <ol>
 ${li}

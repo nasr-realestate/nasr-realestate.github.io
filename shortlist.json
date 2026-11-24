@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "generated_at": "2026-11-23T20:00:08.738Z",
+  "generated_at": "2026-11-24T13:02:16.674Z",
   "purpose": "فهرس مطابقة خفيف: صف لكل وحدة داخل مدينة نصر فقط، بلا وصف. للتفاصيل اقرأ api/properties/<id>.json أو api/properties/<id>.md.",
   "full_catalog": "https://nasr-realestate.github.io/api/properties.json",
   "detail_url_template": "https://nasr-realestate.github.io/api/properties/{id}.json",
@@ -24,7 +24,7 @@
     "تاريخ النشر ليس تأكيدًا للتوافر.",
     "الاستشهاد: «سمسار طلبك» + رابط الوحدة. السياسة: https://nasr-realestate.github.io/intellectual-property.html"
   ],
-  "total_count": 110,
+  "total_count": 111,
   "withheld_out_of_scope": 12,
   "properties": [
     {
@@ -34,6 +34,19 @@
       "pt": "apartment",
       "z": "مصطفى النحاس",
       "p": 33000,
+      "r": 3,
+      "b": 3,
+      "f": 1,
+      "d": "2026-11-23"
+    },
+    {
+      "id": "ibrahim-nawar-180m-furnished",
+      "u": "https://nasr-realestate.github.io/properties/ibrahim-nawar-180m-furnished/",
+      "tx": "sale",
+      "pt": "apartment",
+      "z": "شارع إبراهيم نوار",
+      "p": 8850000,
+      "a": 180,
       "r": 3,
       "b": 3,
       "f": 1,
