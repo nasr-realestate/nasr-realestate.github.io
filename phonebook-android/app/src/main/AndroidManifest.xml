@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- الاتصال المباشر (بدون شاشة تأكيد). يُطلب إذنه وقت التشغيل. -->
+    <uses-permission android:name="android.permission.CALL_PHONE" />
+    <!-- لعرض شرائح SIM القابلة للاستخدام عند وجود شريحتين. -->
+    <uses-permission android:name="android.permission.READ_PHONE_STATE" />
+    <!-- لتبويب سجل المكالمات. أندرويد 10+ قد يرفض منحه وقت التشغيل
+         لتطبيق ليس هو تطبيق الاتصال الافتراضي — عندها يُمنح يدويًا من الإعدادات. -->
+    <uses-permission android:name="android.permission.READ_CALL_LOG" />
+
+    <application
+        android:allowBackup="true"
+        android:icon="@mipmap/ic_launcher"
+        android:label="@string/app_name"
+        android:supportsRtl="true"
+        android:theme="@style/Theme.NasrPhonebook">
+
+        <activity
+            android:name=".ui.MainActivity"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+        <activity
+            android:name=".ui.ContactEditorActivity"
+            android:exported="false" />
+
+        <activity
+            android:name=".ui.CallLogActivity"
+            android:exported="false" />
+    </application>
+</manifest>
