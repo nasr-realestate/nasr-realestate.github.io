@@ -8,6 +8,12 @@ category: apartments
 id: "hassan-maamoun-220m-rented-2027"
 slug: "apartment-sale-hassan-maamoun-220m-rented-2027"
 image_file: "hassan-maamoun-220m.webp"
+# الصورة الرئيسية المنشورة + 4 صور حقيقية أرسلها صاحب العرض = 5 لقطات مختلفة.
+image_2: "hassan-maamoun-220m-reception-wide.webp"
+image_3: "hassan-maamoun-220m-bedroom.webp"
+image_4: "hassan-maamoun-220m-bathroom.webp"
+image_5: "hassan-maamoun-220m-balcony-view.webp"
+video_images: "hassan-maamoun-220m.webp,hassan-maamoun-220m-reception-wide.webp,hassan-maamoun-220m-bedroom.webp,hassan-maamoun-220m-bathroom.webp,hassan-maamoun-220m-balcony-view.webp"
 image: "/assets/img/properties/og/hassan-maamoun-220m.jpg"
 area: "220 متر مربع"
 rooms: "3 غرف نوم + ريسبشن 4 قطع"
