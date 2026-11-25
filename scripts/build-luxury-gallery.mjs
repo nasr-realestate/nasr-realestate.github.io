@@ -105,7 +105,10 @@ export function selectLuxury(facets, properties, titles = new Map()) {
       // لا ننسب تشطيبًا فاخرًا لمجرد تجاوز السعر حد المعرض.
       const big = u.area >= 250 ? 'مساحة واسعة' : '';
       const area = u.area ? `${u.area}م` : '';
-      const desc = [area, big, p.finish || ''].filter(Boolean).join(' · ');
+      // العنوان الأصلي مصدر حالة الإشغال: لا توحي صورة غرفة خالية بأن البيع
+      // يعني تسليمًا فوريًا عندما تكون الشقة مؤجرة بعقد قائم.
+      const tenancy = rawTitle.match(/مؤجرة حتى نهاية\s*\d{4}/u)?.[0] || '';
+      const desc = [area, big, p.finish || '', tenancy].filter(Boolean).join(' · ');
       // فيديو الوحدة: يُضمَّن فقط لو ملفه موجود فعلًا — لا مسار مكسور في الصفحة.
       // الوزن لا يتأثر: كل مشغّل `preload="none"` فلا يُحمَّل شيء قبل الضغط.
       const videoAbs = path.join(ROOT, 'assets', 'video', 'preview', `${u.slug}.mp4`);

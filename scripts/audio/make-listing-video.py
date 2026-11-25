@@ -58,7 +58,7 @@ def read_front_matter(slug):
     return {k: g(k) for k in ('title', 'price', 'area', 'rooms', 'bathrooms', 'floor',
                               'finish', 'location', 'image_file', 'image_2', 'image_3',
                               'image_4', 'image_5', 'image_6', 'video_images',
-                              'audio_file', 'audio_script')}
+                              'audio_file', 'audio_script', 'occupancy', 'lease_end_year')}
 
 
 def select_scenes(L):
@@ -186,6 +186,13 @@ def make_poster(L, out_png, image_file=None):
     for ln in reversed(AT.wrap(title, 20, W - pad * 2, '700')[:2]):
         AT.draw(canvas, (W - pad, title_y), ln, 20, '700', (238, 242, 238), 'rb')
         title_y -= 27
+
+    # عند وجود مستأجر، الصور قد تبدو خالية. نضع حالة الإشغال أسفل الفيديو
+    # (لا أعلى الصورة — بطلب المالك) حتى لا يوحي المشهد بتسليم فوري عند الكتم.
+    if L.get('occupancy') == 'tenanted' and re.fullmatch(r'\d{4}', L.get('lease_end_year', '')):
+        AT.draw(canvas, (W - pad, H - bar_h - 190),
+                f"مؤجرة حتى نهاية {L['lease_end_year']}",
+                17, '700', (149, 235, 146), 'rb')
 
     # ── شريط أخضر سفلي: الدعوة ──
     bar_h = 52

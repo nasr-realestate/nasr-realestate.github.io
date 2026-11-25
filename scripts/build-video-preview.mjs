@@ -129,6 +129,9 @@ export function renderCards(items) {
       const scenes = Array.isArray(p.videoScenes) ? p.videoScenes : [];
       const poster = (scenes.length > 1 ? scenes[1] : (p.imageFile || ''))
         .replace(/\.webp$/, '-800w.webp');
+      // لا تبدو صورة المعاينة الخالية وكأنها إعلان تسليم فوري؛ العنوان
+      // المنشور نفسه يسجّل موعد نهاية الإيجار إذا كانت الوحدة مؤجرة.
+      const tenancy = p.title.match(/مؤجرة حتى نهاية\s*\d{4}/u)?.[0] || '';
       const sceneStrip = scenes.length > 1 ? `
       <div class="vp-scenes" role="group" aria-label="لقطات من فيديو ${escapeHtml(title)}">
         <p>${scenes.length.toLocaleString('ar-EG')} لقطات للشقة في الفيديو · اضغط تشغيل لمشاهدتها</p>
@@ -147,7 +150,8 @@ ${scenes.map((name, i) => `          <img src="{{ '/assets/img/properties/${name
         متصفحك لا يدعم تشغيل الفيديو.
       </video>
       <ul class="vp-facts">
-${facts}
+${facts}${tenancy ? `
+        <li><span>الإشغال</span> <b>${escapeHtml(tenancy)} — ليست خالية للتسليم الفوري</b></li>` : ''}
       </ul>
       <a class="vp-link" href="{{ '/properties/${p.slug}/' | relative_url }}">صفحة العرض كاملة ←</a>
     </div>`;
