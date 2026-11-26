@@ -443,7 +443,15 @@
     $all('.push-banner').forEach(function (el) { el.classList.add('push-banner-visible'); });
   }
 
+  function placeHomeBanner() {
+    var hero = document.querySelector('body.homepage .hp-hero');
+    var banner = document.querySelector('.push-banner');
+    // على الهاتف CSS يجعله بطاقة داخل الصفحة؛ على الكمبيوتر يبقى عائمًا كما كان.
+    if (hero && banner) hero.insertAdjacentElement('afterend', banner);
+  }
+
   function init() {
+    placeHomeBanner(); // انقل البطاقة وهي مخفية، قبل أي عرض أو طلب شبكة.
     subId = readStoredId();   // معرّف محفوظ سابقًا يظهر فورًا (بلا طلب شبكة)
     $all('[data-push-enable]').forEach(function (btn) {
       btn.addEventListener('click', function (e) {

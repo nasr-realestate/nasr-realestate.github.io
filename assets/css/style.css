@@ -5656,6 +5656,8 @@ body.homepage .hp-hero-title {
 }
 }
 body.homepage .hp-hero-contact span { display: block; white-space: nowrap; }
+/* سطر التعريف أطول من عرض الهاتف: لفّه عند المسافات دون تقطيع الكلمات العربية. */
+body.homepage .hp-hero-contact > span:first-child { white-space: normal; }
 body.homepage .hp-hero-contact a { color: #42c541; font-weight: 700; text-decoration: none; display: inline-block; padding: 6px 2px; }
 /* select يتجاهل line-height في Chrome ويأخذ ارتفاعه من مقاييس الخط ← ارتفاع صريح */
 body.page-properties .pl-sort select { height: 48px; padding-top: 0; padding-bottom: 0; }

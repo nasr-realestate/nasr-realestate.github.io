@@ -31,7 +31,11 @@
   .push-hint{font-size:13px;color:#667;line-height:1.9;background:#f5f8f6;border-radius:10px;padding:12px 14px}
   .push-sub-id{direction:ltr;unicode-bidi:embed;font-family:monospace;background:#eef3f0;
     padding:2px 8px;border-radius:6px}
-  @media (max-width:600px){.push-banner{inset-inline:8px;bottom:8px}}
+  @media (max-width:600px){
+    .push-banner{inset-inline:8px;bottom:8px}
+    /* في الرئيسية يضعه السكربت بعد الهيرو: جزء من الصفحة، لا طبقة فوق صورة العقار. */
+    body.homepage .hp-hero + .push-banner{position:static;margin:0 16px 24px;width:auto}
+  }
 </style>
 {%- unless page.url == "/notifications.html" -%}
 <div class="push-banner" data-push-panel role="region" aria-label="تنبيهات العروض الجديدة">
@@ -45,4 +49,4 @@
   <p class="push-status-text" style="display:none"></p>
 </div>
 {%- endunless -%}
-<script src="{{ '/assets/js/push-notifications.js?v=20261108-smart-host' | relative_url }}" defer></script>
+<script src="{{ '/assets/js/push-notifications.js?v=20261123-home-inline' | relative_url }}" defer></script>
