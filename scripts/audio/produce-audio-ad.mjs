@@ -230,7 +230,18 @@ export function isRequestSource(rel) {
   return /^_requests\/[^/]+\.md$/.test(String(rel || '').replaceAll('\\', '/'));
 }
 export function audioFileFor(property) {
-  return `assets/audio/${isRequestSource(property.rel) ? 'requests' : 'properties'}/${property.slug}.mp3`;
+  const isRequest = isRequestSource(property.rel);
+  const base = `assets/audio/${isRequest ? 'requests' : 'properties'}/${property.slug}`;
+  if (isRequest) {
+    // A reviewed replacement uses its own URL: never overwrite the published MP3.
+    // Only a numbered revision of this request's slug is accepted; all other
+    // declared paths still fail the --verify/--record equality checks.
+    const declared = String(property.data?.audio_file ?? '').replace(/^\//, '');
+    const prefix = `${base}-v`;
+    const version = declared.startsWith(prefix) ? declared.slice(prefix.length) : '';
+    if (/^(?:[2-9]|[1-9]\d+)\.mp3$/.test(version)) return declared;
+  }
+  return `${base}.mp3`;
 }
 
 // ── 1) فحص النص ─────────────────────────────────────────────────────
@@ -551,9 +562,26 @@ function main() {
     }
 
     const log = readLog();
+    const audioSlug = path.basename(audioFile, '.mp3');
+    const isRevision = isRequestSource(property.rel) && audioSlug !== property.slug;
+    let supersedes = null;
+    if (isRevision) {
+      if (flag('replaces')) fail('النسخة الجديدة لها رابط منفصل؛ لا تستخدم --replaces لأن الأصل لم يُستبدل.');
+      // A request correction gets a new public URL. The previous MP3 must still
+      // exist unchanged in the registry, and the owner must approve the revision.
+      const previousFile = `assets/audio/requests/${property.slug}.mp3`;
+      const previous = log.entries.find((e) => e.audioFile === previousFile);
+      if (!previous || !fs.existsSync(abs(previousFile))) fail(`الصوت الأصلي غير موجود أو غير مقيد: ${previousFile}`);
+      const actualSha = createHash('sha256').update(fs.readFileSync(abs(previousFile))).digest('hex');
+      if (previous.sha256 !== actualSha) fail(`بصمة الصوت الأصلي تغيرت: ${previousFile}`);
+      if (previous.linkedToPublishedPage !== false) fail('ارفع ارتباط الصوت الأصلي بالصفحة في السجل قبل قيد النسخة الجديدة.');
+      if (log.entries.some((e) => e.audioFile === audioFile)) fail(`النسخة ${audioFile} مقيدة بالفعل — لا تبديل صامت.`);
+      if (approval !== 'owner-in-session' || !arg('reason')) fail('النسخة الجديدة تتطلب --approval owner-in-session و --reason لموافقة المالك.');
+      supersedes = { audioFile: previousFile, sha256: previous.sha256 };
+    }
     const scriptText = property.data.audio_script ?? script;
     const entry = {
-      slug: property.slug,
+      slug: isRevision ? audioSlug : property.slug,
       audioFile,
       propertySource: property.rel,
       origin: 'produced-under-spec',
@@ -591,6 +619,7 @@ function main() {
       } : {}),
       replacesPublishedFile: flag('replaces'),
       originalSha256BeforeReplacement: arg('original-sha256'),
+      ...(supersedes ? { supersedesAudioFile: supersedes.audioFile, supersedesSha256: supersedes.sha256 } : {}),
       note: arg('note'),
     };
     if (entry.replacesPublishedFile && !entry.originalSha256BeforeReplacement) {

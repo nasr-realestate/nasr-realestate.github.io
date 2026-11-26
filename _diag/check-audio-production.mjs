@@ -35,6 +35,8 @@ const slug = 'shop-rent-request-beauty-center-nasr-city';
 const sourcePath = '_requests/2026-10-09-shop-rent-request-beauty-center-nasr-city.md';
 const audioUrl = `/assets/audio/requests/${slug}.mp3`;
 const expectedHash = '7d2de3cbe4b1496bafba873266907913be1af3dd45660a82b14a110d5cf4fa5b';
+const fashionRequestSource = '_requests/2026-11-23-shop-rent-womens-fashion-abbas-elakkad-60-80m.md';
+const fashionRequestSlug = 'request-shop-rent-womens-fashion-abbas-elakkad-60-80m-2026-11-23';
 // Both were once live but expire with the seven-day cleanup. Derive their
 // expected live/retired status from the collection, as the build gate does.
 const comparisonRequests = [
@@ -141,6 +143,52 @@ async function checkAudio() {
 }
 
 /**
+ * Verify that the approved correction is live, while the previously published
+ * MP3 remains byte-for-byte available at its original URL. After the seven-day
+ * request cleanup, only the page disappears; neither version is overwritten.
+ */
+export async function checkFashionRequestAudio(fetchImpl = fetch) {
+  const revision = PRODUCTION_LOG.entries.find((e) => e.propertySource === fashionRequestSource && e.supersedesAudioFile);
+  assert.ok(revision, `${fashionRequestSlug}: corrected audio is not registered`);
+  const original = PRODUCTION_LOG.entries.find((e) => e.audioFile === revision.supersedesAudioFile);
+  assert.ok(original && original.sha256 === revision.supersedesSha256, `${fashionRequestSlug}: original fingerprint changed`);
+  const pagePath = `/requests/${fashionRequestSlug}/`;
+  const activeSource = await readFile(fashionRequestSource, 'utf8').catch((error) => {
+    if (error.code === 'ENOENT') return null;
+    throw error;
+  });
+  if (activeSource) {
+    const front = activeSource.split(/^---\s*$/m)[1];
+    assert.ok(front, `${fashionRequestSlug}: missing front matter`);
+    const revisionUrl = `/${revision.audioFile}`;
+    assert.equal(grab(front, 'audio_file'), revisionUrl);
+    assert.equal(grab(front, 'audio_script'), revision.script);
+    assert.equal(grab(front, 'audio_duration'), revision.durationLabel);
+    const page = await get(pagePath, undefined, fetchImpl);
+    const html = await page.text();
+    assert.ok(html.includes(`<audio id="rqAudio" preload="none" src="${revisionUrl}"></audio>`), `${pagePath}: approved correction not in player`);
+    assert.ok(html.includes(revision.script) && html.includes(revision.durationLabel), `${pagePath}: corrected script/duration missing`);
+  } else {
+    assert.ok(await isGone(pagePath, fetchImpl), `${pagePath}: expired request remains online`);
+  }
+
+  for (const entry of [original, revision]) {
+    const url = `/${entry.audioFile}`;
+    const response = await get(url, undefined, fetchImpl);
+    const contentType = response.headers.get('content-type') ?? '';
+    assert.match(contentType, /^audio\/(?:mpeg|mp3)(?:\s*;|$)/i, `${url}: MIME=${contentType || '<none>'}`);
+    const bytes = Buffer.from(await response.arrayBuffer());
+    assert.equal(sha(bytes), entry.sha256, `${url}: production checksum differs from the registered version`);
+    assert.equal(bytes.length, entry.bytes, `${url}: production byte length differs from the registered version`);
+    const range = await get(url, { headers: { Range: 'bytes=0-1023' } }, fetchImpl);
+    assert.equal(range.status, 206, `${url}: range status`);
+    assert.equal(range.headers.get('content-range'), `bytes 0-1023/${bytes.length}`, `${url}: content-range`);
+    assert.deepEqual(Buffer.from(await range.arrayBuffer()), bytes.subarray(0, 1024), `${url}: range bytes`);
+    console.log(`Production: ${url} HTTP 200 ${contentType}, Range 206, SHA-256 ${entry.sha256}.`);
+  }
+}
+
+/**
  * فحص إعلان عقاري منشور على الإنتاج: الصفحة + المشغّل + النص + المدة + الأصل الصوتي.
  * البصمة والحجم يُقرآن من سجل الإنتاج، وتسمية المدة من front matter العقار نفسه —
  * لا قيم مكتوبة يدويًا تتقادم.
@@ -239,6 +287,7 @@ async function main() {
   if (mode !== '--properties-only') {
     await checkPages();
     await checkAudio();
+    await checkFashionRequestAudio();
   }
   if (mode !== '--requests-only') {
     for (const productionSlug of PRODUCTION_AUDIO_SLUGS) await checkPropertyAudio(productionSlug);

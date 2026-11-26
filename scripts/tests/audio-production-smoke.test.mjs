@@ -7,7 +7,7 @@ import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import { grab } from '../../_diag/audio-check-utils.mjs';
-import { checkComparisonRequest, checkPropertyAudio, checkPropertyVideo, isGone, requestSlugs } from '../../_diag/check-audio-production.mjs';
+import { checkComparisonRequest, checkFashionRequestAudio, checkPropertyAudio, checkPropertyVideo, isGone, requestSlugs } from '../../_diag/check-audio-production.mjs';
 
 const SLUG = 'apartment-rent-furnished-mostafa-nahas-33k';
 const source = await readFile(`_properties/2026-11-23-${SLUG}.md`, 'utf8');
@@ -43,6 +43,48 @@ test('live property smoke accepts only a consistent page, image, and ranged MP3'
   await assert.rejects(checkPropertyAudio(SLUG, listingFetch({ imageBytes: Buffer.from('wrong image') })), /الصورة المنشورة/);
   await assert.rejects(checkPropertyAudio(SLUG, listingFetch({ audioBytes: Buffer.from('wrong audio') })), /بصمة الإنتاج/);
   await assert.rejects(checkPropertyAudio(SLUG, listingFetch({ rangeBytes: Buffer.alloc(1024) })), /محتوى Range/);
+});
+
+test('live fashion request uses only the approved revision and preserves both MP3 URLs', async () => {
+  const log = JSON.parse(await readFile('_data/audio_voice_log.json', 'utf8'));
+  const revision = log.entries.find((e) => e.slug === 'request-shop-rent-womens-fashion-abbas-elakkad-60-80m-2026-11-23-v2');
+  const original = log.entries.find((e) => e.audioFile === revision.supersedesAudioFile);
+  const revisedUrl = `/${revision.audioFile}`;
+  const originalUrl = `/${original.audioFile}`;
+  const source = await readFile(revision.propertySource, 'utf8').catch((error) => {
+    if (error.code === 'ENOENT') return null;
+    throw error;
+  });
+  const requestUrl = `/requests/${revision.publishedRequest.slug}/`;
+  const html = `<audio id="rqAudio" preload="none" src="${revisedUrl}"></audio>${revision.script} ${revision.durationLabel}`;
+  const originalBytes = await readFile(`.${originalUrl}`);
+  const revisedBytes = await readFile(`.${revisedUrl}`);
+
+  const liveFetch = ({ page = html, pageStatus = source ? 200 : 404, old = originalBytes,
+    corrected = revisedBytes, mime = 'audio/mpeg', range = revisedBytes.subarray(0, 1024) } = {}) => async (url, opts = {}) => {
+    const pathname = new URL(url).pathname;
+    if (pathname === requestUrl) return new Response(pageStatus === 200 ? page : null, { status: pageStatus });
+    if (pathname === originalUrl || pathname === revisedUrl) {
+      const bytes = pathname === originalUrl ? old : corrected;
+      if (opts.headers?.Range) {
+        const body = pathname === originalUrl ? bytes.subarray(0, 1024) : range;
+        return new Response(body, { status: 206, headers: { 'content-range': `bytes 0-1023/${bytes.length}` } });
+      }
+      return new Response(bytes, { status: 200, headers: { 'content-type': pathname === originalUrl ? 'audio/mpeg' : mime } });
+    }
+    throw new Error(`unexpected URL: ${url}`);
+  };
+
+  await checkFashionRequestAudio(liveFetch());
+  await assert.rejects(checkFashionRequestAudio(liveFetch({ corrected: Buffer.from('wrong revision') })), /production checksum/);
+  await assert.rejects(checkFashionRequestAudio(liveFetch({ old: Buffer.from('wrong original') })), /production checksum/);
+  await assert.rejects(checkFashionRequestAudio(liveFetch({ mime: 'text/html' })), /MIME=text\/html/);
+  await assert.rejects(checkFashionRequestAudio(liveFetch({ range: Buffer.alloc(1024) })), /range bytes/);
+  if (source) {
+    await assert.rejects(checkFashionRequestAudio(liveFetch({ page: html.replace(revisedUrl, originalUrl) })), /approved correction not in player/);
+  } else {
+    await assert.rejects(checkFashionRequestAudio(liveFetch({ pageStatus: 200 })), /expired request remains online/);
+  }
 });
 
 test('property video smoke checks both listing links, full MP4 checksum, audio and video tracks, and Range', async () => {

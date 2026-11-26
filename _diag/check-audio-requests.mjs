@@ -136,8 +136,18 @@ function checkMp3Bytes(slug, bytes, script) {
   if (script !== undefined) assert.equal(parseComm(bytes), script, `${slug}: COMM must equal audio_script verbatim`);
 }
 
+/** Only the canonical URL or an explicit numbered correction of this request is allowed. */
+function requestAudioUrl(slug, front) {
+  const url = grab(front, 'audio_file');
+  const base = `/assets/audio/requests/${slug}`;
+  const suffix = url?.startsWith(base) ? url.slice(base.length) : '';
+  assert.ok(suffix === '.mp3' || /^-v(?:[2-9]|[1-9]\d+)\.mp3$/.test(suffix),
+    `${slug}: audio_file must be canonical or a numbered revision of the same request`);
+  return url;
+}
+
 /** صفحة الطلب مع إعلان صوتي: المشغّل في مكانه، والنص كما هو، والمدة معقولة. */
-function checkRequestWithPlayer(slug, front, html, bytes) {
+function checkRequestWithPlayer(slug, front, html, bytes, url) {
   assert.equal(occurrences(html, 'id="rqAudioBox"'), 1, `${slug}: exactly one request player`);
   assert.match(html, /dir="rtl"/, `${slug}: RTL document`);
   assert.ok(html.includes('اسمع الإعلان الصوتي للطلب'), `${slug}: request player heading`);
@@ -146,8 +156,7 @@ function checkRequestWithPlayer(slug, front, html, bytes) {
   const actionsAt = html.indexOf('class="rq-actions"');
   assert.ok(contentAt >= 0 && contentAt < playerAt && playerAt < actionsAt, `${slug}: player must sit between the description and the CTA`);
 
-  const url = `/assets/audio/requests/${slug}.mp3`;
-  assert.equal(grab(front, 'audio_file'), url, `${slug}: audio_file must mirror the front-matter slug`);
+  assert.equal(grab(front, 'audio_file'), url, `${slug}: audio_file must match the versioned request asset`);
   assert.ok(html.includes(`<audio id="rqAudio" preload="none" src="${url}"></audio>`), `${slug}: src/preload, and no autoplay`);
   assert.equal(occurrences(html, 'id="rqAudio"'), 1, `${slug}: exactly one audio element`);
   assert.ok(html.includes('نص الإعلان الصوتي'), `${slug}: script disclosure`);
@@ -201,10 +210,12 @@ const withAudio = new Set();
 for (const [slug, { source, front }] of sourceBySlug) {
   const html = await readFile(path.join(outDir, 'requests', slug, 'index.html'), 'utf8');
   if (isTrueField(front, 'audio_ad')) {
-    withAudio.add(slug);
-    const built = await readFile(path.join(outDir, AUDIO_DIR, `${slug}.mp3`));
+    const audioUrl = requestAudioUrl(slug, front);
+    const audioName = path.posix.basename(audioUrl);
+    withAudio.add(audioName.slice(0, -4));
+    const built = await readFile(path.join(outDir, AUDIO_DIR, audioName));
     if (slug === RETIRED.slug) checkRetiredSourceReturned(slug, source, front);
-    checkRequestWithPlayer(slug, front, html, built);
+    checkRequestWithPlayer(slug, front, html, built, audioUrl);
   } else {
     assert.ok(!isTrueField(front, 'audio_ad') && (isFalseField(front, 'audio_ad') || !/^audio_ad:/m.test(front)), `${slug}: unclear audio opt-out`);
     checkRequestWithoutPlayer(slug, html);
@@ -228,7 +239,7 @@ for (const file of mp3Files) {
 }
 
 if (orphans.length) {
-  console.log(`ℹ️  ${orphans.join(', ')}: طلب منتهي حُذف آليًا بقاعدة السبعة أيام وصفحته لم تعد في البناء؛ الملف الصوتي المنشور باقٍ ومُتحقَّق منه (مؤرشف في _data/audio_voice_log.json).`);
+  console.log(`ℹ️  ${orphans.join(', ')}: أصول صوتية مؤرشفة (طلبات منتهية أو نسخ سابقة لمشغّل طلب حي)؛ الملفات باقية ومتحقَّق منها في _data/audio_voice_log.json.`);
 }
 console.log(
   `${collection.length} request page(s): ${withAudio.size} with an audio player, ${collection.length - withAudio.size} without` +
