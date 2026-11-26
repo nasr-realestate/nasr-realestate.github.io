@@ -64,20 +64,27 @@ test("كل طلب منشور: description في المصدر + JSON-LD لا يس�
 });
 
 test("agent.html: صورة المعاينة PNG/JPEG 1200×630 وتطابق og:image:type", () => {
-  // ⚠️ سبب الإصلاح (2026-11-18): كان الاختبار يثبّت `image/webp` — وهي بالضبط
-  // الصيغة التي لا يعرضها واتساب في معاينة الرابط. صار يتحقق من التطابق
-  // والامتداد المعاين، لا من صيغة بعينها.
+  // الامتداد والنوع وبصمة الملف يجب أن تتفق: كانت الصورة JPG فعلًا لكن
+  // og:image:type يعلن image/png، والاختبار القديم قبل أيًا من النوعين.
   const html = read('agent.html');
   const type = html.match(/<meta property="og:image:type" content="([^"]+)">/);
-  assert.match(type?.[1] || '', /^image\/(png|jpeg)$/, 'واتساب لا يعاين webp');
   const img = html.match(/^image:\s*"([^"]+)"/m);
   const ext = path.extname(img?.[1] || '').toLowerCase();
   assert.match(ext, /^\.(png|jpg|jpeg)$/);
+  const expectedType = ext === '.png' ? 'image/png' : 'image/jpeg';
+  assert.equal(type?.[1], expectedType, `og:image:type لا يطابق ${img?.[1]}`);
   const w = html.match(/<meta property="og:image:width" content="(\d+)">/);
   const h = html.match(/<meta property="og:image:height" content="(\d+)">/);
   assert.equal(w?.[1], '1200');
   assert.equal(h?.[1], '630');
-  assert.ok(fs.existsSync(path.join(ROOT, img[1])), `صورة المعاينة غير موجودة: ${img[1]}`);
+  const file = path.join(ROOT, String(img?.[1] || '').replace(/^\/+/, ''));
+  assert.ok(fs.existsSync(file), `صورة المعاينة غير موجودة: ${img?.[1]}`);
+  const bytes = fs.readFileSync(file);
+  if (expectedType === 'image/png') {
+    assert.ok(bytes.subarray(0, 8).equals(Buffer.from('89504e470d0a1a0a', 'hex')), 'الملف ليس PNG');
+  } else {
+    assert.ok(bytes.subarray(0, 3).equals(Buffer.from('ffd8ff', 'hex')), 'الملف ليس JPEG');
+  }
 });
 
 test("agent.html: viewport-fit + interactive-widget بلا تعطيل التكبير (WCAG 1.4.4)", () => {
