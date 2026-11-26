@@ -157,6 +157,31 @@ test("checkSocialHead: يمرّ ويطابق وصف المصدر، ويفشل ع
   assert.ok(noImage.problems.some((p) => /og:image مفقود/.test(p)), JSON.stringify(noImage.problems));
 });
 
+test("checkSocialHead: يرفض وسم Twitter القديم أو المكرر ونوع صورة لا يطابق امتدادها", () => {
+  const good = pageHtml({ description: 'وصف الوكيل' });
+  assert.equal(checkSocialHead(good, { kind: 'agent' }).ok, true);
+
+  // jekyll-seo-tag 2.8.0 كان يخرج property=؛ لا نخلط غياب name= بغياب الوسم تمامًا.
+  const legacy = good.replace('name="twitter:image"', 'property="twitter:image"')
+    .replace('name="twitter:title"', 'property="twitter:title"');
+  const old = checkSocialHead(legacy, { kind: 'agent' });
+  assert.equal(old.ok, false);
+  assert.equal(old.meta.legacyTwitterImageCount, 1);
+  assert.ok(old.problems.some((p) => /twitter:image مفقود بصيغة name=/.test(p)));
+  assert.ok(old.problems.some((p) => /twitter:image بصيغة property=/.test(p)));
+  assert.ok(old.problems.some((p) => /twitter:title بصيغة property=/.test(p)));
+
+  const duplicate = good.replace('</head>', '<meta name="twitter:image" content="https://site.test/assets/img/agent-preview.png"></head>');
+  assert.ok(checkSocialHead(duplicate, { kind: 'agent' }).problems.some((p) => /twitter:image مكرر/.test(p)));
+  const withLegacyToo = good.replace('</head>', '<meta property="twitter:image" content="https://site.test/assets/img/agent-preview.png"></head>');
+  assert.ok(checkSocialHead(withLegacyToo, { kind: 'agent' }).problems.some((p) => /property=/.test(p)));
+
+  const wrongType = pageHtml({ description: 'وصف الوكيل', ogImage: 'https://site.test/social-agent.jpg', twitterImage: 'https://site.test/social-agent.jpg', ogImageType: 'image/png' });
+  assert.ok(checkSocialHead(wrongType, { kind: 'agent' }).problems.some((p) => /og:image:type=.*لا يطابق \.jpg/.test(p)));
+  const wrongTwitter = pageHtml({ description: 'وصف الوكيل', twitterImage: 'https://site.test/other.png' });
+  assert.ok(checkSocialHead(wrongTwitter, { kind: 'agent' }).problems.some((p) => /twitter:image لا يطابق og:image/.test(p)));
+});
+
 test("verifyDeployment: نجاح كامل عندما يتطابق SHA والعدد والصوت", async () => {
   const { fetchImpl, calls } = fakeSite({ sha: 'abc123', feedCount: REPO_COUNT, mcpCount: REPO_COUNT });
   const r = await verifyDeployment({ site: 'https://site.test', expectedSha: 'abc123', fetchImpl, timeoutS: 1, delayMs: 1 });

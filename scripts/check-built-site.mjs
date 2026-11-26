@@ -11,9 +11,11 @@
 //   5) JSON-LD صالح في كل الصفحات، ولا AggregateRating/Review (لا تقييمات غير مثبتة).
 //   6) صفحات المعرض 1..N متصلة بروابط <a href> من الصفحة الأولى.
 //   7) صفحات الهبوط المفهرسة في sitemap وكل بطاقاتها داخل مدينة نصر.
+//   8) رأس صفحة الوكيل المبني: صورة OG/Twitter واحدة بنوع صحيح ووسوم name=.
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { checkSocialHead } from './verify-deployment.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const SITE = path.resolve(process.argv[2] || path.join(ROOT, '_site'));
@@ -75,6 +77,16 @@ for (const f of pages) {
   }
 }
 for (const [u, from] of broken) fail(`رابط مكسور ${u} ← ${[...from].slice(0, 3).join('، ')}${from.size > 3 ? ` (+${from.size - 3})` : ''}`);
+
+// ─── 8) رأس الوكيل النهائي، لا front matter فقط ──────────
+const agentHtml = pageHtml.get(path.join(SITE, 'agent.html'));
+if (!agentHtml) {
+  fail('agent.html غير مبنية');
+} else {
+  const agentHead = agentHtml.split(/<\/head>/i)[0];
+  const social = checkSocialHead(agentHead, { kind: 'agent' });
+  for (const problem of social.problems) fail(`agent.html <head>: ${problem}`);
+}
 
 // ─── 2) sitemap ──────────────────────────────────────────
 const sitemap = fs.readFileSync(path.join(SITE, 'sitemap.xml'), 'utf8');
