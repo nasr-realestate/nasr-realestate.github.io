@@ -104,8 +104,9 @@ test('المستودع الحقيقي: كل صوت يُفحص له مرجع من
   for (const f of checked) {
     assert.ok(refs.has(f.url), `${f.url} يُفحص بلا صفحة منشورة تعلنه`);
   }
-  // دفعة الطلبات المنتهية يجب ألا تدخل التحقق
-  const requestAudio = checked.filter((f) => f.url.includes('/requests/'));
-  assert.equal(requestAudio.length, 0,
-    `دفعة طلبات منتهية دخلت التحقق (${requestAudio.length} ملفًا) — ستُفشل كل نشر`);
+  // الطلبات المنتهية تبقى أصولها الصوتية مؤرشفة بلا صفحة؛ الطلب الحي يُفحص.
+  const requestAudio = checked.filter((f) => f.url.startsWith('/assets/audio/requests/')).map((f) => f.url).sort();
+  const liveRequestAudio = [...refs].filter((url) => url.startsWith('/assets/audio/requests/')).sort();
+  assert.deepEqual(requestAudio, liveRequestAudio,
+    'افحص صوت كل طلب حي فقط؛ استبعد أصوات الطلبات المنتهية بلا صفحة');
 });
