@@ -734,3 +734,43 @@ test('new request audio retains identity checks before and after source retireme
     assert.match(r.out, /غير مرتبط/);
   } finally { fx.cleanup(); }
 });
+
+test('the original and versioned request audio remain auditable after the request expires', () => {
+  const source = '_requests/2026-11-23-shop-rent-womens-fashion-abbas-elakkad-60-80m.md';
+  const versions = LOG.entries.filter(e => e.propertySource === source);
+  assert.equal(versions.length, 2);
+  const revised = versions.find(e => e.slug.endsWith('-v2'));
+  assert.ok(revised);
+  const fx = fixture();
+  try {
+    for (const e of versions) {
+      const dest = path.join(fx.root, e.audioFile);
+      fs.mkdirSync(path.dirname(dest), { recursive: true });
+      fs.copyFileSync(path.join(REPO_ROOT, e.audioFile), dest);
+    }
+    const sourceCopy = path.join(fx.root, source);
+    fs.mkdirSync(path.dirname(sourceCopy), { recursive: true });
+    if (fs.existsSync(path.join(REPO_ROOT, source))) {
+      fs.copyFileSync(path.join(REPO_ROOT, source), sourceCopy);
+    } else {
+      const fields = Object.entries(revised.publishedRequest).filter(([, value]) => !Array.isArray(value));
+      fs.writeFileSync(sourceCopy, '---\n' + fields.map(([key, value]) => `${key}: ${JSON.stringify(value)}`).join('\n') + '\n---\n');
+    }
+    const destLog = path.join(fx.root, '_data/audio_voice_log.json');
+    const log = JSON.parse(fs.readFileSync(destLog, 'utf8'));
+    log.entries.push(...versions.map(e => structuredClone(e)));
+    log.totals.audioFiles = log.entries.length;
+    const save = () => fs.writeFileSync(destLog, JSON.stringify(log));
+    save();
+    let r = runGate(fx.root);
+    assert.equal(r.code, 0, r.out);
+    fs.unlinkSync(sourceCopy);
+    r = runGate(fx.root);
+    assert.equal(r.code, 0, r.out);
+    log.entries.find(e => e.audioFile === revised.audioFile).retiresWithRequest = false;
+    save();
+    r = runGate(fx.root);
+    assert.equal(r.code, 1, 'an unregistered orphan revision must remain blocked');
+    assert.match(r.out, /غير مرتبط/);
+  } finally { fx.cleanup(); }
+});
