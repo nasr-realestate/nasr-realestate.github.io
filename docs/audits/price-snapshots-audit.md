@@ -1,4 +1,4 @@
-# جرد بيانات التقييم · 2026-11-27T23:09:28Z
+# جرد بيانات التقييم · 2026-11-27T23:10:35Z
 
 حالة الوثيقة: مرجعية فقط
 
@@ -35,10 +35,22 @@
 [{"name":"ingestion_runs"},{"name":"price_snapshots"},{"name":"sources"}]
 ```
 
+**source_registry_metadata**
+
+```json
+[{"id":8,"name":"Manus Verified","source_type":"market_research","base_url_class":"missing"},{"id":9,"name":"سمسار طلبك","source_type":"internal_listing","base_url_class":"first_party"}]
+```
+
+**ingestion_run_totals**
+
+```json
+[{"source_id":9,"runs":1959,"first_run":"2026-10-01T00:00:00Z","last_run":"2026-11-27 22:17:45","declared_records_found":39376,"declared_records_added":89}]
+```
+
 **database_clock**
 
 ```json
-[{"database_utc":"2026-11-27 23:09:30"}]
+[{"database_utc":"2026-11-27 23:10:37"}]
 ```
 
 **rows_total**
@@ -137,6 +149,12 @@
 [{"source_id":8,"snapshots":32,"distinct_notes":32,"notes_with_link_marker":0,"notes_mention_aqarmap":0,"notes_mention_propertyfinder":0,"notes_mention_dubizzle":0,"notes_mention_olx":0,"notes_mention_manus":32,"source_url_first_party":0,"source_url_other":0},{"source_id":9,"snapshots":7,"distinct_notes":7,"notes_with_link_marker":0,"notes_mention_aqarmap":0,"notes_mention_propertyfinder":0,"notes_mention_dubizzle":0,"notes_mention_olx":0,"notes_mention_manus":0,"source_url_first_party":0,"source_url_other":7}]
 ```
 
+**provenance_url_shapes**
+
+```json
+[{"source_id":8,"snapshots":32,"absolute_http_urls":0,"relative_urls":0,"opaque_references":0,"contains_site_domain":0,"contains_github_domain":0,"contains_drive_domain":0},{"source_id":9,"snapshots":7,"absolute_http_urls":7,"relative_urls":0,"opaque_references":0,"contains_site_domain":7,"contains_github_domain":0,"contains_drive_domain":0}]
+```
+
 **by_property_transaction**
 
 ```json
@@ -152,4 +170,4 @@
 
 ---
 
-run: 46080868750 · commit: c405e29048a54fc626855a4accf57a1aae432791 · 2026-11-27T23:09:37Z
+run: 46080977346 · commit: dee12e82d2348d0a127d4645af20c9027edc0748 · 2026-11-27T23:10:45Z
