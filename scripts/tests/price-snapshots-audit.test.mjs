@@ -106,10 +106,12 @@ test('التقرير يُحفظ على فرع العمل الحالي فقط، �
 });
 
 test('الجرد يتضمن حداثة اللقطات وتغطية كل منطقة ومصدر العينات دون بيانات إعلان', () => {
+  assert.match(yml, /printf '# جرد بيانات التقييم[^']*حالة الوثيقة: مرجعية فقط/);
   assert.match(yml, /"coverage_all_areas" \|\| exit 1/);
   assert.match(yml, /"complete_price_fields" \|\| exit 1/);
   assert.match(yml, /AS complete_price_rows, MAX\(s\.observed_at\)/);
   assert.match(yml, /"by_source" \|\| exit 1/);
+  assert.match(yml, /"legacy_field_presence" \|\| exit 1/);
   assert.match(yml, /"sample_quality" \|\| exit 1/);
   assert.match(yml, /"freshness_checks" \|\| exit 1/);
   assert.doesNotMatch(yml, /q "SELECT [^\n]*source_url\s+(?:AS|FROM)/i, 'لا تطبع روابط المصادر');

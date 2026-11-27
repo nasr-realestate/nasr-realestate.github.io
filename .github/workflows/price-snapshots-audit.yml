@@ -96,7 +96,7 @@ jobs:
 
           REPORT="$RUNNER_TEMP/report.md"
           : > "$REPORT"
-          printf '# جرد بيانات التقييم · %s\n\n' "$(date -u +%FT%TZ)" >> "$REPORT"
+          printf '# جرد بيانات التقييم · %s\n\nحالة الوثيقة: مرجعية فقط\n\n' "$(date -u +%FT%TZ)" >> "$REPORT"
           printf '> استعلامات SELECT فقط من قاعدة السوق. اللقطات ليست الإعلانات، وحقل التحقق من السعر لا يثبت وحده سعر صفقة مُغلقة.\n> اللقطة القابلة للحساب يلزمها وسيط وP25 وP75 موجبة؛ وجود صف في منطقة لا يعني إمكان إصدار تقييم محلي لها.\n\n' >> "$REPORT"
           echo "=== price_snapshots audit · $(date -u +%FT%TZ) ==="
 
@@ -129,6 +129,9 @@ jobs:
           # أسماء المصادر مُعلنة في الـWorker، لكن الاستعلام لا يفترض أي نسبة
           # مساهمة منها ولا يطبع روابط المصدر أو بيانات إعلان فردي.
           q "SELECT COALESCE(source_id,-1) AS source_id, COUNT(*) AS snapshots, COUNT(DISTINCT area_id) AS areas, SUM(CASE WHEN median_price_m2>0 AND p25_price_m2>0 AND p75_price_m2>0 THEN 1 ELSE 0 END) AS complete_price_rows, MIN(observed_at) AS oldest_observed, MAX(observed_at) AS newest_observed, SUM(CASE WHEN source_verified=1 THEN 1 ELSE 0 END) AS source_verified_rows, SUM(CASE WHEN price_verified=1 THEN 1 ELSE 0 END) AS price_verified_rows, SUM(CASE WHEN price_verified=0 THEN 1 ELSE 0 END) AS price_unverified_rows, SUM(CASE WHEN source_url IS NOT NULL AND trim(source_url)<>'' THEN 1 ELSE 0 END) AS source_urls_present FROM price_snapshots GROUP BY source_id ORDER BY source_id" "by_source" || exit 1
+          # هل صفوف المصدر القديم تحمل قيمًا أخرى يمكن مراجعتها؟ أعداد فقط:
+          # لا نطبع notes أو source_url ولا نستنتج الوسيط من المتوسط.
+          q "SELECT COALESCE(source_id,-1) AS source_id, COUNT(*) AS snapshots, SUM(CASE WHEN median_price_m2>0 THEN 1 ELSE 0 END) AS median_positive, SUM(CASE WHEN p25_price_m2>0 THEN 1 ELSE 0 END) AS p25_positive, SUM(CASE WHEN p75_price_m2>0 THEN 1 ELSE 0 END) AS p75_positive, SUM(CASE WHEN avg_price_m2>0 THEN 1 ELSE 0 END) AS avg_positive, SUM(CASE WHEN min_price_m2>0 THEN 1 ELSE 0 END) AS min_positive, SUM(CASE WHEN max_price_m2>0 THEN 1 ELSE 0 END) AS max_positive, SUM(CASE WHEN sample_count>=3 THEN 1 ELSE 0 END) AS samples_at_least_3, SUM(CASE WHEN notes IS NOT NULL AND trim(notes)<>'' THEN 1 ELSE 0 END) AS notes_present FROM price_snapshots GROUP BY source_id ORDER BY source_id" "legacy_field_presence" || exit 1
           q "SELECT transaction_type, property_type, COUNT(*) AS snapshots, COUNT(DISTINCT area_id) AS areas, SUM(CASE WHEN median_price_m2>0 AND p25_price_m2>0 AND p75_price_m2>0 THEN 1 ELSE 0 END) AS complete_price_rows, MAX(observed_at) AS newest_observed FROM price_snapshots GROUP BY transaction_type, property_type ORDER BY transaction_type, property_type LIMIT 80" "by_property_transaction" || exit 1
           q "SELECT COUNT(*) AS snapshots, MIN(sample_count) AS min_samples, MAX(sample_count) AS max_samples, SUM(CASE WHEN sample_count<3 THEN 1 ELSE 0 END) AS under_3, SUM(CASE WHEN sample_count BETWEEN 3 AND 9 THEN 1 ELSE 0 END) AS from_3_to_9, SUM(CASE WHEN sample_count BETWEEN 10 AND 29 THEN 1 ELSE 0 END) AS from_10_to_29, SUM(CASE WHEN sample_count>=30 THEN 1 ELSE 0 END) AS at_least_30, SUM(CASE WHEN median_price_m2 IS NULL OR median_price_m2<=0 THEN 1 ELSE 0 END) AS invalid_median, SUM(CASE WHEN p25_price_m2 IS NULL OR p25_price_m2<=0 THEN 1 ELSE 0 END) AS invalid_p25, SUM(CASE WHEN p75_price_m2 IS NULL OR p75_price_m2<=0 THEN 1 ELSE 0 END) AS invalid_p75 FROM price_snapshots" "sample_quality" || exit 1
 

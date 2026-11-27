@@ -1,5 +1,7 @@
 # نتيجة جرد بيانات التقييم
 
+حالة الوثيقة: مرجعية فقط
+
 **التشغيل:** [GitHub Actions #46074278098](https://github.com/nasr-realestate/nasr-realestate.github.io/actions/runs/46074278098) · **ساعة قاعدة البيانات أثناء الاستعلام:** `2026-11-27 22:04:05 UTC` · **النطاق:** `nasr-market-db`، الجداول `price_snapshots` و`areas` وعداد عروض المصدر 9 في `listings`.
 
 [التقرير الخام بجميع التجميعات ومعرّفات المناطق](./price-snapshots-audit.md) · [قائمة المناطق وطريقة الحساب المعلنة في الخدمة الحية](https://noisy-bush-fd84.footcai-555.workers.dev/areas)
