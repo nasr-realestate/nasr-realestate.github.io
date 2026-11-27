@@ -116,11 +116,14 @@ test('الجرد يتضمن حداثة اللقطات وتغطية كل منطق
   assert.match(yml, /"sources_schema" \|\| exit 1/);
   assert.match(yml, /"ingestion_runs_schema" \|\| exit 1/);
   assert.match(yml, /"provenance_table_names" \|\| exit 1/);
+  assert.match(yml, /"source_registry_metadata" \|\| exit 1/);
+  assert.match(yml, /"ingestion_run_totals" \|\| exit 1/);
   assert.match(yml, /"provenance_batches" \|\| exit 1/);
   assert.match(yml, /"provenance_note_signals" \|\| exit 1/);
+  assert.match(yml, /"provenance_url_shapes" \|\| exit 1/);
   assert.match(yml, /"sample_quality" \|\| exit 1/);
   assert.match(yml, /"freshness_checks" \|\| exit 1/);
   assert.doesNotMatch(yml, /q "SELECT [^\n]*source_url\s+(?:AS|FROM)/i, 'لا تطبع روابط المصادر');
-  assert.doesNotMatch(sqlCalls, /(?:SELECT|,)\s*(?:notes|source_url)\s*(?:AS|,|FROM)\b/i, 'لا تطبع الملاحظات أو الروابط الخام');
-  assert.doesNotMatch(sqlCalls, /(?:substr|json_extract)\s*\(\s*(?:notes|source_url)\b/i, 'لا تطبع أجزاء من النصوص الحرة');
+  assert.doesNotMatch(sqlCalls, /(?:SELECT|,)\s*(?:notes|source_url|description|base_url|error_message)\s*(?:AS|,|FROM)\b/i, 'لا تطبع الملاحظات أو الروابط أو أوصاف السجلات الخام');
+  assert.doesNotMatch(sqlCalls, /(?:substr|json_extract)\s*\(\s*(?:notes|source_url|description|base_url|error_message)\b/i, 'لا تطبع أجزاء من النصوص الحرة');
 });
