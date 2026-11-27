@@ -1,0 +1,110 @@
+# جرد بيانات التقييم · 2026-11-27T22:02:45Z
+
+> استعلامات SELECT فقط من قاعدة السوق. اللقطات ليست الإعلانات، وحقل التحقق من السعر لا يثبت وحده سعر صفقة مُغلقة.
+
+**price_snapshots_schema**
+
+```json
+[{"sql":"CREATE TABLE price_snapshots (   id INTEGER PRIMARY KEY AUTOINCREMENT,   area_id INTEGER NOT NULL,   property_type TEXT NOT NULL,   transaction_type TEXT NOT NULL,   condition_type TEXT,   median_price_m2 REAL,   p25_price_m2 REAL,   p75_price_m2 REAL,   min_price_m2 REAL,   max_price_m2 REAL,   sample_count INTEGER NOT NULL DEFAULT 0,   confidence TEXT,   period TEXT NOT NULL,   calculated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP, source_id INTEGER, source_url TEXT, observed_at TEXT, source_verified INTEGER NOT NULL DEFAULT 0, price_verified INTEGER NOT NULL DEFAULT 0, notes TEXT, avg_price_m2 REAL,   FOREIGN KEY (area_id) REFERENCES areas(id) )"}]
+```
+
+**areas_schema**
+
+```json
+[{"sql":"CREATE TABLE areas (   id INTEGER PRIMARY KEY AUTOINCREMENT,   name_ar TEXT NOT NULL UNIQUE,   name_en TEXT,   level TEXT,   level_ar TEXT,   description TEXT,   verified INTEGER NOT NULL DEFAULT 0,   created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,   updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP , area_type TEXT NOT NULL DEFAULT 'neighborhood', zone_patterns TEXT)"}]
+```
+
+**database_clock**
+
+```json
+[{"database_utc":"2026-11-27 22:02:46"}]
+```
+
+**rows_total**
+
+```json
+[{"rows_total":39}]
+```
+
+**areas_with_prices**
+
+```json
+[{"areas_with_prices":15}]
+```
+
+**areas_table_rows**
+
+```json
+[{"areas_table_rows":34}]
+```
+
+**listings_source9**
+
+```json
+[{"listings_source9":123}]
+```
+
+**freshness_observed_at**
+
+```json
+[{"oldest":"2026-09-28","newest":"2026-10-01 00:00:56"}]
+```
+
+**freshness_calculated_at**
+
+```json
+[{"oldest":"2026-09-28 22:32:47","newest":"2026-10-01 00:00:56"}]
+```
+
+**rows_per_month**
+
+```json
+[{"month":"2026-10","n":6},{"month":"2026-09","n":33}]
+```
+
+**rows_last_30_days**
+
+```json
+[{"n":0}]
+```
+
+**freshness_checks**
+
+```json
+[{"observed_7d":0,"observed_90d":39,"calculated_30d":0,"missing_observed":0,"future_observed":0}]
+```
+
+**coverage_all_areas**
+
+```json
+[{"area_id":1,"snapshots":7,"newest_observed":"2026-10-01 00:00:56","observed_90d":7},{"area_id":2,"snapshots":0,"newest_observed":null,"observed_90d":0},{"area_id":3,"snapshots":0,"newest_observed":null,"observed_90d":0},{"area_id":4,"snapshots":0,"newest_observed":null,"observed_90d":0},{"area_id":5,"snapshots":0,"newest_observed":null,"observed_90d":0},{"area_id":6,"snapshots":0,"newest_observed":null,"observed_90d":0},{"area_id":7,"snapshots":0,"newest_observed":null,"observed_90d":0},{"area_id":8,"snapshots":0,"newest_observed":null,"observed_90d":0},{"area_id":9,"snapshots":0,"newest_observed":null,"observed_90d":0},{"area_id":10,"snapshots":0,"newest_observed":null,"observed_90d":0},{"area_id":11,"snapshots":0,"newest_observed":null,"observed_90d":0},{"area_id":12,"snapshots":0,"newest_observed":null,"observed_90d":0},{"area_id":13,"snapshots":0,"newest_observed":null,"observed_90d":0},{"area_id":14,"snapshots":3,"newest_observed":"2026-09-28","observed_90d":3},{"area_id":15,"snapshots":2,"newest_observed":"2026-09-28","observed_90d":2},{"area_id":16,"snapshots":3,"newest_observed":"2026-09-28","observed_90d":3},{"area_id":17,"snapshots":2,"newest_observed":"2026-09-28","observed_90d":2},{"area_id":18,"snapshots":0,"newest_observed":null,"observed_90d":0},{"area_id":19,"snapshots":1,"newest_observed":"2026-09-28","observed_90d":1},{"area_id":20,"snapshots":0,"newest_observed":null,"observed_90d":0},{"area_id":21,"snapshots":0,"newest_observed":null,"observed_90d":0},{"area_id":22,"snapshots":2,"newest_observed":"2026-09-28","observed_90d":2},{"area_id":23,"snapshots":2,"newest_observed":"2026-09-28","observed_90d":2},{"area_id":24,"snapshots":4,"newest_observed":"2026-09-28","observed_90d":4},{"area_id":25,"snapshots":2,"newest_observed":"2026-09-28","observed_90d":2},{"area_id":26,"snapshots":3,"newest_observed":"2026-09-28","observed_90d":3},{"area_id":27,"snapshots":1,"newest_observed":"2026-09-28","observed_90d":1},{"area_id":28,"snapshots":0,"newest_observed":null,"observed_90d":0},{"area_id":29,"snapshots":2,"newest_observed":"2026-09-28","observed_90d":2},{"area_id":30,"snapshots":3,"newest_observed":"2026-09-28","observed_90d":3},{"area_id":31,"snapshots":2,"newest_observed":"2026-09-28","observed_90d":2},{"area_id":32,"snapshots":0,"newest_observed":null,"observed_90d":0},{"area_id":33,"snapshots":0,"newest_observed":null,"observed_90d":0},{"area_id":34,"snapshots":0,"newest_observed":null,"observed_90d":0}]
+```
+
+**orphan_snapshots**
+
+```json
+[{"orphan_snapshots":0}]
+```
+
+**by_source**
+
+```json
+[{"source_id":8,"snapshots":32,"areas":14,"oldest_observed":"2026-09-28","newest_observed":"2026-09-28","source_verified_rows":32,"price_verified_rows":0,"price_unverified_rows":32,"source_urls_present":0},{"source_id":9,"snapshots":7,"areas":1,"oldest_observed":"2026-09-30 23:59:55","newest_observed":"2026-10-01 00:00:56","source_verified_rows":7,"price_verified_rows":7,"price_unverified_rows":0,"source_urls_present":7}]
+```
+
+**by_property_transaction**
+
+```json
+[{"transaction_type":"rent","property_type":"apartment","snapshots":17,"areas":13,"newest_observed":"2026-10-01 00:00:56"},{"transaction_type":"rent","property_type":"office","snapshots":1,"areas":1,"newest_observed":"2026-10-01 00:00:56"},{"transaction_type":"rent","property_type":"shop","snapshots":1,"areas":1,"newest_observed":"2026-10-01 00:00:56"},{"transaction_type":"sale","property_type":"apartment","snapshots":15,"areas":15,"newest_observed":"2026-09-30 23:59:55"},{"transaction_type":"sale","property_type":"duplex","snapshots":2,"areas":2,"newest_observed":"2026-09-28"},{"transaction_type":"sale","property_type":"office","snapshots":1,"areas":1,"newest_observed":"2026-10-01 00:00:56"},{"transaction_type":"sale","property_type":"shop","snapshots":1,"areas":1,"newest_observed":"2026-10-01 00:00:56"},{"transaction_type":"sale","property_type":"villa","snapshots":1,"areas":1,"newest_observed":"2026-10-01 00:00:56"}]
+```
+
+**sample_quality**
+
+```json
+[{"snapshots":39,"min_samples":1,"max_samples":49,"under_3":18,"from_3_to_9":20,"from_10_to_29":0,"at_least_30":1,"invalid_median":32}]
+```
+
+
+---
+
+run: 46074142056 · commit: 5dc3d81bb46501d0a3f0e4a2acce385183b1982b · 2026-11-27T22:02:55Z
