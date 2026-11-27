@@ -106,13 +106,21 @@ test('التقرير يُحفظ على فرع العمل الحالي فقط، �
 });
 
 test('الجرد يتضمن حداثة اللقطات وتغطية كل منطقة ومصدر العينات دون بيانات إعلان', () => {
+  const sqlCalls = [...yml.matchAll(/^\s+q "(SELECT [^\"]+)"/gm)].map((m) => m[1]).join(' ');
   assert.match(yml, /printf '# جرد بيانات التقييم[^']*حالة الوثيقة: مرجعية فقط/);
   assert.match(yml, /"coverage_all_areas" \|\| exit 1/);
   assert.match(yml, /"complete_price_fields" \|\| exit 1/);
   assert.match(yml, /AS complete_price_rows, MAX\(s\.observed_at\)/);
   assert.match(yml, /"by_source" \|\| exit 1/);
   assert.match(yml, /"legacy_field_presence" \|\| exit 1/);
+  assert.match(yml, /"sources_schema" \|\| exit 1/);
+  assert.match(yml, /"ingestion_runs_schema" \|\| exit 1/);
+  assert.match(yml, /"provenance_table_names" \|\| exit 1/);
+  assert.match(yml, /"provenance_batches" \|\| exit 1/);
+  assert.match(yml, /"provenance_note_signals" \|\| exit 1/);
   assert.match(yml, /"sample_quality" \|\| exit 1/);
   assert.match(yml, /"freshness_checks" \|\| exit 1/);
   assert.doesNotMatch(yml, /q "SELECT [^\n]*source_url\s+(?:AS|FROM)/i, 'لا تطبع روابط المصادر');
+  assert.doesNotMatch(sqlCalls, /(?:SELECT|,)\s*(?:notes|source_url)\s*(?:AS|,|FROM)\b/i, 'لا تطبع الملاحظات أو الروابط الخام');
+  assert.doesNotMatch(sqlCalls, /(?:substr|json_extract)\s*\(\s*(?:notes|source_url)\b/i, 'لا تطبع أجزاء من النصوص الحرة');
 });
