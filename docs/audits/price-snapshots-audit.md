@@ -1,4 +1,4 @@
-# جرد بيانات التقييم · 2026-11-27T22:04:04Z
+# جرد بيانات التقييم · 2026-11-27T22:50:48Z
 
 حالة الوثيقة: مرجعية فقط
 
@@ -20,7 +20,7 @@
 **database_clock**
 
 ```json
-[{"database_utc":"2026-11-27 22:04:05"}]
+[{"database_utc":"2026-11-27 22:50:49"}]
 ```
 
 **rows_total**
@@ -101,6 +101,12 @@
 [{"source_id":8,"snapshots":32,"areas":14,"complete_price_rows":0,"oldest_observed":"2026-09-28","newest_observed":"2026-09-28","source_verified_rows":32,"price_verified_rows":0,"price_unverified_rows":32,"source_urls_present":0},{"source_id":9,"snapshots":7,"areas":1,"complete_price_rows":7,"oldest_observed":"2026-09-30 23:59:55","newest_observed":"2026-10-01 00:00:56","source_verified_rows":7,"price_verified_rows":7,"price_unverified_rows":0,"source_urls_present":7}]
 ```
 
+**legacy_field_presence**
+
+```json
+[{"source_id":8,"snapshots":32,"median_positive":0,"p25_positive":0,"p75_positive":0,"avg_positive":32,"min_positive":30,"max_positive":30,"samples_at_least_3":16,"notes_present":32},{"source_id":9,"snapshots":7,"median_positive":7,"p25_positive":7,"p75_positive":7,"avg_positive":7,"min_positive":7,"max_positive":7,"samples_at_least_3":5,"notes_present":7}]
+```
+
 **by_property_transaction**
 
 ```json
@@ -116,4 +122,4 @@
 
 ---
 
-run: 46074278098 · commit: 2c91df0529d227cf183fc48156434fac92508728 · 2026-11-27T22:04:14Z
+run: 46079057695 · commit: 56493059aa2391add8ee87aea79e3b6bd621ae37 · 2026-11-27T22:50:56Z
