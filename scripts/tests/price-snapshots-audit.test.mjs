@@ -121,6 +121,8 @@ test('الجرد يتضمن حداثة اللقطات وتغطية كل منطق
   assert.match(yml, /"provenance_batches" \|\| exit 1/);
   assert.match(yml, /"provenance_note_signals" \|\| exit 1/);
   assert.match(yml, /"provenance_url_shapes" \|\| exit 1/);
+  assert.match(yml, /COUNT\(DISTINCT source_url\) AS distinct_source_urls/);
+  assert.match(yml, /"price_snapshot_trigger_count" \|\| exit 1/);
   assert.match(yml, /"sample_quality" \|\| exit 1/);
   assert.match(yml, /"freshness_checks" \|\| exit 1/);
   assert.doesNotMatch(yml, /q "SELECT [^\n]*source_url\s+(?:AS|FROM)/i, 'لا تطبع روابط المصادر');
