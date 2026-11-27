@@ -1,4 +1,4 @@
-# جرد بيانات التقييم · 2026-11-27T23:10:35Z
+# جرد بيانات التقييم · 2026-11-27T23:11:24Z
 
 حالة الوثيقة: مرجعية فقط
 
@@ -50,7 +50,7 @@
 **database_clock**
 
 ```json
-[{"database_utc":"2026-11-27 23:10:37"}]
+[{"database_utc":"2026-11-27 23:11:26"}]
 ```
 
 **rows_total**
@@ -152,7 +152,13 @@
 **provenance_url_shapes**
 
 ```json
-[{"source_id":8,"snapshots":32,"absolute_http_urls":0,"relative_urls":0,"opaque_references":0,"contains_site_domain":0,"contains_github_domain":0,"contains_drive_domain":0},{"source_id":9,"snapshots":7,"absolute_http_urls":7,"relative_urls":0,"opaque_references":0,"contains_site_domain":7,"contains_github_domain":0,"contains_drive_domain":0}]
+[{"source_id":8,"snapshots":32,"distinct_source_urls":0,"absolute_http_urls":0,"relative_urls":0,"opaque_references":0,"contains_site_domain":0,"contains_property_path":0,"contains_feed_path":0,"contains_github_domain":0,"contains_drive_domain":0},{"source_id":9,"snapshots":7,"distinct_source_urls":1,"absolute_http_urls":7,"relative_urls":0,"opaque_references":0,"contains_site_domain":7,"contains_property_path":0,"contains_feed_path":0,"contains_github_domain":0,"contains_drive_domain":0}]
+```
+
+**price_snapshot_trigger_count**
+
+```json
+[{"price_snapshot_triggers":0}]
 ```
 
 **by_property_transaction**
@@ -170,4 +176,4 @@
 
 ---
 
-run: 46080977346 · commit: dee12e82d2348d0a127d4645af20c9027edc0748 · 2026-11-27T23:10:45Z
+run: 46081057351 · commit: 6dc91b946b9f69dbc79c5dc1421c8cfce90e5379 · 2026-11-27T23:11:35Z
