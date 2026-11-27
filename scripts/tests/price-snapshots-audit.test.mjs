@@ -94,10 +94,21 @@ test('لا يطبع حقولًا نصية حرة من الجدول', () => {
   }
 });
 
-test('التقرير يُنشر على فرع مستقل ولا يلمس master', () => {
-  // السجل والملخص محجوبان عن بعض القارئات، فالتقرير يُنشر على ci/price-audit.
-  assert.match(yml, /ci\/price-audit/);
-  assert.match(yml, /git push -q --force .*ci\/price-audit/);
-  assert.doesNotMatch(yml, /git push[^\n]*master/, 'الـworkflow يدفع إلى master — ممنوع');
-  assert.match(yml, /contents: write/, 'صلاحية الكتابة مطلوبة لنشر الفرع');
+test('التقرير يُحفظ على فرع العمل الحالي فقط، دون دفع لأي فرع آخر', () => {
+  const current = 'arena/4b88024f-nasr-realestate-github-io';
+  assert.ok(yml.includes(`if: github.ref == 'refs/heads/${current}'`));
+  assert.ok(yml.includes(`branch='${current}'`));
+  assert.match(yml, /\[ "\$GITHUB_REF" != "refs\/heads\/\$\{branch\}" \]/);
+  assert.match(yml, /git push -q origin "HEAD:refs\/heads\/\$\{branch\}"/);
+  assert.doesNotMatch(yml, /git push[^\n]*--force/, 'الدفع القسري ممنوع');
+  assert.doesNotMatch(yml, /git push[^\n]*(?:master|ci\/price-audit)/, 'الدفع لفرع آخر ممنوع');
+  assert.match(yml, /contents: write/, 'صلاحية الكتابة مطلوبة لحفظ التقرير');
+});
+
+test('الجرد يتضمن حداثة اللقطات وتغطية كل منطقة ومصدر العينات دون بيانات إعلان', () => {
+  assert.match(yml, /"coverage_all_areas" \|\| exit 1/);
+  assert.match(yml, /"by_source" \|\| exit 1/);
+  assert.match(yml, /"sample_quality" \|\| exit 1/);
+  assert.match(yml, /"freshness_checks" \|\| exit 1/);
+  assert.doesNotMatch(yml, /q "SELECT [^\n]*source_url\s+(?:AS|FROM)/i, 'لا تطبع روابط المصادر');
 });

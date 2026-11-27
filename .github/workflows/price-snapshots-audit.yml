@@ -1,11 +1,8 @@
 # ═══════════════════════════════════════════════════════════════════════════
-#  price-snapshots-audit — جرد جدول الأسعار (قراءة فقط، بلا أي كتابة)
+#  price-snapshots-audit — جرد جدول الأسعار (قراءة D1 فقط، بلا تعديل للأسعار)
 # ═══════════════════════════════════════════════════════════════════════════
-#  السؤال الذي أُنشئ له (2026-11-17):
-#    محرّك التقييم (`noisy-bush-fd84`) يحسب من `price_snapshots`. وقياس المستودع:
-#    لا يوجد ولا مسار كتابة واحد لهذا الجدول ولا لجدول `areas` في أي ملف كود.
-#    فإما أن جدولًا يُغذَّى يدويًا، أو بسكربت خارج المستودع، أو أنه **واقف**.
-#    جواب هذا السؤال يحدد ما إذا كان أول إصلاح حقيقي هو مصدر الأسعار أم غيره.
+#  محرّك التقييم يقرأ price_snapshots، بينما مزامنة العروض تكتب في listings فقط.
+#  يقيس هذا الجرد تغطية المناطق، حداثة الرصد، وتوزيع مصادر اللقطات وعيناتِها.
 #
 #  الأمان — مقصود ومقيَّد:
 #    • SELECT فقط. الحاجز أدناه يرفض أي جملة لا تبدأ بـSELECT، وأي كلمة كتابة
@@ -13,7 +10,8 @@
 #    • كل استعلام يجري عبر endpoint واحد (POST /d1/database/<uuid>/query).
 #    • المعرّف المُستهدف مُثبَّت في الكود: nasr-market-db فقط، وقاعدة CRM مرفوضة
 #      صراحةً حتى لو غيّر أحد الثابت بالخطأ.
-#    • لا يُطبع أي حقل نصي حر: الجرد أعداد وتواريخ وتجميعات، بلا عنوان ولا وصف.
+#    • لا تُقرأ بيانات إعلان فردي؛ الجرد أعداد وتواريخ وتجميعات ومعرّفات مناطق.
+#    • التقرير يُحفظ في فرع العمل الحالي فقط، لا master ولا ci/price-audit.
 #
 #  التشغيل: يدوي فقط (workflow_dispatch). لا push trigger — بقصد.
 # ═══════════════════════════════════════════════════════════════════════════
@@ -23,7 +21,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write   # فقط لنشر تقرير الأرقام على فرع ci/price-audit
+  contents: write   # لحفظ تقرير الجرد على فرع العمل الحالي فقط
 
 jobs:
   audit:
@@ -98,7 +96,8 @@ jobs:
 
           REPORT="$RUNNER_TEMP/report.md"
           : > "$REPORT"
-          printf '# جرد جدول الأسعار · %s\n\n' "$(date -u +%FT%TZ)" >> "$REPORT"
+          printf '# جرد بيانات التقييم · %s\n\n' "$(date -u +%FT%TZ)" >> "$REPORT"
+          printf '> استعلامات SELECT فقط من قاعدة السوق. اللقطات ليست الإعلانات، وحقل التحقق من السعر لا يثبت وحده سعر صفقة مُغلقة.\n\n' >> "$REPORT"
           echo "=== price_snapshots audit · $(date -u +%FT%TZ) ==="
 
           # شكل الجدول أولًا: لا يوجد migration له في المستودع، والأعمدة تُقرأ
@@ -106,21 +105,29 @@ jobs:
           # نقرأ sqlite_master عبر SELECT، وهو قراءة خالصة.)
           q "SELECT sql FROM sqlite_master WHERE type='table' AND name='price_snapshots'" "price_snapshots_schema" || exit 1
           q "SELECT sql FROM sqlite_master WHERE type='table' AND name='areas'" "areas_schema" || exit 1
+          q "SELECT CURRENT_TIMESTAMP AS database_utc" "database_clock" || exit 1
 
           q "SELECT COUNT(*) AS rows_total FROM price_snapshots" "rows_total" || exit 1
           q "SELECT COUNT(DISTINCT area_id) AS areas_with_prices FROM price_snapshots" "areas_with_prices" || exit 1
           q "SELECT COUNT(*) AS areas_table_rows FROM areas" "areas_table_rows" || exit 1
           q "SELECT COUNT(*) AS listings_source9 FROM listings WHERE source_id = 9" "listings_source9" || exit 1
 
-          # عمود الوقت قد يكون observed_at أو تاريخًا آخر — نجرّبه ونتراجع بهدوء.
-          q "SELECT MIN(observed_at) AS oldest, MAX(observed_at) AS newest FROM price_snapshots" "freshness_observed_at" \
-            || echo "(observed_at غير موجود أو غير قابل للتجميع — يُجرَّب الاسم التالي)"
+          q "SELECT MIN(observed_at) AS oldest, MAX(observed_at) AS newest FROM price_snapshots" "freshness_observed_at" || exit 1
+          q "SELECT MIN(calculated_at) AS oldest, MAX(calculated_at) AS newest FROM price_snapshots" "freshness_calculated_at" || exit 1
+          q "SELECT substr(observed_at,1,7) AS month, COUNT(*) AS n FROM price_snapshots GROUP BY month ORDER BY month DESC LIMIT 12" "rows_per_month" || exit 1
+          q "SELECT COUNT(*) AS n FROM price_snapshots WHERE observed_at >= date('now','-30 day')" "rows_last_30_days" || exit 1
+          q "SELECT SUM(CASE WHEN observed_at >= datetime('now','-7 days') THEN 1 ELSE 0 END) AS observed_7d, SUM(CASE WHEN observed_at >= datetime('now','-90 days') THEN 1 ELSE 0 END) AS observed_90d, SUM(CASE WHEN calculated_at >= datetime('now','-30 days') THEN 1 ELSE 0 END) AS calculated_30d, SUM(CASE WHEN observed_at IS NULL OR trim(observed_at)='' THEN 1 ELSE 0 END) AS missing_observed, SUM(CASE WHEN date(observed_at)>date('now') THEN 1 ELSE 0 END) AS future_observed FROM price_snapshots" "freshness_checks" || exit 1
 
-          q "SELECT substr(observed_at,1,7) AS month, COUNT(*) AS n FROM price_snapshots GROUP BY month ORDER BY month DESC LIMIT 12" "rows_per_month" || true
+          # كل منطقة في الجدول، بما فيها المناطق التي لا تملك لقطة إطلاقًا؛
+          # نميز اللقطات الحديثة عن تغطية تاريخية قديمة، ولا نحسب المدينة كبديل ضمن المنطقة.
+          q "SELECT a.id AS area_id, COUNT(s.id) AS snapshots, MAX(s.observed_at) AS newest_observed, SUM(CASE WHEN s.observed_at >= datetime('now','-90 days') THEN 1 ELSE 0 END) AS observed_90d FROM areas a LEFT JOIN price_snapshots s ON s.area_id=a.id GROUP BY a.id ORDER BY a.id" "coverage_all_areas" || exit 1
+          q "SELECT COUNT(*) AS orphan_snapshots FROM price_snapshots s LEFT JOIN areas a ON a.id=s.area_id WHERE a.id IS NULL" "orphan_snapshots" || exit 1
 
-          q "SELECT area_id, COUNT(*) AS n FROM price_snapshots GROUP BY area_id ORDER BY n DESC LIMIT 40" "rows_per_area_top40" || true
-
-          q "SELECT COUNT(*) AS n FROM price_snapshots WHERE observed_at >= date('now','-30 day')" "rows_last_30_days" || true
+          # أسماء المصادر مُعلنة في الـWorker، لكن الاستعلام لا يفترض أي نسبة
+          # مساهمة منها ولا يطبع روابط المصدر أو بيانات إعلان فردي.
+          q "SELECT COALESCE(source_id,-1) AS source_id, COUNT(*) AS snapshots, COUNT(DISTINCT area_id) AS areas, MIN(observed_at) AS oldest_observed, MAX(observed_at) AS newest_observed, SUM(CASE WHEN source_verified=1 THEN 1 ELSE 0 END) AS source_verified_rows, SUM(CASE WHEN price_verified=1 THEN 1 ELSE 0 END) AS price_verified_rows, SUM(CASE WHEN price_verified=0 THEN 1 ELSE 0 END) AS price_unverified_rows, SUM(CASE WHEN source_url IS NOT NULL AND trim(source_url)<>'' THEN 1 ELSE 0 END) AS source_urls_present FROM price_snapshots GROUP BY source_id ORDER BY source_id" "by_source" || exit 1
+          q "SELECT transaction_type, property_type, COUNT(*) AS snapshots, COUNT(DISTINCT area_id) AS areas, MAX(observed_at) AS newest_observed FROM price_snapshots GROUP BY transaction_type, property_type ORDER BY transaction_type, property_type LIMIT 80" "by_property_transaction" || exit 1
+          q "SELECT COUNT(*) AS snapshots, MIN(sample_count) AS min_samples, MAX(sample_count) AS max_samples, SUM(CASE WHEN sample_count<3 THEN 1 ELSE 0 END) AS under_3, SUM(CASE WHEN sample_count BETWEEN 3 AND 9 THEN 1 ELSE 0 END) AS from_3_to_9, SUM(CASE WHEN sample_count BETWEEN 10 AND 29 THEN 1 ELSE 0 END) AS from_10_to_29, SUM(CASE WHEN sample_count>=30 THEN 1 ELSE 0 END) AS at_least_30, SUM(CASE WHEN median_price_m2 IS NULL OR median_price_m2<=0 THEN 1 ELSE 0 END) AS invalid_median FROM price_snapshots" "sample_quality" || exit 1
 
           echo "=== end ==="
           {
@@ -129,22 +136,33 @@ jobs:
             cat "$REPORT"
           } >> "$GITHUB_STEP_SUMMARY"
 
-      # سجل الـjob وملخص التشغيل غير قابلين للقراءة من كل قارئ (شبكة).
-      # فيُنشر التقرير على فرع مستقل — قراءة عبر git تعمل دائمًا.
-      # لا يلمس master ولا أي ملف مصدر.
-      - name: Publish the audit report to ci/price-audit
+      # حين يُشغَّل على فرع العمل لهذه الجلسة، يُحفظ التقرير عليه لسهولة
+      # قراءته عبر git. لا تعديل للقاعدة، ولا دفع إلى master أو أي فرع آخر.
+      # على أي ref آخر يظل التقرير متاحًا في ملخص التشغيل فقط.
+      - name: Save the audit report on the current working branch
+        if: github.ref == 'refs/heads/arena/4b88024f-nasr-realestate-github-io'
         shell: bash
-        run: |
-          set -uo pipefail
-          mkdir -p "$RUNNER_TEMP/pub"
-          cp "$RUNNER_TEMP/report.md" "$RUNNER_TEMP/pub/price-snapshots-audit.md"
-          printf '\n---\n\nrun: %s · commit: %s · %s\n' "$GITHUB_RUN_ID" "$GITHUB_SHA" "$(date -u +%FT%TZ)" >> "$RUNNER_TEMP/pub/price-snapshots-audit.md"
-          cd "$RUNNER_TEMP/pub"
-          git init -q -b ci/price-audit
-          git config user.name  "arena-agent"
-          git config user.email "arena-agent@users.noreply.github.com"
-          git add price-snapshots-audit.md
-          git commit -q -m "جرد جدول الأسعار — run ${GITHUB_RUN_ID}"
-          git push -q --force "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" ci/price-audit
         env:
           GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          branch='arena/4b88024f-nasr-realestate-github-io'
+          if [ "$GITHUB_REF" != "refs/heads/${branch}" ]; then
+            echo '::error::رفض الحفظ خارج فرع العمل الحالي'
+            exit 1
+          fi
+          test -s "$RUNNER_TEMP/report.md"
+          mkdir -p "$RUNNER_TEMP/pub"
+          cd "$RUNNER_TEMP/pub"
+          git init -q
+          git config user.name  "arena-agent"
+          git config user.email "arena-agent@users.noreply.github.com"
+          git remote add origin "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          git fetch -q --depth=1 origin "refs/heads/${branch}"
+          git checkout -q --detach FETCH_HEAD
+          mkdir -p docs/audits
+          cp "$RUNNER_TEMP/report.md" docs/audits/price-snapshots-audit.md
+          printf '\n---\n\nrun: %s · commit: %s · %s\n' "$GITHUB_RUN_ID" "$GITHUB_SHA" "$(date -u +%FT%TZ)" >> docs/audits/price-snapshots-audit.md
+          git add docs/audits/price-snapshots-audit.md
+          git commit -q -m "جرد بيانات التقييم — run ${GITHUB_RUN_ID}"
+          git push -q origin "HEAD:refs/heads/${branch}"
