@@ -1,4 +1,4 @@
-# جرد بيانات التقييم · 2026-11-27T22:50:48Z
+# جرد بيانات التقييم · 2026-11-27T23:09:28Z
 
 حالة الوثيقة: مرجعية فقط
 
@@ -17,10 +17,28 @@
 [{"sql":"CREATE TABLE areas (   id INTEGER PRIMARY KEY AUTOINCREMENT,   name_ar TEXT NOT NULL UNIQUE,   name_en TEXT,   level TEXT,   level_ar TEXT,   description TEXT,   verified INTEGER NOT NULL DEFAULT 0,   created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,   updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP , area_type TEXT NOT NULL DEFAULT 'neighborhood', zone_patterns TEXT)"}]
 ```
 
+**sources_schema**
+
+```json
+[{"sql":"CREATE TABLE sources (   id INTEGER PRIMARY KEY AUTOINCREMENT,   name TEXT NOT NULL UNIQUE,   source_type TEXT,   base_url TEXT,   description TEXT,   created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP )"}]
+```
+
+**ingestion_runs_schema**
+
+```json
+[{"sql":"CREATE TABLE ingestion_runs (   id INTEGER PRIMARY KEY AUTOINCREMENT,   source_id INTEGER NOT NULL,   started_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,   finished_at TEXT,   records_found INTEGER NOT NULL DEFAULT 0,   records_added INTEGER NOT NULL DEFAULT 0,   records_updated INTEGER NOT NULL DEFAULT 0,   records_skipped INTEGER NOT NULL DEFAULT 0,   status TEXT NOT NULL DEFAULT 'started',   error_message TEXT,   notes TEXT,   FOREIGN KEY (source_id) REFERENCES sources(id) )"}]
+```
+
+**provenance_table_names**
+
+```json
+[{"name":"ingestion_runs"},{"name":"price_snapshots"},{"name":"sources"}]
+```
+
 **database_clock**
 
 ```json
-[{"database_utc":"2026-11-27 22:50:49"}]
+[{"database_utc":"2026-11-27 23:09:30"}]
 ```
 
 **rows_total**
@@ -107,6 +125,18 @@
 [{"source_id":8,"snapshots":32,"median_positive":0,"p25_positive":0,"p75_positive":0,"avg_positive":32,"min_positive":30,"max_positive":30,"samples_at_least_3":16,"notes_present":32},{"source_id":9,"snapshots":7,"median_positive":7,"p25_positive":7,"p75_positive":7,"avg_positive":7,"min_positive":7,"max_positive":7,"samples_at_least_3":5,"notes_present":7}]
 ```
 
+**provenance_batches**
+
+```json
+[{"source_id":8,"observed_day":"2026-09-28","calculated_day":"2026-09-28","snapshots":32,"areas":14,"distinct_periods":1,"claimed_sample_sum_not_unique":105,"smallest_claimed_sample_count":1,"largest_claimed_sample_count":7},{"source_id":9,"observed_day":"2026-09-30","calculated_day":"2026-09-30","snapshots":1,"areas":1,"distinct_periods":1,"claimed_sample_sum_not_unique":49,"smallest_claimed_sample_count":49,"largest_claimed_sample_count":49},{"source_id":9,"observed_day":"2026-10-01","calculated_day":"2026-10-01","snapshots":6,"areas":1,"distinct_periods":1,"claimed_sample_sum_not_unique":24,"smallest_claimed_sample_count":2,"largest_claimed_sample_count":9}]
+```
+
+**provenance_note_signals**
+
+```json
+[{"source_id":8,"snapshots":32,"distinct_notes":32,"notes_with_link_marker":0,"notes_mention_aqarmap":0,"notes_mention_propertyfinder":0,"notes_mention_dubizzle":0,"notes_mention_olx":0,"notes_mention_manus":32,"source_url_first_party":0,"source_url_other":0},{"source_id":9,"snapshots":7,"distinct_notes":7,"notes_with_link_marker":0,"notes_mention_aqarmap":0,"notes_mention_propertyfinder":0,"notes_mention_dubizzle":0,"notes_mention_olx":0,"notes_mention_manus":0,"source_url_first_party":0,"source_url_other":7}]
+```
+
 **by_property_transaction**
 
 ```json
@@ -122,4 +152,4 @@
 
 ---
 
-run: 46079057695 · commit: 56493059aa2391add8ee87aea79e3b6bd621ae37 · 2026-11-27T22:50:56Z
+run: 46080868750 · commit: c405e29048a54fc626855a4accf57a1aae432791 · 2026-11-27T23:09:37Z
