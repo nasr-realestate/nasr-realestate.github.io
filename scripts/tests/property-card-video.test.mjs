@@ -1,0 +1,78 @@
+// ظهور الفيديو تدريجيًا لملفات العقارات المنشورة فقط — بلا تحميل أو تشغيل تلقائي.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import crypto from 'node:crypto';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { Liquid } from 'liquidjs';
+import { buildListingFacets } from '../lib/listing-facets.mjs';
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
+const read = (p) => fs.readFileSync(path.join(ROOT, p), 'utf8');
+const facets = buildListingFacets(ROOT);
+const videos = fs.readdirSync(path.join(ROOT, 'assets/video/preview'))
+  .filter((f) => f.endsWith('.mp4')).map((f) => f.replace(/\.mp4$/, ''));
+
+const engine = new Liquid({ root: path.join(ROOT, '_includes'), extname: '.html',
+  dynamicPartials: false, jekyllInclude: true });
+engine.registerFilter('relative_url', (url) => url);
+
+function renderCard(slug) {
+  return engine.parseAndRender(read('_includes/property-card.html'), {
+    site: { data: { listing_facets: facets } },
+    include: { prop: { slug, url: `/properties/${slug}/`, title: 'عقار اختبار',
+      price: 'السعر المطلوب', location: 'مدينة نصر' } },
+  });
+}
+
+test('مصدر واحد: ملف MP4 منشور بنفس slug وصورة ملصق حقيقية، مع بصمة محتوى', () => {
+  assert.equal(videos.length, 9, 'إذا تغير عدد الفيديوهات أعد اختبار الإتاحة');
+  const listed = Object.entries(facets.listings).filter(([, row]) => row.video)
+    .map(([slug]) => slug);
+  assert.deepEqual(new Set(listed), new Set(videos));
+  for (const slug of listed) {
+    const row = facets.listings[slug];
+    const file = path.join(ROOT, 'assets/video/preview', `${slug}.mp4`);
+    const hash = crypto.createHash('sha256').update(fs.readFileSync(file)).digest('hex').slice(0, 8);
+    assert.equal(row.video, `/assets/video/preview/${slug}.mp4?v=${hash}`);
+    assert.ok(row.card_image && fs.existsSync(path.join(ROOT, row.card_image.slice(1))), `${slug}: ملصق مفقود`);
+  }
+  for (const [slug, row] of Object.entries(facets.listings)) {
+    if (!videos.includes(slug)) assert.equal(row.video, undefined, `${slug}: فيديو وهمي`);
+  }
+});
+
+test('بطاقة Liquid: صورة ورابط مستقلان عن مشغّل اختياري، ولا تشغيل تلقائي', async () => {
+  const withVideo = await renderCard(videos[0]);
+  assert.match(withVideo, /<article class="pl-card" data-slug="/);
+  assert.match(withVideo, /<a href="[^\"]+" class="pl-card-main">/);
+  assert.match(withVideo, /<\/a>\s*<details class="property-card-video"/);
+  assert.match(withVideo, /<summary>[\s\S]*?شاهد الفيديو[\s\S]*?<\/summary>/);
+  assert.match(withVideo, /<video controls playsinline preload="none" poster="\/assets\/img\/properties\//);
+  assert.match(withVideo, /<source src="\/assets\/video\/preview\/[a-z0-9-]+\.mp4\?v=[a-f0-9]{8}" type="video\/mp4">/);
+  assert.doesNotMatch(withVideo, /autoplay/);
+  const withoutVideo = await renderCard('ibrahim-nawara-175m');
+  assert.doesNotMatch(withoutVideo, /<details class="property-card-video"|<video/);
+});
+
+test('الرئيسية والبحث والصفحة الفردية تستخدم نفس الحقل وتحافظ على الفيديو اختياريًا', () => {
+  const home = read('index.html');
+  const data = read('assets/data/catalog.json');
+  const js = read('assets/js/catalog.js');
+  const page = read('_layouts/property_page.html');
+  const videoCard = read('_includes/property-card-video.html');
+  assert.match(home, /property-card-video\.html video=f\.video poster=f\.card_image/);
+  assert.match(home, /<\/a>\s*\{% include property-card-video\.html/);
+  assert.match(data, /"v":\{% if _f\.video and _f\.card_image %\}/);
+  assert.match(js, /it\.v && it\.i/);
+  assert.match(js, /preload="none" poster=/);
+  assert.match(js, /<\/a>' \+ video \+ '<\/article>/);
+  assert.match(page, /if pf\.video and pf\.image/);
+  assert.match(page, /<video controls playsinline preload="none" poster="\{\{ pf\.image \| relative_url \}\}"/);
+  assert.match(videoCard, /include\.video and include\.poster/);
+  for (const text of [home, js, page, videoCard]) assert.doesNotMatch(text, /<video[^>]*autoplay/);
+  assert.match(read('_includes/catalog-body.html'), /listing-card-video\.js/);
+  assert.match(home, /listing-card-video\.js/);
+  assert.match(read('assets/js/listing-card-video.js'), /pause\(card\)/);
+});

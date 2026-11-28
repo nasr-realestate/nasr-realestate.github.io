@@ -224,7 +224,8 @@ welcome_nudge: true
           {%- else -%}{%- assign type_text = "🏠 شقة" -%}
         {%- endcase -%}
 
-        <a href="{{ prop.url | relative_url }}" class="hp-property-card">
+        <article class="hp-property-card">
+          <a href="{{ prop.url | relative_url }}" class="hp-property-main">
           <div class="hp-property-img-wrap">
             {% if f.card_image %}
             {%- assign preview = site.data.home_previews[f.card_image] -%}
@@ -264,7 +265,9 @@ welcome_nudge: true
               <span class="hp-property-arrow" aria-hidden="true"><i class="fas fa-arrow-left"></i></span>
             </div>
           </div>
-        </a>
+          </a>
+          {% include property-card-video.html video=f.video poster=f.card_image title=prop.title %}
+        </article>
       {%- endfor -%}
     </div>
 
@@ -528,6 +531,8 @@ welcome_nudge: true
     </div>
   </div>
 </section>
+
+<script src="{{ '/assets/js/listing-card-video.js' | relative_url }}" defer></script>
 
 <!-- ═══ 8. CTA نهائي ═══ -->
 <section class="hp-section">

@@ -7,6 +7,8 @@
   • الصورة: النسخة 4:3 (cards/) إن وُجدت فعلًا على القرص، وإلا الأصل، وإلا
     عنصر نائب بلا صورة مستعارة. width/height = 4:3 لمنع CLS، وتحميل كسول
     (قرار 2026-09-24 الموثّق: eager رفع TBT وLCP).
+  • رابط العقار والمشغّل شقيقان لتفادي تداخل العناصر التفاعلية. لا مشغّل
+    إلا إذا كان ملف فيديو منشور مع صورة حقيقية؛ الفيديو بلا تحميل مسبق.
   • نسخة JS المطابقة: renderCard() في assets/js/catalog.js — أي تعديل هنا
     يجب أن ينعكس هناك (الاختبار catalog-search.test.mjs يقارن الحقول).
 ═══════════════════════════════════════════════════════════════
@@ -26,7 +28,8 @@
 {%- if _deal == "rent" -%}{%- assign _dl = "للإيجار" -%}{%- else -%}{%- assign _dl = "للبيع" -%}{%- endif -%}
 {%- if _deal == "rent" -%}{%- assign _bc = "rent" -%}{%- elsif _type == "shop" or _type == "office" or _type == "clinic" or _type == "warehouse" -%}{%- assign _bc = _type | replace: "clinic", "office" | replace: "warehouse", "shop" -%}{%- else -%}{%- assign _bc = "sale" -%}{%- endif -%}
 {%- assign _ht = include.heading | default: "h3" -%}
-<a href="{{ _p.url | relative_url }}" class="pl-card" data-slug="{{ _p.slug }}">
+<article class="pl-card" data-slug="{{ _p.slug }}">
+  <a href="{{ _p.url | relative_url }}" class="pl-card-main">
   <div class="pl-card-img-wrap">
     {%- if _f.card_image %}
     <img src="{{ _f.card_image | relative_url }}"
@@ -60,4 +63,6 @@
       <span class="pl-card-arrow" aria-hidden="true"><i class="fas fa-arrow-left"></i></span>
     </div>
   </div>
-</a>
+  </a>
+  {% include property-card-video.html video=_f.video poster=_f.card_image title=_p.title %}
+</article>
