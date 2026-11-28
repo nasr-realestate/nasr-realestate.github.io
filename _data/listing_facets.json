@@ -2,10 +2,10 @@
   "_comment": "مولّد آليًا — لا تعدّله يدويًا. node scripts/build-listing-facets.mjs",
   "min_listings_for_index": 6,
   "totals": {
-    "all": 124,
-    "in_area": 112,
+    "all": 125,
+    "in_area": 113,
     "out_of_area": 12,
-    "in_area_sale": 91,
+    "in_area_sale": 92,
     "in_area_rent": 21
   },
   "catalog": {
@@ -13,6 +13,7 @@
     "total_pages": 5,
     "order": [
       "apartment-rent-furnished-mostafa-nahas-33k",
+      "apartment-sale-moez-eldawla-92m",
       "clinic-sale-anwar-elmofty-146m",
       "ibrahim-nawar-180m-furnished",
       "apartment-rent-tawfik-buildings-25k",
@@ -142,12 +143,12 @@
   ],
   "segments": {
     "apartments-for-sale": {
-      "count": 79,
+      "count": 80,
       "indexable": true,
-      "sale": 79,
+      "sale": 80,
       "rent": 0,
       "by_type": {
-        "apartment": 76,
+        "apartment": 77,
         "villa": 3
       },
       "sale_price": {
@@ -202,17 +203,17 @@
       }
     },
     "makram-ebeid": {
-      "count": 11,
+      "count": 12,
       "indexable": true,
-      "sale": 9,
+      "sale": 10,
       "rent": 2,
       "by_type": {
-        "apartment": 8,
+        "apartment": 9,
         "office": 1,
         "shop": 2
       },
       "sale_price": {
-        "min": 4000000,
+        "min": 2700000,
         "max": 8000000
       },
       "rent_price": {
@@ -759,9 +760,9 @@
         "apartments-for-sale"
       ],
       "related": [
+        "apartment-sale-moez-eldawla-92m",
         "ibrahim-nawar-180m-furnished",
-        "koresh-hassanein-heikal-220m",
-        "hay-sabe-moqadas-qabari-200m"
+        "koresh-hassanein-heikal-220m"
       ]
     },
     "shop-abbas-elakkad-60m-jan26": {
@@ -1114,8 +1115,8 @@
       ],
       "related": [
         "mustafa-elnahas-160m",
-        "rabaa-eladawya-120m",
-        "hay-sabe-115m"
+        "apartment-sale-moez-eldawla-92m",
+        "rabaa-eladawya-120m"
       ]
     },
     "apartment-sale-international-park-nasr-city-215m": {
@@ -1607,9 +1608,9 @@
         "apartments-for-sale"
       ],
       "related": [
+        "apartment-sale-moez-eldawla-92m",
         "ibrahim-nawar-180m-furnished",
-        "koresh-hassanein-heikal-220m",
-        "hay-sabe-moqadas-qabari-200m"
+        "koresh-hassanein-heikal-220m"
       ]
     },
     "apartment-sale-moussa-el-kazem-nasr-city-280m": {
@@ -2035,6 +2036,30 @@
         "abbas-elakkad-220m-2026",
         "apartment-sale-ahmed-zomor-260m",
         "apartment-sale-hassan-maamoun-220m-rented-2027"
+      ]
+    },
+    "apartment-sale-moez-eldawla-92m": {
+      "id": "moez-eldawla-92m",
+      "in_area": true,
+      "out_of_area_reasons": [],
+      "deal": "sale",
+      "type": "apartment",
+      "furnished": null,
+      "price": 2700000,
+      "area": 92,
+      "rooms": null,
+      "baths": null,
+      "date": "2026-11-23",
+      "card_image": "/assets/img/properties/cards/moez-eldawla-92m.webp",
+      "image": "/assets/img/properties/moez-eldawla-92m.webp",
+      "segments": [
+        "apartments-for-sale",
+        "makram-ebeid"
+      ],
+      "related": [
+        "apartment-sale-al-hayaa-al-arabia-110m",
+        "makram-obeid-sqlia-150m",
+        "seraj-mall-apartment-170m"
       ]
     },
     "clinic-sale-anwar-elmofty-146m": {
@@ -2796,8 +2821,8 @@
       ],
       "related": [
         "hay-sabe-115m",
-        "int-park-140m-furnished",
-        "truegate-compound-waha-108m"
+        "apartment-sale-moez-eldawla-92m",
+        "int-park-140m-furnished"
       ]
     },
     "rabaa-investment-160m": {

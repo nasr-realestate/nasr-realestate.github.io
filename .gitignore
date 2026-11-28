@@ -43,3 +43,12 @@ verify-report.json
 
 # معاينات خاصة من صور عملاء؛ لا تدخل Git ولا يُخدّمها خادم المعاينة (docs محجوب).
 docs/private-previews/
+
+# ملفات معاينة صوتية وتسليمات شخصية وكاش النماذج: ليست أصول الموقع العامة.
+# انشر فقط الملف المعتمد داخل assets/audio أو assets/img، وليس مسودات العمل.
+.cache/
+audio-drafts/
+audio-review/
+deliverables/
+docs/listing-drafts/
+Unselected files/
