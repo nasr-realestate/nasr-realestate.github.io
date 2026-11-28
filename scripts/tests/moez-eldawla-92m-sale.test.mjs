@@ -96,7 +96,8 @@ test('الإعلان الصوتي للشقة مستقل، صحيح النص وا
   assert.equal(entry.audioFile, audio);
   assert.equal(entry.sha256, check.sha256);
   assert.equal(entry.script, data.audio_script);
-  assert.equal(entry.approval, 'measured-pass');
+  assert.equal(entry.approval, 'owner-in-session');
+  assert.match(entry.approvalReason, /وافق المالك صراحةً على نشر عرض الشقة بالصوت المرفق/);
   assert.equal(entry.ownerOverride, false);
   assert.equal(entry.classification, 'compatible-with-reference');
   assert.ok(entry.speakerCosineToReference >= SPEC.identityBand.thresholds.identicalVoice);
