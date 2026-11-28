@@ -31,8 +31,8 @@
   var data = null, loading = null, seq = 0;
   function done() { grid.setAttribute('data-rendered', String(++seq)); }
   var state = { q: '', deal: '', type: '', pmin: '', pmax: '', amin: '', amax: '', rooms: '', sort: 'newest' };
-  var TYPE_SETS = { apartment: ['apartment'], villa: ['villa'], shop: ['shop'], office: ['office', 'clinic'] };
-  var TYPE_NAMES = { apartment: 'شقق', villa: 'دوبلكس وفيلات', shop: 'محلات', office: 'مكاتب وإداري' };
+  var TYPE_SETS = { apartment: ['apartment'], villa: ['villa'], shop: ['shop'], office: ['office'], clinic: ['clinic'] };
+  var TYPE_NAMES = { apartment: 'شقق', villa: 'دوبلكس وفيلات', shop: 'محلات', office: 'مكاتب وإداري', clinic: 'عيادات' };
 
   // ─── الرابط ⇄ الحالة ─────────────────────────────────────
   function readURL() {
@@ -108,7 +108,7 @@
         (it.f ? ' data-fallback="' + esc(it.f) + '"' : '') + '>'
       : '<div class="pl-card-img img-ph" role="img" aria-label="لا توجد صورة لهذا العرض"><i class="fas fa-building img-ph-ico" aria-hidden="true"></i></div>';
     var specs = (it.an ? '<span><i class="fas fa-ruler-combined" aria-hidden="true"></i> ' + it.an + ' م²</span>' : '') +
-      (it.rn ? '<span><i class="fas fa-bed" aria-hidden="true"></i> ' + it.rn + ' غرف</span>' : '') +
+      (it.rn ? '<span><i class="fas ' + (it.y === 'clinic' ? 'fa-door-open' : 'fa-bed') + '" aria-hidden="true"></i> ' + it.rn + ' غرف</span>' : '') +
       (it.bn ? '<span><i class="fas fa-bath" aria-hidden="true"></i> ' + it.bn + ' حمام</span>' : '');
     // المشغّل شقيق للرابط لا ابن له: لا <video> أو <summary> داخل <a>.
     // لا يُنزَّل MP4 إلا عند تشغيل الزائر؛ بقية البطاقات صورة فقط.

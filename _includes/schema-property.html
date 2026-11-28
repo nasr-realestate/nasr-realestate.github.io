@@ -86,7 +86,9 @@
 
 {%- comment -%} نوع العقار {%- endcomment -%}
 {%- assign property_subtype = "Apartment" -%}
-{%- if page.category == "commercial" or page.category == "shops" -%}
+{%- if page.category == "clinic" -%}
+  {%- assign property_subtype = "CommercialProperty" -%}
+{%- elsif page.category == "commercial" or page.category == "shops" -%}
   {%- if page.title contains "محل" -%}{%- assign property_subtype = "Store" -%}
   {%- elsif page.title contains "مكتب" -%}{%- assign property_subtype = "Office" -%}
   {%- elsif page.title contains "مخزن" -%}{%- assign property_subtype = "Warehouse" -%}
@@ -151,6 +153,7 @@
       {%- if kw_src contains "فيلا" or kw_src contains "دوبلكس" -%}{%- assign kw_raw = kw_raw | append: "فيلا|" -%}{%- endif -%}
       {%- if kw_src contains "محل" or kw_src contains "تجار" -%}{%- assign kw_raw = kw_raw | append: "محل تجاري|" -%}{%- endif -%}
       {%- if kw_src contains "مكتب" or kw_src contains "إدار" or kw_src contains "ادار" or kw_src contains "مقر" -%}{%- assign kw_raw = kw_raw | append: "مقر إداري|" -%}{%- endif -%}
+      {%- if kw_src contains "عيادة" -%}{%- assign kw_raw = kw_raw | append: "عيادة|" -%}{%- endif -%}
       {%- if kw_src contains "مخزن" -%}{%- assign kw_raw = kw_raw | append: "مخزن|" -%}{%- endif -%}
       {%- if kw_src contains "روف" -%}{%- assign kw_raw = kw_raw | append: "روف|" -%}{%- endif -%}
       {%- if transaction_type contains "ForRent" -%}{%- assign kw_raw = kw_raw | append: "إيجار|" -%}{%- endif -%}
@@ -188,7 +191,9 @@
     "streetAddress": {{ page.location | jsonify }},
     "addressLocality": "مدينة نصر",
     "addressRegion": "القاهرة",
+    {%- unless page.category == 'clinic' %}
     "postalCode": "11371",
+    {%- endunless %}
     "addressCountry": "EG"
   },
   {%- if area_num > 0 %}
@@ -211,7 +216,11 @@
     كما هي حتى لا يحدث أي ارتداد في نتائج البحث.
   {%- endcomment -%}
   "mainEntity": {
+    {%- if page.category == 'clinic' %}
+    "@type": "CommercialProperty",
+    {%- else %}
     "@type": ["{{ property_subtype }}", "Accommodation"],
+    {%- endif %}
     "@id": "{{ page_url }}#unit",
     "name": {{ page.title | jsonify }},
     "url": "{{ page_url }}",

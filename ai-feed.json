@@ -27,9 +27,9 @@
     "scope_note": "تسري هذه السياسة على الأعمال الأصلية التي يملكها صاحب المشروع فقط. وتظل حقوق المكتبات والخطوط والأيقونات والمواد المرخّصة والوقائع العقارية وأصول العقارات وصورها لأصحابها الأصليين، ولا ينشئ هذا التوثيق ملكية لحقوق الغير أو سندًا لملكية عقار.",
     "citation": "سمسار طلبك — طارق طنطاوي، مع رابط الصفحة الأصلية"
   },
-  "generated_at": "2026-11-24T15:27:38.812Z",
-  "total_count": 123,
-  "last_updated": "2026-11-24",
+  "generated_at": "2026-11-28T11:47:25.291Z",
+  "total_count": 124,
+  "last_updated": "2026-11-28",
   "endpoints": {
     "site": "https://nasr-realestate.github.io",
     "properties_page": "https://nasr-realestate.github.io/properties/",
@@ -41,16 +41,17 @@
     "mcp": "https://nasr-ai-gateway.footcai-555.workers.dev/mcp"
   },
   "facets": {
-    "total": 123,
+    "total": 124,
     "by_transaction": {
-      "sale": 99,
+      "sale": 100,
       "rent": 24
     },
     "by_property_type": {
       "apartment": 96,
       "office": 10,
       "shop": 10,
-      "villa": 7
+      "villa": 7,
+      "clinic": 1
     },
     "by_zone": {
       "عباس العقاد": 9,
@@ -87,6 +88,7 @@
       "شارع أحمد الزمر": 1,
       "شارع أحمد فؤاد نسيم": 1,
       "شارع أحمد قاسم جودة": 1,
+      "شارع أنور المفتي": 1,
       "شارع إبراهيم بن المهدي": 1,
       "شارع إبراهيم نوار": 1,
       "شارع إبراهيم نواره": 1,
@@ -235,6 +237,16 @@
           "count": 15
         }
       },
+      "clinic": {
+        "count": 1,
+        "sale": {
+          "min": 6500000,
+          "max": 6500000,
+          "median": 6500000,
+          "count": 1
+        },
+        "rent": null
+      },
       "office": {
         "count": 10,
         "sale": {
@@ -285,7 +297,7 @@
       "min": 1100000,
       "max": 120000000,
       "median": 5500000,
-      "count": 95
+      "count": 96
     },
     "overall_rent_price": {
       "min": 9000,
@@ -323,6 +335,38 @@
       "image": "https://nasr-realestate.github.io/assets/img/properties/mostafa-nahas-furnished-33k.webp",
       "date": "2026-11-23T00:00:00.000Z",
       "meta_title": "شقة مفروشة 3 غرف للإيجار في مصطفى النحاس | مدينة نصر",
+      "availability_status": "needs_confirmation",
+      "last_confirmed_at": null,
+      "scope": "city"
+    },
+    {
+      "id": "clinic-sale-anwar-elmofty-146m",
+      "title": "عيادة معروضة للبيع بشارع أنور المفتي - مدينة نصر",
+      "url": "https://nasr-realestate.github.io/properties/clinic-sale-anwar-elmofty-146m/",
+      "slug": "clinic-sale-anwar-elmofty-146m",
+      "source_path": "_properties/2026-11-23-clinic-sale-anwar-elmofty-146m.md",
+      "source_sha256": "a923308bdd4aa0c5816be95ef8fa110696d780a6cfbe154436ac467f1a3192dc",
+      "transaction": "sale",
+      "propertyType": "clinic",
+      "category": "clinic",
+      "location": "شارع أنور المفتي - مدينة نصر",
+      "zone": "شارع أنور المفتي",
+      "price": "6,500,000 ج.م",
+      "priceNumeric": 6500000,
+      "area": "146 متر مربع (بحسب إفادة المالكة)",
+      "areaNumeric": 146,
+      "rooms": "6 غرف (بحسب إفادة المالكة)",
+      "roomsNumeric": 6,
+      "baths": "2 حمام (بحسب إفادة المالكة)",
+      "bathsNumeric": 2,
+      "floor": "الدور السادس (بحسب إفادة المالكة)",
+      "finish": "",
+      "finishing": "",
+      "furnished": "",
+      "description": "عيادة معروضة للبيع بشارع أنور المفتي في مدينة نصر بسعر طلب 6,500,000 جنيه. بحسب إفادة المالكة: مساحة 146 مترًا على مستويين، 6 غرف وريسبشن ومخزن ومطبخ صغير وحمامان، بالدور السادس، مع 7 تكييفات وتجهيزات. هذه التفاصيل والتوافر ووضع التراخيص تحتاج إلى مراجعة مستندات ومعاينة قبل الاتفاق. الصور الخمس من داخل الوحدة.",
+      "image": "https://nasr-realestate.github.io/assets/img/properties/clinic-anwar-elmofty-reception.webp",
+      "date": "2026-11-23T00:00:00.000Z",
+      "meta_title": "عيادة للبيع بشارع أنور المفتي مدينة نصر | السعر المطلوب 6.5 مليون",
       "availability_status": "needs_confirmation",
       "last_confirmed_at": null,
       "scope": "city"
@@ -813,7 +857,7 @@
       "url": "https://nasr-realestate.github.io/properties/apartment-sale-hassan-maamoun-220m-rented-2027/",
       "slug": "apartment-sale-hassan-maamoun-220m-rented-2027",
       "source_path": "_properties/2026-10-25-apartment-sale-hassan-maamoun-220m-rented-2027.md",
-      "source_sha256": "424b0c0f128f860c55e943fbb83ca34432da1a68db0418763676830d954c95ca",
+      "source_sha256": "9c7aca25ba1e876354a890cdf313f157d1354ce7a933064fdeab51f06be45c7f",
       "transaction": "sale",
       "propertyType": "apartment",
       "category": "apartments",

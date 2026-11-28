@@ -92,8 +92,10 @@ test("قوائم تصنيف deploy-properties-sync تغطّي كل ملفات _p
 
   assert.equal(new Set(all).size, all.length, 'معرّف مكرر بين القوائم');
   assert.equal(outScope.length, 12, 'عدد خارج النطاق يجب أن يطابق اختبارات الـWorker');
-  assert.equal(invalid.length, 12, 'عدد غير الصالح يجب أن يطابق اختبارات الـWorker');
+  assert.equal(invalid.length, 13, 'عدد غير الصالح لمزامنة D1 يجب أن يطابق اختبارات الـWorker');
   assert.ok(invalid.includes('mostafa-nahas-furnished-33k'), 'المساحة محجوبة عن المصدر العام، لذلك لا تُكتب الوحدة في D1 الذي يشترطها');
+  assert.ok(invalid.includes('clinic-sale-anwar-elmofty-146m'), 'العيادة منشورة على الموقع، لكن عامل D1 لا يدعم نوع clinic ويجب ألا يكتبها كشقة');
+  assert.ok(!inScope.includes('clinic-sale-anwar-elmofty-146m'));
 
   const dir = path.join(ROOT, '_properties');
   const files = fs.readdirSync(dir).filter((f) => f.endsWith('.md'));

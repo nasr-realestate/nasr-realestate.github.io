@@ -88,12 +88,14 @@ test('عقارات مشابهة: حتمية، داخل مدينة نصر، نف�
   const again = buildListingFacets(ROOT);
   for (const [slug, l] of Object.entries(facets.listings)) {
     assert.deepEqual(l.related, again.listings[slug].related, `${slug}: غير حتمي`);
-    assert.ok(l.related.length > 0 && l.related.length <= 3, slug);
+    if (l.type === 'clinic') assert.deepEqual(l.related, [], `${slug}: لا شقق سكنية بديلًا عن عيادة`);
+    else assert.ok(l.related.length > 0 && l.related.length <= 3, slug);
     for (const r of l.related) {
       const o = facets.listings[r];
       assert.notEqual(r, slug);
       assert.equal(o.in_area, true, `${slug} → ${r} خارج النطاق`);
       assert.equal(o.deal, l.deal, `${slug} → ${r} معاملة مختلفة`);
+      assert.equal(o.type === 'clinic', l.type === 'clinic', `${slug} → ${r}: لا تخلط العيادة بالسكن`);
       assert.ok(o.card_image, `${slug} → ${r} بلا صورة بطاقة`);
     }
     const sameTypeAvailable = facets.catalog.order.some((s) => s !== slug && facets.listings[s].deal === l.deal && facets.listings[s].type === l.type);

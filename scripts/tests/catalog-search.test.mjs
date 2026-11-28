@@ -132,6 +132,17 @@ test('فلاتر الواجهة مع النص: AND، والتعارض يعطي �
   assert.equal(run('', {}).length, ITEMS.length, 'بلا قيود = كل عقارات مدينة نصر');
 });
 
+test('العيادة بفلتر مستقل: ليست شقة أو مكتبًا، ويظهر إعلان أنور المفتي في البحث', () => {
+  const slug = '/properties/clinic-sale-anwar-elmofty-146m/';
+  assert.deepEqual(plain(S.parseQuery('عيادة للبيع').types), ['clinic']);
+  assert.ok(run('عيادة للبيع').some((it) => it.u === slug));
+  assert.deepEqual(run('', { types: ['clinic'] }).map((it) => it.u), [slug]);
+  assert.ok(!run('', { types: ['apartment'] }).some((it) => it.u === slug));
+  assert.ok(!run('', { types: ['office'] }).some((it) => it.u === slug));
+  const js = read('assets/js/catalog.js');
+  assert.match(js, /office: \['office'\], clinic: \['clinic'\]/);
+});
+
 // ═══ اختبار رجوع من التدقيق العملي (2026-10-25): حدود صارمة + «شهريًا» + «بالضبط» ═══
 test('التدقيق ١–٢: «بالضبط» مساواة تامة و«أكبر من» حصرية', () => {
   const p = S.parseQuery('شقة 150 متر بالضبط');

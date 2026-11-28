@@ -437,7 +437,9 @@ test("الملفات الحقيقية في _properties: valid / out-of-scope / i
   assert.equal(valid + rejected.length + outOfScope.length, files.length);
   assert.ok(valid >= 75, `عدد الملفات الصالحة داخل النطاق أقل من المتوقع: ${valid}/${files.length}`);
   assert.equal(outOfScope.length, 12, `عدد الملفات خارج النطاق غير متوقع: ${outOfScope.length}`);
-  assert.equal(rejected.length, 12, `عدد الملفات غير الصالحة غير متوقع: ${rejected.length}`);
+  assert.equal(rejected.length, 13, `عدد الملفات غير الصالحة غير متوقع: ${rejected.length}`);
+  // العيادة صالحة للنشر بالموقع، لكن D1 لا يدعم category=clinic: لا نُدخلها كنوع آخر.
+  assert.ok(rejected.some((r) => r.startsWith('2026-11-23-clinic-sale-anwar-elmofty-146m.md:') && r.includes('missing_property_type')));
   // The owner withheld the area from public sources. D1 requires area_m2, so
   // this specific public listing must be reported as incomplete, not inserted.
   assert.ok(rejected.some((r) => r.startsWith('2026-11-23-apartment-rent-furnished-mostafa-nahas-33k.md:') && r.includes('missing_area_m2')));
@@ -975,9 +977,10 @@ test("تكامل: كل ملفات _properties الحقيقية → insert بلا
     // المجموعتان مثبّتتان ومطابقتان لـOUT_OF_SCOPE_IDS / INVALID_IDS في deploy-properties-sync.yml،
     // والباقي كله لازم يتحفظ — فيبقى العدد المتوقع مشتقًا من عدد الملفات الحقيقي (لا رقم مكتوب باليد).
     const expectedOutOfScope = 12;
-    const expectedInvalid = 12;
+    const expectedInvalid = 13; // + العيادة: منشورة في الموقع، لا يدعمها D1 ولا تُدرج في listings.
     assert.equal(first.body.db.out_of_scope, expectedOutOfScope);
     assert.equal(first.body.db.invalid, expectedInvalid);
+    assert.ok(first.body.invalid_files.some((item) => item.file === '_properties/2026-11-23-clinic-sale-anwar-elmofty-146m.md' && item.reason.includes('missing_property_type')));
     assert.ok(first.body.invalid_files.some((item) => item.file === '_properties/2026-11-23-apartment-rent-furnished-mostafa-nahas-33k.md' && item.reason.includes('missing_area_m2')));
     assert.equal(
       first.body.db.inserted,

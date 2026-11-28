@@ -44,17 +44,17 @@
   "measuredAt": "2026-11-23",
   "measurementTool": "scripts/audio/measure_voice_identity.py",
   "totals": {
-    "audioFiles": 139,
-    "linkedToPublishedPages": 135,
+    "audioFiles": 140,
+    "linkedToPublishedPages": 136,
     "retiredOrphans": 4,
     "ownerChosenReference": 1,
-    "producedUnderSpec": 135,
+    "producedUnderSpec": 136,
     "legacyGrandfathered": 1,
     "byClassification": {
       "reference": 1,
       "clear-difference": 27,
       "compatible-with-reference": 108,
-      "possible-deviation-review": 3
+      "possible-deviation-review": 4
     }
   },
   "entries": [
@@ -5344,6 +5344,41 @@
       "supersedesAudioFile": "assets/audio/requests/request-shop-rent-womens-fashion-abbas-elakkad-60-80m-2026-11-23.mp3",
       "supersedesSha256": "f385a55c3d918d4442e17f39e0e30c455ecb680c668ad70d4c570f7bbce33dcc",
       "note": "نسخة منفصلة مُعتمدة بعد التصحيح البشري للنطق؛ تُبقي أصل الطلب السابق متاحًا ببصمته دون استبدال. الإعلان طلب بحث ولا يؤكد توافر محل 180م/99 ألف."
+    },
+    {
+      "slug": "clinic-sale-anwar-elmofty-146m",
+      "audioFile": "assets/audio/properties/clinic-sale-anwar-elmofty-146m.mp3",
+      "propertySource": "_properties/2026-11-23-clinic-sale-anwar-elmofty-146m.md",
+      "origin": "produced-under-spec",
+      "productionSession": "unified-pipeline (2026-11-23)",
+      "producedAt": "2026-11-23",
+      "engine": "Arena built-in TTS",
+      "voiceId": "voice-08",
+      "voiceIdScope": "session-local",
+      "voiceIdPersistent": false,
+      "auditionRounds": 1,
+      "auditionLanguage": "ar-EG",
+      "auditionTextSource": "مقتطف من نص إعلان عيادة أنور المفتي في هذه الجلسة: النوع والموقع والمساحة والغرف والسعر",
+      "speakerCosineToReference": 0.9145,
+      "sameVoiceBandMin": 0.9116,
+      "sameVoiceBandP5": 0.9351,
+      "classification": "possible-deviation-review",
+      "approval": "owner-in-session",
+      "approvalReason": "اختار المالك الصوت voice-08 من معاينتين إعلانيتين في هذه الجلسة قبل إنتاج تسجيل العيادة؛ قياس GE2E=0.9145 في النطاق الذي يتطلب اختيار المالك، ولا ندعي تطابق الصوت مع المرجع أو مراجعة كاملة للتسجيل.",
+      "ownerOverride": false,
+      "ownerOverrideReason": null,
+      "ownerOverrideApprovedBy": null,
+      "identityLimit": null,
+      "durationSeconds": 26.424,
+      "durationLabel": "27 ثانية",
+      "bytes": 107934,
+      "sha256": "2928de3c18c08a01d089079bf9a8a30c5ef4a678c13e4eb9606769ef872680b5",
+      "script": "بتفكر في عيادة للبيع في مدينة نصر؟ في شارع أنور المفتي، وبحسب إفادة المالكة مساحتها مية ستة وأربعين متر على مستويين. فيها ست غرف وريسبشن وحمامين، في الدور السادس. السعر المطلوب ستة مليون وخمسمية ألف جنيه. التوافر وترخيص الاستخدام لازم يتراجعوا بالمستندات والمعاينة. لو عجبك، كلمني دلوقتي على واتساب سمسار طلبك ونحدد معاينة.",
+      "words": 53,
+      "linkedToPublishedPage": true,
+      "replacesPublishedFile": false,
+      "originalSha256BeforeReplacement": null,
+      "note": null
     }
   ]
 }
