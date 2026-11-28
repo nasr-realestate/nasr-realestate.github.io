@@ -67,7 +67,7 @@ test('الصور الخمس أصلية مسجّلة من الإعلان ومشت
   assert.ok(read(ogPath).length > 10_000);
 });
 
-test('ملف فيديو عام جديد فيه H.264 وصوت AAC، مرتبط بالصورة والـslug وليس بالبروفة', () => {
+test('فيديو العيادة: إخراج مولّد النخبة نفسه مع MP4 عام وصوت إعلانها المعتمد', () => {
   assert.equal(data.video_file, publicVideo);
   assert.equal(data.audio_file, publicAudio);
   assert.equal(data.audio_ad, true);
@@ -84,13 +84,23 @@ test('ملف فيديو عام جديد فيه H.264 وصوت AAC، مرتبط �
   assert.ok(mvhd > 0);
   const scale = bytes.readUInt32BE(mvhd + 16);
   const seconds = bytes.readUInt32BE(mvhd + 20) / scale;
-  assert.ok(seconds > 26.4 && seconds < 28, `فيديو مقطوع أو طويل: ${seconds}`);
+  assert.ok(seconds > 26.2 && seconds < 26.7, `فيديو النخبة لا يطابق مدة التعليق: ${seconds}`);
+  // avc1 الأول في ftyp علامة دعم الترميز؛ الثاني في stsd هو مقاس الفيديو الفعلي.
+  const avc1 = bytes.indexOf(Buffer.from('avc1'), 32);
+  assert.ok(avc1 > 32, 'مدخل عينة الفيديو H.264 مفقود');
+  assert.equal(bytes.readUInt16BE(avc1 + 28), 480, 'عرض فيديو النخبة المرجعي');
+  assert.equal(bytes.readUInt16BE(avc1 + 30), 854, 'ارتفاع فيديو النخبة المرجعي');
   const videoHash = crypto.createHash('sha256').update(bytes).digest('hex').slice(0, 8);
   assert.equal(facets.listings[slug].video, `${publicVideo}?v=${videoHash}`);
   assert.deepEqual(facets.listings[slug].video_images, photos);
   assert.equal(facets.listings[slug].card_image, `/assets/img/properties/cards/${photos[0]}`);
   const script = text('scripts/video/make-clinic-sale-video.py');
-  assert.doesNotMatch(script, /docs\/private-previews\/|deliverables\/|audio-review\/|audio-drafts\//);
+  assert.match(script, /scripts\/audio\/make-listing-video\.py/, 'يجب استخدام مولّد فيديوهات النخبة الفعلي');
+  assert.match(script, /sha256\(audio\.read_bytes\(\)\)/, 'الصوت المعتمد لا يُستبدل بصمت');
+  assert.doesNotMatch(script, /--music|docs\/private-previews\/|deliverables\/|audio-review\/|audio-drafts\//);
+  const renderer = text('scripts/audio/make-listing-video.py');
+  assert.match(renderer, /L\.get\('category'\) == 'clinic'[\s\S]*?يُراجع التوافر والترخيص/);
+  assert.match(renderer, /t = f'عيادة \{deal\}'/, 'لا تُصنّف العيادة شقة على الشاشة');
 });
 
 test('الفهارس والبحث تظهر العيادة بفلتر مستقل ولا تنسبها إلى المكاتب أو الشقق', () => {

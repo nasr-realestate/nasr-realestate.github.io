@@ -55,7 +55,7 @@ def read_front_matter(slug):
         m = re.search(rf'^{key}:\s*"?(.*?)"?\s*$', fm, re.M)
         return m.group(1).strip() if m else ''
 
-    return {k: g(k) for k in ('title', 'price', 'area', 'rooms', 'bathrooms', 'floor',
+    return {k: g(k) for k in ('title', 'category', 'price', 'area', 'rooms', 'bathrooms', 'floor',
                               'finish', 'location', 'image_file', 'image_2', 'image_3',
                               'image_4', 'image_5', 'image_6', 'video_images',
                               'audio_file', 'audio_script', 'occupancy', 'lease_end_year')}
@@ -107,11 +107,19 @@ def short_title(title):
 
 
 def show_title(L):
-    """سطر وصفي تحت السعر: النعت ثم الموقع — بلا تكرار المساحة."""
-    t = short_title(L['title'])
-    t = re.sub(r'^\d+\s*م\s*', '', t).strip()          # احذف المساحة (معروضة كبيرة)
-    t = re.sub(r'^\s*[-–—]\s*', '', t).strip()
+    """سطر وصفي تحت السعر: النوع ثم الموقع — بلا تحويل عيادة إلى شقة."""
     loc = (L.get('location') or '').split('(')[0].split('-')[0].strip()
+    if L.get('category') == 'clinic':
+        # القصّة العامة تحذف «للبيع» وما يليها من عنوان الشقة؛ على العيادة
+        # يصبح «عيادة معروضة» بلا بيان نوع الصفقة. استخرج الصفة من المصدر نفسه.
+        deal = 'للبيع' if 'للبيع' in L['title'] else ('للإيجار' if 'للإيجار' in L['title'] else '')
+        if not deal or 'عيادة' not in L['title']:
+            raise SystemExit('عنوان العيادة لا يحدد نوع الصفقة بوضوح')
+        t = f'عيادة {deal}'
+    else:
+        t = short_title(L['title'])
+        t = re.sub(r'^\d+\s*م\s*', '', t).strip()          # احذف المساحة (معروضة كبيرة)
+        t = re.sub(r'^\s*[-–—]\s*', '', t).strip()
     parts = [x for x in (t, loc) if x]
     out = ' · '.join(dict.fromkeys(parts))
     if len(out) > 34:
@@ -161,20 +169,28 @@ def make_poster(L, out_png, image_file=None):
     # من الأسفل للأعلى (لأننا نرصّ فوق الشريط الأخضر):
     bar_h = 52
     base_y = H - bar_h - 20          # آخر سطر (المواصفات)
-    specs = []
-    if L['bathrooms']:
-        specs.append(L['bathrooms'])
-    if L['floor']:
-        specs.append(L['floor'])
-    if L['finish']:
-        specs.append(L['finish'])
-    # نبني السطر من الأهم للأقل، ونوقف قبل تجاوز العرض المتاح
-    spec_line, limit = '', W - pad * 2 - 6
-    for part in [x for x in specs if x]:
-        cand = part if not spec_line else spec_line + ' · ' + part
-        if AT.measure(cand, 17, '400') > limit:
-            break
-        spec_line = cand
+    # عيادة أنور المفتي لم نراجع توافرها أو ترخيص استخدامها. حافظ على نفس
+    # موضع سطر المواصفات وقالب النخبة، لكن لا تعرض أرقام إفادة المالكة دون تنويه.
+    if L.get('category') == 'clinic':
+        claim = 'بحسب إفادة المالكة' if 'بحسب إفادة المالكة' in L['area'] else ''
+        spec_line = ' · '.join(x for x in ('سعر طلب', claim, 'يُراجع التوافر والترخيص') if x)
+        if AT.measure(spec_line, 17, '400') > W - pad * 2 - 6:
+            raise SystemExit('تنويه العيادة لا يتسع أسفل فيديو النخبة')
+    else:
+        specs = []
+        if L['bathrooms']:
+            specs.append(L['bathrooms'])
+        if L['floor']:
+            specs.append(L['floor'])
+        if L['finish']:
+            specs.append(L['finish'])
+        # نبني السطر من الأهم للأقل، ونوقف قبل تجاوز العرض المتاح
+        spec_line, limit = '', W - pad * 2 - 6
+        for part in [x for x in specs if x]:
+            cand = part if not spec_line else spec_line + ' · ' + part
+            if AT.measure(cand, 17, '400') > limit:
+                break
+            spec_line = cand
     if spec_line:
         AT.draw(canvas, (W - pad, base_y - 16), spec_line, 17, '400', (226, 234, 226), 'rb')
 
