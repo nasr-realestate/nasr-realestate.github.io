@@ -1,4 +1,4 @@
-<!-- ai-property {"title":"شقة 92م للبيع بواجهة على شارع معز الدولة - متفرع من مكرم عبيد","slug":"apartment-sale-moez-eldawla-92m","transaction":"sale","propertyType":"apartment","price":2700000,"currency":"EGP","area_sqm":92,"location":"شارع معز الدولة - متفرع من مكرم عبيد - مدينة نصر","zone":"مكرم عبيد","date_posted":"2026-11-23"} -->
+<!-- ai-property {"title":"شقة 92م للبيع بواجهة على شارع معز الدولة - متفرع من مكرم عبيد","slug":"apartment-sale-moez-eldawla-92m","transaction":"sale","propertyType":"apartment","price":2700000,"currency":"EGP","area_sqm":92,"location":"شارع معز الدولة - متفرع من مكرم عبيد - مدينة نصر","zone":"مكرم عبيد","date_posted":"2026-11-28"} -->
 
 # شقة 92م للبيع بواجهة على شارع معز الدولة - متفرع من مكرم عبيد
 

@@ -7,7 +7,7 @@
  */
 
 import { readFileSync } from 'node:fs';
-import { buildFacets } from './properties.mjs';
+import { buildFacets, comparePublishedNewest } from './properties.mjs';
 
 export const SITE = 'https://nasr-realestate.github.io';
 
@@ -654,7 +654,7 @@ export function renderShortlist(properties, { stamp } = {}) {
     if (p.date) r.d = String(p.date).slice(0, 10);
     return r;
   };
-  const sorted = [...city].sort((x, y) => String(y.date ?? '').localeCompare(String(x.date ?? '')));
+  const sorted = [...city].sort(comparePublishedNewest);
   return {
     schema_version: '1.0',
     generated_at: stamp ?? new Date().toISOString(),

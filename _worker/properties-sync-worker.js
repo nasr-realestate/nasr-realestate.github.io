@@ -28,9 +28,9 @@
 // Cron Trigger: [triggers] crons = ["17 * * * *"]  (كل ساعة)
 // ═══════════════════════════════════════════════════════════════════════════
 
-const WORKER_VERSION = "v1.1.0";
-// نسخة قواعد المعالجة فقط. تتغير عند تغيير parsing/scope فقط، لا عند تغيير
-// طريقة الجلب — حتى لا يُعاد معالجة 103 ملفات بلا داعٍ بعد نشر نقل البيانات.
+const WORKER_VERSION = "v1.2.0";
+// لا نرفع نسخة التصنيف لمجرد إضافة published_at: الصفوف غير المتغيرة تُملأ
+// بتاريخ النشر فقط، بلا تحديث جماعي للسعر أو المساحة أو سجلات خارج النطاق.
 const LOGIC_VERSION = "v1.0.4";
 // آخر مراجعة: 2026-10-14 — لم يتغيّر أي سلوك. يُنشر من .github/workflows/deploy-properties-sync.yml
 // (نشر + تحقق حقيقي على D1) عند أي تغيير في هذا الملف أو في اختباراته أو في wrangler.sync.toml.
@@ -141,7 +141,9 @@ const COLUMN_MAP = {
   contentHash: ["content_hash", "raw_hash", "source_hash", "checksum"],
 };
 
-const REQUIRED_FIELDS = ["externalId", "transactionType", "propertyType", "price", "areaM2"];
+// التاريخ عمود إلزامي لهذه النسخة: قبل ترحيل السوق نفشل مغلقًا، ولا نكتب
+// سطرًا جديدًا بلا تاريخ نشر. هجرات CRM لا تستهدف هذه القاعدة.
+const REQUIRED_FIELDS = ["externalId", "transactionType", "propertyType", "price", "areaM2", "publishedAt"];
 
 // أعمدة سجل التشغيل في ingestion_runs (مرشحات كذلك)
 const RUN_COLUMN_MAP = {
@@ -284,9 +286,12 @@ function parseFrontMatter(raw) {
   for (const line of m[1].split(/\r?\n/)) {
     const trimmed = line.trim();
     if (!trimmed || trimmed.startsWith("#")) continue;
-    const kv = line.match(/^([A-Za-z_][A-Za-z0-9_]*)\s*:\s*(.*)$/);
-    if (!kv) continue; // سطر غير مفهوم داخل الـfront matter ⇒ يُتجاهل (لا نخمّن)
-    let value = kv[2].trim();
+    // التقسيم عند أول نقطتين بدل regex متداخل يمكنه backtracking على نص طويل.
+    const colon = line.indexOf(":");
+    if (colon < 1) continue;
+    const key = line.slice(0, colon).trimEnd();
+    if (!/^[A-Za-z_]\w*$/.test(key)) continue; // سطر غير مفهوم ⇒ لا نخمّن
+    let value = line.slice(colon + 1).trim();
     if (
       (value.startsWith('"') && value.endsWith('"')) ||
       (value.startsWith("'") && value.endsWith("'"))
@@ -294,9 +299,19 @@ function parseFrontMatter(raw) {
       value = value.slice(1, -1);
     }
     if (value === "" || value === "~" || value === "null") continue;
-    data[kv[1]] = value;
+    data[key] = value;
   }
   return data;
+}
+
+// تاريخ أول نشر من الملف العام فقط، بصيغة يوم أو وقت UTC صريح.
+// لا نحوله إلى تاريخ آخر تعديل، ولا نملأه بتاريخ التشغيل الحالي.
+function publicationDate(value) {
+  const date = String(value ?? "").trim();
+  if (!/^\d{4}-\d{2}-\d{2}(?:T\d{2}:\d{2}:\d{2}Z)?$/.test(date)) return null;
+  const parsed = Date.parse(date);
+  if (!Number.isFinite(parsed) || new Date(parsed).toISOString().slice(0, 10) !== date.slice(0, 10)) return null;
+  return date;
 }
 
 // ── تصنيف: نوع المعاملة ونوع العقار (إشارات صريحة فقط + افتراضي موثّق) ──
@@ -642,6 +657,9 @@ function buildRecord(fm, file, areaIndex) {
   if (!(areaM2 > 0)) areaM2 = toNumber(fm.area);
   if (!(areaM2 > 0)) problems.push("missing_area_m2");
 
+  const publishedAt = publicationDate(fm.date);
+  if (!publishedAt) problems.push("missing_or_invalid_publication_date");
+
   // المنطقة: مطابقة أطول اسم منطقة معروف من جدول areas الحقيقي
   const locationText = [fm.location, fm.title, fm.description].filter(Boolean).join(" ");
   const areaMatch = matchArea(locationText, areaIndex);
@@ -679,7 +697,7 @@ function buildRecord(fm, file, areaIndex) {
     street: fm.location ? String(fm.location).trim() : null,
     imageUrl: imageFile ? `${SOURCE_BASE_URL}/assets/img/properties/${imageFile}` : null,
     sourceUrl: slug ? `${SOURCE_BASE_URL}/properties/${slug}/` : SOURCE_BASE_URL,
-    publishedAt: fm.date ? String(fm.date).trim() : null,
+    publishedAt,
     latitude,
     longitude,
   };
@@ -822,6 +840,19 @@ function isSameAsExisting(values, existingRow, mapping) {
   return true;
 }
 
+// مسار ترحيل عمود النشر للصفوف الصحيحة القديمة ذات الـSHA غير المتغير:
+// published_at فقط، وبشرط id + المصدر + external_id + NULL. لا نعيد تسعير
+// السطر أو تعديل مساحة/منطقة/توافر قديمين لمجرد ملء تاريخ النشر.
+async function backfillPublicationDate(db, listingsTable, mapping, existingRow, record) {
+  if (mapping.publishedAt !== "published_at" || !existingRow?.id || !record.publishedAt ||
+      String(existingRow[mapping.externalId]) !== record.externalId) throw new Error("publication_backfill_guard");
+  const res = await db
+    .prepare(`UPDATE ${listingsTable} SET published_at = ? WHERE id = ? AND ${mapping.sourceId} = ? AND ${mapping.externalId} = ? AND published_at IS NULL`)
+    .bind(record.publishedAt, existingRow.id, SOURCE_ID, record.externalId)
+    .run();
+  if (res?.meta?.changes !== 1) throw new Error("publication_backfill_not_applied");
+}
+
 async function upsertListing(db, listingsTable, mapping, record, existingRow, contentHash, clearUnmatchedArea = true) {
   const values = pickRowValues(record, mapping, existingRow, clearUnmatchedArea);
   if (mapping.contentHash) values[mapping.contentHash] = contentHash;
@@ -946,7 +977,7 @@ async function runSync(env, opts = {}) {
       rate_limit_reset: null, feed_error: null,
     },
     db: {
-      inserted: 0, updated: 0, unchanged: 0, unchanged_invalid: 0, unchanged_out_of_scope: 0, area_cleared: 0,
+      inserted: 0, updated: 0, published_backfilled: 0, unchanged: 0, unchanged_invalid: 0, unchanged_out_of_scope: 0, area_cleared: 0,
       invalid: 0, out_of_scope: 0, duplicates: 0, write_failures: 0, writes_blocked: false,
     },
     area_cleared: [],
@@ -979,15 +1010,21 @@ async function runSync(env, opts = {}) {
       state_table: schema.tables[STATE_TABLE],
     };
 
-    if (!schema.tables.listings) {
+    if (listingsTable !== "listings" || !schema.tables.listings) {
       summary.status = "schema_mismatch";
-      summary.errors.push(`listings_table_not_found:${listingsTable}`);
+      summary.errors.push(`market_listings_table_required:${listingsTable}`);
       summary.db.writes_blocked = true;
       return finalize(summary, startedMs);
     }
     if (schema.missing_required.length) {
       summary.status = "schema_mismatch";
       summary.errors.push(`missing_required_columns:${schema.missing_required.join(",")}`);
+      summary.db.writes_blocked = true;
+      return finalize(summary, startedMs);
+    }
+    if (schema.mapping.publishedAt !== "published_at") {
+      summary.status = "schema_mismatch";
+      summary.errors.push("market_listings_published_at_migration_required");
       summary.db.writes_blocked = true;
       return finalize(summary, startedMs);
     }
@@ -1079,7 +1116,10 @@ async function runSync(env, opts = {}) {
         : null;
       const sameLogic = priorLogic === LOGIC_VERSION;
       if (priorByPath && !sameLogic) summary.logic_reprocess = true;
-      if (sameLogic && priorByPath && f.sha && priorByPath.blob_sha === f.sha && ((priorId && existing.has(priorId)) || priorInvalid || priorOutOfScope)) {
+      const unchangedBlob = sameLogic && priorByPath && f.sha && priorByPath.blob_sha === f.sha;
+      const priorRow = priorId && existing.get(priorId);
+      const needsPublication = Boolean(priorRow && priorRow.published_at == null);
+      if (unchangedBlob && ((priorId && priorRow) || priorInvalid || priorOutOfScope) && !needsPublication) {
         summary.github.skipped_unchanged++;
         if (priorInvalid) summary.db.unchanged_invalid++;
         else if (priorOutOfScope) summary.db.unchanged_out_of_scope++;
@@ -1138,6 +1178,22 @@ async function runSync(env, opts = {}) {
       }
 
       const existingRow = existing.get(record.externalId) || null;
+
+      if (unchangedBlob && needsPublication && priorId === record.externalId && existingRow) {
+        // الملف مُصنّف صحيحًا من قبل، ونفس البصمة؛ لا نكتب إلا العمود الجديد.
+        if (!dryRun) {
+          try {
+            await backfillPublicationDate(db, listingsTable, schema.mapping, existingRow, record);
+          } catch (err) {
+            summary.errors.push(`publication_backfill_failed:${f.path}:${String(err.message || err).slice(0, 160)}`);
+            summary.db.write_failures++;
+            continue; // لا تحديث للحالة؛ يحاول Cron التالي من جديد.
+          }
+        }
+        summary.db.updated++;
+        summary.db.published_backfilled++;
+        continue;
+      }
 
       if (dryRun) {
         summary.db[existingRow ? "updated" : "inserted"]++;
@@ -1246,7 +1302,9 @@ async function serviceInfo(env, request) {
         state_table_exists: full.tables[STATE_TABLE],
         ingestion_runs_columns: full.tables.ingestion_runs,
       };
-      writeAccess = Boolean(full.tables.listings) && full.missing_required.length === 0 && Boolean(full.mapping?.sourceId);
+      writeAccess = full.listings_table === "listings" && Boolean(full.tables.listings) &&
+        full.missing_required.length === 0 && Boolean(full.mapping?.sourceId) &&
+        full.mapping.publishedAt === "published_at";
       const runInfo = await tableInfo(env.DB, "ingestion_runs");
       if (runInfo) last = await lastRun(env.DB, buildMapping(runInfo, RUN_COLUMN_MAP));
     }
@@ -1396,6 +1454,9 @@ async function verificationReport(env, { outOfScopeIds = [], invalidIds = [], nu
     source9_null_area: sourceCol && areaCol
       ? await scalar(db, `SELECT COUNT(*) AS n FROM ${listingsTable} WHERE ${sourceCol} = ? AND ${areaCol} IS NULL`, [SOURCE_ID])
       : null,
+    source9_published: sourceCol && map.publishedAt === "published_at"
+      ? await scalar(db, `SELECT COUNT(*) AS n FROM ${listingsTable} WHERE ${sourceCol} = ? AND published_at IS NOT NULL`, [SOURCE_ID])
+      : null,
     areas_total: await scalar(db, "SELECT COUNT(*) AS n FROM areas"),
     price_snapshots_total: await scalar(db, "SELECT COUNT(*) AS n FROM price_snapshots"),
   };
@@ -1428,7 +1489,7 @@ async function verificationReport(env, { outOfScopeIds = [], invalidIds = [], nu
 
   // صفوف كاملة لمجموعات محددة صراحةً (تُستخدم لإثبات أن الـWorker لم يلمس صفوفًا خارج نطاقه)
   const listingsColumns = (schema.tables && schema.tables.listings) || [];
-  const pickup = ["id", map.sourceId, map.externalId, map.title, map.transactionType, map.propertyType, map.price, map.areaM2, map.areaId].filter(Boolean);
+  const pickup = ["id", map.sourceId, map.externalId, map.title, map.transactionType, map.propertyType, map.price, map.areaM2, map.areaId, map.publishedAt].filter(Boolean);
   const selectCols = [];
   for (const c of pickup) if (listingsColumns.includes(c) && !selectCols.includes(c)) selectCols.push(c);
   const rowsFor = async (ids, key) => {
@@ -1478,8 +1539,11 @@ async function verificationReport(env, { outOfScopeIds = [], invalidIds = [], nu
     },
     lists: {
       in_scope: await inList(inScopeIds),
+      in_scope_published: map.publishedAt === "published_at" ? await inList(inScopeIds, " AND published_at IS NOT NULL") : null,
       out_of_scope: await inList(outOfScopeIds),
+      out_of_scope_published: map.publishedAt === "published_at" ? await inList(outOfScopeIds, " AND published_at IS NOT NULL") : null,
       invalid: await inList(invalidIds),
+      invalid_published: map.publishedAt === "published_at" ? await inList(invalidIds, " AND published_at IS NOT NULL") : null,
       null_area: await inList(nullAreaIds, areaCol ? ` AND ${areaCol} IS NULL` : ""),
       null_area_checked: Boolean(areaCol),
     },
@@ -1498,6 +1562,7 @@ async function verificationReport(env, { outOfScopeIds = [], invalidIds = [], nu
 
 export const __test = {
   parseFrontMatter,
+  publicationDate,
   buildRecord,
   matchArea,
   detectOutOfScope,

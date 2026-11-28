@@ -1,0 +1,59 @@
+# Manual, additive D1 migration for nasr-market-db.listings ONLY.
+# NOT part of _worker/migrations/ (that directory targets the CRM test database).
+# Owner approved listings.published_at + the sync Worker, subject to schema,
+# Time Travel backup bookmark and safety tests. No price_snapshots / CRM writes.
+name: Market listings publication date (D1)
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: 'dry_run first; apply adds a nullable TEXT column only'
+        required: true
+        type: choice
+        options: [dry_run, apply]
+        default: dry_run
+      confirm:
+        description: 'For apply only, type ADD-LISTINGS-PUBLISHED-AT'
+        required: false
+        type: string
+        default: ''
+
+permissions:
+  contents: read
+
+concurrency:
+  group: market-listings-published-at
+  cancel-in-progress: false
+
+jobs:
+  market-migration:
+    # The current Arena work branch is the only allowed target of this one-off approval.
+    if: github.ref == 'refs/heads/arena/4b88024f-nasr-realestate-github-io' && github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      CLOUDFLARE_TOKEN: ${{ secrets.ARENA_CLOUDFLARE || secrets.ARENA_CLOUDFLARE_TOKEN || secrets.CLOUDFLARE_API_TOKEN || secrets.CF_API_TOKEN || secrets.CLOUDFLARE_TOKEN || secrets.CF_TOKEN || secrets.CLOUDFLARE_D1_TOKEN || secrets.CLOUDFLARE_DEPLOY_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID || secrets.CF_ACCOUNT_ID }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Offline SQL guard, scope and Worker safety tests
+        run: node --test scripts/tests/market-published-at.test.mjs _worker/tests/properties-sync.test.mjs
+
+      - name: Check schema, market DB identity, counts and Time Travel bookmark (read only)
+        env:
+          MODE: dry_run
+        run: node scripts/market/add-published-at.mjs
+
+      - name: Apply only the nullable publication column, with a fresh pre-write bookmark
+        if: inputs.mode == 'apply'
+        env:
+          MODE: apply
+          CONFIRM: ${{ inputs.confirm }}
+        run: node scripts/market/add-published-at.mjs

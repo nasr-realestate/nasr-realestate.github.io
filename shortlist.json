@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "generated_at": "2026-11-28T18:58:38.536Z",
+  "generated_at": "2026-11-28T19:44:18.270Z",
   "purpose": "فهرس مطابقة خفيف: صف لكل وحدة داخل مدينة نصر فقط، بلا وصف. للتفاصيل اقرأ api/properties/<id>.json أو api/properties/<id>.md.",
   "full_catalog": "https://nasr-realestate.github.io/api/properties.json",
   "detail_url_template": "https://nasr-realestate.github.io/api/properties/{id}.json",
@@ -28,18 +28,6 @@
   "withheld_out_of_scope": 12,
   "properties": [
     {
-      "id": "apartment-rent-furnished-mostafa-nahas-33k",
-      "u": "https://nasr-realestate.github.io/properties/apartment-rent-furnished-mostafa-nahas-33k/",
-      "tx": "rent",
-      "pt": "apartment",
-      "z": "مصطفى النحاس",
-      "p": 33000,
-      "r": 3,
-      "b": 3,
-      "f": 1,
-      "d": "2026-11-23"
-    },
-    {
       "id": "apartment-sale-moez-eldawla-92m",
       "u": "https://nasr-realestate.github.io/properties/apartment-sale-moez-eldawla-92m/",
       "tx": "sale",
@@ -47,7 +35,7 @@
       "z": "مكرم عبيد",
       "p": 2700000,
       "a": 92,
-      "d": "2026-11-23"
+      "d": "2026-11-28"
     },
     {
       "id": "clinic-sale-anwar-elmofty-146m",
@@ -59,7 +47,7 @@
       "a": 146,
       "r": 6,
       "b": 2,
-      "d": "2026-11-23"
+      "d": "2026-11-28"
     },
     {
       "id": "ibrahim-nawar-180m-furnished",
@@ -69,6 +57,18 @@
       "z": "شارع إبراهيم نوار",
       "p": 8850000,
       "a": 180,
+      "r": 3,
+      "b": 3,
+      "f": 1,
+      "d": "2026-11-24"
+    },
+    {
+      "id": "apartment-rent-furnished-mostafa-nahas-33k",
+      "u": "https://nasr-realestate.github.io/properties/apartment-rent-furnished-mostafa-nahas-33k/",
+      "tx": "rent",
+      "pt": "apartment",
+      "z": "مصطفى النحاس",
+      "p": 33000,
       "r": 3,
       "b": 3,
       "f": 1,

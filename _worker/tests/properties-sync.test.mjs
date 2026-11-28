@@ -44,6 +44,7 @@ const LISTINGS_COLUMNS = [
   { name: "content_hash", type: "TEXT" },
   { name: "created_at", type: "TEXT" },
   { name: "updated_at", type: "TEXT" },
+  { name: "published_at", type: "TEXT" },
 ];
 
 const AREAS_ROWS = [
@@ -161,6 +162,8 @@ function makeD1(config = {}) {
         const nullCol = nullMatch[1];
         rows = rows.filter((r) => r[nullCol] === null || r[nullCol] === undefined);
       }
+      const presentMatch = rest.match(/ AND (\w+) IS NOT NULL/);
+      if (presentMatch) rows = rows.filter((r) => r[presentMatch[1]] !== null && r[presentMatch[1]] !== undefined);
       return { results: [{ n: rows.length }] };
     }
     if (/^SELECT (\w+) AS external_id, COUNT\(\*\) AS n FROM listings WHERE \w+ = \? GROUP BY \1 HAVING COUNT\(\*\) > 1 LIMIT 20$/.test(sql)) {
@@ -184,6 +187,13 @@ function makeD1(config = {}) {
       cols.forEach((c, i) => (row[c] = binds[i]));
       state.listings.push(row);
       return { results: [], meta: { changes: 1, last_row_id: row.id } };
+    }
+    if (/^UPDATE listings SET published_at = \? WHERE id = \? AND source_id = \? AND external_id = \? AND published_at IS NULL$/.test(sql)) {
+      const [publishedAt, id, sourceId, externalId] = binds;
+      const row = state.listings.find((r) => r.id === id && r.source_id === sourceId && r.external_id === externalId && r.published_at == null);
+      if (!row) return { results: [], meta: { changes: 0 } };
+      row.published_at = publishedAt;
+      return { results: [], meta: { changes: 1 } };
     }
     if ((m = sql.match(/^UPDATE listings SET ([\s\S]*?) WHERE id = \?$/))) {
       const cols = m[1].split(",").map((part) => part.trim().split(" = ")[0]);
@@ -361,6 +371,8 @@ test("parseFrontMatter: يقرأ الـfront matter المسطّح ويتجاه�
   assert.equal(__test.parseFrontMatter("no front matter here"), null);
   const withComments = __test.parseFrontMatter('---\n# تعليق\ntitle: "t"\n---\nbody');
   assert.deepEqual(Object.keys(withComments), ["title"]);
+  assert.equal(__test.parseFrontMatter('---\nname  : "12:30"\n---').name, '12:30');
+  assert.deepEqual(__test.parseFrontMatter(`---\n${' '.repeat(20000)}title: bad\n---`), {}, 'whitespace-only prefixes are not keys');
 });
 
 test("toNumber: أرقام عربية/فواصل/نصوص", () => {
@@ -382,6 +394,16 @@ test("تصنيف نوع المعاملة: إشارات صريحة ثم الاف�
   const noSignal = __test.buildRecord({ id: "c", category: "apartments", priceNumeric: 1, areaNumeric: 100 }, "c.md", areas);
   assert.equal(noSignal.record.transactionType, "sale");
   assert.equal(noSignal.transactionEvidence, "default_sale_no_explicit_signal");
+});
+
+test("تاريخ أول نشر من الملف فقط: UTC أو تاريخ يومي قديم؛ لا اختراع عند الغياب", () => {
+  assert.equal(__test.publicationDate("2026-11-28T19:15:55Z"), "2026-11-28T19:15:55Z");
+  assert.equal(__test.publicationDate("2026-02-28"), "2026-02-28");
+  for (const value of ["", undefined, "2026-02-30", "2026-12-01T25:00:00Z", "2026-11-28T21:15:55+02:00", "2026-11-28; DROP TABLE listings"]) {
+    assert.equal(__test.publicationDate(value), null);
+  }
+  assert.ok(__test.buildRecord({ category: "apartments", priceNumeric: 1000, areaNumeric: 100 }, "a.md", [])
+    .problems.includes("missing_or_invalid_publication_date"));
 });
 
 test("تصنيف نوع العقار من category", () => {
@@ -471,6 +493,7 @@ test("التشغيل الأول يُدخل، والثاني لا يغيّر شي
     assert.equal(db.state.listings[0].area_id, 22); // المنطقة السادسة
     assert.equal(db.state.listings[0].price, 3700000);
     assert.equal(db.state.listings[0].area_m2, 180);
+    assert.equal(db.state.listings[0].published_at, "2026-10-01");
 
     const second = await syncViaHttp(env);
     assert.equal(second.status, 200);
@@ -481,6 +504,71 @@ test("التشغيل الأول يُدخل، والثاني لا يغيّر شي
   } finally {
     gh.restore();
   }
+});
+
+test("ملء عمود النشر لسطر مؤهل قديم: UPDATE published_at فقط، دون مس أسعار/مصادر أخرى أو المستبعد", async () => {
+  const gh = installGitHubMock([
+    { name: "a.md", content: md({ ...FM_BASE, id: '"a-1"', slug: '"a-1"', date: '"2026-11-28T19:15:55Z"' }) },
+    { name: "invalid.md", content: md({ ...FM_BASE, id: '"bad-1"', area: '"غير معلوم"', areaNumeric: 0 }) },
+    { name: "outside.md", content: md({ ...FM_BASE, id: '"outside-1"', location: '"مصر الجديدة"' }) },
+  ]);
+  const db = makeD1();
+  const env = { DB: db, SYNC_ALLOW_DDL: "1", SYNC_MIN_INTERVAL_S: "0" };
+  try {
+    const first = await syncViaHttp(env);
+    assert.equal(first.body.db.inserted, 1);
+    assert.equal(first.body.db.invalid, 1);
+    assert.equal(first.body.db.out_of_scope, 1);
+    const own = db.state.listings[0];
+    own.published_at = null; // محاكاة عمود أضيف بعد المزامنة القديمة
+    own.price = 123; // بيانات قديمة لا يجوز إعادة تسعيرها لمجرد ملء التاريخ
+    const excluded = { id: 501, source_id: 9, external_id: "bad-1", published_at: null, price: 8 };
+    const outside = { id: 502, source_id: 9, external_id: "outside-1", published_at: null, price: 9 };
+    const other = { id: 503, source_id: 8, external_id: "a-1", published_at: null, price: 10 };
+    db.state.listings.push(excluded, outside, other);
+    const logBefore = db.state.sqlLog.length;
+    const second = await syncViaHttp(env);
+    assert.equal(second.body.status, "success");
+    assert.equal(second.body.github.fetched, 1);
+    assert.equal(second.body.db.published_backfilled, 1);
+    assert.equal(second.body.db.updated, 1);
+    assert.equal(own.published_at, "2026-11-28T19:15:55Z");
+    assert.equal(own.price, 123);
+    for (const row of [excluded, outside, other]) assert.equal(row.published_at, null);
+    const listingsWrites = db.state.sqlLog.slice(logBefore).filter(({ sql }) => /^(INSERT INTO|UPDATE) listings/.test(sql));
+    assert.equal(listingsWrites.length, 1);
+    assert.match(listingsWrites[0].sql, /^UPDATE listings SET published_at = \? WHERE id = \? AND source_id = \? AND external_id = \? AND published_at IS NULL$/);
+    assert.deepEqual(listingsWrites[0].binds, ["2026-11-28T19:15:55Z", own.id, 9, "a-1"]);
+    const again = await syncViaHttp(env);
+    assert.equal(again.body.github.fetched, 0);
+    assert.equal(again.body.db.published_backfilled, 0);
+    assert.equal(again.body.db.updated, 0);
+  } finally { gh.restore(); }
+});
+
+test("ملء نشر قديم بعد سقف القراءة يُكمل عبر Cron حتى تشمل كل السجلات المؤهلة", async () => {
+  const gh = installGitHubMock(["a", "b", "c", "d", "e"].map((id) => ({
+    name: `${id}.md`, content: md({ ...FM_BASE, id: `"${id}"`, slug: `"${id}"` }),
+  })));
+  const db = makeD1();
+  const env = { DB: db, SYNC_MIN_INTERVAL_S: "0", SYNC_FETCH_BUDGET: "2" };
+  try {
+    for (let i = 0; i < 3; i++) await syncViaHttp(env);
+    assert.equal(db.state.listings.length, 5);
+    for (const row of db.state.listings) row.published_at = null;
+    let total = 0;
+    for (let i = 0; i < 3; i++) {
+      const result = await __test.runSync(env, { trigger: "cron" });
+      assert.equal(result.status, "success");
+      assert.ok(result.github.fetched <= 2);
+      total += result.db.published_backfilled;
+    }
+    assert.equal(total, 5);
+    assert.equal(db.state.listings.filter((r) => r.published_at === "2026-10-01").length, 5);
+    const final = await __test.runSync(env, { trigger: "cron" });
+    assert.equal(final.github.fetched, 0);
+    assert.equal(final.db.updated, 0);
+  } finally { gh.restore(); }
 });
 
 test("feed بلا source_sha256: الميزانية تتقدّم عبر تشغيلات متتالية بلا تجويع ملفات", async () => {
@@ -662,12 +750,52 @@ test("schema ناقص (مفيش عمود السعر) ⇒ صفر كتابة + sch
   }
 });
 
+test("قبل ترحيل published_at: فشل مغلق وصفر كتابة في listings أو state أو snapshots", async () => {
+  const gh = installGitHubMock([{ name: "a.md", content: md({ ...FM_BASE, id: '"a-1"' }) }]);
+  const db = makeD1({ tables: { listings: LISTINGS_COLUMNS.filter((c) => c.name !== "published_at") } });
+  try {
+    const result = await syncViaHttp({ DB: db, SYNC_ALLOW_DDL: "1" });
+    assert.equal(result.status, 409);
+    assert.equal(result.body.status, "schema_mismatch");
+    assert.deepEqual(result.body.schema.missing_required, ["publishedAt"]);
+    assert.equal(result.body.db.writes_blocked, true);
+    const health = await getViaHttp({ DB: db }, "/health");
+    assert.equal(health.body.write_ready, false);
+    assert.deepEqual(db.state.listings, []);
+    assert.deepEqual(db.state.syncState.size, 0);
+    assert.ok(!db.state.sqlLog.some(({ sql }) => /^(INSERT|UPDATE|CREATE)/.test(sql)));
+  } finally {
+    gh.restore();
+  }
+});
+
+test("لا يُغيّر اسم جدول listings إلى أي جدول آخر حتى لو جرى ضبط LISTINGS_TABLE", async () => {
+  const db = makeD1({ tables: { listings_shadow: LISTINGS_COLUMNS } });
+  const result = await syncViaHttp({ DB: db, LISTINGS_TABLE: 'listings_shadow' });
+  assert.equal(result.status, 409);
+  assert.equal(result.body.db.writes_blocked, true);
+  assert.match(result.body.errors[0], /market_listings_table_required/);
+  assert.ok(!db.state.sqlLog.some(({ sql }) => /^(INSERT|UPDATE|CREATE)/.test(sql)));
+});
+
+test("تاريخ غير موثق: لا إدراج ولا تحديث للصفوف، ويُبلّغ السبب", async () => {
+  const gh = installGitHubMock([{ name: "bad.md", content: md({ ...FM_BASE, id: '"bad-1"', date: '"not-a-date"' }) }]);
+  const db = makeD1();
+  try {
+    const result = await syncViaHttp({ DB: db, SYNC_MIN_INTERVAL_S: "0" });
+    assert.equal(result.body.db.inserted, 0);
+    assert.equal(result.body.db.invalid, 1);
+    assert.ok(result.body.invalid_files[0].reason.includes("missing_or_invalid_publication_date"));
+    assert.equal(db.state.listings.length, 0);
+  } finally { gh.restore(); }
+});
+
 test("schema بأسماء أعمدة مختلفة: الخريطة تتكيّف (area_sqm / asking_price / ref_id)", async () => {
   const gh = installGitHubMock([{ name: "a.md", content: md({ ...FM_BASE, id: '"a-1"' }) }]);
   const altColumns = [
     { name: "id", pk: 1 }, { name: "ref_id" }, { name: "source_id" }, { name: "asking_price" },
     { name: "area_sqm" }, { name: "transaction_type" }, { name: "property_type" }, { name: "area_id" },
-    { name: "title" }, { name: "updated_at" },
+    { name: "title" }, { name: "updated_at" }, { name: "published_at", type: "TEXT" },
   ];
   const db = makeD1({ tables: { listings: altColumns } });
   try {
@@ -1225,7 +1353,7 @@ test("GET /verify: تقرير قراءة فقط (counts/duplicates/integrity) ب
     assert.equal(sync.body.db.inserted, 2);
 
     const sqlBefore = db.state.sqlLog.length;
-    const res = await getViaHttp(env, "/verify?out_of_scope=out-1,out-2&invalid=bad-1&null_area=null-1");
+    const res = await getViaHttp(env, "/verify?in_scope=in-1,null-1&out_of_scope=out-1,out-2&invalid=bad-1&null_area=null-1");
     assert.equal(res.status, 200);
     const body = res.body;
     assert.equal(body.read_only, true);
@@ -1233,6 +1361,7 @@ test("GET /verify: تقرير قراءة فقط (counts/duplicates/integrity) ب
     assert.equal(body.counts.listings_total, 2);
     assert.equal(body.counts.source9_total, 2);
     assert.equal(body.counts.source9_null_area, 1);
+    assert.equal(body.counts.source9_published, 2);
     assert.equal(body.counts.price_snapshots_total, 42);
     assert.equal(body.counts.areas_total, AREAS_ROWS.length);
     assert.equal(body.duplicates.count, 0);
@@ -1243,9 +1372,13 @@ test("GET /verify: تقرير قراءة فقط (counts/duplicates/integrity) ب
     assert.equal(body.state.in_scope, 2);
     assert.equal(body.state.invalid, 0);
     assert.equal(body.state.out_of_scope, 0);
+    assert.equal(body.lists.in_scope_published.checked, 2);
+    assert.equal(body.lists.in_scope_published.present, 2);
     assert.equal(body.lists.out_of_scope.checked, 2);
     assert.equal(body.lists.out_of_scope.present, 0, "الملفات خارج النطاق يجب ألا تكون في listings");
+    assert.equal(body.lists.out_of_scope_published.present, 0);
     assert.equal(body.lists.invalid.present, 0);
+    assert.equal(body.lists.invalid_published.present, 0);
     assert.equal(body.lists.null_area.checked, 1);
     assert.equal(body.lists.null_area.present, 1, "السطر بلا منطقة واضحة يظل area_id = NULL");
 

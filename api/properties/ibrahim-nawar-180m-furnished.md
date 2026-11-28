@@ -1,4 +1,4 @@
-<!-- ai-property {"title":"شقة 180م للبيع بالأثاث - إبراهيم نوار موازي لأحمد فخري - مدينة نصر","slug":"ibrahim-nawar-180m-furnished","transaction":"sale","propertyType":"apartment","price":8850000,"currency":"EGP","area_sqm":180,"rooms":3,"baths":3,"location":"شارع إبراهيم نوار - موازي لأحمد فخري - قرب حديقة الطفل وسيتي ستارز - مدينة نصر","zone":"شارع إبراهيم نوار","date_posted":"2026-11-23"} -->
+<!-- ai-property {"title":"شقة 180م للبيع بالأثاث - إبراهيم نوار موازي لأحمد فخري - مدينة نصر","slug":"ibrahim-nawar-180m-furnished","transaction":"sale","propertyType":"apartment","price":8850000,"currency":"EGP","area_sqm":180,"rooms":3,"baths":3,"location":"شارع إبراهيم نوار - موازي لأحمد فخري - قرب حديقة الطفل وسيتي ستارز - مدينة نصر","zone":"شارع إبراهيم نوار","date_posted":"2026-11-24"} -->
 
 # شقة 180م للبيع بالأثاث - إبراهيم نوار موازي لأحمد فخري - مدينة نصر
 

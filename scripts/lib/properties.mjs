@@ -405,6 +405,16 @@ export function normalizeProperty(data, slug, opts = {}) {
   };
 }
 
+/** أحدث نشر أولًا؛ عند غياب وقت النشر في الملفات التاريخية فقط يُحسم تعادل اليوم بالـslug. */
+export function comparePublishedNewest(a, b) {
+  const left = String(a.date ?? '');
+  const right = String(b.date ?? '');
+  if (left !== right) return left > right ? -1 : 1;
+  const slugA = String(a.slug ?? '');
+  const slugB = String(b.slug ?? '');
+  return slugA === slugB ? 0 : slugA < slugB ? -1 : 1;
+}
+
 /** sortKeys: ترتيب ثابت للحقول → diffs نظيفة في git */
 export function stableStringify(value, indent = 2) {
   return JSON.stringify(value, null, indent);
@@ -431,7 +441,7 @@ export function loadProperties(dir = '_properties', opts = {}) {
       source_sha256: createHash('sha256').update(raw, 'utf8').digest('hex'),
     });
   }
-  out.sort((a, b) => (b.date ?? '').localeCompare(a.date ?? '') || a.slug.localeCompare(b.slug));
+  out.sort(comparePublishedNewest);
   return out;
 }
 

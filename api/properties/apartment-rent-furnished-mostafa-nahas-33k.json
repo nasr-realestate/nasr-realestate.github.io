@@ -1,6 +1,6 @@
 {
   "schema_version": "3.0",
-  "generated_at": "2026-11-23T20:00:08.738Z",
+  "generated_at": "2026-11-28T19:44:18.270Z",
   "type": "RealEstateListing",
   "source": "https://nasr-realestate.github.io",
   "rights": {
@@ -77,7 +77,7 @@
     "status": "scheduled",
     "last_confirmed_at": null,
     "availability_status": "needs_confirmation",
-    "date": "2026-11-23T00:00:00.000Z",
+    "date": "2026-11-23T20:21:47.000Z",
     "datePosted": "2026-11-23",
     "markdown_url": "https://nasr-realestate.github.io/api/properties/apartment-rent-furnished-mostafa-nahas-33k.md",
     "json_url": "https://nasr-realestate.github.io/api/properties/apartment-rent-furnished-mostafa-nahas-33k.json"

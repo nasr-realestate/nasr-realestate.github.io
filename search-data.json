@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "generated_at": "2026-11-28T18:58:38.654Z",
+  "generated_at": "2026-11-28T19:44:18.343Z",
   "rights": {
     "policy_version": "1.0",
     "updated_at": "2026-11-12",
@@ -41,17 +41,6 @@
   ],
   "properties": [
     {
-      "id": "apartment-rent-furnished-mostafa-nahas-33k",
-      "t": "شقة مفروشة 3 غرف للإيجار بمصطفى النحاس من يناير 2027",
-      "u": "/properties/apartment-rent-furnished-mostafa-nahas-33k/",
-      "tx": "rent",
-      "pt": "apartment",
-      "z": "مصطفى النحاس",
-      "p": 33000,
-      "a": null,
-      "r": 3
-    },
-    {
       "id": "apartment-sale-moez-eldawla-92m",
       "t": "شقة 92م للبيع بواجهة على شارع معز الدولة - متفرع من مكرم عبيد",
       "u": "/properties/apartment-sale-moez-eldawla-92m/",
@@ -82,6 +71,17 @@
       "z": "شارع إبراهيم نوار",
       "p": 8850000,
       "a": 180,
+      "r": 3
+    },
+    {
+      "id": "apartment-rent-furnished-mostafa-nahas-33k",
+      "t": "شقة مفروشة 3 غرف للإيجار بمصطفى النحاس من يناير 2027",
+      "u": "/properties/apartment-rent-furnished-mostafa-nahas-33k/",
+      "tx": "rent",
+      "pt": "apartment",
+      "z": "مصطفى النحاس",
+      "p": 33000,
+      "a": null,
       "r": 3
     },
     {

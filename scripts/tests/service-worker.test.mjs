@@ -213,7 +213,7 @@ test('install: كاش واحد باسم مشتق من بصمة النشر، وي
 test('install: بلا ختم نشر يستخدم الاسم الاحتياطي ولا يفشل', async () => {
   const worker = createWorker({ deployInfo: null });
   await worker.install();
-  assert.deepEqual(worker.cacheNames(), ['smsar-shell-v5']);
+  assert.deepEqual(worker.cacheNames(), ['smsar-shell-v6']);
 });
 
 test('activate: يمسح كاشات الموقع القديمة فقط ويترك كاش تطبيق آخر', async () => {
@@ -273,6 +273,34 @@ test('الصفحات Network-First: الشبكة أولًا، والكاش بد�
   // أي صفحة لم تُزار من قبل ترجع القشرة (agent.html) بدل خطأ شبكة
   const unseen = await worker.fetchThrough(pageRequest('/luxury-gallery.html'));
   assert.match(await unseen.text(), /agent\.html|body:\/agent\.html|agent/, 'سقوط للقشرة');
+});
+
+test('فهارس العروض الحية Network-First: لا تعرض النسخة المخزنة أولًا وتبقى متاحة دون اتصال', async () => {
+  let version = 1;
+  let online = true;
+  const worker = createWorker({
+    deployInfo: { sha: 'bbbbccccdddd' },
+    network: (pathname) => {
+      if (!online) throw new Error('offline');
+      return new FakeResponse(`v${version}:${pathname}`);
+    },
+  });
+  await worker.install();
+
+  const paths = [
+    '/assets/data/catalog.json', '/assets/data/market-data.json',
+    '/ai-feed.json', '/shortlist.json', '/search-data.json', '/llms-full.txt',
+  ];
+  for (const p of paths) {
+    const request = assetRequest(p, { destination: 'empty' });
+    assert.equal(await (await worker.fetchThrough(request)).text(), `v1:${p}`, p);
+    version = 2;
+    assert.equal(await (await worker.fetchThrough(request)).text(), `v2:${p}`, `قديم عبر ${p}`);
+    online = false;
+    assert.equal(await (await worker.fetchThrough(request)).text(), `v2:${p}`, `offline ${p}`);
+    online = true;
+    version = 1;
+  }
 });
 
 test('الأصول Stale-While-Revalidate: رد فوري من الكاش ثم تحديث في الخلفية', async () => {

@@ -152,6 +152,58 @@ jobs:
           echo "d1 probe: $(curl -sS -m 20 -H "$AUTH" "$API/accounts/${ACC}/d1/database" | jq -c '{success, errors, count: (.result|length)}' 2>/dev/null)"
           echo
 
+      # Never deploy the date-writing Worker ahead of the approved market D1 migration.
+      # On a missing column the old hourly Worker stays live; rerun this workflow
+      # after market-listings-published-at.yml has applied and verified the column.
+      - name: Require migrated market schema before any Worker deployment
+        if: env.CLOUDFLARE_TOKEN != ''
+        run: |
+          set -euo pipefail
+          API=https://api.cloudflare.com/client/v4
+          ACCOUNT="${CLOUDFLARE_ACCOUNT_ID:-$(curl -fsS -m 20 -H "Authorization: Bearer ${CLOUDFLARE_TOKEN}" "$API/accounts" | jq -r '.result[0].id // empty')}"
+          [[ "$ACCOUNT" =~ ^[0-9a-fA-F]{32}$ ]] || { echo '::error::Cloudflare account unavailable'; exit 1; }
+          DB=ace5c9a2-c6b1-47b3-adf1-77e84ac50abf
+          BASE="$API/accounts/${ACCOUNT}/d1/database/${DB}"
+          curl -fsS -m 25 -H "Authorization: Bearer ${CLOUDFLARE_TOKEN}" "$BASE" \
+            | jq -e --arg id "$DB" '.success == true and .result.uuid == $id and .result.name == "nasr-market-db" and .result.version == "production"' >/dev/null
+          curl -fsS -m 25 -X POST -H "Authorization: Bearer ${CLOUDFLARE_TOKEN}" -H 'Content-Type: application/json' \
+            --data "$(jq -nc --arg sql "SELECT name, type FROM pragma_table_info('listings') WHERE name='published_at'" '{sql:$sql}')" \
+            "$BASE/query" | jq -e '.success == true and .result[0].success != false and .result[0].results == [{"name":"published_at","type":"TEXT"}]' >/dev/null \
+            || { echo '::error::market listings.published_at missing; apply the approved manual migration first. Worker NOT deployed.'; exit 1; }
+          echo 'PASS: market listings.published_at is TEXT; sync Worker may deploy' | tee -a "$REPORT"
+
+      - name: Require publication source files to be live on Pages before filling D1
+        if: env.CLOUDFLARE_TOKEN != ''
+        run: |
+          set -euo pipefail
+          # Check SHA-256 of all four amended public files, not the timestamp of
+          # the deployment job. Otherwise the new Worker could backfill old dates
+          # while Pages is still serving the previous ai-feed.json.
+          paths=(
+            _properties/2026-11-23-apartment-sale-moez-eldawla-92m.md
+            _properties/2026-11-23-clinic-sale-anwar-elmofty-146m.md
+            _properties/2026-11-23-apartment-sale-ibrahim-nawar-180m.md
+            _properties/2026-11-23-apartment-rent-furnished-mostafa-nahas-33k.md
+          )
+          for attempt in {1..12}; do
+            live=$(curl -fsS -m 25 -H 'Cache-Control: no-cache' \
+              "https://nasr-realestate.github.io/ai-feed.json?sync=${GITHUB_SHA:0:12}-${attempt}" || true)
+            match=true
+            for path in "${paths[@]}"; do
+              expected=$(sha256sum "$path" | cut -d' ' -f1)
+              actual=$(jq -r --arg path "$path" '[.properties[]? | select(.source_path == $path) | .source_sha256] | first // ""' <<< "$live" 2>/dev/null || true)
+              if [ "$actual" != "$expected" ]; then match=false; break; fi
+            done
+            if [ "$match" = true ]; then
+              echo 'PASS: all four dated publication files match the public feed' | tee -a "$REPORT"
+              exit 0
+            fi
+            echo "Pages feed not yet at this commit (attempt ${attempt}/12)"
+            sleep 30
+          done
+          echo '::error::Pages feed has not published the corrected dates. Worker NOT deployed.'
+          exit 1
+
       - name: Deploy sync Worker
         if: env.CLOUDFLARE_TOKEN != ''
         run: |
@@ -207,6 +259,7 @@ jobs:
           SET=$(curl -sS -m 20 -H "$AUTH" "$API/accounts/${ACCOUNT}/workers/scripts/nasr-properties-sync/settings")
           echo "$SET" | jq -c '{bindings: [.result.bindings[]? | {name, type, namespace_id: .id}], compatibility_date: .result.compatibility_date}' 2>/dev/null
           check "d1_binding_DB" "$(echo "$SET" | jq -r '[.result.bindings[]? | select(.name=="DB" and .type=="d1")] | length > 0' 2>/dev/null)" "true"
+          check "d1_binding_is_market" "$(echo "$SET" | jq -r '[.result.bindings[]? | select(.name=="DB" and .type=="d1" and (.id // .database_id)=="ace5c9a2-c6b1-47b3-adf1-77e84ac50abf")] | length == 1' 2>/dev/null)" "true"
           echo "--- workers.dev routing ---"
           SUB=$(curl -sS -m 20 -H "$AUTH" "$API/accounts/${ACCOUNT}/workers/scripts/nasr-properties-sync/subdomain")
           echo "$SUB" | jq -c '.' 2>/dev/null
@@ -309,6 +362,7 @@ jobs:
           MISSING=$(jq -c '.missing_required // []' /tmp/schema.json 2>/dev/null || echo '["unknown"]')
           echo "columns: external_id=${EXTERNAL_COL} source_id=${SOURCE_COL} missing_required=${MISSING}"
           check "schema_required_columns" "$MISSING" "[]"
+          check "published_at_column" "$(jq -r '.mapping.publishedAt // "missing"' /tmp/schema.json 2>/dev/null)" "published_at"
           echo
           echo "=== 2) read-only D1 report BEFORE (GET /verify) ==="
           report /tmp/verify_before.json
@@ -442,6 +496,9 @@ jobs:
           echo "source 9 rows pre-existing in D1 before this sync: ${B_SRC9} (legacy ingestion — this Worker never deletes)"
           echo "per-id reconciliation: in-scope $(vget '.lists.in_scope.present' /tmp/verify_after.json)/$EXPECTED_IN_SCOPE present · out-of-scope $(vget '.lists.out_of_scope.present' /tmp/verify_after.json)/12 still in listings from a legacy ingestion · invalid $(vget '.lists.invalid.present' /tmp/verify_after.json)/8 legacy"
           check "in_scope_present"          "$(vget '.lists.in_scope.present' /tmp/verify_after.json)/$(vget '.lists.in_scope.checked' /tmp/verify_after.json)" "$EXPECTED_IN_SCOPE/$EXPECTED_IN_SCOPE"
+          check "in_scope_published"        "$(vget '.lists.in_scope_published.present' /tmp/verify_after.json)" "$EXPECTED_IN_SCOPE"
+          check "excluded_out_of_scope_no_date" "$(vget '.lists.out_of_scope_published.present' /tmp/verify_after.json)" "0"
+          check "excluded_invalid_no_date"  "$(vget '.lists.invalid_published.present' /tmp/verify_after.json)" "0"
           # الحماية المطلوبة: ألّا يُمسح area_id قديم (أي ألّا يزيد عدد الصفوف بلا منطقة).
           # نقصانه يعني أن ملفًا صار يطابق منطقة فرعية من جدول areas — إثراء وليس فقدانًا،
           # ويُطبع الفرق صراحةً للمراجعة.

@@ -85,7 +85,8 @@
   function loadData() {
     if (data) return Promise.resolve(data);
     if (!loading) {
-      loading = fetch(DATA_URL, { credentials: 'same-origin' })
+      // HTML يحمل نسخة البناء في URL؛ no-cache يمنع كاش HTTP من تسليم فهرس أقدم.
+      loading = fetch(DATA_URL, { credentials: 'same-origin', cache: 'no-cache' })
         .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
         .then(function (rows) { data = rows.map(S.prepare); return data; })
         .catch(function (e) { loading = null; throw e; });
