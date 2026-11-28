@@ -110,6 +110,22 @@ test('المعاينة تمنع أصول الصور الخام ومشروع ال
   }
 });
 
+test('المعاينة لا تكشف تسجيلات المراجعة أو تسليمات المالك أو كاش النماذج المحلي', async () => {
+  for (const pathname of [
+    '/audio-review/private.mp3', '/audio-drafts/private.mp3',
+    '/deliverables/private.mp3', '/.cache/voice-deps/example.json',
+    '/google_drive/private.ogg', '/imports/private.vcf',
+  ]) {
+    assert.equal(isBlockedPreviewPath(pathname), true, pathname);
+    const response = await fetch(BASE + pathname);
+    assert.equal(response.status, 404, pathname);
+    await response.arrayBuffer();
+  }
+  const publicAudio = await fetch(`${BASE}/assets/audio/properties/apartment-sale-moez-eldawla-92m.mp3`);
+  assert.equal(publicAudio.status, 200, 'الصوت العام للشقة يبقى قابلًا للتشغيل');
+  await publicAudio.arrayBuffer();
+});
+
 test('لا path traversal: المسارات النسبية المشفّرة تُرفض', async () => {
   const attempts = [
     '/%2e%2e%2fsecret-marker.html',

@@ -44,16 +44,16 @@
   "measuredAt": "2026-11-23",
   "measurementTool": "scripts/audio/measure_voice_identity.py",
   "totals": {
-    "audioFiles": 140,
-    "linkedToPublishedPages": 136,
+    "audioFiles": 141,
+    "linkedToPublishedPages": 137,
     "retiredOrphans": 4,
     "ownerChosenReference": 1,
-    "producedUnderSpec": 136,
+    "producedUnderSpec": 137,
     "legacyGrandfathered": 1,
     "byClassification": {
       "reference": 1,
       "clear-difference": 27,
-      "compatible-with-reference": 108,
+      "compatible-with-reference": 109,
       "possible-deviation-review": 4
     }
   },
@@ -5379,6 +5379,41 @@
       "replacesPublishedFile": false,
       "originalSha256BeforeReplacement": null,
       "note": null
+    },
+    {
+      "slug": "apartment-sale-moez-eldawla-92m",
+      "audioFile": "assets/audio/properties/apartment-sale-moez-eldawla-92m.mp3",
+      "propertySource": "_properties/2026-11-23-apartment-sale-moez-eldawla-92m.md",
+      "origin": "produced-under-spec",
+      "productionSession": "2026-11-23-moez-eldawla-92m",
+      "producedAt": "2026-11-23",
+      "engine": "Arena built-in TTS",
+      "voiceId": "voice-12",
+      "voiceIdScope": "session-local",
+      "voiceIdPersistent": false,
+      "auditionRounds": 4,
+      "auditionLanguage": "ar-EG",
+      "auditionTextSource": "Previously selected voice audition in this session; reused for this apartment without a new audition",
+      "speakerCosineToReference": 0.9483,
+      "sameVoiceBandMin": 0.9116,
+      "sameVoiceBandP5": 0.9351,
+      "classification": "compatible-with-reference",
+      "approval": "measured-pass",
+      "approvalReason": null,
+      "ownerOverride": false,
+      "ownerOverrideReason": null,
+      "ownerOverrideApprovedBy": null,
+      "identityLimit": null,
+      "durationSeconds": 26.376,
+      "durationLabel": "27 ثانية",
+      "bytes": 107764,
+      "sha256": "7065b559da343268a558a5b4c8ce48163d8c9fb572f3907b49506ebffdb5b269",
+      "script": "بتدور على شقة اتنين وتسعين متر للبيع في مدينة نصر؟ في شارع معز الدولة المتفرع من مكرم عبيد. الشقة بواجهة رئيسية على الشارع، في الدور الرابع، والبرج فيه أسانسير. السعر المطلوب اتنين مليون وسبعمية ألف جنيه. تفاصيل التقسيم والأثاث والتوافر محتاجة تأكيد قبل المعاينة. لو عجبك، كلمني دلوقتي على واتساب سمسار طلبك ونحدد معاينة.",
+      "words": 54,
+      "linkedToPublishedPage": true,
+      "replacesPublishedFile": false,
+      "originalSha256BeforeReplacement": null,
+      "note": "Voice-12 was selected previously for another clip and reused here; this TTS is not a clone of the owner voice. GE2E 0.9483 is relative to the website reference only, not to owner samples. Apartment availability and room/furniture details unconfirmed."
     }
   ]
 }

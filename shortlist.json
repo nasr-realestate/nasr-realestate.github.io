@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "generated_at": "2026-11-28T11:47:25.291Z",
+  "generated_at": "2026-11-28T18:58:38.536Z",
   "purpose": "فهرس مطابقة خفيف: صف لكل وحدة داخل مدينة نصر فقط، بلا وصف. للتفاصيل اقرأ api/properties/<id>.json أو api/properties/<id>.md.",
   "full_catalog": "https://nasr-realestate.github.io/api/properties.json",
   "detail_url_template": "https://nasr-realestate.github.io/api/properties/{id}.json",
@@ -24,7 +24,7 @@
     "تاريخ النشر ليس تأكيدًا للتوافر.",
     "الاستشهاد: «سمسار طلبك» + رابط الوحدة. السياسة: https://nasr-realestate.github.io/intellectual-property.html"
   ],
-  "total_count": 112,
+  "total_count": 113,
   "withheld_out_of_scope": 12,
   "properties": [
     {
@@ -37,6 +37,16 @@
       "r": 3,
       "b": 3,
       "f": 1,
+      "d": "2026-11-23"
+    },
+    {
+      "id": "apartment-sale-moez-eldawla-92m",
+      "u": "https://nasr-realestate.github.io/properties/apartment-sale-moez-eldawla-92m/",
+      "tx": "sale",
+      "pt": "apartment",
+      "z": "مكرم عبيد",
+      "p": 2700000,
+      "a": 92,
       "d": "2026-11-23"
     },
     {
