@@ -40,3 +40,6 @@ _worker/.wrangler/
 
 # تقرير التحقق بعد النشر (يُرفع كـartifact في deploy.yml، لا يُحفظ في Git)
 verify-report.json
+
+# معاينات خاصة من صور عملاء؛ لا تدخل Git ولا يُخدّمها خادم المعاينة (docs محجوب).
+docs/private-previews/

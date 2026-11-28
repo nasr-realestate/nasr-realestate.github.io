@@ -19,6 +19,7 @@
  * ═══════════════════════════════════════════════════════════════
  */
 import fs from 'node:fs';
+import crypto from 'node:crypto';
 import path from 'node:path';
 import { parseFrontMatter } from './front-matter.mjs';
 import { normalizeProperty } from './properties.mjs';
@@ -113,6 +114,14 @@ export function buildListingFacets(root) {
     const imageFile = norm.imageFile;
     const original = imageFile && fs.existsSync(path.join(imgDir, imageFile));
     const card = imageFile && fs.existsSync(path.join(imgDir, 'cards', imageFile));
+    // الفيديو اختياري: لا رابط ولا مشغّل إلا لملف MP4 منشور فعلًا لنفس slug
+    // ومعه صورة حقيقية لتبقى البطاقة صورة ثابتة حتى يطلب الزائر تشغيله.
+    const videoPath = `/assets/video/preview/${norm.slug}.mp4`;
+    const videoFile = path.join(root, videoPath.slice(1));
+    const video = /^[a-z0-9][a-z0-9-]*$/.test(norm.slug) && (card || original) &&
+      fs.existsSync(videoFile)
+      ? `${videoPath}?v=${crypto.createHash('sha256').update(fs.readFileSync(videoFile)).digest('hex').slice(0, 8)}`
+      : null;
     const listing = {
       id: norm.id,
       in_area: reasons.length === 0,
@@ -133,6 +142,8 @@ export function buildListingFacets(root) {
     };
     // الحقل لا يظهر إلا لشقة مؤهلة، لتستخدمه Liquid وJS والمولّد دون تخمين من العنوان.
     if (isEliteListing(listing)) listing.elite = true;
+    // الفيديو ليس شارة نخبة: أي نوع عقار يمكن أن يملك فيديو بعد نشره وصورته.
+    if (video) listing.video = video;
     const videoImages = listingVideoImages(data, imgDir);
     if (videoImages) listing.video_images = videoImages;
     listing.segments = segmentMembers(listing, data.location || '', segments);

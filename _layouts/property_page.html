@@ -206,6 +206,17 @@ hide_navbar: true
     {% endif %}
   </header>
 
+  {%- comment -%} فيديو منشور لنفس العقار فقط؛ الصورة تبقى ظاهرة ولا يُحمّل الفيديو تلقائيًا. {%- endcomment -%}
+  {% if pf.video and pf.image %}
+  <section id="property-video" class="pp-video-section" aria-label="فيديو العقار">
+    <h2><i class="fas fa-play-circle" aria-hidden="true"></i> شاهد فيديو الوحدة</h2>
+    <video controls playsinline preload="none" poster="{{ pf.image | relative_url }}" aria-label="فيديو {{ page.title | escape }}">
+      <source src="{{ pf.video | relative_url }}" type="video/mp4">
+      متصفحك لا يدعم تشغيل الفيديو.
+    </video>
+  </section>
+  {% endif %}
+
   <!-- ═══ Specs ═══ -->
   {% if page.area or page.rooms or page.bathrooms or page.baths or page.floor or page.finish %}
   <div class="pp-specs">

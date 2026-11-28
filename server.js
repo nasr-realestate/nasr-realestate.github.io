@@ -33,7 +33,7 @@ function aiProperties() {
 const app = express();
 // لا نكشف إصدار الإطار في الترويسات (SonarCloud S5689)
 app.disable('x-powered-by');
-const PORT = 3000;
+const PORT = Number(process.env.PORT) || 3000;
 const HOST = '0.0.0.0';
 
 // Setup LiquidJS template engine

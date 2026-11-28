@@ -110,7 +110,17 @@
     var specs = (it.an ? '<span><i class="fas fa-ruler-combined" aria-hidden="true"></i> ' + it.an + ' م²</span>' : '') +
       (it.rn ? '<span><i class="fas fa-bed" aria-hidden="true"></i> ' + it.rn + ' غرف</span>' : '') +
       (it.bn ? '<span><i class="fas fa-bath" aria-hidden="true"></i> ' + it.bn + ' حمام</span>' : '');
-    return '<a href="' + esc(it.u) + '" class="pl-card" data-slug="' + esc(it.u.split('/').filter(Boolean).pop()) + '">' +
+    // المشغّل شقيق للرابط لا ابن له: لا <video> أو <summary> داخل <a>.
+    // لا يُنزَّل MP4 إلا عند تشغيل الزائر؛ بقية البطاقات صورة فقط.
+    var video = it.v && it.i
+      ? '<details class="property-card-video" name="listing-card-video"><summary>' +
+        '<i class="fas fa-play" aria-hidden="true"></i>' +
+        '<span class="card-video-open">شاهد الفيديو</span><span class="card-video-close">إغلاق الفيديو</span>' +
+        '</summary><video controls playsinline preload="none" poster="' + esc(it.i) + '" aria-label="فيديو ' + esc(it.t) + '">' +
+        '<source src="' + esc(it.v) + '" type="video/mp4">متصفحك لا يدعم تشغيل الفيديو.</video></details>'
+      : '';
+    return '<article class="pl-card" data-slug="' + esc(it.u.split('/').filter(Boolean).pop()) + '">' +
+      '<a href="' + esc(it.u) + '" class="pl-card-main">' +
       '<div class="pl-card-img-wrap">' + img +
       '<span class="pl-card-badge ' + bc + '">' + (TL[it.y] || 'شقة') + ' ' + (it.d === 'rent' ? 'للإيجار' : 'للبيع') + '</span>' +
       (it.e === true ? '<span class="elite-badge"><i class="fas fa-crown" aria-hidden="true"></i> عرض النخبة</span>' : '') + '</div>' +
@@ -118,7 +128,7 @@
       '<div class="pl-card-specs">' + specs + '</div>' +
       '<div class="pl-card-location"><i class="fas fa-map-marker-alt" aria-hidden="true"></i><span>' + esc(it.l) + '</span></div>' +
       '<div class="pl-card-footer"><span class="pl-card-price">' + esc(it.p) + '</span>' +
-      '<span class="pl-card-arrow" aria-hidden="true"><i class="fas fa-arrow-left"></i></span></div></div></a>';
+      '<span class="pl-card-arrow" aria-hidden="true"><i class="fas fa-arrow-left"></i></span></div></div></a>' + video + '</article>';
   }
   // احتياط الصورة بلا onerror مضمّن (CSP-friendly): مستمع واحد على الشبكة.
   grid.addEventListener('error', function (e) {

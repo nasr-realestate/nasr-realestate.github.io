@@ -94,10 +94,38 @@ test('لا يطبع حقولًا نصية حرة من الجدول', () => {
   }
 });
 
-test('التقرير يُنشر على فرع مستقل ولا يلمس master', () => {
-  // السجل والملخص محجوبان عن بعض القارئات، فالتقرير يُنشر على ci/price-audit.
-  assert.match(yml, /ci\/price-audit/);
-  assert.match(yml, /git push -q --force .*ci\/price-audit/);
-  assert.doesNotMatch(yml, /git push[^\n]*master/, 'الـworkflow يدفع إلى master — ممنوع');
-  assert.match(yml, /contents: write/, 'صلاحية الكتابة مطلوبة لنشر الفرع');
+test('التقرير يُحفظ على فرع العمل الحالي فقط، دون دفع لأي فرع آخر', () => {
+  const current = 'arena/4b88024f-nasr-realestate-github-io';
+  assert.ok(yml.includes(`if: github.ref == 'refs/heads/${current}'`));
+  assert.ok(yml.includes(`branch='${current}'`));
+  assert.match(yml, /\[ "\$GITHUB_REF" != "refs\/heads\/\$\{branch\}" \]/);
+  assert.match(yml, /git push -q origin "HEAD:refs\/heads\/\$\{branch\}"/);
+  assert.doesNotMatch(yml, /git push[^\n]*--force/, 'الدفع القسري ممنوع');
+  assert.doesNotMatch(yml, /git push[^\n]*(?:master|ci\/price-audit)/, 'الدفع لفرع آخر ممنوع');
+  assert.match(yml, /contents: write/, 'صلاحية الكتابة مطلوبة لحفظ التقرير');
+});
+
+test('الجرد يتضمن حداثة اللقطات وتغطية كل منطقة ومصدر العينات دون بيانات إعلان', () => {
+  const sqlCalls = [...yml.matchAll(/^\s+q "(SELECT [^\"]+)"/gm)].map((m) => m[1]).join(' ');
+  assert.match(yml, /printf '# جرد بيانات التقييم[^']*حالة الوثيقة: مرجعية فقط/);
+  assert.match(yml, /"coverage_all_areas" \|\| exit 1/);
+  assert.match(yml, /"complete_price_fields" \|\| exit 1/);
+  assert.match(yml, /AS complete_price_rows, MAX\(s\.observed_at\)/);
+  assert.match(yml, /"by_source" \|\| exit 1/);
+  assert.match(yml, /"legacy_field_presence" \|\| exit 1/);
+  assert.match(yml, /"sources_schema" \|\| exit 1/);
+  assert.match(yml, /"ingestion_runs_schema" \|\| exit 1/);
+  assert.match(yml, /"provenance_table_names" \|\| exit 1/);
+  assert.match(yml, /"source_registry_metadata" \|\| exit 1/);
+  assert.match(yml, /"ingestion_run_totals" \|\| exit 1/);
+  assert.match(yml, /"provenance_batches" \|\| exit 1/);
+  assert.match(yml, /"provenance_note_signals" \|\| exit 1/);
+  assert.match(yml, /"provenance_url_shapes" \|\| exit 1/);
+  assert.match(yml, /COUNT\(DISTINCT source_url\) AS distinct_source_urls/);
+  assert.match(yml, /"price_snapshot_trigger_count" \|\| exit 1/);
+  assert.match(yml, /"sample_quality" \|\| exit 1/);
+  assert.match(yml, /"freshness_checks" \|\| exit 1/);
+  assert.doesNotMatch(yml, /q "SELECT [^\n]*source_url\s+(?:AS|FROM)/i, 'لا تطبع روابط المصادر');
+  assert.doesNotMatch(sqlCalls, /(?:SELECT|,)\s*(?:notes|source_url|description|base_url|error_message)\s*(?:AS|,|FROM)\b/i, 'لا تطبع الملاحظات أو الروابط أو أوصاف السجلات الخام');
+  assert.doesNotMatch(sqlCalls, /(?:substr|json_extract)\s*\(\s*(?:notes|source_url|description|base_url|error_message)\b/i, 'لا تطبع أجزاء من النصوص الحرة');
 });
