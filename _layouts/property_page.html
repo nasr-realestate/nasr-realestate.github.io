@@ -51,7 +51,7 @@ hide_navbar: true
 {% endif -%}
 {% if page.area %}📐 المساحة: {{ page.area }}
 {% endif -%}
-{% if page.rooms %}🛏️ الغرف: {{ page.rooms }}
+{% if page.rooms %}{% if page.category == 'clinic' %}🚪{% else %}🛏️{% endif %} الغرف: {{ page.rooms }}
 {% endif -%}
 {% if page.bathrooms or page.baths %}🛁 الحمامات: {{ page.bathrooms | default: page.baths }}
 {% endif -%}
@@ -110,7 +110,7 @@ hide_navbar: true
         {%- case pf.type -%}
           {%- when "shop" -%}<i class="fas fa-store" aria-hidden="true"></i> محل
           {%- when "office" -%}<i class="fas fa-briefcase" aria-hidden="true"></i> مكتب/إداري
-          {%- when "clinic" -%}<i class="fas fa-briefcase" aria-hidden="true"></i> عيادة
+          {%- when "clinic" -%}<i class="fas fa-stethoscope" aria-hidden="true"></i> عيادة
           {%- when "warehouse" -%}<i class="fas fa-warehouse" aria-hidden="true"></i> مخزن
           {%- when "villa" -%}<i class="fas fa-building" aria-hidden="true"></i> دوبلكس/فيلا
           {%- else -%}<i class="fas fa-home" aria-hidden="true"></i> شقة
@@ -230,7 +230,7 @@ hide_navbar: true
 
     {% if page.rooms %}
     <div class="pp-spec">
-      <div class="pp-spec-icon"><i class="fas fa-bed"></i></div>
+      <div class="pp-spec-icon"><i class="fas {% if pf.type == 'clinic' %}fa-door-open{% else %}fa-bed{% endif %}"></i></div>
       <div class="pp-spec-label">الغرف</div>
       <div class="pp-spec-value">{{ page.rooms }}</div>
     </div>
@@ -473,7 +473,7 @@ hide_navbar: true
     <details class="pp-faq-item">
       <summary>هل العقار مسجل؟ وما وضعه القانوني؟</summary>
       <div class="pp-faq-answer">
-        الوضع القانوني يختلف من عقار لآخر (شهر عقاري، عقد أخضر، تنازل حكومي، إلخ). تواصل مع طارق لمعرفة التفاصيل الدقيقة لكل حالة.
+        {% if page.category == 'clinic' %}لم نراجع مستندات الملكية أو ترخيص استخدام هذه الوحدة كعيادة. اطلب المستندات عبر المكتب وتحقق من صلاحية الاستخدام والنشاط الطبي مع المختص قبل أي اتفاق.{% else %}الوضع القانوني يختلف من عقار لآخر (شهر عقاري، عقد أخضر، تنازل حكومي، إلخ). تواصل مع طارق لمعرفة التفاصيل الدقيقة لكل حالة.{% endif %}
       </div>
     </details>
 
@@ -489,7 +489,7 @@ hide_navbar: true
     <details class="pp-faq-item">
       <summary>هل يمكن توفير عقارات مشابهة؟</summary>
       <div class="pp-faq-answer">
-        نعم — داخل مدينة نصر. تصفّح «عقارات مشابهة» أسفل الصفحة أو معرض العقارات، أو أخبر طارق بمواصفاتك وميزانيتك ليرشّح لك البدائل المتاحة فعلًا.
+        {% if page.category == 'clinic' and related_filtered.size == 0 %}لا توجد عيادات مشابهة منشورة هنا حاليًا. أخبر طارق بما تبحث عنه لنساعدك في البحث عن بدائل، مع التحقق من توافرها وترخيص استخدامها قبل أي معاينة.{% else %}نعم — داخل مدينة نصر. تصفّح «عقارات مشابهة» أسفل الصفحة أو معرض العقارات، أو أخبر طارق بمواصفاتك وميزانيتك ليرشّح لك البدائل المتاحة فعلًا.{% endif %}
       </div>
     </details>
   </section>

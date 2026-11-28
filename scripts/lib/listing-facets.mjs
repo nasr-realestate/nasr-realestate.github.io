@@ -93,6 +93,30 @@ function range(values) {
   return v.length ? { min: v[0], max: v[v.length - 1] } : null;
 }
 
+/** فيديو منشور مرتبط بالـslug؛ المسار الصريح للوحدات الأخرى لا يدخل صفحة «شقق بالفيديو». */
+export function publishedListingVideo(root, slug, requested, hasPoster) {
+  if (!/^[a-z0-9][a-z0-9-]*$/.test(slug)) {
+    if (requested) throw new Error(`slug غير صالح للفيديو: ${slug}`);
+    return null;
+  }
+  const explicit = `/assets/video/properties/${slug}.mp4`;
+  if (requested && requested !== explicit) throw new Error(`مسار فيديو غير مطابق للعقار: ${slug}`);
+  if (!hasPoster) {
+    if (requested) throw new Error(`الفيديو بلا صورة للعقار: ${slug}`);
+    return null;
+  }
+  const videoPath = requested || `/assets/video/preview/${slug}.mp4`;
+  const videoFile = path.join(root, videoPath.slice(1));
+  if (!fs.existsSync(videoFile)) {
+    if (requested) throw new Error(`ملف فيديو العرض مفقود: ${slug}`);
+    return null;
+  }
+  const stat = fs.statSync(videoFile);
+  if (!stat.isFile() || stat.size < 32) throw new Error(`ملف فيديو العرض غير صالح: ${slug}`);
+  const hash = crypto.createHash('sha256').update(fs.readFileSync(videoFile)).digest('hex').slice(0, 8);
+  return `${videoPath}?v=${hash}`;
+}
+
 /**
  * @param {string} root جذر المستودع
  * @returns {{min_listings_for_index:number, totals:object, segments:object, listings:object}}
@@ -114,14 +138,8 @@ export function buildListingFacets(root) {
     const imageFile = norm.imageFile;
     const original = imageFile && fs.existsSync(path.join(imgDir, imageFile));
     const card = imageFile && fs.existsSync(path.join(imgDir, 'cards', imageFile));
-    // الفيديو اختياري: لا رابط ولا مشغّل إلا لملف MP4 منشور فعلًا لنفس slug
-    // ومعه صورة حقيقية لتبقى البطاقة صورة ثابتة حتى يطلب الزائر تشغيله.
-    const videoPath = `/assets/video/preview/${norm.slug}.mp4`;
-    const videoFile = path.join(root, videoPath.slice(1));
-    const video = /^[a-z0-9][a-z0-9-]*$/.test(norm.slug) && (card || original) &&
-      fs.existsSync(videoFile)
-      ? `${videoPath}?v=${crypto.createHash('sha256').update(fs.readFileSync(videoFile)).digest('hex').slice(0, 8)}`
-      : null;
+    // الفيديو اختياري: MP4 منشور ومطابق للـslug وصورة حقيقية؛ لا ملف من مجلد خاص.
+    const video = publishedListingVideo(root, norm.slug, data.video_file, Boolean(card || original));
     const listing = {
       id: norm.id,
       in_area: reasons.length === 0,
@@ -180,14 +198,17 @@ export function buildListingFacets(root) {
   // «عقارات مشابهة» حتمية (كانت `sample: 3` عشوائية في كل بناء، تشمل وحدات خارج
   // مدينة نصر، وبصور أصلية ثقيلة بلا أبعاد). المعيار: نفس المعاملة إلزامي، ثم نفس
   // النوع، ثم نفس المنطقة (صفحة هبوط مشتركة)، ثم أقرب سعر، ثم ترتيب المعرض.
+  // لا نوصي بشقق على صفحة عيادة ولا بعيادة على صفحة شقة؛ عند غياب عيادة
+  // مماثلة تُترك توصيات العيادة فارغة بدل اختلاق مقارنة سكنية.
   const orderIndex = new Map(catalogOrder.map((slug, i) => [slug, i]));
   const areaKeys = new Set(segments.filter((s) => Array.isArray(s.match)).map((s) => s.key));
   for (const [slug, l] of Object.entries(listings)) {
     const myAreas = l.segments.filter((k) => areaKeys.has(k));
     const myArea = myAreas.length ? myAreas : segmentMembers({ ...l, in_area: true }, locations[slug], segments).filter((k) => areaKeys.has(k));
     const priceGap = (o) => (l.price && o.price ? Math.abs(Math.log(o.price / l.price)) : Infinity);
+    const compatible = (s) => listings[s].type === 'clinic' ? l.type === 'clinic' : l.type !== 'clinic';
     l.related = catalogOrder
-      .filter((s) => s !== slug && listings[s].deal === l.deal && listings[s].card_image)
+      .filter((s) => s !== slug && listings[s].deal === l.deal && listings[s].card_image && compatible(s))
       .map((s) => ({ s, o: listings[s] }))
       .sort((a, b) => (
         (Number(b.o.type === l.type) - Number(a.o.type === l.type)) ||
@@ -240,7 +261,7 @@ export function catalogPageStubs(facets) {
       'layout: default',
       'body_class: page-properties',
       `title: "معرض عقارات مدينة نصر — صفحة ${n} من ${total}"`,
-      `description: "صفحة ${n} من ${total} في معرض سمسار طلبك: شقق ومحلات ومكاتب للبيع والإيجار داخل مدينة نصر، بالسعر والمساحة والموقع لكل عرض."`,
+      `description: "صفحة ${n} من ${total} في معرض سمسار طلبك: شقق ومحلات ومكاتب وعيادات للبيع والإيجار داخل مدينة نصر، بالسعر والمساحة والموقع لكل عرض."`,
       `permalink: /properties/page/${n}/`,
       'image: "/assets/img/social-properties.jpg"',
       'hide_navbar: true',
@@ -292,7 +313,7 @@ export function landingIntro(seg) {
   if (seg.kind === 'area') {
     return `العروض المنشورة لدى سمسار طلبك التي يذكر عنوانها المعلن ${seg.match.join(' أو ')} داخل مدينة نصر، مرتبة من الأحدث، بالسعر والمساحة وعدد الغرف كما أعلنها المالك.`;
   }
-  const what = seg.deal === 'sale' ? 'الشقق والدوبلكسات المعروضة للبيع' : seg.deal === 'rent' ? 'الشقق المعروضة للإيجار' : 'المحلات والمكاتب والمقرات الإدارية المعروضة للبيع والإيجار';
+  const what = seg.deal === 'sale' ? 'الشقق والدوبلكسات المعروضة للبيع' : seg.deal === 'rent' ? 'الشقق المعروضة للإيجار' : 'المحلات والمكاتب والعيادات والمقرات الإدارية المعروضة للبيع والإيجار';
   return `كل ${what} داخل مدينة نصر لدى سمسار طلبك في صفحة واحدة، مرتبة من الأحدث، بالسعر والمساحة${seg.deal === 'rent' || seg.deal === 'sale' ? ' وعدد الغرف' : ''} كما أعلنها المالك.`;
 }
 

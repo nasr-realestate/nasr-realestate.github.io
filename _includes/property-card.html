@@ -51,7 +51,7 @@
     <{{ _ht }} class="pl-card-title">{{ _p.title }}</{{ _ht }}>
     <div class="pl-card-specs">
       {%- if _f.area %}<span><i class="fas fa-ruler-combined" aria-hidden="true"></i> {{ _f.area }} م²</span>{% endif -%}
-      {%- if _f.rooms %}<span><i class="fas fa-bed" aria-hidden="true"></i> {{ _f.rooms }} غرف</span>{% endif -%}
+      {%- if _f.rooms %}<span><i class="fas {% if _type == 'clinic' %}fa-door-open{% else %}fa-bed{% endif %}" aria-hidden="true"></i> {{ _f.rooms }} غرف</span>{% endif -%}
       {%- if _f.baths %}<span><i class="fas fa-bath" aria-hidden="true"></i> {{ _f.baths }} حمام</span>{% endif -%}
     </div>
     <div class="pl-card-location">

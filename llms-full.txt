@@ -1,12 +1,12 @@
 # سمسار طلبك — الكتالوج الكامل (llms-full.txt)
 
-> النسخة الكاملة من llms.txt: كل العقارات المعروضة (123 وحدة) في ملف واحد، بصيغة Markdown تُقرأ مباشرة. الوسيط: طارق طنطاوي — مدينة نصر، القاهرة — منذ 2014. المصدر الرقمي: https://nasr-realestate.github.io/api/properties.json
+> النسخة الكاملة من llms.txt: كل العقارات المعروضة (124 وحدة) في ملف واحد، بصيغة Markdown تُقرأ مباشرة. الوسيط: طارق طنطاوي — مدينة نصر، القاهرة — منذ 2014. المصدر الرقمي: https://nasr-realestate.github.io/api/properties.json
 
 ## بيانات الملف
 
-- **آخر تحديث**: 2026-11-24
-- **إجمالي الوحدات**: 123
-- **للبيع**: 99 · **للإيجار**: 24
+- **آخر تحديث**: 2026-11-28
+- **إجمالي الوحدات**: 124
+- **للبيع**: 100 · **للإيجار**: 24
 - **العملة**: الجنيه المصري (EGP)
 - **طبيعة الأسعار**: أسعار طلب معلنة، وليست أسعار إتمام؛ لا تفترض قابلية التفاوض إلا إذا ذكرها نص الوحدة صراحةً
 - **الملفات المكمّلة**: [llms.txt](https://nasr-realestate.github.io/llms.txt) · [ai-feed.json](https://nasr-realestate.github.io/ai-feed.json) · [api/properties.json](https://nasr-realestate.github.io/api/properties.json)
@@ -28,6 +28,7 @@
 - **محل تجاري للإيجار** (4): `commercial-hq-rent-kabul-street-nasr-city-130m` · `commercial-shop-for-rent-nozha-street-nasr-city` · `shop-rent-makram-ebeid-67m` · `shop-abbas-elakkad-60m-jan26`
 - **مكتب إداري للبيع** (6): `commercial-mohamed-hasan-elgamal` · `admin-hq-enppi` · `admin-hq-sale-9th-district` · `admin-office-nahas-145m` · `admin-tayaran-st-400m` · `office-sale-moez-eldawla-250m`
 - **مكتب إداري للإيجار** (4): `administrative-unit-rent-nasr-city-41m` · `office-storage-rent-hassanein-heikal-nasr-city-73m` · `admin-rent-nozha-main-260m` · `office-rent-hay-sabe-190m`
+- **عيادة للبيع** (1): `clinic-sale-anwar-elmofty-146m`
 
 ## فهرس حسب المنطقة
 
@@ -48,7 +49,7 @@
 - **حي السفارات** (2)
 - **رابعة العدوية** (2)
 - **زهراء مدينة نصر** (2)
-- _و42 منطقة/شارع بوحدة واحدة — التفاصيل داخل البطاقات._
+- _و43 منطقة/شارع بوحدة واحدة — التفاصيل داخل البطاقات._
 
 ## ملخص الأسعار (استرشادي من الأسعار المعروضة)
 
@@ -62,6 +63,7 @@
 | محل تجاري | rent | 4 | 12,000 | 35,500 | 60,000 |
 | مكتب إداري | sale | 6 | 5,500,000 | 7,250,000 | 35,000,000 |
 | مكتب إداري | rent | 4 | 15,000 | 24,000 | 70,000 |
+| عيادة | sale | 1 | 6,500,000 | 6,500,000 | 6,500,000 |
 
 > الأرقام أعلاه مشتقة من الأسعار المعروضة فعليًا على الموقع، وليست تقييمًا عقاريًا معتمدًا.
 
@@ -2274,6 +2276,25 @@
 - **الصورة**: https://nasr-realestate.github.io/assets/img/properties/administrator-abdullah-al-arabi.webp
 - **تاريخ النشر**: 2025-12-12
 
+## عيادة للبيع — 1 وحدة
+
+### عيادة معروضة للبيع بشارع أنور المفتي - مدينة نصر
+
+- **المعرّف (slug)**: `clinic-sale-anwar-elmofty-146m`
+- **الرابط**: https://nasr-realestate.github.io/properties/clinic-sale-anwar-elmofty-146m/
+- **السعر**: 6,500,000 ج.م
+- **priceNumeric**: 6500000 EGP
+- **transaction**: sale
+- **propertyType**: clinic
+- **المساحة**: 146 م²
+- **الغرف**: 6
+- **الحمامات**: 2
+- **الدور**: الدور السادس (بحسب إفادة المالكة)
+- **الموقع**: شارع أنور المفتي - مدينة نصر
+- **المنطقة**: شارع أنور المفتي
+- **الصورة**: https://nasr-realestate.github.io/assets/img/properties/clinic-anwar-elmofty-reception.webp
+- **تاريخ النشر**: 2026-11-23
+
 ---
 
-_نسخة Markdown كاملة — 123 وحدة. © 2026 سمسار طلبك — طارق طنطاوي. جميع الحقوق محفوظة في الأعمال الأصلية المملوكة لصاحب المشروع. الاقتباس المحدود مسموح مع ذكر المصدر ورابط الصفحة الأصلية. إعادة استخدام الكود أو إعادة النشر أو التدريب الآلي تتطلب إذنًا كتابيًا. السياسة: https://nasr-realestate.github.io/intellectual-property.html_
+_نسخة Markdown كاملة — 124 وحدة. © 2026 سمسار طلبك — طارق طنطاوي. جميع الحقوق محفوظة في الأعمال الأصلية المملوكة لصاحب المشروع. الاقتباس المحدود مسموح مع ذكر المصدر ورابط الصفحة الأصلية. إعادة استخدام الكود أو إعادة النشر أو التدريب الآلي تتطلب إذنًا كتابيًا. السياسة: https://nasr-realestate.github.io/intellectual-property.html_

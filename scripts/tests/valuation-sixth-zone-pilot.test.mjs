@@ -104,7 +104,7 @@ test('التشغيل الفعلي للفهرس (قراءة فقط) يُظهر 5 
   const json = invoke('json');
   assert.equal(json.status, 0, json.stderr);
   const report = JSON.parse(json.stdout);
-  assert.equal(report.counts.property_files_scanned, 123);
+  assert.equal(report.counts.property_files_scanned, 124); // عرض العيادة أُضيف؛ عينة الشقق الستة لم تتغير.
   assert.equal(report.counts.core_sale_apartments_in_scope, 5);
   assert.equal(report.counts.boundary_sale_apartments_pending_zone_review, 3);
   assert.equal(report.counts.boundary_tag_only, 2);

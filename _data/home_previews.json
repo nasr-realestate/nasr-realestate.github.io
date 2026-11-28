@@ -1,18 +1,22 @@
 {
+  "/assets/img/properties/cards/clinic-anwar-elmofty-reception.webp": {
+    "src": "/assets/img/home-previews/clinic-anwar-elmofty-reception.webp",
+    "original_width": 800
+  },
+  "/assets/img/properties/cards/Ibrahim-Nawar-Balcony-180m.webp": {
+    "src": "/assets/img/home-previews/Ibrahim-Nawar-Balcony-180m.webp",
+    "original_width": 800
+  },
+  "/assets/img/properties/cards/tawfik-buildings-rent-25k.webp": {
+    "src": "/assets/img/home-previews/tawfik-buildings-rent-25k.webp",
+    "original_width": 800
+  },
+  "/assets/img/properties/cards/koresh-hassanein-heikal-220m.webp": {
+    "src": "/assets/img/home-previews/koresh-hassanein-heikal-220m.webp",
+    "original_width": 800
+  },
   "/assets/img/properties/hay-sabe-moqadas-qabari-200m.jpg": {
     "src": "/assets/img/home-previews/hay-sabe-moqadas-qabari-200m.jpg",
     "original_width": 1200
-  },
-  "/assets/img/properties/cards/muqrafi-150m-master-bedroom.webp": {
-    "src": "/assets/img/home-previews/muqrafi-150m-master-bedroom.webp",
-    "original_width": 800
-  },
-  "/assets/img/properties/cards/lusaka-6th-district-160m.webp": {
-    "src": "/assets/img/home-previews/lusaka-6th-district-160m.webp",
-    "original_width": 800
-  },
-  "/assets/img/properties/cards/attiya-salwahi-180m.webp": {
-    "src": "/assets/img/home-previews/attiya-salwahi-180m.webp",
-    "original_width": 800
   }
 }

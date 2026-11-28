@@ -202,7 +202,7 @@ welcome_nudge: true
         <i class="fas fa-home"></i> أحدث العقارات
       </h2>
       <p class="hp-section-subtitle">
-        أحدث الشقق والمحلات والمكاتب المعروضة للبيع والإيجار داخل مدينة نصر
+        أحدث الشقق والمحلات والمكاتب والعيادات المعروضة للبيع والإيجار داخل مدينة نصر
       </p>
     </div>
 
@@ -220,6 +220,7 @@ welcome_nudge: true
         {%- case f.type -%}
           {%- when "shop" -%}{%- assign type_text = "🏪 محل" -%}{%- if f.deal != "rent" -%}{%- assign badge_type = "shop" -%}{%- endif -%}
           {%- when "office" -%}{%- assign type_text = "💼 مكتب" -%}{%- if f.deal != "rent" -%}{%- assign badge_type = "office" -%}{%- endif -%}
+          {%- when "clinic" -%}{%- assign type_text = "🏥 عيادة" -%}{%- if f.deal != "rent" -%}{%- assign badge_type = "office" -%}{%- endif -%}
           {%- when "villa" -%}{%- assign type_text = "🏡 دوبلكس/فيلا" -%}{%- if f.deal != "rent" -%}{%- assign badge_type = "villa" -%}{%- endif -%}
           {%- else -%}{%- assign type_text = "🏠 شقة" -%}
         {%- endcase -%}
@@ -251,7 +252,7 @@ welcome_nudge: true
 
             <div class="hp-property-specs">
               {% if f.area %}<span><i class="fas fa-ruler-combined" aria-hidden="true"></i> {{ f.area }} م²</span>{% endif %}
-              {% if f.rooms %}<span><i class="fas fa-bed" aria-hidden="true"></i> {{ f.rooms }} غرف</span>{% endif %}
+              {% if f.rooms %}<span><i class="fas {% if f.type == 'clinic' %}fa-door-open{% else %}fa-bed{% endif %}" aria-hidden="true"></i> {{ f.rooms }} غرف</span>{% endif %}
               {% if f.baths %}<span><i class="fas fa-bath" aria-hidden="true"></i> {{ f.baths }} حمام</span>{% endif %}
             </div>
 

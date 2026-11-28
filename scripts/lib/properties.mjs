@@ -203,6 +203,7 @@ export function derivePropertyType(d, title = '') {
   const CATEGORY_HINTS = [
     ['warehouse', /warehouse|مخزن/],
     ['shop', /shop|commercial|محل|تجار/],
+    ['clinic', /clinic|عياده/],
     ['office', /office|admin|ادار|مكتب/],
     ['villa', /villa|فيلا/],
     ['apartment', /apartment|rent|شقه/],

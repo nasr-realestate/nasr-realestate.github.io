@@ -2,10 +2,10 @@
   "_comment": "مولّد آليًا — لا تعدّله يدويًا. node scripts/build-listing-facets.mjs",
   "min_listings_for_index": 6,
   "totals": {
-    "all": 123,
-    "in_area": 111,
+    "all": 124,
+    "in_area": 112,
     "out_of_area": 12,
-    "in_area_sale": 90,
+    "in_area_sale": 91,
     "in_area_rent": 21
   },
   "catalog": {
@@ -13,6 +13,7 @@
     "total_pages": 5,
     "order": [
       "apartment-rent-furnished-mostafa-nahas-33k",
+      "clinic-sale-anwar-elmofty-146m",
       "ibrahim-nawar-180m-furnished",
       "apartment-rent-tawfik-buildings-25k",
       "koresh-hassanein-heikal-220m",
@@ -178,11 +179,12 @@
       }
     },
     "commercial": {
-      "count": 19,
+      "count": 20,
       "indexable": true,
-      "sale": 11,
+      "sale": 12,
       "rent": 8,
       "by_type": {
+        "clinic": 1,
         "office": 10,
         "shop": 9
       },
@@ -2034,6 +2036,33 @@
         "apartment-sale-ahmed-zomor-260m",
         "apartment-sale-hassan-maamoun-220m-rented-2027"
       ]
+    },
+    "clinic-sale-anwar-elmofty-146m": {
+      "id": "clinic-sale-anwar-elmofty-146m",
+      "in_area": true,
+      "out_of_area_reasons": [],
+      "deal": "sale",
+      "type": "clinic",
+      "furnished": null,
+      "price": 6500000,
+      "area": 146,
+      "rooms": 6,
+      "baths": 2,
+      "date": "2026-11-23",
+      "card_image": "/assets/img/properties/cards/clinic-anwar-elmofty-reception.webp",
+      "image": "/assets/img/properties/clinic-anwar-elmofty-reception.webp",
+      "segments": [
+        "commercial"
+      ],
+      "video": "/assets/video/properties/clinic-sale-anwar-elmofty-146m.mp4?v=41bed68f",
+      "video_images": [
+        "clinic-anwar-elmofty-reception.webp",
+        "clinic-anwar-elmofty-corridor.webp",
+        "clinic-anwar-elmofty-interior.webp",
+        "clinic-anwar-elmofty-bathroom.webp",
+        "clinic-anwar-elmofty-service.webp"
+      ],
+      "related": []
     },
     "admin-hq-enppi": {
       "id": "admin-hq-enppi",

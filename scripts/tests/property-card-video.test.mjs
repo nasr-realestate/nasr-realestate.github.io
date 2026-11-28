@@ -6,13 +6,16 @@ import crypto from 'node:crypto';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { Liquid } from 'liquidjs';
-import { buildListingFacets } from '../lib/listing-facets.mjs';
+import { buildListingFacets, publishedListingVideo } from '../lib/listing-facets.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const read = (p) => fs.readFileSync(path.join(ROOT, p), 'utf8');
 const facets = buildListingFacets(ROOT);
 const videos = fs.readdirSync(path.join(ROOT, 'assets/video/preview'))
   .filter((f) => f.endsWith('.mp4')).map((f) => f.replace(/\.mp4$/, ''));
+const clinicSlug = 'clinic-sale-anwar-elmofty-146m';
+const clinicVideo = `/assets/video/properties/${clinicSlug}.mp4`;
+const allVideos = [...videos, clinicSlug];
 
 const engine = new Liquid({ root: path.join(ROOT, '_includes'), extname: '.html',
   dynamicPartials: false, jekyllInclude: true });
@@ -27,20 +30,32 @@ function renderCard(slug) {
 }
 
 test('مصدر واحد: ملف MP4 منشور بنفس slug وصورة ملصق حقيقية، مع بصمة محتوى', () => {
-  assert.equal(videos.length, 9, 'إذا تغير عدد الفيديوهات أعد اختبار الإتاحة');
+  assert.equal(videos.length, 9, 'إذا تغير عدد فيديوهات الشقق القديمة أعد اختبار الإتاحة');
+  assert.ok(fs.existsSync(path.join(ROOT, clinicVideo.slice(1))), 'فيديو العيادة العام مفقود');
   const listed = Object.entries(facets.listings).filter(([, row]) => row.video)
     .map(([slug]) => slug);
-  assert.deepEqual(new Set(listed), new Set(videos));
+  assert.deepEqual(new Set(listed), new Set(allVideos));
   for (const slug of listed) {
     const row = facets.listings[slug];
-    const file = path.join(ROOT, 'assets/video/preview', `${slug}.mp4`);
+    const url = slug === clinicSlug ? clinicVideo : `/assets/video/preview/${slug}.mp4`;
+    const file = path.join(ROOT, url.slice(1));
     const hash = crypto.createHash('sha256').update(fs.readFileSync(file)).digest('hex').slice(0, 8);
-    assert.equal(row.video, `/assets/video/preview/${slug}.mp4?v=${hash}`);
+    assert.equal(row.video, `${url}?v=${hash}`);
     assert.ok(row.card_image && fs.existsSync(path.join(ROOT, row.card_image.slice(1))), `${slug}: ملصق مفقود`);
   }
   for (const [slug, row] of Object.entries(facets.listings)) {
-    if (!videos.includes(slug)) assert.equal(row.video, undefined, `${slug}: فيديو وهمي`);
+    if (!allVideos.includes(slug)) assert.equal(row.video, undefined, `${slug}: فيديو وهمي`);
   }
+  assert.equal(facets.listings[clinicSlug].type, 'clinic');
+  assert.equal(facets.listings[clinicSlug].elite, undefined, 'العيادة ليست شقة نخبة');
+});
+
+test('لا يقبل رابط فيديو خاصًا/عشوائيًا أو فيديو بلا صورة', () => {
+  assert.throws(() => publishedListingVideo(ROOT, clinicSlug, '/docs/private-previews/clinic-hala-video-preview.mp4', true), /مسار فيديو غير مطابق/);
+  assert.throws(() => publishedListingVideo(ROOT, clinicSlug, '/assets/video/properties/other.mp4', true), /مسار فيديو غير مطابق/);
+  assert.throws(() => publishedListingVideo(ROOT, clinicSlug, clinicVideo, false), /بلا صورة/);
+  assert.throws(() => publishedListingVideo(ROOT, 'missing-clinic', '/assets/video/properties/missing-clinic.mp4', true), /مفقود/);
+  assert.equal(publishedListingVideo(ROOT, 'missing-clinic', undefined, true), null);
 });
 
 test('بطاقة Liquid: صورة ورابط مستقلان عن مشغّل اختياري، ولا تشغيل تلقائي', async () => {
@@ -52,6 +67,11 @@ test('بطاقة Liquid: صورة ورابط مستقلان عن مشغّل اخ
   assert.match(withVideo, /<video controls playsinline preload="none" poster="\/assets\/img\/properties\//);
   assert.match(withVideo, /<source src="\/assets\/video\/preview\/[a-z0-9-]+\.mp4\?v=[a-f0-9]{8}" type="video\/mp4">/);
   assert.doesNotMatch(withVideo, /autoplay/);
+  const clinicCard = await renderCard(clinicSlug);
+  assert.match(clinicCard, /عيادة للبيع/);
+  assert.match(clinicCard, /fa-door-open/);
+  assert.match(clinicCard, /<source src="\/assets\/video\/properties\/clinic-sale-anwar-elmofty-146m\.mp4\?v=[a-f0-9]{8}" type="video\/mp4">/);
+  assert.doesNotMatch(clinicCard, /شقة|عرض النخبة|autoplay/);
   const withoutVideo = await renderCard('ibrahim-nawara-175m');
   assert.doesNotMatch(withoutVideo, /<details class="property-card-video"|<video/);
 });
