@@ -119,15 +119,22 @@ jobs:
             | if length == 0 then "" else (.[0:6] | join("+")) + (if length > 6 then "+more" else "" end) end')
           known=no
           if [ "$schema_diff" = "eq" ] && [ "$diff_names" = "crm_idempotency_receipts" ]; then known=receipts-only; fi
-          if [ "$schema_diff" = "eq" ] && [ -z "$missing_backup" ] && [ -z "$extra_backup" ] && [ -z "$diff_names" ]; then
-            summary="schema=eq;diff=none;counts=none;known=full-match"
-          else
-            summary="schema=${schema_diff};diff=${diff_names:-none};counts=${count_names:-none};known=${known}"
-            if [ -n "$missing_backup" ]; then summary="${summary};only-source=${missing_backup}"; fi
-            if [ -n "$extra_backup" ]; then summary="${summary};only-backup=${extra_backup}"; fi
-          fi
-          summary=$(printf '%s' "$summary" | tr -c 'A-Za-z0-9_=+;,-' '_' | cut -c1-220)
-          echo "Diagnostic (names only, no data): $summary"
+          if [ "$schema_diff" = "eq" ] && [ -z "$missing_backup" ] && [ -z "$extra_backup" ] && [ -z "$diff_names" ]; then known=full-match; fi
+          # تفاصيل كاملة (أسماء فقط) عبر annotation — قابل للقراءة من API، بلا بيانات.
+          details="schema=${schema_diff}; diff=[${diff_names:-none}]; counts=[${count_names:-none}]; only-source=[${missing_backup:-none}]; only-backup=[${extra_backup:-none}]; known=${known}"
+          echo "::notice title=I17-backup-diff-names::${details}"
+          # اسم فحص مضغوط (سقف GitHub ~255 حرفًا): أعداد لا قوائم.
+          osrc=0; if [ -n "$missing_backup" ]; then osrc=1; fi
+          obak=0; if [ -n "$extra_backup" ]; then obak=1; fi
+          dcount=$(jq -n -r --slurpfile s "$T/source-meta.json" --slurpfile b "$T/backup-meta.json" '
+            ($s[0].tableStats) as $a | ($b[0].tableStats) as $b
+            | [ ($a | keys[]) as $k | select(($k | test("^[A-Za-z0-9_]+$")) and $b[$k] != null and $a[$k] != $b[$k]) ] | length')
+          ccount=$(jq -n -r --slurpfile s "$T/source-meta.json" --slurpfile b "$T/backup-meta.json" '
+            ($s[0].tableStats) as $a | ($b[0].tableStats) as $b
+            | [ ($a | keys[]) as $k | select(($k | test("^[A-Za-z0-9_]+$")) and $b[$k] != null and $a[$k].count != $b[$k].count) ] | length')
+          summary="schema=${schema_diff};diff=${dcount};counts=${ccount};only-src=${osrc};only-bak=${obak};known=${known}"
+          summary=$(printf '%s' "$summary" | tr -c 'A-Za-z0-9_=+;,-' '_' | cut -c1-230)
+          echo "Diagnostic (names only, no data): $details"
 
   report:
     name: 'CRM backup diff — ${{ needs.diagnose.outputs.summary }}'
