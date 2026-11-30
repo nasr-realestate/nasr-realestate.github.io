@@ -1,0 +1,96 @@
+# ═══════════════════════════════════════════════════════════════════
+# تحرير خانتَي D1 (تفويض مالك مسجَّل 2026-11-30 لاختيار أ) — I17
+# ───────────────────────────────────────────────────────────────────
+# السياق: حد الخطة 10 قواعد (CF 7406) ممتلئ 10/10، وphase2 يحتاج خانتين
+# (نسخة + كاش مؤقّت). حُدِّد تفويض حذف نسختَين قديمتين تحديدًا.
+#
+# ما يُحذف حصريًا (قائمة مسموحة مكتوبة يدويًا — لا قوائم ديناميكية):
+#   1. nasr-crm-test-db-backup-20261101   (أقدم نسختَين مكرَّرتين)
+#   2. nasr-crm-test-db-backup-20261102
+# رفض مسبق معلن لو جاء الاسم من قائمة الحماية (المصدر/الإنتاج/المثبّتة/
+# بوابة phase2) — حتى لو تغيّر المسموح لاحقًا: double lock.
+#
+# الآلية: name→uuid من الجرد الحالي ثم DELETE لكل قاعدة، ونشر النتيجة
+# (أسماء + أكوام HTTP — بلا بيانات). الفشل يترك الوضع كما هو.
+#
+# حراسة cf-workflow-secret-safety الخمسة: dispatch يدوي فقط · add-mask
+# قبل أول نداء · لا set -x ولا طباعة التوكن · لا استهداف قاعدة إنتاج
+# (القائمة المسموحة مغلقة) · الكتابة هنا حذف مُفوَّض صراحة من المالك
+# (2026-11-30، خيار أ) مع نشر النتيجة. لا يُستدعى /user/tokens/verify.
+# ═══════════════════════════════════════════════════════════════════
+name: CRM D1 free two backup slots (authorized I17 fix)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  free:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      summary: ${{ steps.free.outputs.summary }}
+    steps:
+      - name: Delete exactly the two authorized old backups and publish the answer
+        id: free
+        shell: bash
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_DEPLOY_TOKEN || secrets.ARENA_CLOUDFLARE_TOKEN }}
+        run: |
+          set -euo pipefail
+          umask 077
+          T=$(mktemp -d)
+          summary=not-completed
+          finish() { echo "summary=$summary" >> "$GITHUB_OUTPUT"; }
+          trap 'finish; rm -rf "$T"' EXIT
+          if [ -z "${CLOUDFLARE_API_TOKEN:-}" ]; then summary=missing-token; exit 1; fi
+          echo "::add-mask::$CLOUDFLARE_API_TOKEN"
+          AUTH="Authorization: Bearer ${CLOUDFLARE_API_TOKEN}"
+          api=https://api.cloudflare.com/client/v4
+          ALLOWED='nasr-crm-test-db-backup-20261101 nasr-crm-test-db-backup-20261102'
+          FORBIDDEN='nasr-crm-test-db-v2 nasr-market-db nasr-crm-test-db-backup-20261030 nasr-crm-test-db-backup-43623125418 nasr-crm-test-db-backup-20261130'
+          curl -fsS --max-time 30 -H "$AUTH" "$api/accounts?per_page=100" > "$T/accounts.json" || { summary=account-read-failed; exit 1; }
+          jq -e '.success == true and (.result|length == 1)' "$T/accounts.json" >/dev/null || { summary=account-selection-unavailable; exit 1; }
+          account=$(jq -r '.result[0].id' "$T/accounts.json")
+          echo "::add-mask::$account"
+          curl -fsS --max-time 30 -H "$AUTH" "$api/accounts/$account/d1/database?per_page=100" > "$T/inventory.json" || { summary=inventory-read-failed; exit 1; }
+          before=$(jq -r '.result_info.total_count // (.result|length)' "$T/inventory.json")
+          results=""
+          deleted=0
+          for name in $ALLOWED; do
+            if printf '%s' " $FORBIDDEN " | grep -q " $name "; then
+              summary="refused-protected-name:${name}"; exit 1
+            fi
+            uuid=$(jq -r --arg n "$name" '[.result[] | select(.name == $n) | .uuid][0] // empty' "$T/inventory.json")
+            if [ -z "$uuid" ]; then
+              results="${results}${name}=absent;"
+              continue
+            fi
+            echo "::add-mask::$uuid"
+            code=$(curl -sS --max-time 60 -X DELETE -H "$AUTH" \
+              -o "$T/answer.json" -w '%{http_code}' \
+              "$api/accounts/$account/d1/database/$uuid" 2>/dev/null || printf '000')
+            ok=$(jq -r '.success // false' "$T/answer.json" 2>/dev/null || printf 'false')
+            if [ "$code" = "200" ] && [ "$ok" = "true" ]; then
+              results="${results}${name}=200-deleted;"
+              deleted=$((deleted + 1))
+            else
+              err=$(jq -r '.errors[0].code // empty' "$T/answer.json" 2>/dev/null || true)
+              results="${results}${name}=http${code}-code${err:-x};"
+            fi
+          done
+          after_code=$(curl -sS --max-time 30 -H "$AUTH" "$api/accounts/$account/d1/database?per_page=100" -o "$T/after.json" -w '%{http_code}' || printf '000')
+          after=$(jq -r '.result_info.total_count // (.result|length)' "$T/after.json" 2>/dev/null || printf '?')
+          summary="deleted=${deleted}/2;before=${before};after=${after};${results}"
+          summary=$(printf '%s' "$summary" | tr -c 'A-Za-z0-9_=+/;.-' '_' | cut -c1-230)
+          echo "Delete answer (no secrets): $summary"
+
+  report:
+    name: 'D1 free slots — ${{ needs.free.outputs.summary }}'
+    needs: free
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo 'Authorized deletion of exactly two old backup databases; failure leaves them untouched.'
