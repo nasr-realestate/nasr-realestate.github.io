@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { buildListingFacets, renderListingFacets, locationMatches, landingPageStubs, landingDescription } from '../lib/listing-facets.mjs';
+import { buildListingFacets, renderListingFacets, validatedCatalogOrder, locationMatches, landingPageStubs, landingDescription } from '../lib/listing-facets.mjs';
 import { parseFrontMatter } from '../lib/front-matter.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
@@ -24,6 +24,38 @@ test('_data/listing_facets.json المحفوظ مطابق للمصدر (شغّل
   const committed = fs.readFileSync(path.join(ROOT, '_data/listing_facets.json'), 'utf8');
   assert.equal(committed, renderListingFacets(ROOT),
     'الملف قديم — نفّذ: node scripts/build-listing-facets.mjs');
+});
+
+test('آخر العروض المنشورة أولًا؛ الترتيب المراجع لا يتبع تواريخ المصدر المتعادلة', () => {
+  const reviewed = JSON.parse(fs.readFileSync(path.join(ROOT, '_data/listing_publication_order.json'), 'utf8'));
+  assert.deepEqual(facets.catalog.order, reviewed.order);
+  assert.match(facets.catalog.version, /^[0-9a-f]{12}$/, 'نسخة بحث مشتقة من ترتيب ومحتوى العرض');
+  assert.match(fs.readFileSync(path.join(ROOT, '.github/workflows/deploy.yml'), 'utf8'),
+    /node scripts\/build-listing-facets\.mjs --check/, 'لا تنشر Pages قائمة ناقصة أو قديمة');
+  const recent = [
+    'apartment-sale-safarat-100m',
+    'apartment-sale-moez-eldawla-92m',
+    'clinic-sale-anwar-elmofty-146m',
+    'ibrahim-nawar-180m-furnished',
+    'apartment-rent-furnished-mostafa-nahas-33k',
+  ];
+  assert.deepEqual(facets.catalog.order.slice(0, recent.length), recent);
+  assert.ok(recent.every((slug) => facets.listings[slug].date === '2026-11-23'),
+    'تاريخ اليوم المتعادل لا يصلح لإثبات ترتيب النشر');
+});
+
+test('بوابة ترتيب النشر تغلق على العرض الجديد أو المكرر أو خارج النطاق؛ لا فرز بتاريخ زائف', () => {
+  const listings = {
+    new: { in_area: true, date: '2020-01-01' },
+    old: { in_area: true, date: '2099-12-31' },
+    out: { in_area: false, date: '2100-01-01' },
+  };
+  assert.deepEqual(validatedCatalogOrder(['new', 'old'], listings), ['new', 'old']);
+  assert.throws(() => validatedCatalogOrder(['old'], listings), /add new in-area listing.*new/);
+  assert.throws(() => validatedCatalogOrder(['new', 'old', 'new'], listings), /duplicate slug new/);
+  assert.throws(() => validatedCatalogOrder(['new', 'out', 'old'], listings), /unknown or out-of-area slug out/);
+  assert.throws(() => validatedCatalogOrder(['new', 'missing', 'old'], listings), /unknown or out-of-area slug missing/);
+  assert.throws(() => validatedCatalogOrder(null, listings), /order must be an array of slugs/);
 });
 
 test('كل عقار له سجل واحد، والإجماليات متسقة', () => {

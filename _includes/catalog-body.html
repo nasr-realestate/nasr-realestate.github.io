@@ -207,5 +207,5 @@
 <script src="{{ '/assets/js/listing-card-video.js' | relative_url }}" defer></script>
 <script src="{{ '/assets/js/catalog-search-core.js' | relative_url }}" defer></script>
 <script src="{{ '/assets/js/catalog.js' | relative_url }}" defer
-        data-catalog="{{ '/assets/data/catalog.json' | relative_url }}"
+        data-catalog="{{ '/assets/data/catalog.json' | relative_url }}?v={{ _facets.catalog.version }}"
         data-whatsapp="{{ site.contact.whatsapp_url | default: 'https://wa.me/201147758857' }}"></script>

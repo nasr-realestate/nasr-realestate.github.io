@@ -296,6 +296,22 @@ test('الأصول Stale-While-Revalidate: رد فوري من الكاش ثم ت
   assert.equal(await third.text(), 'v2:/assets/css/route-home.min.css', 'الكاش تحدّث في الخلفية');
 });
 
+test('فهرس البحث المرقّم بالبصمة لا يبدأ بنسخة قديمة من كاش Service Worker', async () => {
+  let version = 1;
+  const worker = createWorker({
+    deployInfo: { sha: 'aaaabbbbcccc' },
+    network: () => new FakeResponse(JSON.stringify({ version })),
+  });
+  await worker.install();
+  const oldIndex = await worker.fetchThrough(assetRequest('/assets/data/catalog.json?v=old'));
+  assert.deepEqual(await oldIndex.json(), { version: 1 });
+
+  version = 2;
+  const updatedIndex = await worker.fetchThrough(assetRequest('/assets/data/catalog.json?v=new'));
+  assert.deepEqual(await updatedIndex.json(), { version: 2 },
+    'رابط فهرس جديد لا يعيد النسخة القديمة عند أول بحث حتى إذا لم يُحدَّث الـWorker بعد');
+});
+
 test('سقف الكاش: لا يتجاوز 80 مدخلًا مهما زار المستخدم', async () => {
   const worker = createWorker({ deployInfo: { sha: 'dddd00001111' } });
   await worker.install();
