@@ -1,0 +1,85 @@
+# ═══════════════════════════════════════════════════════════════════
+# مجسّ إنشاء قاعدة D1 (تشخيص معقّل I17) — يعيد الجواب كما هو
+# ───────────────────────────────────────────────────────────────────
+# السؤال: لماذا فشل `crm-phase2-backup.yml` بـ`create-new-backup-http-403`؟
+#   (أ) حد خطة/مخزون (المخزون = 10 قواعد الآن) أم
+#   (ب) نقص صلاحية إنشاء في التوكن (مثل رفض DDL في I18)؟
+#
+# الآلية: محاولة POST واحدة لإنشاء الاسم ذاته الذي تستخدمه phase2
+#   `nasr-crm-test-db-backup-20261130` مع نشر جواب API (رمز الخطأ ورسالته —
+#   لا رموز سرّية) في اسم الفحص. النتيجتان:
+#   * فشل ⇒ لا أثر إطلاقًا (لم تُنشأ قاعدة) + السبب الدقيق منجَّح.
+#   * نجاح ⇒ قاعدة فارغة بالاسم المستهدف phase2 يعيد استخدامها تلقائيًا
+#     في مسار «الاسم موجود ومحملاته ≤1 ⇒ نُكمل الاستيراد» — لا قاعدة يتيمة.
+#
+# حراسة cf-workflow-secret-safety الخمسة: dispatch يدوي فقط · add-mask قبل
+# أول نداء · لا set -x ولا طباعة التوكن · لا استهداف قاعدة إنتاج · الكتابة
+# هنا إنشاء قاعدة فارغة مصرَّح به ضمن خيار (أ) من المالك (2026-11-30) وهي
+# ليست دليل إثبات كتابة. لا يُستدعى /user/tokens/verify.
+# ═══════════════════════════════════════════════════════════════════
+name: CRM D1 create probe (I17 blocker diagnosis)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Attempt the phase2 target backup name and publish the API answer
+        id: probe
+        shell: bash
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_DEPLOY_TOKEN || secrets.ARENA_CLOUDFLARE_TOKEN }}
+        run: |
+          set -euo pipefail
+          umask 077
+          T=$(mktemp -d)
+          summary=not-completed
+          finish() { echo "summary=$summary" >> "$GITHUB_OUTPUT"; }
+          trap 'finish; rm -rf "$T"' EXIT
+          if [ -z "${CLOUDFLARE_API_TOKEN:-}" ]; then summary=missing-token; exit 1; fi
+          echo "::add-mask::$CLOUDFLARE_API_TOKEN"
+          AUTH="Authorization: Bearer ${CLOUDFLARE_API_TOKEN}"
+          api=https://api.cloudflare.com/client/v4
+          curl -fsS --max-time 30 -H "$AUTH" "$api/accounts?per_page=100" > "$T/accounts.json" || { summary=account-read-failed; exit 1; }
+          jq -e '.success == true and (.result|length == 1)' "$T/accounts.json" >/dev/null || { summary=account-selection-unavailable; exit 1; }
+          account=$(jq -r '.result[0].id' "$T/accounts.json")
+          echo "::add-mask::$account"
+          curl -fsS --max-time 30 -H "$AUTH" "$api/accounts/$account/d1/database?per_page=100" > "$T/inventory.json" || { summary=inventory-read-failed; exit 1; }
+          count=$(jq -r '.result_info.total_count // (.result|length)' "$T/inventory.json")
+          target='nasr-crm-test-db-backup-20261130'
+          existing=$(jq -r --arg n "$target" '[.result[] | select(.name == $n)] | length' "$T/inventory.json")
+          if [ "$existing" != "0" ]; then
+            summary="count=${count};create=skipped-already-exists"
+            exit 0
+          fi
+          jq -n --arg name "$target" '{name:$name}' > "$T/create.json"
+          code=$(curl -sS --max-time 60 -H "$AUTH" -H 'Content-Type: application/json' \
+            --data-binary "@$T/create.json" \
+            -o "$T/answer.json" -w '%{http_code}' \
+            "$api/accounts/$account/d1/database" 2>/dev/null || printf '000')
+          ok=$(jq -r '.success // false' "$T/answer.json" 2>/dev/null || printf 'false')
+          err_code=$(jq -r '.errors[0].code // empty' "$T/answer.json" 2>/dev/null || true)
+          err_msg=$(jq -r '.errors[0].message // empty' "$T/answer.json" 2>/dev/null || true)
+          new_uuid=$(jq -r '.result.uuid // empty' "$T/answer.json" 2>/dev/null || true)
+          err_msg=$(printf '%s' "$err_msg" | tr -c 'A-Za-z0-9 _.:-' ' ' | cut -c1-90)
+          if [ "$ok" = "true" ] && [ -n "$new_uuid" ]; then
+            summary="count=${count};create=200;created=${new_uuid};phase2-will-reuse"
+          else
+            summary="count=${count};create=${code};cfcode=${err_code:-none};cf=${err_msg:-unknown}"
+          fi
+          summary=$(printf '%s' "$summary" | tr -c 'A-Za-z0-9_=+;.-' '_' | cut -c1-230)
+          echo "Probe answer (no secrets): $summary"
+
+  report:
+    name: 'D1 create probe — ${{ needs.probe.outputs.summary }}'
+    needs: probe
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo 'One create attempt at the phase2 target name; failure leaves nothing behind.'
