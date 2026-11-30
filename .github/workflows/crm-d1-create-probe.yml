@@ -54,6 +54,9 @@ jobs:
           echo "::add-mask::$account"
           curl -fsS --max-time 30 -H "$AUTH" "$api/accounts/$account/d1/database?per_page=100" > "$T/inventory.json" || { summary=inventory-read-failed; exit 1; }
           count=$(jq -r '.result_info.total_count // (.result|length)' "$T/inventory.json")
+          # الأسماء الكاملة عبر annotation (أسماء قواعد فقط — بلا بيانات) لاختيار ما يُحرَّر.
+          all_names=$(jq -r '[.result[].name] | sort | join(" | ")' "$T/inventory.json" | tr -c 'A-Za-z0-9 _.:-|' ' ' | cut -c1-600)
+          echo "::notice title=D1-inventory-names::count=${count}; ${all_names:-unreadable}"
           target='nasr-crm-test-db-backup-20261130'
           existing=$(jq -r --arg n "$target" '[.result[] | select(.name == $n)] | length' "$T/inventory.json")
           if [ "$existing" != "0" ]; then
