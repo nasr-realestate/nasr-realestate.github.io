@@ -2,16 +2,17 @@
   "_comment": "مولّد آليًا — لا تعدّله يدويًا. node scripts/build-listing-facets.mjs",
   "min_listings_for_index": 6,
   "totals": {
-    "all": 125,
-    "in_area": 113,
+    "all": 126,
+    "in_area": 114,
     "out_of_area": 12,
-    "in_area_sale": 92,
+    "in_area_sale": 93,
     "in_area_rent": 21
   },
   "catalog": {
     "per_page": 24,
     "total_pages": 5,
     "order": [
+      "apartment-sale-safarat-100m",
       "apartment-rent-furnished-mostafa-nahas-33k",
       "apartment-sale-moez-eldawla-92m",
       "clinic-sale-anwar-elmofty-146m",
@@ -143,12 +144,12 @@
   ],
   "segments": {
     "apartments-for-sale": {
-      "count": 80,
+      "count": 81,
       "indexable": true,
-      "sale": 80,
+      "sale": 81,
       "rent": 0,
       "by_type": {
-        "apartment": 77,
+        "apartment": 78,
         "villa": 3
       },
       "sale_price": {
@@ -249,12 +250,12 @@
       }
     },
     "seventh-district": {
-      "count": 10,
+      "count": 11,
       "indexable": true,
-      "sale": 7,
+      "sale": 8,
       "rent": 3,
       "by_type": {
-        "apartment": 7,
+        "apartment": 8,
         "office": 1,
         "villa": 2
       },
@@ -267,7 +268,7 @@
         "max": 35000
       },
       "area": {
-        "min": 115,
+        "min": 100,
         "max": 288
       }
     },
@@ -359,9 +360,9 @@
         "apartments-for-sale"
       ],
       "related": [
+        "apartment-sale-safarat-100m",
         "hassan-al-sharif-150m",
-        "helmy-hassan-ali-160m",
-        "apartment-sale-al-hayaa-al-arabia-110m"
+        "helmy-hassan-ali-160m"
       ]
     },
     "pharmacy-sale-10th-district-32m": {
@@ -480,7 +481,7 @@
       "related": [
         "duplex-safarat-invest-220m",
         "duplex-villa-badawy",
-        "hay-sabe-115m"
+        "apartment-sale-safarat-100m"
       ]
     },
     "ahly-club-ext-158m": {
@@ -760,9 +761,9 @@
         "apartments-for-sale"
       ],
       "related": [
+        "apartment-sale-safarat-100m",
         "apartment-sale-moez-eldawla-92m",
-        "ibrahim-nawar-180m-furnished",
-        "koresh-hassanein-heikal-220m"
+        "ibrahim-nawar-180m-furnished"
       ]
     },
     "shop-abbas-elakkad-60m-jan26": {
@@ -1185,8 +1186,8 @@
       ],
       "related": [
         "safarat-safwa-170m",
-        "hay-sabe-moqadas-qabari-200m",
-        "hay-sabe-115m"
+        "apartment-sale-safarat-100m",
+        "hay-sabe-moqadas-qabari-200m"
       ]
     },
     "apartment-for-sale-khedr-eltouny-tayaran-120m": {
@@ -1608,9 +1609,9 @@
         "apartments-for-sale"
       ],
       "related": [
+        "apartment-sale-safarat-100m",
         "apartment-sale-moez-eldawla-92m",
-        "ibrahim-nawar-180m-furnished",
-        "koresh-hassanein-heikal-220m"
+        "ibrahim-nawar-180m-furnished"
       ]
     },
     "apartment-sale-moussa-el-kazem-nasr-city-280m": {
@@ -2089,6 +2090,30 @@
       ],
       "related": []
     },
+    "apartment-sale-safarat-100m": {
+      "id": "safarat-100m",
+      "in_area": true,
+      "out_of_area_reasons": [],
+      "deal": "sale",
+      "type": "apartment",
+      "furnished": null,
+      "price": 3800000,
+      "area": 100,
+      "rooms": null,
+      "baths": null,
+      "date": "2026-11-30",
+      "card_image": "/assets/img/properties/cards/safarat-100m.webp",
+      "image": "/assets/img/properties/safarat-100m.webp",
+      "segments": [
+        "apartments-for-sale",
+        "seventh-district"
+      ],
+      "related": [
+        "hay-sabe-115m",
+        "apartment-sale-al-hayat-towers-nasr-city-162m",
+        "safarat-safwa-170m"
+      ]
+    },
     "admin-hq-enppi": {
       "id": "admin-hq-enppi",
       "in_area": true,
@@ -2484,9 +2509,9 @@
         "seventh-district"
       ],
       "related": [
+        "apartment-sale-safarat-100m",
         "apartment-sale-al-hayat-towers-nasr-city-162m",
-        "safarat-safwa-170m",
-        "hay-sabe-moqadas-qabari-200m"
+        "safarat-safwa-170m"
       ]
     },
     "hay-sabe-moqadas-qabari-200m": {
@@ -2987,8 +3012,8 @@
       ],
       "related": [
         "apartment-sale-al-hayat-towers-nasr-city-162m",
-        "hay-sabe-moqadas-qabari-200m",
-        "hay-sabe-115m"
+        "apartment-sale-safarat-100m",
+        "hay-sabe-moqadas-qabari-200m"
       ]
     },
     "salam-city-218m-roof": {

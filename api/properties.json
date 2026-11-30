@@ -1,6 +1,6 @@
 {
   "schema_version": "3.0",
-  "generated_at": "2026-11-28T18:58:38.536Z",
+  "generated_at": "2026-11-30T12:25:15.745Z",
   "rights": {
     "policy_version": "1.0",
     "updated_at": "2026-11-12",
@@ -27,21 +27,21 @@
     "scope_note": "تسري هذه السياسة على الأعمال الأصلية التي يملكها صاحب المشروع فقط. وتظل حقوق المكتبات والخطوط والأيقونات والمواد المرخّصة والوقائع العقارية وأصول العقارات وصورها لأصحابها الأصليين، ولا ينشئ هذا التوثيق ملكية لحقوق الغير أو سندًا لملكية عقار.",
     "citation": "سمسار طلبك — طارق طنطاوي، مع رابط الصفحة الأصلية"
   },
-  "total_count": 125,
+  "total_count": 126,
   "scope": {
     "name": "مدينة نصر",
-    "in_nasr_city": 113,
+    "in_nasr_city": 114,
     "out_of_nasr_city": 12
   },
   "base_url": "https://nasr-realestate.github.io",
   "facets": {
-    "total": 125,
+    "total": 126,
     "by_transaction": {
-      "sale": 101,
+      "sale": 102,
       "rent": 24
     },
     "by_property_type": {
-      "apartment": 97,
+      "apartment": 98,
       "office": 10,
       "shop": 10,
       "villa": 7,
@@ -59,10 +59,10 @@
       "المنطقة التاسعة": 4,
       "النزهة": 4,
       "حسنين هيكل": 3,
+      "حي السفارات": 3,
       "مصر الجديدة": 3,
       "التجمع الخامس": 2,
       "بجوار الحديقة الدولية": 2,
-      "حي السفارات": 2,
       "رابعة العدوية": 2,
       "زهراء مدينة نصر": 2,
       "13 شارع عبد العظيم الغلمي": 1,
@@ -117,6 +117,7 @@
       "تشطيب جيد جداً": 2,
       "تشطيب كامل (سوبر لوكس)": 2,
       "أرضيات بورسلين": 1,
+      "أرضيات بورسلين (وفق البيانات المرسلة)": 1,
       "ألترا سوبر لوكس — أرضيات رخام": 1,
       "ألترا سوبر لوكس (تصميم هندسي)": 1,
       "ألترا سوبر لوكس (رخام وباركيه)": 1,
@@ -217,12 +218,12 @@
     },
     "price_by_type": {
       "apartment": {
-        "count": 97,
+        "count": 98,
         "sale": {
           "min": 1100000,
           "max": 13000000,
           "median": 5000000,
-          "count": 80
+          "count": 81
         },
         "rent": {
           "min": 9000,
@@ -291,7 +292,7 @@
       "min": 1100000,
       "max": 120000000,
       "median": 5500000,
-      "count": 97
+      "count": 98
     },
     "overall_rent_price": {
       "min": 9000,
@@ -301,6 +302,42 @@
     }
   },
   "properties": [
+    {
+      "id": "safarat-100m",
+      "slug": "apartment-sale-safarat-100m",
+      "title": "شقة 100م للبيع في حي السفارات — مدينة نصر",
+      "metaTitle": "شقة 100م للبيع في حي السفارات مدينة نصر | السعر المطلوب",
+      "url": "https://nasr-realestate.github.io/properties/apartment-sale-safarat-100m/",
+      "path": "/properties/apartment-sale-safarat-100m/",
+      "transaction": "sale",
+      "propertyType": "apartment",
+      "category": "apartments",
+      "location": "حي السفارات — مدينة نصر",
+      "zone": "حي السفارات",
+      "price": "3,800,000 ج.م (السعر المطلوب وفق البيانات المرسلة)",
+      "priceNumeric": 3800000,
+      "priceIsMonthly": false,
+      "currency": "EGP",
+      "area": "100 متر مربع (وفق البيانات المرسلة)",
+      "areaNumeric": 100,
+      "rooms": "",
+      "roomsNumeric": null,
+      "baths": "",
+      "bathsNumeric": null,
+      "floor": "الدور الثاني — العمارة بها مصعد (وفق البيانات المرسلة)",
+      "finish": "أرضيات بورسلين (وفق البيانات المرسلة)",
+      "furnished": null,
+      "description": "شقة معروضة للبيع بحي السفارات في مدينة نصر. وفق بيانات العرض: المساحة 100 متر، الدور الثاني مع مصعد، أرضيات بورسلين، والسعر المطلوب 3,800,000 جنيه. السعر والتوافر وتفاصيل التقسيم تحتاج تأكيدًا قبل المعاينة. الصورة من الريسبشن ولا تعني أن الأثاث مشمول في البيع.",
+      "image": "https://nasr-realestate.github.io/assets/img/properties/safarat-100m.webp",
+      "imageFile": "safarat-100m.webp",
+      "audioFile": "/assets/audio/properties/apartment-sale-safarat-100m.mp3",
+      "status": "needs_confirmation",
+      "last_confirmed_at": null,
+      "availability_status": "needs_confirmation",
+      "date": "2026-11-30T12:20:00.000Z",
+      "datePosted": "2026-11-30",
+      "scope": "city"
+    },
     {
       "id": "mostafa-nahas-furnished-33k",
       "slug": "apartment-rent-furnished-mostafa-nahas-33k",

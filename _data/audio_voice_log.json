@@ -41,20 +41,20 @@
       "scope": "script.cta.requestCanonicalVariants"
     }
   ],
-  "measuredAt": "2026-11-23",
+  "measuredAt": "2026-11-30",
   "measurementTool": "scripts/audio/measure_voice_identity.py",
   "totals": {
-    "audioFiles": 141,
-    "linkedToPublishedPages": 137,
+    "audioFiles": 142,
+    "linkedToPublishedPages": 138,
     "retiredOrphans": 4,
     "ownerChosenReference": 1,
-    "producedUnderSpec": 137,
+    "producedUnderSpec": 138,
     "legacyGrandfathered": 1,
     "byClassification": {
       "reference": 1,
       "clear-difference": 27,
       "compatible-with-reference": 109,
-      "possible-deviation-review": 4
+      "possible-deviation-review": 5
     }
   },
   "entries": [
@@ -5414,6 +5414,41 @@
       "replacesPublishedFile": false,
       "originalSha256BeforeReplacement": null,
       "note": "Voice-12 was selected previously for another clip and reused here; this TTS is not a clone of the owner voice. GE2E 0.9483 is relative to the website reference only, not to owner samples. Apartment availability and room/furniture details unconfirmed."
+    },
+    {
+      "slug": "apartment-sale-safarat-100m",
+      "audioFile": "assets/audio/properties/apartment-sale-safarat-100m.mp3",
+      "propertySource": "_properties/2026-11-30-apartment-sale-safarat-100m.md",
+      "origin": "produced-under-spec",
+      "productionSession": "safarat-100m-listing (user selected voice-13)",
+      "producedAt": "2026-11-30",
+      "engine": "Arena built-in TTS",
+      "voiceId": "voice-13",
+      "voiceIdScope": "session-local",
+      "voiceIdPersistent": false,
+      "auditionRounds": 1,
+      "auditionLanguage": "ar-EG",
+      "auditionTextSource": "معاينة صوتية مصرية من نص إعلان شقة حي السفارات؛ اختارها صاحب المشروع في هذه الجلسة",
+      "speakerCosineToReference": 0.9339,
+      "sameVoiceBandMin": 0.9116,
+      "sameVoiceBandP5": 0.9351,
+      "classification": "possible-deviation-review",
+      "approval": "owner-in-session",
+      "approvalReason": "اختار صاحب المشروع الصوت voice-13 من معاينتين في الجلسة ثم أمر بنشر العرض وفق نظام الموقع. GE2E=0.9339 داخل نطاق المراجعة؛ هذا اختيار لصوت العينة، وليس ادعاء بأنه استمع للتسجيل الكامل أو أنه نفس صوت المرجع.",
+      "ownerOverride": false,
+      "ownerOverrideReason": null,
+      "ownerOverrideApprovedBy": null,
+      "identityLimit": null,
+      "durationSeconds": 28.104,
+      "durationLabel": "29 ثانية",
+      "bytes": 114680,
+      "sha256": "c1addcead1d3da40844ea2fabe2e46c0e4140df68a763eba2c2c27b80aaacfe6",
+      "script": "بتدور على شقة مية متر للبيع في مدينة نصر؟ في حي السفارات. بحسب بيانات العرض، الشقة في الدور التاني والعمارة فيها أسانسير. السعر المطلوب تلاتة مليون وتمانمية ألف جنيه. التشطيب موصوف بأرضيات بورسلين، وصورة الريسبشن بتورّي جزء من الشقة. السعر والتوافر والتقسيم محتاجين تأكيد قبل المعاينة. لو عجبك، كلمني دلوقتي على واتساب سمسار طلبك ونحدد معاينة.",
+      "words": 56,
+      "linkedToPublishedPage": true,
+      "replacesPublishedFile": false,
+      "originalSha256BeforeReplacement": null,
+      "note": null
     }
   ]
 }
