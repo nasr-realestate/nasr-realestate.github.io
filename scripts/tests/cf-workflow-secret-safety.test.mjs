@@ -174,9 +174,12 @@ test(`${WRITE_PROOF}: the production database is never a request target`, () => 
 
 test(`${WRITE_PROOF}: every write cleans up, including on failure`, () => {
   const text = read(WRITE_PROOF);
-  assert.ok(text.includes('CREATE TABLE _cf_probe_write_proof'), 'the probe table must be a throwaway');
-  assert.ok(text.includes('DROP TABLE _cf_probe_write_proof'), 'the run must drop it explicitly');
-  assert.ok(text.includes('DROP TABLE IF EXISTS _cf_probe_write_proof'), 'and the trap must drop it again');
+  // 2026-11-30: the probe table used to be `_cf_probe_write_proof`; Cloudflare rejects `_cf_`-prefixed
+  // CREATE with 400/SQLITE_AUTH (reserved namespace — matrix run 46514808334: neutral=ok, _cf_=blocked
+  // on the same database), which falsely reported "DDL blocked" and spawned I18. Neutral name now.
+  assert.ok(text.includes('CREATE TABLE ddl_permission_probe'), 'the probe table must be a throwaway');
+  assert.ok(text.includes('DROP TABLE ddl_permission_probe'), 'the run must drop it explicitly');
+  assert.ok(text.includes('DROP TABLE IF EXISTS ddl_permission_probe'), 'and the trap must drop it again');
   assert.match(text, /trap '[^']*drop_probe_table[^']*' EXIT/, 'the EXIT trap must attempt the drop');
   assert.ok(text.includes('verified-absent'), 'the run must prove the table is gone, not assume it');
   // A blanket "no DELETE at all" rule no longer fits: the gate is now a DML row that must be removed.

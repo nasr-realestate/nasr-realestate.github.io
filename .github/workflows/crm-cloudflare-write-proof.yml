@@ -10,8 +10,11 @@ name: CRM Cloudflare write proof (test D1 only, self-cleaning)
 #   * Target: ONLY `nasr-crm-test-db-v2` (uuid pinned below AND cross-checked against
 #     `scripts/a5-live-support.mjs`, so the two can never drift apart silently). The production
 #     `nasr-market-db` is never named as a request target and is asserted absent from every URL.
-#   * Write: `CREATE TABLE _cf_probe_write_proof` → `INSERT` one row → `DROP TABLE`, then a separate
+#   * Write: `CREATE TABLE ddl_permission_probe` → `INSERT` one row → `DROP TABLE`, then a separate
 #     read proves the table is GONE. One integer in one throwaway table, deleted in the same run.
+#     (The table used to be `_cf_probe_write_proof`: Cloudflare rejects `_cf_`-prefixed CREATE with
+#     400/SQLITE_AUTH — a reserved namespace — which falsely reported "DDL blocked" and spawned
+#     I18. The matrix probe run 46514808334 proved neutral=ok / _cf_=blocked on the SAME database.)
 #     No CRM table is touched, so no synthetic row is ever created anywhere near the A5 ownership
 #     audit (that is what the L2 preflight would rightly refuse to forgive later).
 #   * Cleanup is not best-effort: an EXIT trap issues `DROP TABLE IF EXISTS` even if a step in the
@@ -123,7 +126,7 @@ jobs:
               --request POST \
               --header "$auth_header" \
               --header 'Content-Type: application/json' \
-              --data '{"sql":"DROP TABLE IF EXISTS _cf_probe_write_proof"}' \
+              --data '{"sql":"DROP TABLE IF EXISTS ddl_permission_probe"}' \
               --output /dev/null \
               "${API}/accounts/${account_id}/d1/database/${TEST_DB_UUID}/query" 2>/dev/null || true
           }
@@ -235,15 +238,16 @@ jobs:
 
           # ── Measurement 1 — INFORMATIONAL, never a gate: does this database accept DDL? ──────────
           # Cloudflare's D1 REST endpoint answers 400/7500 for reasons that differ ONLY by the message
-          # (SQLITE_AUTH for DDL on one particular database, "exceeded daily row write limit" on the
-          # free tier, "exceeded maximum DB size", "incomplete input"). The code alone is worthless —
-          # on 2026-11-05 this workflow printed `DENIED … 400/7500` and threw the message away, which
-          # is why an afternoon went into guessing. Capture the message; redact it; publish it.
+          # (SQLITE_AUTH for a reserved `_cf_` table prefix — proven by matrix run 46514808334, not a
+          # permission or per-database block; "exceeded daily row write limit" on the free tier;
+          # "exceeded maximum DB size"; "incomplete input"). The code alone is worthless — on
+          # 2026-11-05 this workflow printed `DENIED … 400/7500` and threw the message away, which is
+          # why an afternoon went into guessing. Capture the message; redact it; publish it.
           # This is NOT the gate: the deploy writes DML (ticket rows), so DML is what must be proven.
           ddl_probe='not-run'
-          create_code=$(d1_query 'CREATE TABLE _cf_probe_write_proof (x INTEGER)' "$TMP/create.json")
+          create_code=$(d1_query 'CREATE TABLE ddl_permission_probe (x INTEGER)' "$TMP/create.json")
           if [ "$create_code" = 200 ]; then
-            drop_ddl=$(d1_query 'DROP TABLE _cf_probe_write_proof' "$TMP/drop-ddl.json")
+            drop_ddl=$(d1_query 'DROP TABLE ddl_permission_probe' "$TMP/drop-ddl.json")
             if [ "$drop_ddl" = 200 ]; then ddl_probe='ok:created+dropped'; else ddl_probe="ok:created;drop-http=$drop_ddl"; fi
           else
             ddl_probe="blocked:http=$create_code;cf=$(d1_message "$TMP/create.json")"
