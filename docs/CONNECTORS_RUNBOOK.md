@@ -66,6 +66,7 @@
 | الغرض | المسار | الطريقة |
 | :--- | :--- | :--- |
 | فحص اتصال (قراءة فقط) | `crm-cloudflare-readonly-preflight.yml` | `gh workflow run ... --ref master` — البوابة الحالية: `DEPLOY-PREFLIGHT-MIRROR all-gates-ok` |
+| تشخيص فرق النسخة (قراءة فقط) | `crm-d1-backup-diff-diagnose.yml` | `gh workflow run ... --ref master` — ينشر أسماء الجداول المختلفة عبر annotation؛ نتائجه تُقرأ من `check-runs/{id}/annotations` |
 | إثبات كتابة آمن | `crm-cloudflare-write-proof.yml` | يتطلب العبارة اليدوية `PROVE-CLOUDFLARE-WRITE`؛ قاعدة اختبار فقط؛ تنظيف ذاتي (الحراسة الخمس في `cf-workflow-secret-safety.test.mjs`) |
 | تحديث بيانات / هجرات / تشخيص | مسارات `crm-*` | `gh workflow run <name> --ref master` + راقب `gh run watch` |
 | نشر العمال | `deploy-properties-sync.yml` · `deploy-mcp-gateway.yml` · `crm-worker-deploy-only.yml` · `push-notify-setup.yml` | بالدمج إلى `master` (أو dispatch الصريح) |
@@ -137,6 +138,9 @@
 - **I17 — `backup-data-differs-from-source`:** النسخة الاحتياطية المُوثّقة لقاعدة
   CRM تختلف عن مصدر D1. فشل قبل حذف السرّ (run `44191655876` في 2026-11-18) وبعده
   (`46463047020` و`46463838087` في 2026-11-30) — **ليس بسبب السرّ**.
+  **مُشخَّصة 2026-11-30** (run `46475695576`): schema=eq؛ 8 جداول تشغيلية فقط
+  مختلفة (جهات اتصال/جلسات/دفع)؛ صفر جداول أعمال ⇒ النسخة قِدَم — التفاصيل
+  وخيارا القرار في [`os/ISSUES.md`](./os/ISSUES.md) (I17).
 - **I18 — DDL محظور:** `CREATE TABLE` مرفوض بصلاحيات التوكن الحالية (انظر 1.3)
   بينما DML ناجح — يُفحص permission groups قبل أي هجرة مخطط.
 
