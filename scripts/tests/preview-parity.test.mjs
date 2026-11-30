@@ -64,6 +64,25 @@ test("الطلب الحالي يُخدَم على slug الـfront matter (ول�
   }
 });
 
+test("الرئيسية والـhero والمعرض والبحث يعرضون آخر عرض منشور بنفس الترتيب", async () => {
+  const { catalog, listings } = JSON.parse(fs.readFileSync(path.join(ROOT, "_data/listing_facets.json"), "utf8"));
+  const order = catalog.order;
+  const home = await get("/");
+  const homeSlugs = [...home.body.matchAll(/<a href="\/properties\/([^/]+)\/" class="hp-property-main"/g)].map((m) => m[1]);
+  assert.deepEqual(homeSlugs, order.slice(0, 6), "الست بطاقات في الرئيسية");
+  const hero = home.body.match(/<a class="hp-hero-visual" href="\/properties\/([^/]+)\/"/);
+  assert.equal(hero?.[1], order.find((slug) => listings[slug].card_image), "أول عرض بصورة في الـhero");
+  const firstPage = await get("/properties/");
+  assert.match(catalog.version, /^[0-9a-f]{12}$/, "بصمة ثابتة لفهرس البحث");
+  assert.ok(firstPage.body.includes(`data-catalog="/assets/data/catalog.json?v=${catalog.version}"`),
+    "صفحة المعرض تطلب بصمة جديدة بدل النسخة المخبأة سابقًا");
+  const cards = [...firstPage.body.matchAll(/class="pl-card" data-slug="([^"]+)"/g)].map((m) => m[1]);
+  assert.deepEqual(cards, order.slice(0, catalog.per_page), "أول صفحة في المعرض");
+  const searchData = await get(`/assets/data/catalog.json?v=${catalog.version}`);
+  assert.deepEqual(JSON.parse(searchData.body).map((row) => row.u), order.map((slug) => `/properties/${slug}/`),
+    "ملف فهرس البحث والفلترة");
+});
+
 test("ai-feed.json المنشور يحمل source_path + source_sha256 لكل وحدة (عقد مزامنة D1)", async () => {
   const r = await get("/ai-feed.json");
   assert.equal(r.status, 200);

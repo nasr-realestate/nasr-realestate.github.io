@@ -217,6 +217,13 @@ test('القيم المجهولة: لا تطابق فلترًا رقميًا و�
   assert.deepEqual(run('', {}, 'newest').map((x) => x.o), ITEMS.map((x) => x.o));
 });
 
+test('البحث والفلترة الافتراضية يبدآن بآخر عرض منشور من الترتيب المراجع', () => {
+  const latest = facets.catalog.order[0];
+  assert.equal(latest, 'apartment-sale-safarat-100m');
+  assert.equal(run('', {}, 'newest')[0].u, `/properties/${latest}/`);
+  assert.equal(run('شقة للبيع', {}, 'newest')[0].u, `/properties/${latest}/`);
+});
+
 test('لا تسرّب خارج النطاق: بيانات البحث والمعرض لعقارات مدينة نصر فقط', () => {
   for (const slug of facets.catalog.order) assert.equal(facets.listings[slug].in_area, true, slug);
   assert.equal(facets.catalog.order.length, facets.totals.in_area);

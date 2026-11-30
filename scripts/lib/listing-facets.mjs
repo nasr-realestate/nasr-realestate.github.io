@@ -34,6 +34,29 @@ export function isEliteListing(listing) {
     listing.type === 'apartment' && listing.price >= ELITE_MIN_PRICE && Boolean(listing.image);
 }
 
+/**
+ * ترتيب نشر مُراجَع، مستقل عن date (قد يكون تاريخ استلام العرض لا تاريخ نشره).
+ * لا نُدخل عرضًا جديدًا في المعرض بالتخمين: يجب تسجيله صراحةً في القائمة.
+ * تقرأ الدالة نسختها المحلية فقط؛ لا Git أو GitHub API أو أي كتابة في D1.
+ */
+export function validatedCatalogOrder(order, listings) {
+  if (!Array.isArray(order) || order.some((slug) => typeof slug !== 'string')) {
+    throw new Error('listing_publication_order.json: order must be an array of slugs');
+  }
+  const inArea = new Set(Object.keys(listings).filter((slug) => listings[slug].in_area));
+  const seen = new Set();
+  for (const slug of order) {
+    if (seen.has(slug)) throw new Error(`listing_publication_order.json: duplicate slug ${slug}`);
+    if (!inArea.has(slug)) throw new Error(`listing_publication_order.json: unknown or out-of-area slug ${slug}`);
+    seen.add(slug);
+  }
+  const missing = [...inArea].filter((slug) => !seen.has(slug));
+  if (missing.length) {
+    throw new Error(`listing_publication_order.json: add new in-area listing(s) in publication order: ${missing.join(', ')}`);
+  }
+  return [...order];
+}
+
 /** لقطات الفيديو من صور الإعلان المسجّلة فعلًا؛ لا مرفقات أو ملفات غير مرتبطة بالوحدة. */
 function listingVideoImages(data, imgDir) {
   if (!data.video_images) return null;
@@ -131,8 +154,12 @@ export function buildListingFacets(root) {
 
   const listings = {};
   const locations = {};
+  // بصمة مستقرة للمصدر: تبطل كاش فهرس البحث عندما يتغير محتوى العرض أو ترتيبه.
+  const sourceFingerprint = crypto.createHash('sha256');
   for (const file of fs.readdirSync(dir).filter((f) => f.endsWith('.md')).sort()) {
-    const { data } = parseFrontMatter(fs.readFileSync(path.join(dir, file), 'utf8'));
+    const raw = fs.readFileSync(path.join(dir, file), 'utf8');
+    sourceFingerprint.update(file).update('\0').update(raw).update('\0');
+    const { data } = parseFrontMatter(raw);
     const norm = normalizeProperty(data, file.replace(/\.md$/, ''));
     const reasons = detectOutOfScope(scopeText(data, file));
     const imageFile = norm.imageFile;
@@ -190,10 +217,10 @@ export function buildListingFacets(root) {
     };
   }
 
-  // ترتيب المعرض الثابت (الأحدث ثم slug) — نفس الترتيب في كل صفحات الترقيم وفي البحث.
-  const catalogOrder = Object.keys(listings)
-    .filter((slug) => listings[slug].in_area)
-    .sort((a, b) => (listings[b].date > listings[a].date ? 1 : listings[b].date < listings[a].date ? -1 : a < b ? -1 : 1));
+  // ترتيب النشر المُراجَع؛ نفس المصدر للرئيسية والـhero والمعرض والبحث.
+  // التواريخ في front matter ليست دائمًا أوقات النشر الفعلية ولا تحسم تعادل اليوم.
+  const publication = JSON.parse(fs.readFileSync(path.join(root, '_data/listing_publication_order.json'), 'utf8'));
+  const catalogOrder = validatedCatalogOrder(publication.order, listings);
 
   // «عقارات مشابهة» حتمية (كانت `sample: 3` عشوائية في كل بناء، تشمل وحدات خارج
   // مدينة نصر، وبصور أصلية ثقيلة بلا أبعاد). المعيار: نفس المعاملة إلزامي، ثم نفس
@@ -220,6 +247,11 @@ export function buildListingFacets(root) {
       .map((x) => x.s);
   }
 
+  const catalogVersion = crypto.createHash('sha256')
+    .update(sourceFingerprint.digest())
+    .update(JSON.stringify(catalogOrder.map((slug) => listings[slug])))
+    .digest('hex').slice(0, 12);
+
   return {
     _comment: 'مولّد آليًا — لا تعدّله يدويًا. node scripts/build-listing-facets.mjs',
     min_listings_for_index: minIndex,
@@ -233,6 +265,7 @@ export function buildListingFacets(root) {
     catalog: {
       per_page: perPage,
       total_pages: Math.max(1, Math.ceil(catalogOrder.length / perPage)),
+      version: catalogVersion,
       order: catalogOrder,
     },
     out_of_area_slugs: Object.keys(listings).filter((s) => !listings[s].in_area).sort(),

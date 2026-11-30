@@ -61,6 +61,11 @@ jobs:
       #    فـ`npm ci` كان سينجح. لكن المُولّد ومعه بوابة الصوت والاختبارات
       #    مستقلّة تمامًا — بلا أي حزمة خارجية — فالتثبيت يكلّف دقيقة مقابل لا شيء.
       #    لو أُضيفت حزمة إلى scripts/* في المستقبل، أضف خطوة `npm ci` هنا.
+      # بوابة قراءة فقط: لا تنشر ترتيبًا ناقصًا/قديمًا إذا أُضيف عقار داخل النطاق
+      # دون تحديث قائمة ترتيب النشر ومخرجات facets. لا Worker ولا D1.
+      - name: Verify reviewed listing order and generated facets (no writes)
+        run: node scripts/build-listing-facets.mjs --check
+
       - name: Generate AI discovery layer into _site
         run: node scripts/build-ai-artifacts.mjs --out=_site
 

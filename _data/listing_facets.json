@@ -11,12 +11,13 @@
   "catalog": {
     "per_page": 24,
     "total_pages": 5,
+    "version": "fed39fe63383",
     "order": [
-      "apartment-rent-furnished-mostafa-nahas-33k",
-      "apartment-sale-moez-eldawla-92m",
       "apartment-sale-safarat-100m",
+      "apartment-sale-moez-eldawla-92m",
       "clinic-sale-anwar-elmofty-146m",
       "ibrahim-nawar-180m-furnished",
+      "apartment-rent-furnished-mostafa-nahas-33k",
       "apartment-rent-tawfik-buildings-25k",
       "koresh-hassanein-heikal-220m",
       "hay-sabe-moqadas-qabari-200m",
@@ -761,8 +762,8 @@
         "apartments-for-sale"
       ],
       "related": [
-        "apartment-sale-moez-eldawla-92m",
         "apartment-sale-safarat-100m",
+        "apartment-sale-moez-eldawla-92m",
         "ibrahim-nawar-180m-furnished"
       ]
     },
@@ -1609,8 +1610,8 @@
         "apartments-for-sale"
       ],
       "related": [
-        "apartment-sale-moez-eldawla-92m",
         "apartment-sale-safarat-100m",
+        "apartment-sale-moez-eldawla-92m",
         "ibrahim-nawar-180m-furnished"
       ]
     },
