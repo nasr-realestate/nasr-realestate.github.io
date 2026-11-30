@@ -27,7 +27,7 @@
     "scope_note": "تسري هذه السياسة على الأعمال الأصلية التي يملكها صاحب المشروع فقط. وتظل حقوق المكتبات والخطوط والأيقونات والمواد المرخّصة والوقائع العقارية وأصول العقارات وصورها لأصحابها الأصليين، ولا ينشئ هذا التوثيق ملكية لحقوق الغير أو سندًا لملكية عقار.",
     "citation": "سمسار طلبك — طارق طنطاوي، مع رابط الصفحة الأصلية"
   },
-  "generated_at": "2026-11-30T12:25:15.745Z",
+  "generated_at": "2026-11-30T12:30:53.361Z",
   "total_count": 126,
   "last_updated": "2026-11-30",
   "endpoints": {
@@ -313,8 +313,8 @@
       "title": "شقة 100م للبيع في حي السفارات — مدينة نصر",
       "url": "https://nasr-realestate.github.io/properties/apartment-sale-safarat-100m/",
       "slug": "apartment-sale-safarat-100m",
-      "source_path": "_properties/2026-11-30-apartment-sale-safarat-100m.md",
-      "source_sha256": "1ad469c3c6d88fd3d7587681f82248e1823e85dc3e14325ccd33af86717aff0f",
+      "source_path": "_properties/2026-11-23-apartment-sale-safarat-100m.md",
+      "source_sha256": "677f49cc5767343fd27f0315539b663d56d5b619b47692e800f1396caeee1c14",
       "transaction": "sale",
       "propertyType": "apartment",
       "category": "apartments",
@@ -334,7 +334,7 @@
       "furnished": "",
       "description": "شقة معروضة للبيع بحي السفارات في مدينة نصر. وفق بيانات العرض: المساحة 100 متر، الدور الثاني مع مصعد، أرضيات بورسلين، والسعر المطلوب 3,800,000 جنيه. السعر والتوافر وتفاصيل التقسيم تحتاج تأكيدًا قبل المعاينة. الصورة من الريسبشن ولا تعني أن الأثاث مشمول في البيع.",
       "image": "https://nasr-realestate.github.io/assets/img/properties/safarat-100m.webp",
-      "date": "2026-11-30T12:20:00.000Z",
+      "date": "2026-11-23T12:30:00.000Z",
       "meta_title": "شقة 100م للبيع في حي السفارات مدينة نصر | السعر المطلوب",
       "availability_status": "needs_confirmation",
       "last_confirmed_at": null,

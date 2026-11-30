@@ -12,9 +12,9 @@
     "per_page": 24,
     "total_pages": 5,
     "order": [
-      "apartment-sale-safarat-100m",
       "apartment-rent-furnished-mostafa-nahas-33k",
       "apartment-sale-moez-eldawla-92m",
+      "apartment-sale-safarat-100m",
       "clinic-sale-anwar-elmofty-146m",
       "ibrahim-nawar-180m-furnished",
       "apartment-rent-tawfik-buildings-25k",
@@ -761,8 +761,8 @@
         "apartments-for-sale"
       ],
       "related": [
-        "apartment-sale-safarat-100m",
         "apartment-sale-moez-eldawla-92m",
+        "apartment-sale-safarat-100m",
         "ibrahim-nawar-180m-furnished"
       ]
     },
@@ -1609,8 +1609,8 @@
         "apartments-for-sale"
       ],
       "related": [
-        "apartment-sale-safarat-100m",
         "apartment-sale-moez-eldawla-92m",
+        "apartment-sale-safarat-100m",
         "ibrahim-nawar-180m-furnished"
       ]
     },
@@ -2063,6 +2063,30 @@
         "seraj-mall-apartment-170m"
       ]
     },
+    "apartment-sale-safarat-100m": {
+      "id": "safarat-100m",
+      "in_area": true,
+      "out_of_area_reasons": [],
+      "deal": "sale",
+      "type": "apartment",
+      "furnished": null,
+      "price": 3800000,
+      "area": 100,
+      "rooms": null,
+      "baths": null,
+      "date": "2026-11-23",
+      "card_image": "/assets/img/properties/cards/safarat-100m.webp",
+      "image": "/assets/img/properties/safarat-100m.webp",
+      "segments": [
+        "apartments-for-sale",
+        "seventh-district"
+      ],
+      "related": [
+        "hay-sabe-115m",
+        "apartment-sale-al-hayat-towers-nasr-city-162m",
+        "safarat-safwa-170m"
+      ]
+    },
     "clinic-sale-anwar-elmofty-146m": {
       "id": "clinic-sale-anwar-elmofty-146m",
       "in_area": true,
@@ -2089,30 +2113,6 @@
         "clinic-anwar-elmofty-service.webp"
       ],
       "related": []
-    },
-    "apartment-sale-safarat-100m": {
-      "id": "safarat-100m",
-      "in_area": true,
-      "out_of_area_reasons": [],
-      "deal": "sale",
-      "type": "apartment",
-      "furnished": null,
-      "price": 3800000,
-      "area": 100,
-      "rooms": null,
-      "baths": null,
-      "date": "2026-11-30",
-      "card_image": "/assets/img/properties/cards/safarat-100m.webp",
-      "image": "/assets/img/properties/safarat-100m.webp",
-      "segments": [
-        "apartments-for-sale",
-        "seventh-district"
-      ],
-      "related": [
-        "hay-sabe-115m",
-        "apartment-sale-al-hayat-towers-nasr-city-162m",
-        "safarat-safwa-170m"
-      ]
     },
     "admin-hq-enppi": {
       "id": "admin-hq-enppi",

@@ -5418,10 +5418,10 @@
     {
       "slug": "apartment-sale-safarat-100m",
       "audioFile": "assets/audio/properties/apartment-sale-safarat-100m.mp3",
-      "propertySource": "_properties/2026-11-30-apartment-sale-safarat-100m.md",
+      "propertySource": "_properties/2026-11-23-apartment-sale-safarat-100m.md",
       "origin": "produced-under-spec",
       "productionSession": "safarat-100m-listing (user selected voice-13)",
-      "producedAt": "2026-11-30",
+      "producedAt": "2026-11-23",
       "engine": "Arena built-in TTS",
       "voiceId": "voice-13",
       "voiceIdScope": "session-local",

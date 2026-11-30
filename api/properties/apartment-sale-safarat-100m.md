@@ -1,4 +1,4 @@
-<!-- ai-property {"title":"شقة 100م للبيع في حي السفارات — مدينة نصر","slug":"apartment-sale-safarat-100m","transaction":"sale","propertyType":"apartment","price":3800000,"currency":"EGP","area_sqm":100,"location":"حي السفارات — مدينة نصر","zone":"حي السفارات","date_posted":"2026-11-30"} -->
+<!-- ai-property {"title":"شقة 100م للبيع في حي السفارات — مدينة نصر","slug":"apartment-sale-safarat-100m","transaction":"sale","propertyType":"apartment","price":3800000,"currency":"EGP","area_sqm":100,"location":"حي السفارات — مدينة نصر","zone":"حي السفارات","date_posted":"2026-11-23"} -->
 
 # شقة 100م للبيع في حي السفارات — مدينة نصر
 

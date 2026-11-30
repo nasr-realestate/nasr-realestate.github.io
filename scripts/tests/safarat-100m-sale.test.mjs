@@ -11,7 +11,7 @@ import { verifyFile } from '../audio/produce-audio-ad.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const slug = 'apartment-sale-safarat-100m';
-const source = `_properties/2026-11-30-${slug}.md`;
+const source = `_properties/2026-11-23-${slug}.md`;
 const audio = `assets/audio/properties/${slug}.mp3`;
 const image = 'safarat-100m.webp';
 const read = (rel) => fs.readFileSync(path.join(ROOT, rel));
@@ -24,6 +24,7 @@ test('sale listing retains supplied area/price as unconfirmed asking facts, neve
   const row = loadProperties(path.join(ROOT, '_properties')).find((p) => p.slug === slug);
   assert.ok(row);
   assert.equal(data.id, 'safarat-100m');
+  assert.equal(data.date, '2026-11-23T12:30:00Z');
   assert.equal(data.category, 'apartments');
   assert.equal(row.propertyType, 'apartment');
   assert.equal(row.transaction, 'sale');
