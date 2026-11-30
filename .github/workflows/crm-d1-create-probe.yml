@@ -29,6 +29,8 @@ jobs:
   probe:
     runs-on: ubuntu-latest
     timeout-minutes: 5
+    outputs:
+      summary: ${{ steps.probe.outputs.summary }}
     steps:
       - name: Attempt the phase2 target backup name and publish the API answer
         id: probe
