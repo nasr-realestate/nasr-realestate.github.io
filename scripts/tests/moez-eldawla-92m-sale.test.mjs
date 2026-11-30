@@ -107,7 +107,7 @@ test('الإعلان الصوتي للشقة مستقل، صحيح النص وا
 test('فهرسة الشقة لا تملأ غرفًا أو حمامات أو توافرًا، وتصنيف مزامنة D1 لا يُشغّلها', () => {
   const feed = JSON.parse(text('ai-feed.json'));
   const record = feed.properties.find((p) => p.slug === slug);
-  assert.equal(feed.total_count, 125);
+  assert.equal(feed.total_count, fs.readdirSync(path.join(ROOT, '_properties')).filter((f) => f.endsWith('.md')).length);
   assert.equal(record.source_path, source);
   assert.equal(record.source_sha256, hash(read(source)));
   assert.equal(record.priceNumeric, 2_700_000);
