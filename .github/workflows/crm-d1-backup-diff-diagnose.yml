@@ -31,12 +31,13 @@ permissions:
 
 jobs:
   diagnose:
-    name: 'CRM backup diff — ${{ steps.diag.outputs.summary }}'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     concurrency:
       group: crm-d1-test-mutex
       cancel-in-progress: false
+    outputs:
+      summary: ${{ steps.diag.outputs.summary }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -127,3 +128,11 @@ jobs:
           fi
           summary=$(printf '%s' "$summary" | tr -c 'A-Za-z0-9_=+;,-' '_' | cut -c1-220)
           echo "Diagnostic (names only, no data): $summary"
+
+  report:
+    name: 'CRM backup diff — ${{ needs.diagnose.outputs.summary }}'
+    needs: diagnose
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo 'Names-only diagnosis of I17. No data, no digests, no SQL published.'
