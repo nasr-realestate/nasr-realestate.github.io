@@ -9,7 +9,7 @@
    • لا كاش للمسارات الحساسة: /upload-images و /api ... إلخ.
    • لا كاش للوسائط الصوتية/المرئية (‏14MB صوت + 5MB فيديو) — المتصفح يكفي.
    • لا نحفظ إلا الاستجابات الناجحة (200, basic) بلا cache-control: no-store.
-   • الاستراتيجية: Network-First للصفحات والفهارس الحيّة، Stale-While-Revalidate للصور والأنماط.
+   • الاستراتيجية: Network-First للصفحات، Stale-While-Revalidate للأصول.
    • سقف ثابت لعدد المدخلات (LRU تقريبي) فلا تتضخم مساحة التخزين بلا حد.
    ═══════════════════════════════════════════════════════════════ */
 
@@ -28,9 +28,9 @@
 
 const CACHE_PREFIX = 'smsar-';
 // احتياطي حين لا يوجد ختم نشر (نشر الفرع legacy لا يولّد deploy-info.json).
-// ارفعه عند تغيير القشرة أو سياسة الكاش؛ تغييرات المحتوى العادية تُلتقط
-// عبر Network-First وبصمة النشر حين تتوفر.
-const DEFAULT_CACHE_NAME = 'smsar-shell-v6';
+// ⚠️ ارفعه عند أي تغيير في قائمة PRECACHE_URLS فقط؛ تغييرات المحتوى العادية
+//    تُلتقط تلقائيًا عبر Network-First وبصمة النشر حين تتوفر.
+const DEFAULT_CACHE_NAME = 'smsar-shell-v5';
 let CACHE_NAME = DEFAULT_CACHE_NAME;
 
 const OFFLINE_URL = '/agent.html';
@@ -60,16 +60,6 @@ const NEVER_CACHE_EXTENSION = /\.(mp3|mp4|webm|wav|ogg|oga|m4a|aac|flac|zip|vcf|
 /** مقارنة بحدود المسار: /api و/api/... فقط، لا /apiary. */
 function startsWithSegment(pathname, prefix) {
   return pathname === prefix || pathname.startsWith(`${prefix}/`);
-}
-
-// الكتالوج والفهارس الحية تتبدل عند نشر العروض؛ لا نقدم كاش الأمس أولًا.
-const FRESH_DATA_PATHS = new Set([
-  '/ai-feed.json', '/ai-catalog.json', '/shortlist.json', '/search-data.json',
-  '/llms.txt', '/llms-full.txt', '/mcp.json',
-]);
-function isFreshData(url) {
-  return FRESH_DATA_PATHS.has(url.pathname) ||
-    (startsWithSegment(url.pathname, '/assets/data') && url.pathname.endsWith('.json'));
 }
 
 function isNeverCached(url) {
@@ -230,12 +220,11 @@ self.addEventListener('notificationclick', (event) => {
 });
 
 // ═══════════════════════════════════════════════════════════════
-//  الجلب — Network-First للصفحات والفهارس، Stale-While-Revalidate للأصول
+//  الجلب — Network-First للصفحات، Stale-While-Revalidate للأصول
 // ═══════════════════════════════════════════════════════════════
 async function networkFirst(request, url) {
   try {
-    // Network-First وحده قد يرد من HTTP cache؛ اطلب إعادة التحقق عند الاتصال.
-    const response = await fetch(request, { cache: 'no-cache' });
+    const response = await fetch(request);
     if (isCacheableResponse(response)) {
       await putInCache(request, response.clone());
     }
@@ -282,7 +271,7 @@ self.addEventListener('fetch', (event) => {
   if (isNeverCached(url)) return;
   if (request.headers.has('range') || request.headers.has('authorization')) return;
 
-  if (isNavigationRequest(request, url) || isFreshData(url)) {
+  if (isNavigationRequest(request, url)) {
     event.respondWith(networkFirst(request, url));
     return;
   }

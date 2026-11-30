@@ -22,7 +22,7 @@ import fs from 'node:fs';
 import crypto from 'node:crypto';
 import path from 'node:path';
 import { parseFrontMatter } from './front-matter.mjs';
-import { normalizeProperty, comparePublishedNewest } from './properties.mjs';
+import { normalizeProperty } from './properties.mjs';
 import { __test as syncWorker } from '../../_worker/properties-sync-worker.js';
 
 const { detectOutOfScope, normalizeArabic, containsToken } = syncWorker;
@@ -153,9 +153,7 @@ export function buildListingFacets(root) {
       baths: positive(norm.bathsNumeric),
       // مصدر صورة البطاقة: النسخة 4:3 إن وُجدت، وإلا الأصل (لا 404 ثم onerror)،
       // وإلا null (عنصر نائب بلا صورة وهمية).
-      // ISO UTC كامل مثل ai-feed.json: قطع الوقت إلى اليوم كان يساوي إعلانات
-      // نُشرت في ساعات مختلفة ويُعيد ترتيبها أبجديًا لا حسب أول نشر فعلي.
-      date: norm.date ?? '',
+      date: String(data.date || '').slice(0, 10),
       card_image: card ? `/assets/img/properties/cards/${imageFile}` : original ? `/assets/img/properties/${imageFile}` : null,
       image: original ? `/assets/img/properties/${imageFile}` : null,
       segments: [],
@@ -192,12 +190,10 @@ export function buildListingFacets(root) {
     };
   }
 
-  // ترتيب نشر موحّد مع ai-feed/shortlist (UTC كامل ثم slug)، لا تاريخ استلام العرض.
+  // ترتيب المعرض الثابت (الأحدث ثم slug) — نفس الترتيب في كل صفحات الترقيم وفي البحث.
   const catalogOrder = Object.keys(listings)
     .filter((slug) => listings[slug].in_area)
-    .sort((a, b) => comparePublishedNewest(
-      { date: listings[a].date, slug: a }, { date: listings[b].date, slug: b },
-    ));
+    .sort((a, b) => (listings[b].date > listings[a].date ? 1 : listings[b].date < listings[a].date ? -1 : a < b ? -1 : 1));
 
   // «عقارات مشابهة» حتمية (كانت `sample: 3` عشوائية في كل بناء، تشمل وحدات خارج
   // مدينة نصر، وبصور أصلية ثقيلة بلا أبعاد). المعيار: نفس المعاملة إلزامي، ثم نفس

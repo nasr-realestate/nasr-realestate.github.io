@@ -21,9 +21,7 @@
 import sonarjs from 'eslint-plugin-sonarjs';
 
 export default [
-  // .cache is a local tool/dependency output, not checked-in source. If present,
-  // linting it would count transient third-party code against the source budget.
-  { ignores: ['node_modules/**', '_site/**', '.cache/**', 'assets/**', 'scripts/tests/**', '_worker/tests/**'] },
+  { ignores: ['node_modules/**', '_site/**', 'assets/**', 'scripts/tests/**', '_worker/tests/**'] },
   {
     files: ['**/*.mjs', '**/*.js'],
     languageOptions: { ecmaVersion: 2024, sourceType: 'module' },

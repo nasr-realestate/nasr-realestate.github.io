@@ -1,4 +1,4 @@
-<!-- ai-property {"title":"عيادة معروضة للبيع بشارع أنور المفتي - مدينة نصر","slug":"clinic-sale-anwar-elmofty-146m","transaction":"sale","propertyType":"clinic","price":6500000,"currency":"EGP","area_sqm":146,"rooms":6,"baths":2,"location":"شارع أنور المفتي - مدينة نصر","zone":"شارع أنور المفتي","date_posted":"2026-11-28"} -->
+<!-- ai-property {"title":"عيادة معروضة للبيع بشارع أنور المفتي - مدينة نصر","slug":"clinic-sale-anwar-elmofty-146m","transaction":"sale","propertyType":"clinic","price":6500000,"currency":"EGP","area_sqm":146,"rooms":6,"baths":2,"location":"شارع أنور المفتي - مدينة نصر","zone":"شارع أنور المفتي","date_posted":"2026-11-23"} -->
 
 # عيادة معروضة للبيع بشارع أنور المفتي - مدينة نصر
 

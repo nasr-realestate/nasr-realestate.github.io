@@ -1,6 +1,6 @@
 {
   "schema_version": "3.0",
-  "generated_at": "2026-11-28T19:44:18.270Z",
+  "generated_at": "2026-11-24T15:27:38.812Z",
   "type": "RealEstateListing",
   "source": "https://nasr-realestate.github.io",
   "rights": {
@@ -77,8 +77,8 @@
     "status": "available",
     "last_confirmed_at": null,
     "availability_status": "needs_confirmation",
-    "date": "2026-11-24T13:10:10.000Z",
-    "datePosted": "2026-11-24",
+    "date": "2026-11-23T00:00:00.000Z",
+    "datePosted": "2026-11-23",
     "markdown_url": "https://nasr-realestate.github.io/api/properties/ibrahim-nawar-180m-furnished.md",
     "json_url": "https://nasr-realestate.github.io/api/properties/ibrahim-nawar-180m-furnished.json"
   }

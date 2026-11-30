@@ -90,7 +90,7 @@
               "type": "string"
             },
             "description": "معرّف الوحدة",
-            "example": "apartment-sale-moez-eldawla-92m"
+            "example": "apartment-rent-furnished-mostafa-nahas-33k"
           }
         ],
         "responses": {

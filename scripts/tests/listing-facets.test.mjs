@@ -8,7 +8,6 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { buildListingFacets, renderListingFacets, locationMatches, landingPageStubs, landingDescription } from '../lib/listing-facets.mjs';
 import { parseFrontMatter } from '../lib/front-matter.mjs';
-import { loadProperties, normalizeProperty, comparePublishedNewest } from '../lib/properties.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const facets = buildListingFacets(ROOT);
@@ -32,36 +31,6 @@ test('كل عقار له سجل واحد، والإجماليات متسقة', (
   assert.equal(Object.keys(facets.listings).length, files.length);
   for (const { slug } of files) assert.ok(facets.listings[slug], `سجل مفقود: ${slug}`);
   assert.equal(facets.totals.in_area + facets.totals.out_of_area, files.length);
-});
-
-test('الترتيب من وقت أول نشر مثبت، لا اسم الرابط ولا تعديل المحتوى؛ الواجهة وفهارس AI متطابقة', () => {
-  const newest = [
-    'apartment-sale-moez-eldawla-92m',
-    'clinic-sale-anwar-elmofty-146m',
-    'ibrahim-nawar-180m-furnished',
-    'apartment-rent-furnished-mostafa-nahas-33k',
-  ];
-  assert.deepEqual(facets.catalog.order.slice(0, 4), newest);
-  const props = loadProperties(path.join(ROOT, '_properties'));
-  assert.deepEqual(props.filter((p) => facets.listings[p.slug].in_area).slice(0, 4).map((p) => p.slug), newest);
-  const feed = JSON.parse(fs.readFileSync(path.join(ROOT, 'ai-feed.json'), 'utf8'));
-  const shortlist = JSON.parse(fs.readFileSync(path.join(ROOT, 'shortlist.json'), 'utf8'));
-  assert.deepEqual(feed.properties.slice(0, 4).map((p) => p.slug), newest);
-  assert.deepEqual(shortlist.properties.slice(0, 4).map((p) => p.id), newest);
-  for (const p of props) {
-    assert.equal(facets.listings[p.slug].date, p.date, `تاريخ ${p.slug} لا يطابق مصدر AI`);
-  }
-  assert.ok(facets.listings[newest[0]].card_image, 'أحدث عرض بصورة يظهر أيضًا في واجهة الرئيسية');
-});
-
-test('نفس اليوم يرتب على وقت النشر UTC؛ تعديل الوصف لا يجعل العرض قديمًا «جديدًا»', () => {
-  const base = { title: 'شقة', date: '2026-11-28T11:54:17Z' };
-  const old = normalizeProperty({ ...base, last_modified: '2026-12-01T10:00:00Z' }, 'a');
-  const recent = normalizeProperty({ ...base, date: '2026-11-28T19:15:55Z' }, 'z');
-  assert.deepEqual([old, recent].sort(comparePublishedNewest).map((p) => p.slug), ['z', 'a']);
-  assert.equal(old.date, '2026-11-28T11:54:17.000Z', 'تعديل المحتوى لا يغير تاريخ النشر');
-  const tied = [{ date: old.date, slug: 'b' }, { date: old.date, slug: 'a' }];
-  assert.deepEqual(tied.sort(comparePublishedNewest).map((p) => p.slug), ['a', 'b']);
 });
 
 test('خارج النطاق = نفس قائمة OUT_OF_SCOPE_IDS المعتمدة لمزامنة D1 (سياسة واحدة)', () => {

@@ -1,6 +1,6 @@
 {
   "schema_version": "3.0",
-  "generated_at": "2026-11-28T19:44:18.270Z",
+  "generated_at": "2026-11-28T18:58:38.536Z",
   "type": "RealEstateListing",
   "source": "https://nasr-realestate.github.io",
   "rights": {
@@ -77,8 +77,8 @@
     "status": "needs_confirmation",
     "last_confirmed_at": null,
     "availability_status": "needs_confirmation",
-    "date": "2026-11-28T19:15:55.000Z",
-    "datePosted": "2026-11-28",
+    "date": "2026-11-23T00:00:00.000Z",
+    "datePosted": "2026-11-23",
     "markdown_url": "https://nasr-realestate.github.io/api/properties/apartment-sale-moez-eldawla-92m.md",
     "json_url": "https://nasr-realestate.github.io/api/properties/apartment-sale-moez-eldawla-92m.json"
   }

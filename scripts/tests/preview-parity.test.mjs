@@ -136,16 +136,11 @@ test("المعاينة: /properties/ وصفحات الترقيم وبيانات 
   const facets = JSON.parse(fs.readFileSync(path.join(ROOT, "_data/listing_facets.json"), "utf8"));
   const { per_page: per, total_pages: pages, order } = facets.catalog;
   const seen = new Set();
-  const home = await get('/');
-  assert.equal(home.status, 200);
-  const hero = home.body.match(/class="hp-hero-visual" href="([^"]+)"/);
-  assert.equal(hero?.[1], `/properties/${order[0]}/`, 'صورة الرئيسية للعقار المنشور أخيرًا');
   for (let n = 1; n <= pages; n += 1) {
     const r = await get(n === 1 ? "/properties/" : `/properties/page/${n}/`);
     assert.equal(r.status, 200, `page ${n}`);
     const slugs = [...r.body.matchAll(/class="pl-card" data-slug="([^"]+)"/g)].map((m) => m[1]);
     assert.deepEqual(slugs, order.slice((n - 1) * per, n * per), `ترتيب/محتوى الصفحة ${n}`);
-    assert.match(r.body, /data-catalog="\/assets\/data\/catalog\.json\?v=\d+"/, 'رابط الفهرس ببصمة البناء لتجاوز كاش الإصدار السابق');
     slugs.forEach((s) => seen.add(s));
   }
   assert.equal(seen.size, order.length, "كل عقار داخل مدينة نصر يظهر في صفحة واحدة");
