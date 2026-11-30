@@ -191,7 +191,7 @@ jobs:
       && inputs.authorize_deploy == 'DEPLOY-TEST-DB-and-WORKER'
     timeout-minutes: 20
     env:
-      CLOUDFLARE_API_TOKEN: ${{ secrets.ARENA_CLOUDFLARE_TOKEN }}
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_DEPLOY_TOKEN || secrets.ARENA_CLOUDFLARE_TOKEN }}
       OWNER_CRM_ACCESS_CODE: ${{ secrets.CRM_ACCESS_CODE }}
       A5_WRITE_DECISION_INPUT: ${{ github.event.inputs.a5_write_decision }}
       # Must equal `retention-days` on the a5-l2-ledger artifact below (pinned by an offline test).

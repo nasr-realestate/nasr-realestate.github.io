@@ -142,7 +142,7 @@ jobs:
       && needs.protection-audit.outputs.protection == 'verified'
     timeout-minutes: 20
     env:
-      CLOUDFLARE_API_TOKEN: ${{ secrets.ARENA_CLOUDFLARE_TOKEN }}
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_DEPLOY_TOKEN || secrets.ARENA_CLOUDFLARE_TOKEN }}
       API: https://api.cloudflare.com/client/v4
       TEST_DB_UUID: 760079c6-85f9-4a30-aa19-9a66f95d421a
       TEST_DB_NAME: nasr-crm-test-db-v2
