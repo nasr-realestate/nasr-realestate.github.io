@@ -253,6 +253,7 @@ exclude:
   - docs
   - AGENTS.md
   - MASTER_AGENT_CONSTITUTION.md
+  - CLAUDE.md
   - vendor
   - Gemfile
   - Gemfile.lock
