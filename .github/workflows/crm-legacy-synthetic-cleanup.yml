@@ -85,7 +85,7 @@ jobs:
         id: cleanup
         shell: bash
         env:
-          CLOUDFLARE_API_TOKEN: ${{ secrets.ARENA_CLOUDFLARE_TOKEN }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_DEPLOY_TOKEN || secrets.ARENA_CLOUDFLARE_TOKEN }}
           CRM_A5_MODE: ${{ inputs.mode }}
           CRM_CLEANUP_RUN_TAG: ${{ inputs.residue_run_tag }}
           CRM_CLEANUP_RECEIPT_KEYS: ${{ inputs.receipt_keys }}

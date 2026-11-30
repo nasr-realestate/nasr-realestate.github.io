@@ -317,7 +317,7 @@ jobs:
         id: m
         shell: bash
         env:
-          CLOUDFLARE_API_TOKEN: ${{ secrets.ARENA_CLOUDFLARE_TOKEN }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_DEPLOY_TOKEN || secrets.ARENA_CLOUDFLARE_TOKEN }}
           OWNER_CRM_ACCESS_CODE: ${{ secrets.CRM_ACCESS_CODE }}
           API: https://api.cloudflare.com/client/v4
           TEST_DB_NAME: nasr-crm-test-db-v2
@@ -526,7 +526,7 @@ jobs:
         id: compare
         shell: bash
         env:
-          CLOUDFLARE_API_TOKEN: ${{ secrets.ARENA_CLOUDFLARE_TOKEN }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_DEPLOY_TOKEN || secrets.ARENA_CLOUDFLARE_TOKEN }}
         run: |
           set -euo pipefail
           umask 077

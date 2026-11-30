@@ -48,7 +48,7 @@ jobs:
       && inputs.authorize_deploy == 'DEPLOY-WORKER-ONLY-NO-WRITES'
       && github.ref == 'refs/heads/master'
     env:
-      CLOUDFLARE_API_TOKEN: ${{ secrets.ARENA_CLOUDFLARE_TOKEN }}
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_DEPLOY_TOKEN || secrets.ARENA_CLOUDFLARE_TOKEN }}
       WRANGLER_CFG: _worker/wrangler.crm.toml
     steps:
       - name: Check out the Worker and its migrations

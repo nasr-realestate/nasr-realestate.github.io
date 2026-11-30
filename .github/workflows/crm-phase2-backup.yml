@@ -30,7 +30,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     env:
-      CLOUDFLARE_API_TOKEN: ${{ secrets.ARENA_CLOUDFLARE_TOKEN }}
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_DEPLOY_TOKEN || secrets.ARENA_CLOUDFLARE_TOKEN }}
     outputs:
       result: ${{ steps.run_backup.outputs.result }}
       ts_utc: ${{ steps.run_backup.outputs.ts_utc }}
@@ -855,7 +855,7 @@ jobs:
       - name: Backup only test CRM and verify without deleting databases
         id: backup
         env:
-          CLOUDFLARE_API_TOKEN: ${{ secrets.ARENA_CLOUDFLARE_TOKEN }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_DEPLOY_TOKEN || secrets.ARENA_CLOUDFLARE_TOKEN }}
         run: bash scripts/crm/single-slot-backup.sh
   single-slot-report:
     name: 'Single slot — ${{ needs.single-slot-backup.outputs.result }} — ${{ needs.single-slot-backup.outputs.backup_name }} — ${{ needs.single-slot-backup.outputs.backup_id }}'
