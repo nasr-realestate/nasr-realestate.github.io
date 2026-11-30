@@ -111,12 +111,12 @@ jobs:
             ($s[0].tableStats) as $a | ($b[0].tableStats) as $b
             | [ ($a | keys[]) as $k
                 | select(($k | test("^[A-Za-z0-9_]+$")) and $b[$k] != null and $a[$k] != $b[$k]) | $k ]
-            | if length == 0 then "" else (.[0:6] | join("+")) + (if length > 6 then "+more" else "" end) end')
+            | join("+")')
           count_names=$(jq -n -r --slurpfile s "$T/source-meta.json" --slurpfile b "$T/backup-meta.json" '
             ($s[0].tableStats) as $a | ($b[0].tableStats) as $b
             | [ ($a | keys[]) as $k
                 | select(($k | test("^[A-Za-z0-9_]+$")) and $b[$k] != null and $a[$k].count != $b[$k].count) | $k ]
-            | if length == 0 then "" else (.[0:6] | join("+")) + (if length > 6 then "+more" else "" end) end')
+            | join("+")')
           known=no
           if [ "$schema_diff" = "eq" ] && [ "$diff_names" = "crm_idempotency_receipts" ]; then known=receipts-only; fi
           if [ "$schema_diff" = "eq" ] && [ -z "$missing_backup" ] && [ -z "$extra_backup" ] && [ -z "$diff_names" ]; then known=full-match; fi
