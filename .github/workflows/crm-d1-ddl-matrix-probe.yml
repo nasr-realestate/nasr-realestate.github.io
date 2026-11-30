@@ -1,0 +1,148 @@
+# ═══════════════════════════════════════════════════════════════════
+# مصفوفة صلاحيات DDL (تشخيص I18) — اختبار ذاتي التنظيف لا يترك أثرًا
+# ───────────────────────────────────────────────────────────────────
+# السؤال: لماذا يُرفض CREATE TABLE بـ`SQLITE_AUTH` بينما INSERT/DELETE
+# ناجحة بنفس التوكن ونفس الـendpoint؟ ثلاث فرضيات تفرّقها المصفوفة:
+#   A) اسم الجدول المحجوز `_cf_` (النطاق الداخلي لـCloudflare) — فهرس
+#      الاختبار السابق كان سبب الرفض لا الصلاحيات!
+#   B) القاعدة بعينها (nasr-crm-test-db-v2) — تُختبر بجدول محايد فيها.
+#   C) الحساب/التوكن — تُختبر بقاعدة مؤقتة جديدة تُحذف في نهاية التشغيل.
+#
+# المصفوفة: جدول محايد `ddl_permission_probe` على قاعدة الاختبار ← جدول
+# `_cf_probe_write_proof` عليها ← (فقط إن فشل المحيد) قاعدة مؤقتة
+# `nasr-d1-ddl-probe-<UTC>` بجدول محيّد. كل الجداول تُ DROP فورًا
+# و`DROP TABLE IF EXISTS` في مسار التنظيف، والقاعدة المؤقتة تُ DELETE قبل
+# خروج السلسلة — لا يبقى شيء. النتيجة كلها في اسم الفحص.
+#
+# حراسة cf-workflow-secret-safety الخمسة: dispatch يدوي فقط + عبارة
+# تفويض · add-mask قبل أول نداء · لا set -x ولا طباعة التوكن · لا استهداف
+# للإنتاج (uuid الاختبار مثبَّت + قاعدة مؤقتة تابعة لنا فقط) · الكتابة
+# ذواتية التنظيف وبتفويض المالك الصريح («اختبره» 2026-11-30). لا يُستدعى
+# /user/tokens/verify.
+# ═══════════════════════════════════════════════════════════════════
+name: CRM D1 DDL permission matrix probe (I18 diagnosis)
+
+on:
+  workflow_dispatch:
+    inputs:
+      authorize_ddl_matrix:
+        description: 'Type PROVE-DDL-MATRIX to run the self-cleaning DDL matrix (neutral vs _cf_ name on the test DB, then a fresh scratch DB only if needed; everything is dropped/deleted before exit). Anything else stops before any secret is read.'
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  probe:
+    if: github.event_name == 'workflow_dispatch' && inputs.authorize_ddl_matrix == 'PROVE-DDL-MATRIX'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    outputs:
+      summary: ${{ steps.matrix.outputs.summary }}
+    steps:
+      - name: Run the three-stage DDL matrix and publish it
+        id: matrix
+        shell: bash
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_DEPLOY_TOKEN || secrets.ARENA_CLOUDFLARE_TOKEN }}
+        run: |
+          set -euo pipefail
+          umask 077
+          T=$(mktemp -d)
+          api=https://api.cloudflare.com/client/v4
+          TEST_UUID='760079c6-85f9-4a30-aa19-9a66f95d421a'
+          summary=not-completed
+          scratch_uuid=''
+          AUTH=''
+          account=''
+          cleanup() {
+            if [ -n "${AUTH:-}" ] && [ -n "${account:-}" ]; then
+              for tbl in ddl_permission_probe _cf_probe_write_proof; do
+                jq -n --arg s "DROP TABLE IF EXISTS $tbl" '{sql:$s}' > "$T/cleanup-q.json" 2>/dev/null || true
+                curl -sS --max-time 30 -H "$AUTH" -H 'Content-Type: application/json' \
+                  --data-binary "@$T/cleanup-q.json" -o /dev/null \
+                  "$api/accounts/$account/d1/database/$TEST_UUID/query" 2>/dev/null || true
+              done
+              if [ -n "${scratch_uuid:-}" ]; then
+                curl -sS --max-time 30 -X DELETE -H "$AUTH" -o /dev/null \
+                  "$api/accounts/$account/d1/database/$scratch_uuid" 2>/dev/null || true
+              fi
+            fi
+          }
+          finish() { echo "summary=$summary" >> "$GITHUB_OUTPUT"; }
+          trap 'cleanup; finish; rm -rf "$T"' EXIT
+
+          if [ -z "${CLOUDFLARE_API_TOKEN:-}" ]; then summary=missing-token; exit 1; fi
+          echo "::add-mask::$CLOUDFLARE_API_TOKEN"
+          AUTH="Authorization: Bearer ${CLOUDFLARE_API_TOKEN}"
+
+          cmsg() {
+            if [ ! -f "$1" ]; then printf 'no-answer'; return 0; fi
+            jq -r '.errors[0].message // empty' "$1" 2>/dev/null | tr -c 'A-Za-z0-9_.:-' '-' | cut -c1-50 || true
+          }
+          d1_query() {
+            # $1=uuid $2=sql $3=out-file → prints HTTP code (000 on transport failure)
+            jq -n --arg s "$2" '{sql:$s}' > "$T/q.json"
+            curl -sS --max-time 45 -H "$AUTH" -H 'Content-Type: application/json' \
+              --data-binary "@$T/q.json" -o "$3" -w '%{http_code}' \
+              "$api/accounts/$account/d1/database/$1/query" 2>/dev/null || printf '000'
+          }
+
+          curl -fsS --max-time 30 -H "$AUTH" "$api/accounts?per_page=100" > "$T/accounts.json" || { summary=account-read-failed; exit 1; }
+          jq -e '.success == true and (.result|length == 1)' "$T/accounts.json" >/dev/null || { summary=account-selection-unavailable; exit 1; }
+          account=$(jq -r '.result[0].id' "$T/accounts.json")
+          echo "::add-mask::$account"
+
+          # Stage A — neutral table name on the pinned test DB.
+          code=$(d1_query "$TEST_UUID" 'CREATE TABLE ddl_permission_probe (x INTEGER)' "$T/a.json")
+          if [ "$code" = 200 ]; then
+            d1_query "$TEST_UUID" 'DROP TABLE ddl_permission_probe' "$T/ad.json" >/dev/null || true
+            testdb_neutral=ok
+          else
+            testdb_neutral="http${code}-$(cmsg "$T/a.json")"
+          fi
+
+          # Stage B — the original _cf_ prefixed name on the same DB.
+          code=$(d1_query "$TEST_UUID" 'CREATE TABLE _cf_probe_write_proof (x INTEGER)' "$T/b.json")
+          if [ "$code" = 200 ]; then
+            d1_query "$TEST_UUID" 'DROP TABLE _cf_probe_write_proof' "$T/bd.json" >/dev/null || true
+            testdb_cf="ok"
+          else
+            testdb_cf="http${code}-$(cmsg "$T/b.json")"
+          fi
+
+          # Stage C — only if the neutral name failed on the test DB: fresh scratch DB.
+          scratch_neutral=skipped
+          if [ "$testdb_neutral" != ok ]; then
+            scratch_name="nasr-d1-ddl-probe-$(date -u +%Y%m%d%H%M%S)"
+            jq -n --arg n "$scratch_name" '{name:$n}' > "$T/create.json"
+            code=$(curl -sS --max-time 60 -H "$AUTH" -H 'Content-Type: application/json' \
+              --data-binary "@$T/create.json" -o "$T/created.json" -w '%{http_code}' \
+              "$api/accounts/$account/d1/database" 2>/dev/null || printf '000')
+            scratch_uuid=$(jq -r '.result.uuid // empty' "$T/created.json" 2>/dev/null || true)
+            if [ -n "$scratch_uuid" ]; then
+              echo "::add-mask::$scratch_uuid"
+              code2=$(d1_query "$scratch_uuid" 'CREATE TABLE ddl_permission_probe (x INTEGER)' "$T/c.json")
+              if [ "$code2" = 200 ]; then
+                d1_query "$scratch_uuid" 'DROP TABLE ddl_permission_probe' "$T/cd.json" >/dev/null || true
+                scratch_neutral=ok
+              else
+                scratch_neutral="http${code2}-$(cmsg "$T/c.json")"
+              fi
+            else
+              scratch_neutral="create-http${code}-$(cmsg "$T/created.json")"
+            fi
+          fi
+
+          summary="testdb-neutral=${testdb_neutral};testdb-cf-prefix=${testdb_cf};scratch-neutral=${scratch_neutral}"
+          summary=$(printf '%s' "$summary" | tr -c 'A-Za-z0-9_=+;.-' '_' | cut -c1-230)
+          echo "Matrix answer (no secrets): $summary"
+
+  report:
+    name: 'D1 DDL matrix — ${{ needs.probe.outputs.summary }}'
+    needs: probe
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - run: "echo 'Self-cleaning — probe tables dropped (plus IF EXISTS sweep) and any scratch DB deleted before exit.'"

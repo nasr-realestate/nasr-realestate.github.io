@@ -110,6 +110,7 @@ jobs:
               echo "outcome=$outcome"
               echo "d1_write=$d1_write"
               echo "cleanup=$cleanup"
+              echo "ddl_probe=$ddl_probe"
               echo "worker_write=$worker_write"
             } >> "$GITHUB_OUTPUT"
           }
