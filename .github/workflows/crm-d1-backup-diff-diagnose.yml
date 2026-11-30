@@ -1,0 +1,129 @@
+# ═══════════════════════════════════════════════════════════════════
+# تشخيص فرق النسخة الاحتياطية (قراءة فقط) — فجوة I17
+# ───────────────────────────────────────────────────────────────────
+# السؤال الذي يجيب عليه: أي جداول بالضبط تختلف بين المصدر
+# `nasr-crm-test-db-v2` والنسخة المُوثّقة `nasr-crm-test-db-backup-43623125418`؟
+#
+# لماذا هذا المسار منفصلًا عن `crm-cloudflare-readonly-preflight.yml`:
+#   بوابة المقارنة هناك تُعلن `backup-data-differs-from-source` فقط لأن
+#   تشخيصها المعتمد لا يمرّ (الفرق ليس الحالة المعروفة receipts-only) ولا
+#   ينشر أسماء الجداول. هذا المسار يقرأ بنفس الآلية (export مزدوج +
+#   الـbuilder المستخرج من `crm-phase2-backup.yml`) ثم يقارن الـmeta بنفسه.
+#
+# الحدود (لا تُخالف حراسة `cf-workflow-secret-safety.test.mjs`):
+#   * قراءة فقط: لا INSERT/UPDATE/DELETE/DDL على أي قاعدة؛ لا restore؛
+#     لا artifact يحمل SQL أو بيانات أو digest.
+#   * dispatch يدوي فقط (لا push/pull_request/schedule).
+#   * `::add-mask::` قبل أول نداء؛ لا `set -x`؛ لا طباعة التوكن إطلاقًا.
+#   * ما يُنشر في اسم الفحص: حالة المخطط + أسماء الجداول المختلفة فقط
+#     (أسماء جداول معروفة في مستودع المخطط) — لا قيم صفوف ولا أرقام.
+#   * لا يُستدعى endpoint تحقّق التوكن (`/user/tokens/verify`) — قراءة
+#     الحساب عبر `/accounts` كما في الفحص المعتمد.
+#   * mutex `crm-d1-test-mutex` مشترك مع مسار الفحص حتى لا يتصادم تصديران.
+# ═══════════════════════════════════════════════════════════════════
+name: CRM D1 backup diff diagnosis (read-only)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  diagnose:
+    name: 'CRM backup diff — ${{ steps.diag.outputs.summary }}'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    concurrency:
+      group: crm-d1-test-mutex
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Export source and backup read-only and list differing table names
+        id: diag
+        shell: bash
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_DEPLOY_TOKEN || secrets.ARENA_CLOUDFLARE_TOKEN }}
+        run: |
+          set -euo pipefail
+          umask 077
+          T=$(mktemp -d)
+          summary=not-completed
+          finish() { echo "summary=$summary" >> "$GITHUB_OUTPUT"; }
+          trap 'finish; rm -rf "$T"' EXIT
+          if [ -z "${CLOUDFLARE_API_TOKEN:-}" ]; then summary=missing-token; exit 1; fi
+          echo "::add-mask::$CLOUDFLARE_API_TOKEN"
+          AUTH="Authorization: Bearer ${CLOUDFLARE_API_TOKEN}"
+          api=https://api.cloudflare.com/client/v4
+          curl -fsS --max-time 30 -H "$AUTH" "$api/accounts?per_page=100" > "$T/accounts.json" || { summary=account-read-failed; exit 1; }
+          jq -e '.success == true and (.result|length == 1)' "$T/accounts.json" >/dev/null || { summary=account-selection-unavailable; exit 1; }
+          account=$(jq -r '.result[0].id' "$T/accounts.json")
+          echo "::add-mask::$account"
+          export CLOUDFLARE_ACCOUNT_ID="$account"
+          source_id=760079c6-85f9-4a30-aa19-9a66f95d421a
+          backup_id=2485e8a0-177e-4f9f-be26-8f55b29aeab8
+          for spec in "$source_id:nasr-crm-test-db-v2" "$backup_id:nasr-crm-test-db-backup-43623125418"; do
+            id=${spec%%:*}; name=${spec#*:}
+            curl -fsS --max-time 30 -H "$AUTH" "$api/accounts/$account/d1/database/$id" > "$T/identity.json" || { summary=database-identity-unavailable; exit 1; }
+            jq -e --arg id "$id" --arg name "$name" '.success == true and .result.uuid == $id and .result.name == $name' "$T/identity.json" >/dev/null || { summary=database-identity-mismatch; exit 1; }
+          done
+          grep -Fq "database_id = \"$source_id\"" _worker/wrangler.crm.toml || { summary=source-config-mismatch; exit 1; }
+          ! grep -Eq 'nasr-market-db|ace5c9a2-c6b1-47b3-adf1-77e84ac50abf' _worker/wrangler.crm.toml || { summary=forbidden-binding; exit 1; }
+          printf 'name = "read-only-backup-diff-diag"\ncompatibility_date = "2025-11-17"\n[[d1_databases]]\nbinding = "DB"\ndatabase_name = "nasr-crm-test-db-backup-43623125418"\ndatabase_id = "%s"\n' "$backup_id" > "$T/backup.toml"
+          # استخراج الـbuilder نفسه من مسار النسخ المعتمد — بلا تعديل.
+          python3 - "$T/builder.mjs" <<'PY'
+          import sys, textwrap
+          from pathlib import Path
+          source = Path('.github/workflows/crm-phase2-backup.yml').read_text()
+          start = "          cat << 'EOF_NODE' > \"$TMP/build_and_verify.mjs\"\n"
+          end = '\n          EOF_NODE'
+          assert source.count(start) == 1
+          body = source.split(start, 1)[1].split(end, 1)[0]
+          Path(sys.argv[1]).write_text(textwrap.dedent(body) + '\n')
+          PY
+          snapshot() {
+            local label="$1" dbname="$2" config="$3"
+            npx --yes wrangler@4 d1 export "$dbname" --remote --no-data --config "$config" --output "$T/$label-schema.sql" > "$T/$label-export.log" 2>&1 || return 1
+            npx --yes wrangler@4 d1 export "$dbname" --remote --no-schema --config "$config" --output "$T/$label-data.sql" >> "$T/$label-export.log" 2>&1 || return 1
+            npx --yes wrangler@4 d1 execute "$dbname" --remote --json --config "$config" --command 'SELECT id, name, applied_at FROM d1_migrations ORDER BY id ASC;' > "$T/$label-migs.json" 2>/dev/null || return 1
+            node "$T/builder.mjs" "$label" "$T/$label-schema.sql" "$T/$label-data.sql" "$T/$label-migs.json" "$T/$label-restore.sql" "$T/$label-meta.json" '' > "$T/$label-builder.log" 2>&1 || return 2
+          }
+          summary=source-export-failed
+          snapshot source nasr-crm-test-db-v2 _worker/wrangler.crm.toml || exit 1
+          summary=backup-export-failed
+          snapshot backup nasr-crm-test-db-backup-43623125418 "$T/backup.toml" || exit 1
+          # ── المقارنة: أسماء فقط، بلا قيم وبلا digest في المخرجات ──
+          schema_diff=$(jq -n -r --slurpfile s "$T/source-meta.json" --slurpfile b "$T/backup-meta.json" '
+            ["orderedNames","expIndexes","schemaObjectsDigest","autoIndexCount","fkTotal","checkTables"] as $f
+            | [ $f[] as $k | select($s[0][$k] != $b[0][$k]) | $k ]
+            | if length == 0 then "eq" else (.[0:3] | join("+")) end')
+          missing_backup=$(jq -n -r --slurpfile s "$T/source-meta.json" --slurpfile b "$T/backup-meta.json" '
+            (($s[0].tableStats | keys) - ($b[0].tableStats | keys))
+            | map(select(test("^[A-Za-z0-9_]+$"))) | if length == 0 then "" else join("+") end')
+          extra_backup=$(jq -n -r --slurpfile s "$T/source-meta.json" --slurpfile b "$T/backup-meta.json" '
+            (($b[0].tableStats | keys) - ($s[0].tableStats | keys))
+            | map(select(test("^[A-Za-z0-9_]+$"))) | if length == 0 then "" else join("+") end')
+          diff_names=$(jq -n -r --slurpfile s "$T/source-meta.json" --slurpfile b "$T/backup-meta.json" '
+            ($s[0].tableStats) as $a | ($b[0].tableStats) as $b
+            | [ ($a | keys[]) as $k
+                | select(($k | test("^[A-Za-z0-9_]+$")) and $b[$k] != null and $a[$k] != $b[$k]) | $k ]
+            | if length == 0 then "" else (.[0:6] | join("+")) + (if length > 6 then "+more" else "" end) end')
+          count_names=$(jq -n -r --slurpfile s "$T/source-meta.json" --slurpfile b "$T/backup-meta.json" '
+            ($s[0].tableStats) as $a | ($b[0].tableStats) as $b
+            | [ ($a | keys[]) as $k
+                | select(($k | test("^[A-Za-z0-9_]+$")) and $b[$k] != null and $a[$k].count != $b[$k].count) | $k ]
+            | if length == 0 then "" else (.[0:6] | join("+")) + (if length > 6 then "+more" else "" end) end')
+          known=no
+          if [ "$schema_diff" = "eq" ] && [ "$diff_names" = "crm_idempotency_receipts" ]; then known=receipts-only; fi
+          if [ "$schema_diff" = "eq" ] && [ -z "$missing_backup" ] && [ -z "$extra_backup" ] && [ -z "$diff_names" ]; then
+            summary="schema=eq;diff=none;counts=none;known=full-match"
+          else
+            summary="schema=${schema_diff};diff=${diff_names:-none};counts=${count_names:-none};known=${known}"
+            if [ -n "$missing_backup" ]; then summary="${summary};only-source=${missing_backup}"; fi
+            if [ -n "$extra_backup" ]; then summary="${summary};only-backup=${extra_backup}"; fi
+          fi
+          summary=$(printf '%s' "$summary" | tr -c 'A-Za-z0-9_=+;,-' '_' | cut -c1-220)
+          echo "Diagnostic (names only, no data): $summary"
