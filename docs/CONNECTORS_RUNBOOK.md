@@ -58,7 +58,7 @@
 | العملية | الحالة | الدليل (2026-11-30) |
 | :--- | :--- | :--- |
 | **DML** (INSERT/UPDATE/DELETE على D1) | ✅ مُثبت | write-proof `46463439236`: `d1=ok:insert-delete-proven`، `cleanup=verified-absent` |
-| **DDL** (CREATE/ALTER/DROP TABLE) | ⚠️ **محظور حاليًا** | `ddl=blocked:http=400;cf=not authorized: SQLITE_AUTH` ⇒ راجع مجموعات صلاحيات التوكن في لوحة Cloudflare قبل أي هجرة مخطط (I18) |
+| **DDL** (CREATE/ALTER/DROP TABLE) | ✅ **يعمل** | أُثبت 2026-11-30: write-proof `46517128946` = `ddl=ok:created+dropped` — الرفض السابق `SQLITE_AUTH` كان بسبب بادئة `_cf_` **المحجوزة** في اسم جدول الاختبار نفسه لا الصلاحيات (مصفوفة `46514808334`: neutral=ok / _cf_=blocked على نفس القاعدة) |
 | نشر Workers/KV/الإشعارات | ✅ يعمل | `deploy-properties-sync` `46420158003` و`Push Notifications Setup` `46463811155` ناجحة |
 
 ### 1.4 مسارات الكتابة/التحديث/النشر المعتمدة
@@ -125,7 +125,7 @@
 | الطلب | ما تفعله |
 | :--- | :--- |
 | أريد التحقق من كلود | `gh workflow run crm-cloudflare-readonly-preflight.yml --ref master` ثم `gh run watch` |
-| أريد كتابة/تحديث بيانات في D1 | مسار `crm-*` المناسب (تأكد أنه مسار الاختبار إن كنت تجرب) — DML مُثبت، DDL يحتاج مراجعة صلاحية أولًا (I18) |
+| أريد كتابة/تحديث بيانات في D1 | مسار `crm-*` المناسب (تأكد أنه مسار الاختبار إن كنت تجرب) — DML مُثبت، DDL مُثبت أيضًا (2026-11-30) |
 | أريد نشر تغيير موقع | فرع → `npm test` أخضر → PR → دمج → راقب `Deploy Jekyll with Plugins` |
 | أريد نشر عامل/تحديث كلود | عدّل `_worker` على الفرع → PR → دمج (مسارات `deploy-*`) → راقب run النشر |
 | أريد كتابة/حذف ملف في Drive أو Docs أو Gmail | نمط الاختبار الآمن أعلاه؛ بيانات حقيقية = حوكمة CRM أولًا |
@@ -145,8 +145,11 @@
   `nasr-crm-test-db-backup-20261130` عبر `crm-phase2-backup.yml` وفحص digest=100%
   ثلاثي؛ **run `46488030561` أخضر: `backup-and-stable-source-match-local-restore-passed`** —
   التفاصيل في [`os/ISSUES.md`](./os/ISSUES.md) (I17).
-- **I18 — DDL محظور:** `CREATE TABLE` مرفوض بصلاحيات التوكن الحالية (انظر 1.3)
-  بينما DML ناجح — يُفحص permission groups قبل أي هجرة مخطط.
+- **I18 — DDL (أُغلقت 2026-11-30):** الرفض `SQLITE_AUTH` كان بسبب بادئة `_cf_`
+  المحجوزة في اسم جدول الاختبار نفسه لا الصلاحيات — مصفوفة `46514808334`
+  (neutral=ok / _cf_=blocked على نفس القاعدة) ثم write-proof `46517128946`
+  = `ddl=ok:created+dropped` بعد تصحيح الاسم (PRs #309–#310) — التفاصيل في
+  [`os/ISSUES.md`](./os/ISSUES.md) (I18).
 
 ---
 
@@ -156,7 +159,7 @@
 | :--- | :--- |
 | 2026-11-30 | `validate_credential` Drive/Docs/Gmail = ناجح للثلاثة |
 | 2026-11-30 | فحص من master `46463838087` = `DEPLOY-PREFLIGHT-MIRROR all-gates-ok` + كل المخزونات HTTP 200 |
-| 2026-11-30 | write-proof `46463439236` = `write-proven` (DML) + `cleanup=verified-absent`؛ DDL = محظور |
+| 2026-11-30 | write-proof `46463439236` = `write-proven` (DML) + `cleanup=verified-absent`؛ DDL = محظور (اسم اختبار معيب ببادئة `_cf_` المحجوزة) — ثم مصفوفة `46514808334` أثبتت السبب، وwrite-proof `46517128946` = `ddl=ok:created+dropped` |
 | 2026-11-30 | `curl api.cloudflare.com` = HTTP=000 (محجوب من البيئة) |
 | 2026-11-30 | API أسرار GitHub = 403 (لا صلاحيات قراءة/إدارة أسرار) |
 | 2026-11-30 | PR #294: تحويل 24 مرجعًا في 21 ملفًا إلى `CLOUDFLARE_DEPLOY_TOKEN` أولًا؛ مسارات master بعد الدمج: Agent-Worker ✓ · Push-Notify ✓ · SonarCloud ✓ · sealed-ingest ✓ |
