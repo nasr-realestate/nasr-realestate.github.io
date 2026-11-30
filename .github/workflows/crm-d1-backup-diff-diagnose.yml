@@ -2,7 +2,7 @@
 # تشخيص فرق النسخة الاحتياطية (قراءة فقط) — فجوة I17
 # ───────────────────────────────────────────────────────────────────
 # السؤال الذي يجيب عليه: أي جداول بالضبط تختلف بين المصدر
-# `nasr-crm-test-db-v2` والنسخة المُوثّقة `nasr-crm-test-db-backup-43623125418`؟
+# `nasr-crm-test-db-v2` والنسخة المُوثّقة `nasr-crm-test-db-backup-20261130`؟
 #
 # لماذا هذا المسار منفصلًا عن `crm-cloudflare-readonly-preflight.yml`:
 #   بوابة المقارنة هناك تُعلن `backup-data-differs-from-source` فقط لأن
@@ -65,15 +65,15 @@ jobs:
           echo "::add-mask::$account"
           export CLOUDFLARE_ACCOUNT_ID="$account"
           source_id=760079c6-85f9-4a30-aa19-9a66f95d421a
-          backup_id=2485e8a0-177e-4f9f-be26-8f55b29aeab8
-          for spec in "$source_id:nasr-crm-test-db-v2" "$backup_id:nasr-crm-test-db-backup-43623125418"; do
+          backup_id=61ad66c3-c3c8-4f38-a4b9-7c1ea2cf04ff
+          for spec in "$source_id:nasr-crm-test-db-v2" "$backup_id:nasr-crm-test-db-backup-20261130"; do
             id=${spec%%:*}; name=${spec#*:}
             curl -fsS --max-time 30 -H "$AUTH" "$api/accounts/$account/d1/database/$id" > "$T/identity.json" || { summary=database-identity-unavailable; exit 1; }
             jq -e --arg id "$id" --arg name "$name" '.success == true and .result.uuid == $id and .result.name == $name' "$T/identity.json" >/dev/null || { summary=database-identity-mismatch; exit 1; }
           done
           grep -Fq "database_id = \"$source_id\"" _worker/wrangler.crm.toml || { summary=source-config-mismatch; exit 1; }
           ! grep -Eq 'nasr-market-db|ace5c9a2-c6b1-47b3-adf1-77e84ac50abf' _worker/wrangler.crm.toml || { summary=forbidden-binding; exit 1; }
-          printf 'name = "read-only-backup-diff-diag"\ncompatibility_date = "2025-11-17"\n[[d1_databases]]\nbinding = "DB"\ndatabase_name = "nasr-crm-test-db-backup-43623125418"\ndatabase_id = "%s"\n' "$backup_id" > "$T/backup.toml"
+          printf 'name = "read-only-backup-diff-diag"\ncompatibility_date = "2025-11-17"\n[[d1_databases]]\nbinding = "DB"\ndatabase_name = "nasr-crm-test-db-backup-20261130"\ndatabase_id = "%s"\n' "$backup_id" > "$T/backup.toml"
           # استخراج الـbuilder نفسه من مسار النسخ المعتمد — بلا تعديل.
           python3 - "$T/builder.mjs" <<'PY'
           import sys, textwrap
@@ -95,7 +95,7 @@ jobs:
           summary=source-export-failed
           snapshot source nasr-crm-test-db-v2 _worker/wrangler.crm.toml || exit 1
           summary=backup-export-failed
-          snapshot backup nasr-crm-test-db-backup-43623125418 "$T/backup.toml" || exit 1
+          snapshot backup nasr-crm-test-db-backup-20261130 "$T/backup.toml" || exit 1
           # ── المقارنة: أسماء فقط، بلا قيم وبلا digest في المخرجات ──
           schema_diff=$(jq -n -r --slurpfile s "$T/source-meta.json" --slurpfile b "$T/backup-meta.json" '
             ["orderedNames","expIndexes","schemaObjectsDigest","autoIndexCount","fkTotal","checkTables"] as $f
