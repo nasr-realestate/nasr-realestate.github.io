@@ -145,6 +145,14 @@ defaults:
       path: "opportunities.html"
     values:
       sitemap: false
+  # 2026-12-01 — «مكتب المالك» (/my-desk/): صفحة ملخص يومية خاص (noindex + رمز
+  # دخول)، ساكنة بلا front matter. بدون هذا الاستثناء تدخل sitemap.xml بلا
+  # canonical فيفشل فحص سلامة البناء — نفس مسار crm.html، وقياس مُثبت في
+  # verify-ai-layer لـPR #314/#315 (نص الفشل: sitemap: /my-desk/ canonical = null).
+  - scope:
+      path: "my-desk/index.html"
+    values:
+      sitemap: false
   # 2026-10-24 — ملف تحقّق Google Search Console: محتواه سطر واحد ثابت
   # («google-site-verification: google1201055475d84276.html») ولا يمكن إضافة
   # front matter له (يتغيّر محتواه فيفشل التحقق). لكن Jekyll يبنيه كصفحة
