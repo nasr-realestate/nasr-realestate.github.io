@@ -419,7 +419,10 @@ function initNotif(){
   window.OneSignalDeferred = window.OneSignalDeferred || [];
   window.OneSignalDeferred.push(async function(OneSignal){
     try{
-      await OneSignal.init({ appId: ONESIGNAL_APP_ID, notifyButton:{ enable:false } });
+      await OneSignal.init({ appId: ONESIGNAL_APP_ID, notifyButton:{ enable:false },
+        /* كتم إشعارات الترحيب الإنجليزية التلقائية («Thanks for subscribing!» بلا أيقونة)
+           — ظهرت مرتين عند الاشتراك2026-12-01 وربكت المالك */
+        welcomeNotification:{ disable:true } });
       /* وجهة افتراضية محفوظة للعامل: أي إشعار بلا رابط يفتح المكتبة لا الجذر
          (في كود الـSW: fallback = defaultUrl ثم location.origin) */
       try{ OneSignal.Notifications.setDefaultUrl("https://nasr-realestate.github.io/my-desk/"); }catch(e){}
