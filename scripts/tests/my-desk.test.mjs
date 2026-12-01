@@ -77,10 +77,12 @@ test("workflow: SELECT-only barrier, masked token, commit limited to brief.json"
       `token echoed outside masking: ${line.trim()}`);
   }
   assert.match(wf, /git add my-desk\/brief\.json/, "commit must add brief.json only");
-  // لا [skip ci]: النشر (deploy.yml) موقّع على push إلى master، وskip-ci يتخطّاه
-  // فيتوقف تحديث الصفحة اليومي — قياس مُثبت2026-12-01.
-  assert.ok(!/\[skip ci\]/.test(wf),
-    "[skip ci] would skip deploy.yml and freeze the page on old data");
+  // لا [skip ci] في رسالة الـcommit: النشر (deploy.yml) موقّع على push إلى master،
+  // وskip-ci يتخطّاه فيتوقف تحديث الصفحة اليومي — قياس مُثبت2026-12-01.
+  // (الفحص على سطر git commit فقط — ذكر العبارة في تعليق مسموح.)
+  const commitLine = wf.split("\n").find(l => /git commit -m/.test(l)) || "";
+  assert.ok(!/\[skip ci\]/.test(commitLine),
+    "[skip ci] in the commit message would skip deploy.yml and freeze the page");
   assert.match(wf, /timeout-minutes/, "workflow needs a timeout");
 });
 
