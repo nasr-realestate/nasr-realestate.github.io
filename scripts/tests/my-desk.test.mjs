@@ -1,0 +1,102 @@
+// حرس «مكتبي» (my-desk) — الصفحة + المشغّل + الدستور + robots.
+// لا يفحص الأمان العام؛ يثبّت العقود التي لا يجوز كسرها:
+//   الصفحة noindex وباب رمزها قائم، brief.json واحد صالح، السجل JSONL صالح،
+//   المشغّل قراءة-فقط بحواجز مثبتة، والدستور والـrobots يذكران المجلد.
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync, existsSync } from "node:fs";
+import { execSync } from "node:child_process";
+
+const read = p => readFileSync(p, "utf8");
+
+test("page exists, is noindex, and reads only its own brief.json", () => {
+  assert.ok(existsSync("my-desk/index.html"), "my-desk/index.html missing");
+  const html = read("my-desk/index.html");
+  assert.match(html, /<meta name="robots" content="noindex, nofollow">/, "noindex missing");
+  assert.match(html, /brief\.json/, "page must fetch brief.json");
+  // لا نداءات لعناوين خارجية — الصفحة تعمل من مجلدها وحده.
+  const externals = html.match(/https?:\/\/(?!www\.w3\.org)[^\s"'`]+/g) || [];
+  assert.equal(externals.length, 0, `external URLs in page: ${externals.join(", ")}`);
+  // باب الرمز: مفتاح SHA-256 بطول64 على الأقل.
+  const m = html.match(/PIN_HASH\s*=\s*"([0-9a-f]{64,})"/);
+  assert.ok(m, "PIN_HASH (64-hex) missing — page must stay gated");
+});
+
+test("brief.json parses with schema 1 and sane cards", () => {
+  const b = JSON.parse(read("my-desk/brief.json"));
+  assert.equal(b.schema, 1);
+  assert.ok(b.generated_at && b.day);
+  for (const k of ["clients", "properties", "conversations_today", "messages_today"]){
+    const v = b.stats[k];
+    assert.ok(v === null || (Number.isInteger(v) && v >= 0), `stats.${k} invalid`);
+  }
+  assert.ok(typeof b.headline === "string" && b.headline.length > 0);
+  assert.ok(Array.isArray(b.cards));
+  const tones = new Set(["info", "good", "warn", "urgent"]);
+  for (const c of b.cards){
+    assert.ok(c.id && c.text, "card needs id+text");
+    assert.ok(tones.has(c.tone), `bad tone: ${c.tone}`);
+    assert.ok(c.expires && !Number.isNaN(Date.parse(c.expires)), `card ${c.id}: bad expires`);
+  }
+});
+
+test("agent-log.jsonl: every line is valid JSON with required fields", () => {
+  const lines = read("my-desk/agent-log.jsonl").split(/\r?\n/).filter(l => l.trim());
+  assert.ok(lines.length >= 1, "log is empty");
+  for (const [i, line] of lines.entries()){
+    let e;
+    try { e = JSON.parse(line); }
+    catch (err) { assert.fail(`line ${i + 1}: ${err.message}`); }
+    assert.match(String(e.at), /^\d{4}-\d{2}-\d{2}$/, `line ${i + 1}: bad at`);
+    assert.ok(String(e.text || "").trim().length > 0, `line ${i + 1}: empty text`);
+    // لا هواتف ولا مفاتيح في السجل (الصفحة على نطاق عام).
+    assert.ok(!/\d{10,}/.test(e.text), `line ${i + 1}: phone-like digits in text`);
+    assert.ok(!/(ghp_|AKIA|Bearer\s)/i.test(e.text), `line ${i + 1}: secret-like text`);
+  }
+});
+
+test("desk-digest.mjs is read-only over sources and writes only brief.json", () => {
+  const src = read("scripts/desk-digest.mjs");
+  // الكتابة الوحيدة المسموحة: writeFileSync لـbrief.json.
+  const writes = src.match(/writeFileSync\([^,]+/g) || [];
+  assert.equal(writes.length, 1, `unexpected write targets: ${writes.join(", ")}`);
+  assert.match(writes[0], /BRIEF/, "the only write must be brief.json");
+  // لا شبكة ولا استدعاءات قاعدة في السكربت.
+  assert.ok(!/fetch\(|https?:\/\//.test(src), "script must not call the network");
+});
+
+test("workflow: SELECT-only barrier, masked token, commit limited to brief.json", () => {
+  const wf = read(".github/workflows/desk-digest.yml");
+  assert.match(wf, /read-only barrier/, "read-only barrier missing");
+  assert.match(wf, /::add-mask::/, "token must be masked");
+  assert.match(wf, /SELECT\*/, "barrier must allow only SELECT head");
+  // أي سطر يذكر التوكن يجب أن يكون إمّا تنقيعًا (add-mask) أو تعبير ${{ }} أو تعليقًا.
+  for (const line of wf.split("\n").filter(l => /CLOUDFLARE_API_TOKEN/.test(l))){
+    // مسموح: تنقيع، تعبير workflow، اختبار فراغية ${VAR:-}، أو تعليق.
+    assert.ok(/add-mask|\$\{\{|\$\{CLOUDFLARE_API_TOKEN|#/.test(line),
+      `token echoed outside masking: ${line.trim()}`);
+  }
+  assert.match(wf, /git add my-desk\/brief\.json/, "commit must add brief.json only");
+  assert.match(wf, /\[skip ci\]/, "auto commits must skip CI");
+  assert.match(wf, /timeout-minutes/, "workflow needs a timeout");
+});
+
+test("constitution and robots mention my-desk", () => {
+  assert.match(read("AGENTS.md"), /my-desk/, "AGENTS.md must carry the desk protocol");
+  const robots = read("robots.txt");
+  const dis = robots.indexOf("Disallow: /my-desk/");
+  assert.ok(dis > -1, "robots.txt must disallow /my-desk/");
+  const allow = robots.indexOf("Allow: /");
+  assert.ok(allow > -1 && allow < dis, "Allow must precede Disallow (first-match crawlers)");
+});
+
+test("digest script runs locally and produces a valid brief", () => {
+  const before = JSON.parse(read("my-desk/brief.json"));
+  execSync("node scripts/desk-digest.mjs", { stdio: "pipe" });
+  const after = JSON.parse(read("my-desk/brief.json"));
+  assert.equal(after.schema, 1);
+  assert.ok(after.stats.properties >= 100, "properties count lost");
+  assert.equal(after.stats.clients, before.stats.clients, "D1-derived stats must be preserved without flags");
+  assert.ok(after.cards.length >= 1, "agent cards must survive");
+  assert.ok(Date.parse(after.generated_at) >= Date.parse(before.generated_at), "generated_at must move forward");
+});

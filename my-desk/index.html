@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="color-scheme" content="light">
+<title>مكتبي — ملخص اليوم</title>
+<style>
+  :root{
+    --info:#2563eb; --good:#16a34a; --warn:#d97706; --urgent:#dc2626;
+    --ink:#0f172a; --muted:#64748b; --line:#e2e8f0;
+    --bg1:#eef4ff; --bg2:#fdf4ff; --card:#ffffff;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{
+    font-family:"Segoe UI",Tahoma,"Noto Kufi Arabic",Arial,sans-serif;
+    background:linear-gradient(160deg,var(--bg1),var(--bg2));
+    color:var(--ink); -webkit-font-smoothing:antialiased;
+    padding:16px 14px 40px; min-height:100vh;
+  }
+  /* ── قفل الرمز ── */
+  .lock{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;
+    background:linear-gradient(160deg,#0f172a,#1e293b);z-index:50;padding:20px}
+  .lock-card{background:#fff;border-radius:22px;padding:34px 26px;width:100%;max-width:330px;
+    text-align:center;box-shadow:0 24px 60px rgba(0,0,0,.35)}
+  .lock .logo{font-size:44px}
+  .lock h1{font-size:26px;margin:8px 0 2px}
+  .lock p{color:var(--muted);font-size:14px;margin-bottom:18px}
+  .lock input{width:100%;font-size:30px;letter-spacing:14px;text-align:center;padding:12px;
+    border:2px solid var(--line);border-radius:14px;direction:ltr;outline:none;background:#f8fafc}
+  .lock input:focus{border-color:var(--info)}
+  .lock button{width:100%;margin-top:14px;padding:13px;font-size:17px;font-weight:700;color:#fff;
+    background:linear-gradient(135deg,var(--info),#7c3aed);border:0;border-radius:14px;cursor:pointer}
+  .lock button:active{transform:scale(.98)}
+  .err{color:var(--urgent);font-size:13px;margin-top:10px;min-height:18px}
+  .shake{animation:shake .3s}
+  @keyframes shake{25%{transform:translateX(6px)}75%{transform:translateX(-6px)}}
+  /* ── الصفحة ── */
+  #app{max-width:640px;margin:0 auto}
+  header{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+  .brand{font-size:22px;font-weight:800;display:flex;align-items:center;gap:8px}
+  .logo-sm{font-size:26px}
+  .date{font-size:13px;color:var(--muted);background:#fff;border:1px solid var(--line);
+    padding:6px 10px;border-radius:999px}
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:14px}
+  @media (max-width:420px){.stats{grid-template-columns:repeat(2,1fr)}}
+  .stat{background:var(--card);border-radius:16px;padding:12px 6px;text-align:center;
+    box-shadow:0 4px 14px rgba(15,23,42,.06);border-top:4px solid var(--tone,var(--info))}
+  .stat .num{font-size:26px;font-weight:800;color:var(--tone,var(--info));line-height:1.1}
+  .stat .lbl{font-size:11.5px;color:var(--muted);margin-top:4px}
+  .headline{background:linear-gradient(135deg,#0ea5e9,#6366f1);color:#fff;border-radius:16px;
+    padding:14px 16px;font-size:16.5px;font-weight:700;margin-bottom:14px;
+    box-shadow:0 8px 22px rgba(99,102,241,.35)}
+  .cards{display:flex;flex-direction:column;gap:10px}
+  .card{background:var(--card);border-radius:14px;padding:13px 14px;display:flex;gap:11px;
+    align-items:flex-start;box-shadow:0 4px 14px rgba(15,23,42,.06);
+    border-right:5px solid var(--tone,var(--info));animation:in .35s ease}
+  @keyframes in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+  .card .dot{width:10px;height:10px;border-radius:50%;background:var(--tone,var(--info));
+    margin-top:6px;flex:none}
+  .card .txt{flex:1;font-size:14.5px;line-height:1.55}
+  .card .meta{font-size:11.5px;color:var(--muted);margin-top:5px;display:flex;gap:10px;flex-wrap:wrap}
+  .badge{background:#f1f5f9;border-radius:999px;padding:2px 8px}
+  .empty{background:var(--card);border-radius:14px;padding:26px 16px;text-align:center;
+    color:var(--muted);font-size:14.5px;box-shadow:0 4px 14px rgba(15,23,42,.06)}
+  footer{margin-top:18px;text-align:center;font-size:12px;color:var(--muted);line-height:1.7}
+  .live{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--good);
+    margin-left:5px;animation:blink 1.6s infinite}
+  @keyframes blink{50%{opacity:.25}}
+</style>
+</head>
+<body>
+
+<div id="lock" class="lock" hidden>
+  <div class="lock-card" id="lockCard">
+    <div class="logo">🏠</div>
+    <h1>مكتبي</h1>
+    <p>أدخل رمز الدخول</p>
+    <input id="pin" type="password" inputmode="numeric" maxlength="4"
+           autocomplete="off" placeholder="••••" aria-label="رمز الدخول">
+    <button id="unlockBtn">افتح</button>
+    <div class="err" id="err"></div>
+  </div>
+</div>
+
+<main id="app" hidden>
+  <header>
+    <div class="brand"><span class="logo-sm">🏠</span> مكتبي</div>
+    <div class="date" id="date"></div>
+  </header>
+
+  <section class="stats" id="stats"></section>
+  <div class="headline" id="headline" hidden></div>
+  <section class="cards" id="cards"></section>
+
+  <footer id="foot"></footer>
+</main>
+
+<script>
+"use strict";
+/* مكتبي — ملخص اليوم. البيانات من brief.json فقط (يولّده المشغّل يوميًا). */
+const PIN_HASH = "de2f11b206c25f30eaff9309892f081b244a84e2fe65a9aa3b28436ebad57f00";
+const UNLOCK_KEY = "mydesk_v1";
+const TONES = { info:"#2563eb", good:"#16a34a", warn:"#d97706", urgent:"#dc2626" };
+const REFRESH_MS = 5 * 60 * 1000;   /* جلب جديد كل 5 دقائق */
+const TICK_MS = 30 * 1000;          /* فحص الظهور/الاختفاء كل 30 ثانية */
+
+let BRIEF = null;
+
+async function sha256Hex(text){
+  const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
+  return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2,"0")).join("");
+}
+
+/* ── القفل ── */
+function showLock(){
+  document.getElementById("lock").hidden = false;
+  document.getElementById("app").hidden = true;
+  document.getElementById("pin").focus();
+}
+function unlockOk(){
+  try{ localStorage.setItem(UNLOCK_KEY, "1"); }catch(e){}
+  document.getElementById("lock").hidden = true;
+  document.getElementById("app").hidden = false;
+  boot();
+}
+async function tryUnlock(){
+  const v = document.getElementById("pin").value.trim();
+  const h = await sha256Hex("mydesk:" + v);
+  if (h === PIN_HASH){ unlockOk(); return; }
+  const card = document.getElementById("lockCard");
+  document.getElementById("err").textContent = "رمز غير صحيح";
+  card.classList.remove("shake"); void card.offsetWidth; card.classList.add("shake");
+  document.getElementById("pin").value = "";
+  document.getElementById("pin").focus();
+}
+document.getElementById("unlockBtn").addEventListener("click", tryUnlock);
+document.getElementById("pin").addEventListener("keydown", e => { if (e.key === "Enter") tryUnlock(); });
+
+/* ── أدوات ── */
+function cairoNow(){ return new Date(Date.now()); }
+function fmtTime(iso){
+  try{
+    return new Date(iso).toLocaleTimeString("ar-EG-u-nu-latn",
+      { hour:"2-digit", minute:"2-digit" });
+  }catch(e){ return ""; }
+}
+function fmtDate(d){
+  try{
+    return d.toLocaleDateString("ar-EG-u-nu-latn",
+      { weekday:"long", day:"numeric", month:"long" });
+  }catch(e){ return ""; }
+}
+function visible(card, now){
+  const t = now.getTime();
+  if (card.due && t < new Date(card.due).getTime()) return false;      /* قبل موعده: مخفي */
+  if (card.expires && t > new Date(card.expires).getTime()) return false; /* بعد وقته: اختفى */
+  return true;
+}
+
+/* ── العرض ── */
+function render(){
+  const now = cairoNow();
+  document.getElementById("date").textContent = fmtDate(now);
+  if (!BRIEF) return;
+
+  const s = BRIEF.stats || {};
+  const chips = [
+    { lbl:"عملاءك الآن", val:s.clients,           tone:TONES.info  },
+    { lbl:"عقاراتك",     val:s.properties,        tone:TONES.good  },
+    { lbl:"محادثات اليوم", val:s.conversations_today, tone:"#7c3aed" },
+    { lbl:"رسائل اليوم", val:s.messages_today,    tone:TONES.warn  },
+  ];
+  document.getElementById("stats").innerHTML = chips.map(c => `
+    <div class="stat" style="--tone:${c.tone}">
+      <div class="num">${(c.val === null || c.val === undefined) ? "—" : c.val}</div>
+      <div class="lbl">${c.lbl}</div>
+    </div>`).join("");
+
+  const h = document.getElementById("headline");
+  if (BRIEF.headline){ h.textContent = BRIEF.headline; h.hidden = false; }
+  else h.hidden = true;
+
+  const cards = (BRIEF.cards || []).filter(c => visible(c, now));
+  const box = document.getElementById("cards");
+  if (!cards.length){
+    box.innerHTML = `<div class="empty">لا توجد تحديثات سارية الآن ✨<br>
+      <span style="font-size:12.5px">كل بطاقة تظهر في وقتها ثم تختفي وحدها</span></div>`;
+  } else {
+    box.innerHTML = cards.map(c => {
+      const tone = TONES[c.tone] || TONES.info;
+      const meta = [];
+      if (c.due) meta.push(`<span class="badge">⏰ من ${fmtTime(c.due)}</span>`);
+      if (c.expires) meta.push(`<span class="badge">ينتهي ${fmtTime(c.expires)}</span>`);
+      if (c.source === "agent") meta.push(`<span class="badge">من الوكيل</span>`);
+      else if (c.source === "repo") meta.push(`<span class="badge">من المستودع</span>`);
+      else if (c.source === "crm") meta.push(`<span class="badge">من القاعدة</span>`);
+      return `<div class="card" style="--tone:${tone}">
+        <span class="dot"></span>
+        <div class="txt">${escapeHtml(c.text)}
+          ${meta.length ? `<div class="meta">${meta.join("")}</div>` : ""}
+        </div></div>`;
+    }).join("");
+  }
+
+  const gen = BRIEF.generated_at ? fmtTime(BRIEF.generated_at) : "—";
+  document.getElementById("foot").innerHTML =
+    `<span class="live"></span> يتجدد تلقائيًا · آخر تحديث ${gen}<br>
+     تُخفي البطاقة تلقائيًا بعد انتهاء وقتها`;
+}
+function escapeHtml(s){
+  return String(s).replace(/[&<>"']/g, m =>
+    ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
+}
+
+/* ── الجلب ── */
+async function load(){
+  try{
+    const r = await fetch("brief.json", { cache:"no-store" });
+    if (!r.ok) throw new Error(r.status);
+    BRIEF = await r.json();
+    render();
+  }catch(e){
+    document.getElementById("foot").innerHTML =
+      `<span style="color:var(--urgent)">تعذّر جلب التحديث — أعد المحاولة</span>`;
+  }
+}
+function boot(){
+  render();
+  load();
+  setInterval(load, REFRESH_MS);
+  setInterval(render, TICK_MS);   /* يعيد الحساب: بطاقات تظهر عند موعدها وتختفي بعده */
+}
+
+/* ── البداية ── */
+(function init(){
+  let ok = false;
+  try{ ok = localStorage.getItem(UNLOCK_KEY) === "1"; }catch(e){}
+  if (ok){ document.getElementById("lock").hidden = true; document.getElementById("app").hidden = false; boot(); }
+  else showLock();
+})();
+</script>
+</body>
+</html>
