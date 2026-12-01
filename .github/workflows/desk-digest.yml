@@ -109,5 +109,9 @@ jobs:
             echo "brief.json unchanged — nothing to commit"
             exit 0
           fi
-          git commit -m "[skip ci] my-desk: تحديث ملخص اليوم (تلقائي)"
+          # لا [skip ci] هنا عن قصد: النشر (deploy.yml) موقّع على push إلى master،
+          # وGitHub يتخطّى كل workflows الموقّعة على push عند وجود [skip ci] —
+          # أي أن الصفحة كانت ستبقى قديمة للأبد. الاختبارات تتحمّل تشغيلًا
+          # إضافيًا يوميًا، والنشر أهم.
+          git commit -m "my-desk: تحديث ملخص اليوم (تلقائي)"
           git push origin HEAD
