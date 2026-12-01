@@ -392,7 +392,7 @@ function boot(){
 /* ── إشعارات المكتبة — سماح واحد من المتصفح (OneSignal Web Push) ──
    لا تطبيق للفريق: زر داخل الصفحة ← طلب سماح المتصفح ← موافقة واحدة لكل جهاز.
    معرّف التطبيق عام (يظهر في الكود)؛ إرسال الإشعارات من المشغّل بسرّ منفصل. */
-const ONESIGNAL_APP_ID = ""; /* يُملأ بعد إنشاء تطبيق OneSignal */
+const ONESIGNAL_APP_ID = "4aa3aed6-b64b-4687-ac67-30232f113da6"; /* عام — من معالج OneSignal (يظهر في كود الصفحة) */
 function initNotif(){
   const row = document.getElementById("notif");
   if (!row || !ONESIGNAL_APP_ID) return;   /* بلا معرّف: بلا زر (يظهر بعد الضبط) */
