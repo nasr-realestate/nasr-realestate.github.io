@@ -33,6 +33,14 @@ test("page exists, is noindex, and reads only its own brief.json", () => {
   assert.match(html, /data-d="del"/, "keypad delete key missing");
   // لا مرجع متبقٍ للحقل المحذوف — سطر واحد كهذا يقتل السكربت عند التحميل
   assert.ok(!/getElementById\("pin"\)/.test(html), "dangling #pin reference would kill the script");
+  // إخفاء حقيقي للقفل: display في قاعدة .lock{...} يتجاوز [hidden] في UA —
+  // سبب «الصحيحة لا تفتح ولا رسالة» (لقطة2026-12-0118:56:4 نقاط بلا خطأ والقفل باقٍ).
+  const lockBase = html.match(/\.lock\{([^}]*)\}/);
+  assert.ok(lockBase, ".lock base rule missing");
+  assert.ok(!/display\s*:/.test(lockBase[1]),
+    "display in .lock base rule overrides [hidden] — the lock can never hide");
+  assert.match(html, /\.lock:not\(\[hidden\]\)\{display:flex/,
+    "lock must opt into flex only when it is visible");
   // يُجرَّب المدخل كما هو وبعد التطبيع معًا
   assert.match(html, /Array\.from\(new Set\(\[raw\.trim\(\), norm\]\)\)/, "raw+normalized candidates missing");
 });
