@@ -7,6 +7,7 @@
 <meta name="referrer" content="no-referrer">
 <meta name="color-scheme" content="light">
 <title>مكتبي — ملخص اليوم</title>
+<script src="https://cdn.onesignal.com/sdks/web/v16/onesignal.sdk.page.js" async></script>
 <style>
   :root{
     --info:#2563eb; --good:#16a34a; --warn:#d97706; --urgent:#dc2626;
@@ -82,6 +83,15 @@
   .live{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--good);
     margin-left:5px;animation:blink 1.6s infinite}
   @keyframes blink{50%{opacity:.25}}
+  /* ── إشعارات المكتبة: سماح واحد من المتصفح، بلا أي تطبيق ── */
+  .notif{margin-top:16px;background:var(--card);border-radius:14px;padding:12px 14px;
+    display:flex;align-items:center;gap:10px;flex-wrap:wrap;
+    box-shadow:0 4px 14px rgba(15,23,42,.06);border-right:5px solid #c19440}
+  .notif button{padding:10px 16px;font-size:14px;font-weight:700;color:#050505;
+    background:linear-gradient(135deg,#e5c06a,#c19440);border:0;border-radius:12px;cursor:pointer}
+  .notif button:active{transform:scale(.97)}
+  .notif .notif-state{font-size:12.5px;color:var(--muted)}
+  .notif.on{border-right-color:var(--good)}
 </style>
 </head>
 <body>
@@ -124,6 +134,11 @@
   <section class="stats" id="stats"></section>
   <div class="headline" id="headline" hidden></div>
   <section class="cards" id="cards"></section>
+
+  <div class="notif" id="notif" hidden>
+    <button type="button" id="notifBtn">🔔 فعّل إشعارات المكتبة</button>
+    <span class="notif-state" id="notifState"></span>
+  </div>
 
   <footer id="foot"></footer>
 </main>
@@ -374,12 +389,58 @@ function boot(){
   setInterval(render, TICK_MS);   /* يعيد الحساب: بطاقات تظهر عند موعدها وتختفي بعده */
 }
 
+/* ── إشعارات المكتبة — سماح واحد من المتصفح (OneSignal Web Push) ──
+   لا تطبيق للفريق: زر داخل الصفحة ← طلب سماح المتصفح ← موافقة واحدة لكل جهاز.
+   معرّف التطبيق عام (يظهر في الكود)؛ إرسال الإشعارات من المشغّل بسرّ منفصل. */
+const ONESIGNAL_APP_ID = ""; /* يُملأ بعد إنشاء تطبيق OneSignal */
+function initNotif(){
+  const row = document.getElementById("notif");
+  if (!row || !ONESIGNAL_APP_ID) return;   /* بلا معرّف: بلا زر (يظهر بعد الضبط) */
+  const btn = document.getElementById("notifBtn");
+  const st = document.getElementById("notifState");
+  row.hidden = false;
+  let ready = false;
+  const paint = () => {
+    st.textContent = "";
+    try{
+      const perm = (window.OneSignal && OneSignal.Notifications)
+        ? OneSignal.Notifications.permission : "default";
+      if (perm === "granted"){
+        btn.hidden = true;
+        row.classList.add("on");
+        st.textContent = "الإشعارات مفعّلة ✓";
+      }else if (perm === "denied"){
+        btn.hidden = true;
+        st.textContent = "الإشعارات محظورة — فعّلها من إعدادات المتصفح لهذا الموقع";
+      }
+    }catch(e){}
+  };
+  window.OneSignalDeferred = window.OneSignalDeferred || [];
+  window.OneSignalDeferred.push(async function(OneSignal){
+    try{
+      await OneSignal.init({ appId: ONESIGNAL_APP_ID, notifyButton:{ enable:false } });
+      ready = true;
+      btn.onclick = async () => {
+        btn.disabled = true;
+        try{ await OneSignal.Notifications.requestPermission(); }catch(e){}
+        btn.disabled = false;
+        paint();
+      };
+      paint();
+    }catch(e){ st.textContent = "تعذّر تشغيل خدمة الإشعارات — أعد المحاولة"; }
+  });
+  setTimeout(() => {
+    if (!ready) st.textContent = "تعذّر تحميل خدمة الإشعارات — تحقق من الاتصال";
+  }, 8000);
+}
+
 /* ── البداية ── */
 (function init(){
   let ok = false;
   try{ ok = localStorage.getItem(UNLOCK_KEY) === "1"; }catch(e){}
   if (ok){ document.getElementById("lock").hidden = true; document.getElementById("app").hidden = false; boot(); }
   else showLock();
+  initNotif();
 })();
 </script>
 </body>
