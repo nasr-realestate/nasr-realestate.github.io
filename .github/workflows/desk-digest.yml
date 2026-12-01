@@ -1,0 +1,116 @@
+# my-desk daily digest — يبني my-desk/brief.json لصفحة «مكتبي».
+#
+# القاعدة الدائمة (نسخة مصغّرة من crm-daily-kpi):
+#   1. قراءة فقط على قاعدة CRM: SELECT واحد بحواجز مثبتة الكلمة، ولا كتابة أبدًا.
+#   2. التوكن مُقنَّع قبل أول طلب، ولا xtrace ولا طباعة له.
+#   3. يُكتب ملف واحد فقط: my-desk/brief.json (وهو أيضًا كل ما يُرسل للـcommit).
+#   4. لا يُشغَّل إلا بجدول مجدول أو يدوي — بلا أي مفعّل تلقائي آخر.
+name: my-desk daily digest
+on:
+  schedule:
+    - cron: '0 4 * * *'          # 06:00 بتوقيت القاهرة — قبل بداية اليوم
+  workflow_dispatch:
+
+concurrency:
+  group: my-desk-digest
+  cancel-in-progress: false
+
+jobs:
+  digest:
+    if: github.repository == 'nasr-realestate/nasr-realestate.github.io' && (github.ref == 'refs/heads/master' || startsWith(github.ref, 'refs/heads/arena/'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_DEPLOY_TOKEN || secrets.ARENA_CLOUDFLARE_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Gather counts (read-only) and build brief.json
+        shell: bash
+        run: |
+          set -euo pipefail
+          umask 077
+          tmp=$(mktemp -d)
+          trap 'rm -rf "$tmp"' EXIT
+
+          day=$(TZ=Africa/Cairo date +%F)
+          from="$day 00:00:00"
+          to="$day 23:59:59"
+
+          # ── أرقام قاعدة CRM (قراءة فقط — نفس حواجز daily-kpi) ──
+          contacts=""; contacts_new=""; convos=""; msgs=""
+          if [ -n "${CLOUDFLARE_API_TOKEN:-}" ]; then
+            echo "::add-mask::$CLOUDFLARE_API_TOKEN"
+            cfg=_worker/wrangler.crm.toml
+            TEST_DB_ID='760079c6-85f9-4a30-aa19-9a66f95d421a'
+            PROD_DB_ID='ace5c9a2-c6b1-47b3-adf1-77e84ac50abf'
+            grep -Fq "database_id = \"$TEST_DB_ID\"" "$cfg" || { echo '::error::config is not bound to the isolated test DB'; exit 1; }
+            if grep -Fq "$PROD_DB_ID" "$cfg"; then echo '::error::production database id present in config'; exit 1; fi
+
+            assert_read_only() {
+              local sql="$1" upper
+              upper=$(printf '%s' "$sql" | tr '[:lower:]' '[:upper:]')
+              case "$upper" in
+                SELECT*) : ;;
+                *) echo "::error::read-only barrier refused a non-SELECT statement"; exit 1 ;;
+              esac
+              if printf '%s' "$upper" | grep -Eq '(^|[^A-Z_])(INSERT|UPDATE|DELETE|DROP|ALTER|CREATE|PRAGMA|ATTACH|DETACH|VACUUM|REPLACE|TRUNCATE)([^A-Z_]|$)'; then
+                echo "::error::read-only barrier found a write keyword"; exit 1
+              fi
+              case "$sql" in
+                *';'*) echo "::error::read-only barrier refused a chained statement"; exit 1 ;;
+              esac
+            }
+            query() {
+              assert_read_only "$1"
+              npx --yes wrangler@4 d1 execute nasr-crm-test-db-v2 --remote --json --config "$cfg" --command "$1" \
+                | jq -r '.[0].results[0] | to_entries | map("\(.key)=\(.value)") | join(" ")'
+            }
+            # كل الاستعلامات SELECT مفرد — فشل أيٍّ منها لا يمنع بقية الملخص.
+            if out=$(query "SELECT COUNT(*) AS n FROM crm_contacts"); then contacts="${out#*=}"; fi
+            if out=$(query "SELECT COUNT(*) AS n FROM crm_contacts WHERE datetime(created_at) BETWEEN datetime('$from','-2 hours') AND datetime('$to','-2 hours')"); then contacts_new="${out#*=}"; fi
+            if out=$(query "SELECT COUNT(DISTINCT conversation_id) AS n FROM crm_conversation_messages WHERE datetime(created_at) BETWEEN datetime('$from','-2 hours') AND datetime('$to','-2 hours')"); then convos="${out#*=}"; fi
+            if out=$(query "SELECT COUNT(*) AS n FROM crm_conversation_messages WHERE datetime(created_at) BETWEEN datetime('$from','-2 hours') AND datetime('$to','-2 hours')"); then msgs="${out#*=}"; fi
+          else
+            echo "::notice::no D1 token — building digest from repo only"
+          fi
+
+          # ── عقارات أُضيفت اليوم (من تاريخ المستودع نفسه) ──
+          new_props=$(git log --diff-filter=A --name-only --since="$day 00:00:00 +0200" -- _properties/ \
+            | grep -c '^_properties/.*\.md$' || true)
+
+          # ── بناء brief.json (يكتب ملفًا واحدًا فقط) ──
+          # ملاحظة: شروط if/if لا && أخير — شرط فاشل أخيراً تحت set -e يقتل الخطوة
+          # (درس مُقاس مسبقاً في هذا المستودع).
+          args=()
+          if [ -n "$contacts" ]; then args+=(--contacts "$contacts"); fi
+          if [ -n "$contacts_new" ]; then args+=(--contacts-new "$contacts_new"); fi
+          if [ -n "$convos" ]; then args+=(--conversations "$convos"); fi
+          if [ -n "$msgs" ]; then args+=(--messages "$msgs"); fi
+          if [ "${new_props:-0}" -gt 0 ]; then args+=(--new-properties "$new_props"); fi
+          node scripts/desk-digest.mjs "${args[@]}"
+
+          # ── حارس المُخرَج: JSON صالح + مفتاح schema ──
+          node -e '
+            const b = JSON.parse(require("fs").readFileSync("my-desk/brief.json","utf8"));
+            if (b.schema !== 1) { console.error("bad schema"); process.exit(1); }
+            if (!Array.isArray(b.cards)) { console.error("cards missing"); process.exit(1); }
+            console.log("brief.json ok — cards=" + b.cards.length);
+          '
+
+      - name: Commit brief.json only (no other path)
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name "nasr-desk-bot"
+          git config user.email "nasr-desk-bot@users.noreply.github.com"
+          git add my-desk/brief.json
+          if git diff --cached --quiet; then
+            echo "brief.json unchanged — nothing to commit"
+            exit 0
+          fi
+          git commit -m "[skip ci] my-desk: تحديث ملخص اليوم (تلقائي)"
+          git push origin HEAD
