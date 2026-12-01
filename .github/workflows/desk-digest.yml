@@ -145,8 +145,11 @@ jobs:
             exit 0
           fi
           title="المكتبة اليومي — تحديث جديد"
-          body=$(jq -r '"\(.headline // "تحديث جديد في المكتبة")\nعملاء: \(.stats.clients // "?") · رسائل اليوم: \(.stats.messages_today // "?") · محادثات: \(.stats.conversations_today // "?")"' my-desk/brief.json)
-          if [ "${{ inputs.test }}" = "true" ] && [ "${{ steps.commit.outputs.changed }}" != "1" ]; then
+          # المحتوى المهم = البطاقات (بيانات المالك الحقيقية) — حتى3 مع العنوان
+          body=$(jq -r '([.headline // "تحديث جديد في المكتبة"] + ([.cards[]? | "• " + .text] | .[0:3])) | join("\n")' my-desk/brief.json)
+          if [ -z "$body" ]; then body="تحديث جديد في المكتبة"; fi
+          # test=true يفرض رسالة الاختبار مهما كان حالة التغيير
+          if [ "${{ inputs.test }}" = "true" ]; then
             title="المكتبة — اختبار الإشعارات"
             body="لو توصلك هذه الرسالة فالمكتبة جاهزة لتصلك أنت وللفريق عند كل تحديث"
           fi
