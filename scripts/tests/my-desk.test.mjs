@@ -26,6 +26,10 @@ test("page exists, is noindex, and reads only its own brief.json", () => {
   assert.match(html, /function normalizePin/, "Arabic-Indic digit normalization missing");
   assert.match(html, /function sha256Fallback/, "pure-JS SHA-256 fallback missing");
   assert.match(html, /تعذّر فتح الرمز/, "visible crypto-failure message missing");
+  // رسالة الخطأ تُمحى عند الكتابة (لا رسائل قديمة فوق حقل جديد — قياس اللقطة2026-12-01)
+  assert.match(html, /addEventListener\("input"/, "error must clear on input");
+  // يُجرَّب المدخل كما هو وبعد التطبيع معًا
+  assert.match(html, /Array\.from\(new Set\(\[raw\.trim\(\), norm\]\)\)/, "raw+normalized candidates missing");
 });
 
 test("unlock helpers: Arabic digits normalize and fallback SHA-256 is correct", () => {
@@ -39,6 +43,9 @@ test("unlock helpers: Arabic digits normalize and fallback SHA-256 is correct", 
   assert.equal(normalizePin("٥٦٦٦"), "5666", "Arabic-Indic digits");
   assert.equal(normalizePin("۵۶۶۶"), "5666", "Persian digits");
   assert.equal(normalizePin(" 5 6 6 6 "), "5666", "spaces stripped");
+  assert.equal(normalizePin("５６６６"), "5666", "fullwidth digits");
+  assert.equal(normalizePin("\u200E5666\u200F"), "5666", "bidi marks stripped");
+  assert.equal(normalizePin("abcd"), "", "non-digits removed (diagnostic path)");
   // البديل يجب أن يطابق node:crypto — بما فيها الاستدعاءات المتتالية
   // (النسخة المخزَّنة كانت تُتلف بعد أول استدعاء — قياس مُثبت).
   const fbFn = new Function(`${fb[0]}; return sha256Fallback;`)();

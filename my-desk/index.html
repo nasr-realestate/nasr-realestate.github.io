@@ -172,12 +172,14 @@ function sha256Fallback(ascii){
   }
   return result;
 }
-/* تطبيع المدخل: أرقام عربية-هندية (٥٦٦٦) وفارسية (۵۶۶۶) إلى لاتينية + إزالة الفراغات */
+/* تطبيع المدخل: أرقام عربية-هندية (٥٦٦٦) وفارسية (۵۶۶۶) وعريضة (５６６６)
+   إلى لاتينية + إزالة الفراغات وعلامات الاتجاه */
 function normalizePin(v){
   return String(v == null ? "" : v)
     .replace(/[٠-٩]/g, d => String(d.charCodeAt(0) - 0x0660))
     .replace(/[۰-۹]/g, d => String(d.charCodeAt(0) - 0x06F0))
-    .replace(/\s+/g, "")
+    .replace(/[０-９]/g, d => String(d.charCodeAt(0) - 0xFF10))
+    .replace(/[\s\u200E\u200F\uFEFF]+/g, "")
     .replace(/[^\d]/g, "");
 }
 async function pinHash(pin){
@@ -210,15 +212,29 @@ function lockError(msg){
 }
 async function tryUnlock(){
   try{
-    const v = normalizePin(document.getElementById("pin").value);
-    if (v.length !== 4){ lockError("أدخل 4 أرقام"); return; }
-    const h = await pinHash(v);
-    if (h === PIN_HASH){ unlockOk(); return; }
-    lockError("رمز غير صحيح");
+    const raw = document.getElementById("pin").value;
+    const norm = normalizePin(raw);
+    if (!raw.trim()){ lockError("أدخل الرمز"); return; }
+    /* يُجرَّب المدخل كما هو ثم بعد التطبيع — يغطي أي اختلاف في اللوحة */
+    const candidates = Array.from(new Set([raw.trim(), norm]));
+    for (const c of candidates){
+      if (c && (await pinHash(c)) === PIN_HASH){ unlockOk(); return; }
+    }
+    if (norm.length === 0){
+      lockError("استخدم أرقامًا فقط (0-9)");
+    } else if (norm.length !== 4){
+      lockError(`أدخل 4 أرقام (تم استلام ${norm.length})`);
+    } else {
+      lockError("رمز غير صحيح");
+    }
   }catch(e){
     lockError("تعذّر فتح الرمز — أعد المحاولة");
   }
 }
+/* رسالة الخطأ تُمحى فور الكتابة — حتى لا تبقى رسالة قديمة فوق حقل جديد */
+document.getElementById("pin").addEventListener("input", () => {
+  document.getElementById("err").textContent = "";
+});
 document.getElementById("unlockBtn").addEventListener("click", tryUnlock);
 document.getElementById("pin").addEventListener("keydown", e => { if (e.key === "Enter") tryUnlock(); });
 
