@@ -1,6 +1,6 @@
 {
   "schema_version": "3.0",
-  "generated_at": "2026-11-30T12:30:53.361Z",
+  "generated_at": "2026-12-01T23:42:14.356Z",
   "rights": {
     "policy_version": "1.0",
     "updated_at": "2026-11-12",
@@ -27,21 +27,21 @@
     "scope_note": "تسري هذه السياسة على الأعمال الأصلية التي يملكها صاحب المشروع فقط. وتظل حقوق المكتبات والخطوط والأيقونات والمواد المرخّصة والوقائع العقارية وأصول العقارات وصورها لأصحابها الأصليين، ولا ينشئ هذا التوثيق ملكية لحقوق الغير أو سندًا لملكية عقار.",
     "citation": "سمسار طلبك — طارق طنطاوي، مع رابط الصفحة الأصلية"
   },
-  "total_count": 126,
+  "total_count": 127,
   "scope": {
     "name": "مدينة نصر",
-    "in_nasr_city": 114,
+    "in_nasr_city": 115,
     "out_of_nasr_city": 12
   },
   "base_url": "https://nasr-realestate.github.io",
   "facets": {
-    "total": 126,
+    "total": 127,
     "by_transaction": {
       "sale": 102,
-      "rent": 24
+      "rent": 25
     },
     "by_property_type": {
-      "apartment": 98,
+      "apartment": 99,
       "office": 10,
       "shop": 10,
       "villa": 7,
@@ -51,9 +51,9 @@
       "مكرم عبيد": 10,
       "عباس العقاد": 9,
       "مصطفى النحاس": 9,
+      "المنطقة السادسة": 7,
       "حسن المأمون": 7,
       "الحي السابع": 6,
-      "المنطقة السادسة": 6,
       "شارع الطيران": 6,
       "المنطقة الأولى": 5,
       "المنطقة التاسعة": 4,
@@ -174,6 +174,7 @@
       "سوبر لوكس (بحري صرف)": 1,
       "سوبر لوكس (ديكورات روشن وقطيفة)": 1,
       "سوبر لوكس (رخام وشاتر)": 1,
+      "سوبر لوكس (غير مفروشة)": 1,
       "سوبر لوكس (فرش فاخر)": 1,
       "سوبر لوكس (فرش فندقي)": 1,
       "سوبر لوكس (فرش مستورد)": 1,
@@ -214,11 +215,11 @@
     },
     "by_furnished": {
       "furnished": 23,
-      "unfurnished": 4
+      "unfurnished": 5
     },
     "price_by_type": {
       "apartment": {
-        "count": 98,
+        "count": 99,
         "sale": {
           "min": 1100000,
           "max": 13000000,
@@ -228,8 +229,8 @@
         "rent": {
           "min": 9000,
           "max": 35000,
-          "median": 25000,
-          "count": 15
+          "median": 27500,
+          "count": 16
         }
       },
       "clinic": {
@@ -297,11 +298,47 @@
     "overall_rent_price": {
       "min": 9000,
       "max": 70000,
-      "median": 25500,
-      "count": 24
+      "median": 26000,
+      "count": 25
     }
   },
   "properties": [
+    {
+      "id": "ahmed-fakhry-120m-rent",
+      "slug": "ahmed-fakhry-120m-rent",
+      "title": "شقة120م للإيجار - الدور الأول - المنطقة السادسة مدينة نصر",
+      "metaTitle": "شقة120م للإيجار بالمنطقة السادسة مدينة نصر |30,000 ج.م",
+      "url": "https://nasr-realestate.github.io/properties/ahmed-fakhry-120m-rent/",
+      "path": "/properties/ahmed-fakhry-120m-rent/",
+      "transaction": "rent",
+      "propertyType": "apartment",
+      "category": "apartments-rent",
+      "location": "شارع أحمد فخري - المنطقة السادسة - مدينة نصر",
+      "zone": "المنطقة السادسة",
+      "price": "30,000 ج.م / شهرياً",
+      "priceNumeric": 30000,
+      "priceIsMonthly": true,
+      "currency": "EGP",
+      "area": "120 متر مربع",
+      "areaNumeric": 120,
+      "rooms": "2 غرف نوم",
+      "roomsNumeric": 2,
+      "baths": "1 حمام",
+      "bathsNumeric": 1,
+      "floor": "الدور الأول - عمارة4 أدوار بدون أسانسير",
+      "finish": "سوبر لوكس (غير مفروشة)",
+      "furnished": "unfurnished",
+      "description": "شقة120م للإيجار في المنطقة السادسة مدينة نصر، الدور الأول،2 غرف نوم وريسبشن3 قطع، تشطيب سوبر لوكس غير مفروشة، اتجاه شرقي، بلكونة كبيرة مقفولة، باب مصفح وعدادات مستقلة. الإيجار30,000 جنيه شهريًا. يصلح سكني أو مكتب إداري.",
+      "image": "https://nasr-realestate.github.io/assets/img/properties/Ahmed-Fakhry-120m-Rent.webp",
+      "imageFile": "Ahmed-Fakhry-120m-Rent.webp",
+      "audioFile": null,
+      "status": "available",
+      "last_confirmed_at": null,
+      "availability_status": "needs_confirmation",
+      "date": "2026-12-02T00:00:00.000Z",
+      "datePosted": "2026-12-02",
+      "scope": "city"
+    },
     {
       "id": "safarat-100m",
       "slug": "apartment-sale-safarat-100m",

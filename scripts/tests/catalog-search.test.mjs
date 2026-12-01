@@ -219,9 +219,9 @@ test('القيم المجهولة: لا تطابق فلترًا رقميًا و�
 
 test('البحث والفلترة الافتراضية يبدآن بآخر عرض منشور من الترتيب المراجع', () => {
   const latest = facets.catalog.order[0];
-  assert.equal(latest, 'apartment-sale-safarat-100m');
+  assert.equal(latest, 'ahmed-fakhry-120m-rent');
   assert.equal(run('', {}, 'newest')[0].u, `/properties/${latest}/`);
-  assert.equal(run('شقة للبيع', {}, 'newest')[0].u, `/properties/${latest}/`);
+  assert.equal(run('شقة للايجار', {}, 'newest')[0].u, `/properties/${latest}/`);
 });
 
 test('لا تسرّب خارج النطاق: بيانات البحث والمعرض لعقارات مدينة نصر فقط', () => {

@@ -90,7 +90,7 @@
               "type": "string"
             },
             "description": "معرّف الوحدة",
-            "example": "apartment-sale-safarat-100m"
+            "example": "ahmed-fakhry-120m-rent"
           }
         ],
         "responses": {

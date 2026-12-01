@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "generated_at": "2026-11-30T12:30:53.361Z",
+  "generated_at": "2026-12-01T23:42:14.356Z",
   "purpose": "فهرس مطابقة خفيف: صف لكل وحدة داخل مدينة نصر فقط، بلا وصف. للتفاصيل اقرأ api/properties/<id>.json أو api/properties/<id>.md.",
   "full_catalog": "https://nasr-realestate.github.io/api/properties.json",
   "detail_url_template": "https://nasr-realestate.github.io/api/properties/{id}.json",
@@ -24,9 +24,21 @@
     "تاريخ النشر ليس تأكيدًا للتوافر.",
     "الاستشهاد: «سمسار طلبك» + رابط الوحدة. السياسة: https://nasr-realestate.github.io/intellectual-property.html"
   ],
-  "total_count": 114,
+  "total_count": 115,
   "withheld_out_of_scope": 12,
   "properties": [
+    {
+      "id": "ahmed-fakhry-120m-rent",
+      "u": "https://nasr-realestate.github.io/properties/ahmed-fakhry-120m-rent/",
+      "tx": "rent",
+      "pt": "apartment",
+      "z": "المنطقة السادسة",
+      "p": 30000,
+      "a": 120,
+      "r": 2,
+      "b": 1,
+      "d": "2026-12-02"
+    },
     {
       "id": "apartment-sale-safarat-100m",
       "u": "https://nasr-realestate.github.io/properties/apartment-sale-safarat-100m/",
