@@ -78,20 +78,17 @@ jobs:
             echo "::notice::no D1 token — building digest from repo only"
           fi
 
-          # ── عقارات أُضيفت اليوم (من تاريخ المستودع نفسه) ──
-          new_props=$(git log --diff-filter=A --name-only --since="$day 00:00:00 +0200" -- _properties/ \
-            | grep -c '^_properties/.*\.md$' || true)
-
-          # ── بناء brief.json (يكتب ملفًا واحدًا فقط) ──
           # ملاحظة: شروط if/if لا && أخير — شرط فاشل أخيراً تحت set -e يقتل الخطوة
           # (درس مُقاس مسبقاً في هذا المستودع).
+          # العقارات الجديدة اليوم يحسبها السكربت كفرق عدّاد عن brief.json السابق
+          # — بلا git (التاريخ ضحل فيعدّ حدّ الضحل كإضافة — قياس فشل2026-12-01).
           args=()
           if [ -n "$contacts" ]; then args+=(--contacts "$contacts"); fi
           if [ -n "$contacts_new" ]; then args+=(--contacts-new "$contacts_new"); fi
           if [ -n "$convos" ]; then args+=(--conversations "$convos"); fi
           if [ -n "$msgs" ]; then args+=(--messages "$msgs"); fi
-          if [ "${new_props:-0}" -gt 0 ]; then args+=(--new-properties "$new_props"); fi
           node scripts/desk-digest.mjs "${args[@]}"
+          echo "::notice title=my-desk digest::contacts=${contacts:-?} convos=${convos:-?} msgs=${msgs:-?}"
 
           # ── حارس المُخرَج: JSON صالح + مفتاح schema ──
           node -e '
