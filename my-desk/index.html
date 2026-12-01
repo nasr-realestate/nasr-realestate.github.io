@@ -420,6 +420,9 @@ function initNotif(){
   window.OneSignalDeferred.push(async function(OneSignal){
     try{
       await OneSignal.init({ appId: ONESIGNAL_APP_ID, notifyButton:{ enable:false } });
+      /* وجهة افتراضية محفوظة للعامل: أي إشعار بلا رابط يفتح المكتبة لا الجذر
+         (في كود الـSW: fallback = defaultUrl ثم location.origin) */
+      try{ OneSignal.Notifications.setDefaultUrl("https://nasr-realestate.github.io/my-desk/"); }catch(e){}
       ready = true;
       btn.onclick = async () => {
         btn.disabled = true;
