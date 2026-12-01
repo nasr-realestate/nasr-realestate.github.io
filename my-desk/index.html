@@ -22,8 +22,11 @@
     padding:16px 14px 40px; min-height:100vh;
   }
   /* ── قفل الرمز ── */
-  .lock{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;
+  /* ⚠️ لا display في القاعدة نفسها: أي display من المؤلف يتجاوز [hidden] في UA
+     فلم يكن القفل يُخفى أبدًا — «الصحيح لا يفتح ولا رسالة» (لقطة18:56). */
+  .lock{position:fixed;inset:0;
     background:linear-gradient(160deg,#0f172a,#1e293b);z-index:50;padding:20px}
+  .lock:not([hidden]){display:flex;align-items:center;justify-content:center}
   .lock-card{background:#fff;border-radius:22px;padding:34px 26px;width:100%;max-width:330px;
     text-align:center;box-shadow:0 24px 60px rgba(0,0,0,.35)}
   .lock .logo{font-size:44px}
