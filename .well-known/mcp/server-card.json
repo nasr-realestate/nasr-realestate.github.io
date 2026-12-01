@@ -32,7 +32,7 @@
     "scope_note": "تسري هذه السياسة على الأعمال الأصلية التي يملكها صاحب المشروع فقط. وتظل حقوق المكتبات والخطوط والأيقونات والمواد المرخّصة والوقائع العقارية وأصول العقارات وصورها لأصحابها الأصليين، ولا ينشئ هذا التوثيق ملكية لحقوق الغير أو سندًا لملكية عقار.",
     "citation": "سمسار طلبك — طارق طنطاوي، مع رابط الصفحة الأصلية"
   },
-  "updated_at": "2026-11-30T12:25:15.745Z",
+  "updated_at": "2026-12-01T23:42:14.356Z",
   "transport": {
     "type": "streamable-http",
     "endpoint": "https://nasr-ai-gateway.footcai-555.workers.dev/mcp",
@@ -124,7 +124,7 @@
     "openapi": "https://nasr-realestate.github.io/api/openapi.json"
   },
   "counts": {
-    "properties": 126
+    "properties": 127
   },
   "contact": {
     "email": "samsar.talabak@mailo.com",

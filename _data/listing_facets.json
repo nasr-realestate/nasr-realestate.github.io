@@ -2,17 +2,18 @@
   "_comment": "مولّد آليًا — لا تعدّله يدويًا. node scripts/build-listing-facets.mjs",
   "min_listings_for_index": 6,
   "totals": {
-    "all": 126,
-    "in_area": 114,
+    "all": 127,
+    "in_area": 115,
     "out_of_area": 12,
     "in_area_sale": 93,
-    "in_area_rent": 21
+    "in_area_rent": 22
   },
   "catalog": {
     "per_page": 24,
     "total_pages": 5,
-    "version": "fed39fe63383",
+    "version": "22ab4240e019",
     "order": [
+      "ahmed-fakhry-120m-rent",
       "apartment-sale-safarat-100m",
       "apartment-sale-moez-eldawla-92m",
       "clinic-sale-anwar-elmofty-146m",
@@ -164,12 +165,12 @@
       }
     },
     "apartments-for-rent": {
-      "count": 13,
+      "count": 14,
       "indexable": true,
       "sale": 0,
-      "rent": 13,
+      "rent": 14,
       "by_type": {
-        "apartment": 13
+        "apartment": 14
       },
       "sale_price": null,
       "rent_price": {
@@ -177,7 +178,7 @@
         "max": 35000
       },
       "area": {
-        "min": 122,
+        "min": 120,
         "max": 280
       }
     },
@@ -320,12 +321,12 @@
       }
     },
     "sixth-district": {
-      "count": 10,
+      "count": 11,
       "indexable": true,
       "sale": 8,
-      "rent": 2,
+      "rent": 3,
       "by_type": {
-        "apartment": 8,
+        "apartment": 9,
         "shop": 2
       },
       "sale_price": {
@@ -690,9 +691,9 @@
         "abbas-el-akkad"
       ],
       "related": [
+        "ahmed-fakhry-120m-rent",
         "degla-landmark-122m-rent",
-        "apartment-rent-furnished-mostafa-nahas-33k",
-        "furnished-apartment-rent-hayat-compound-safarat-200m"
+        "apartment-rent-furnished-mostafa-nahas-33k"
       ]
     },
     "golden-square-garden-156m": {
@@ -1958,7 +1959,7 @@
       "related": [
         "apartment-rent-mostafa-nahas-main-25k",
         "police-towers-rent-280m",
-        "rent-furnished-batrawy-30k"
+        "ahmed-fakhry-120m-rent"
       ]
     },
     "koresh-hassanein-heikal-220m": {
@@ -2232,6 +2233,30 @@
         "commercial-mohamed-hasan-elgamal"
       ]
     },
+    "ahmed-fakhry-120m-rent": {
+      "id": "ahmed-fakhry-120m-rent",
+      "in_area": true,
+      "out_of_area_reasons": [],
+      "deal": "rent",
+      "type": "apartment",
+      "furnished": "unfurnished",
+      "price": 30000,
+      "area": 120,
+      "rooms": 2,
+      "baths": 1,
+      "date": "2026-12-02",
+      "card_image": "/assets/img/properties/cards/Ahmed-Fakhry-120m-Rent.webp",
+      "image": "/assets/img/properties/Ahmed-Fakhry-120m-Rent.webp",
+      "segments": [
+        "apartments-for-rent",
+        "sixth-district"
+      ],
+      "related": [
+        "rent-tayaran-panorama-35k",
+        "rent-furnished-batrawy-30k",
+        "degla-landmark-122m-rent"
+      ]
+    },
     "ahmed-qasem-125m-lux": {
       "id": "ahmed-qasem-125m-lux",
       "in_area": true,
@@ -2392,9 +2417,9 @@
         "apartments-for-rent"
       ],
       "related": [
+        "ahmed-fakhry-120m-rent",
         "rent-furnished-batrawy-30k",
-        "apartment-rent-furnished-mostafa-nahas-33k",
-        "furnished-apartment-rent-hayat-compound-safarat-200m"
+        "apartment-rent-furnished-mostafa-nahas-33k"
       ]
     },
     "duplex-safarat-invest-220m": {
@@ -2941,9 +2966,9 @@
         "sixth-district"
       ],
       "related": [
+        "ahmed-fakhry-120m-rent",
         "police-towers-rent-280m",
-        "rent-abdel-hamid-lotfy-tayaran-150m",
-        "furnished-apartment-rent-hayat-compound-safarat-200m"
+        "rent-abdel-hamid-lotfy-tayaran-150m"
       ]
     },
     "rent-waha-50th-street-163m": {

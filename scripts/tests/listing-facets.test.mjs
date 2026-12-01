@@ -33,6 +33,7 @@ test('آخر العروض المنشورة أولًا؛ الترتيب المر�
   assert.match(fs.readFileSync(path.join(ROOT, '.github/workflows/deploy.yml'), 'utf8'),
     /node scripts\/build-listing-facets\.mjs --check/, 'لا تنشر Pages قائمة ناقصة أو قديمة');
   const recent = [
+    'ahmed-fakhry-120m-rent',
     'apartment-sale-safarat-100m',
     'apartment-sale-moez-eldawla-92m',
     'clinic-sale-anwar-elmofty-146m',
@@ -40,7 +41,9 @@ test('آخر العروض المنشورة أولًا؛ الترتيب المر�
     'apartment-rent-furnished-mostafa-nahas-33k',
   ];
   assert.deepEqual(facets.catalog.order.slice(0, recent.length), recent);
-  assert.ok(recent.every((slug) => facets.listings[slug].date === '2026-11-23'),
+  assert.equal(facets.listings['ahmed-fakhry-120m-rent'].date, '2026-12-02',
+    'تاريخ وحدة النشر الجديدة يميّزها عن اليوم المتعادل');
+  assert.ok(recent.slice(1).every((slug) => facets.listings[slug].date === '2026-11-23'),
     'تاريخ اليوم المتعادل لا يصلح لإثبات ترتيب النشر');
 });
 
