@@ -12,7 +12,7 @@ on:
   workflow_dispatch:
     inputs:
       test:
-        description: 'إشعار اختبار إلى ntfy (لا يعتمد على تغيّر الملخص)'
+        description: 'إشعار اختبار عبر المتصفح (لا يعتمد على تغيّر الملخص)'
         required: false
         type: boolean
         default: false
@@ -125,34 +125,39 @@ jobs:
           git push origin HEAD
           echo "changed=1" >> "$GITHUB_OUTPUT"
 
-      # إشعار ntfy — فقط عند تغيّر فعلي (أو اختبار يدوي): بلا تغيّر = بلا إزعاج.
-      # اسم الموضوع سرّ NTFY_TOPIC يضبطه المالك بنفسه؛ بدون السرّ يتخطّى بهدوء.
-      # نشر JSON إلى ntfy.sh (لا هيدر-عنوان عربي — ترميز UTF-8 مضمون في الجسم).
-      - name: ntfy notification (on change or manual test)
+      # إشعار Web Push (OneSignal) — فقط عند تغيّر فعلي (أو اختبار يدوي).
+      # معرّف التطبيق عام ويُقرأ من الصفحة (مصدر واحد)؛ السرّ ONESIGNAL_REST_KEY
+      # يضبطه المالك بنفسه. بلا سرّ أو بلا معرّف: يتخطّى بهدوء بملاحظة.
+      - name: OneSignal push (on change or manual test)
         if: steps.commit.outputs.changed == '1' || inputs.test == true
         shell: bash
         env:
-          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+          ONESIGNAL_REST_KEY: ${{ secrets.ONESIGNAL_REST_KEY }}
         run: |
           set -euo pipefail
-          if [ -z "${NTFY_TOPIC:-}" ]; then
-            echo "::notice::NTFY_TOPIC secret is not set — skipping ntfy notification"
+          if [ -z "${ONESIGNAL_REST_KEY:-}" ]; then
+            echo "::notice::ONESIGNAL_REST_KEY secret is not set — skipping push notification"
+            exit 0
+          fi
+          app_id=$(sed -n 's/.*const ONESIGNAL_APP_ID = "\([^"]*\)".*/\1/p' my-desk/index.html | head -1)
+          if [ -z "$app_id" ]; then
+            echo "::notice::ONESIGNAL_APP_ID empty in my-desk/index.html — skipping push notification"
             exit 0
           fi
           title="المكتبة اليومي — تحديث جديد"
-          headline=$(jq -r '.headline // "تحديث جديد في المكتبة"' my-desk/brief.json)
-          stats=$(jq -r '"عملاء: \(.stats.clients // "?") · رسائل اليوم: \(.stats.messages_today // "?") · محادثات: \(.stats.conversations_today // "?")"' my-desk/brief.json)
+          body=$(jq -r '"\(.headline // "تحديث جديد في المكتبة")\nعملاء: \(.stats.clients // "?") · رسائل اليوم: \(.stats.messages_today // "?") · محادثات: \(.stats.conversations_today // "?")"' my-desk/brief.json)
           if [ "${{ inputs.test }}" = "true" ] && [ "${{ steps.commit.outputs.changed }}" != "1" ]; then
             title="المكتبة — اختبار الإشعارات"
-            headline="إشعار اختبار — التكامل يعمل"
-            stats="لو توصلك هذه الرسالة فإخبار ntfy جاهز لتصلك أنت وللفريق عند كل تحديث"
+            body="لو توصلك هذه الرسالة فالمكتبة جاهزة لتصلك أنت وللفريق عند كل تحديث"
           fi
-          jq -n --arg topic "$NTFY_TOPIC" --arg title "$title" \
-               --arg message "$(printf '%s\n%s' "$headline" "$stats")" \
-               --arg click "https://nasr-realestate.github.io/my-desk/" \
-               '{topic:$topic, title:$title, message:$message, click:$click,
-                 tags:["memo","chart_with_upwards_trend"], priority:4}' \
+          jq -n --arg app_id "$app_id" --arg title "$title" --arg body "$body" \
+               --arg url "https://nasr-realestate.github.io/my-desk/" \
+               '{app_id:$app_id, included_segments:["All"],
+                 headings:{ar:$title, en:$title}, contents:{ar:$body, en:$body},
+                 url:$url, data:{url:$url}}' \
             | curl -fsS --retry 2 --retry-delay 5 --max-time 20 \
-                   -H "Content-Type: application/json" --data-binary @- \
-                   https://ntfy.sh/
+                   -H "Content-Type: application/json" \
+                   -H "Authorization: Basic $ONESIGNAL_REST_KEY" \
+                   --data-binary @- \
+                   https://onesignal.com/api/v1/notifications
           echo

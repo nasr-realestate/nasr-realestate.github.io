@@ -16,8 +16,16 @@ test("page exists, is noindex, and reads only its own brief.json", () => {
   assert.match(html, /<meta name="robots" content="noindex, nofollow">/, "noindex missing");
   assert.match(html, /brief\.json/, "page must fetch brief.json");
   // لا نداءات لعناوين خارجية — الصفحة تعمل من مجلدها وحده.
-  const externals = html.match(/https?:\/\/(?!www\.w3\.org)[^\s"'`]+/g) || [];
+  // استثناء مقصود وحيد: CDN تطبيق OneSignal (إشعارات Web Push) — لا بديل عنه
+  // للنموذج الموزَّع، والصفحة تتدهور بلطف لو غاب (رسالة خطأ في صف الإشعارات).
+  const ALLOWED_EXTERNAL = /^https:\/\/cdn\.onesignal\.com\//;
+  const externals = (html.match(/https?:\/\/(?!www\.w3\.org)[^\s"'`]+/g) || [])
+    .filter(u => !ALLOWED_EXTERNAL.test(u));
   assert.equal(externals.length, 0, `external URLs in page: ${externals.join(", ")}`);
+  // إشعارات المكتبة: صف الزر + معرّف التطبيق + ملف الـSW على الجذر
+  assert.match(html, /const ONESIGNAL_APP_ID/, "ONESIGNAL_APP_ID constant missing");
+  assert.match(html, /id="notifBtn"/, "notification enable button missing");
+  assert.ok(existsSync("OneSignalSDKWorker.js"), "OneSignal service worker file missing");
   // باب الرمز: مفتاح SHA-256 بطول64 على الأقل.
   const m = html.match(/PIN_HASH\s*=\s*"([0-9a-f]{64,})"/);
   assert.ok(m, "PIN_HASH (64-hex) missing — page must stay gated");
