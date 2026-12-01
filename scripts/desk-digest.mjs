@@ -9,8 +9,10 @@
  * الاستعمال:
  *   node scripts/desk-digest.mjs \
  *     [--contacts N] [--contacts-new N] \
- *     [--conversations N] [--messages N] [--new-properties N]
+ *     [--conversations N] [--messages N]
  *   (الأرقام اختيارية؛ ما يُomit يحتفظ بقيمته السابقة من brief.json الحالي)
+ *   العقارات الجديدة اليوم = الفرق بين عدّاد الأمس وعدّاد اليوم في brief.json
+ *   (بلا git — تاريخ المستودع ضحل فيعمل `--since` بعنف على حدّ الضحل).
  *
  * سجل المخرجات: my-desk/agent-log.jsonl — سطر JSON واحد لكل مخرج:
  *   {"at":"2026-11-30","tone":"good","text":"…","due":"ISO?","expires":"ISO?"}
@@ -101,10 +103,7 @@ function readAgentCards(nowISO){
   }
   return cards;
 }
-function headlineFor(convos, propsNew, agentsNew, prev){
-  if (convos === null && propsNew === null && agentsNew === null){
-    return (prev && prev.headline) || "مكتبك جاهز — أول تحديث يأتي من المشغّل اليومي";
-  }
+function headlineFor(convos, propsNew){
   const n = convos || 0;
   if (n === 0){
     return propsNew > 0
@@ -132,6 +131,12 @@ function main(){
     conversations_today: intArg(args, "conversations", prevStats.conversations_today ?? 0),
     messages_today:   intArg(args, "messages",        prevStats.messages_today ?? 0),
   };
+  /* عقارات جديدة اليوم = فرق العدّاد عن آخر تشغيل — لا يعتمد على تاريخ git
+     (المستودع ضحل فيعدّ حدّ الضحل كأنه إضافة اليوم — قياس فشل2026-12-01). */
+  const prevProps = prevStats.properties;
+  const propsNew = (prevProps !== null && prevProps !== undefined &&
+                    stats.properties !== null && stats.properties > prevProps)
+    ? stats.properties - prevProps : 0;
 
   const cards = readAgentCards(nowISO);
 
@@ -143,7 +148,6 @@ function main(){
       expires: cairoEndOfTomorrowISO(day),
     });
   }
-  const propsNew = intArg(args, "new-properties", 0);
   if (propsNew > 0){
     cards.unshift({
       id: "r-props-new", tone: "info", source: "repo", at: day,
@@ -157,7 +161,7 @@ function main(){
     generated_at: nowISO,
     day,
     stats,
-    headline: headlineFor(stats.conversations_today, propsNew, contactsNew, prev),
+    headline: headlineFor(stats.conversations_today, propsNew),
     cards,
   };
 
