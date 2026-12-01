@@ -114,6 +114,80 @@ async function sha256Hex(text){
   const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
   return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2,"0")).join("");
 }
+/* بديل خالص لـSHA-256: يعمل لو غاب crypto.subtle (سياق غير آمن أو متصفح قديم)
+   — نفس الناتج بالحرف. (تنفيذ معادَل أبيض/أزرق، مُتحقَّق منه ضد node:crypto.) */
+function sha256Fallback(ascii){
+  function rr(v, a){ return (v >>> a) | (v << (32 - a)); }
+  const mp = Math.pow, mw = mp(2, 32);
+  let result = "";
+  const words = [];
+  const bitLen = ascii.length * 8;
+  /* مصفوفتان محليتان بلا تخزين عبر الاستدعاءات: النسخة المخزَّنة كانت تُتلف
+     بالـsplice في الاستدعاء الأول فتُفسد ما بعده (قياس مُثبت: متجه ناجح ثم فشل). */
+  const hash = [], k = [];
+  let primeCounter = 0;
+  const composite = {};
+  for (let candidate = 2; primeCounter < 64; candidate++){
+    if (!composite[candidate]){
+      for (let i = 0; i < 313; i += candidate) composite[i] = candidate;
+      hash[primeCounter] = (mp(candidate, 0.5) * mw) | 0;
+      k[primeCounter++] = (mp(candidate, 1 / 3) * mw) | 0;
+    }
+  }
+  ascii += "\x80";
+  while (ascii.length % 64 - 56) ascii += "\x00";
+  for (let i = 0; i < ascii.length; i++){
+    const j = ascii.charCodeAt(i);
+    if (j >> 8) return null; /* ASCII فقط */
+    words[i >> 2] |= j << (((3 - i) % 4) * 8);
+  }
+  words[words.length] = (bitLen / mw) | 0;
+  words[words.length] = bitLen;
+  for (let j = 0; j < words.length;){
+    const w = words.slice(j, j += 16);
+    const old = hash.slice();
+    for (let i = 0; i < 64; i++){
+      const w15 = w[i - 15], w2 = w[i - 2];
+      const a = hash[0], e = hash[4];
+      const t1 = hash[7]
+        + (rr(e, 6) ^ rr(e, 11) ^ rr(e, 25))
+        + ((e & hash[5]) ^ (~e & hash[6]))
+        + k[i]
+        + (w[i] = (i < 16) ? w[i] : (
+            w[i - 16] + (rr(w15, 7) ^ rr(w15, 18) ^ (w15 >>> 3))
+            + w[i - 7] + (rr(w2, 17) ^ rr(w2, 19) ^ (w2 >>> 10))
+          ) | 0);
+      const t2 = (rr(a, 2) ^ rr(a, 13) ^ rr(a, 22))
+        + ((a & hash[1]) ^ (a & hash[2]) ^ (hash[1] & hash[2]));
+      hash.splice(0, 8, ...( [ (t1 + t2) | 0 ].concat(hash.slice(0, 7)) ));
+      hash[4] = (hash[4] + t1) | 0;
+    }
+    for (let i = 0; i < 8; i++) hash[i] = (hash[i] + old[i]) | 0;
+  }
+  for (let i = 0; i < 8; i++){
+    for (let j = 3; j >= 0; j--){
+      const b = (hash[i] >> (j * 8)) & 255;
+      result += (b < 16 ? "0" : "") + b.toString(16);
+    }
+  }
+  return result;
+}
+/* تطبيع المدخل: أرقام عربية-هندية (٥٦٦٦) وفارسية (۵۶۶۶) إلى لاتينية + إزالة الفراغات */
+function normalizePin(v){
+  return String(v == null ? "" : v)
+    .replace(/[٠-٩]/g, d => String(d.charCodeAt(0) - 0x0660))
+    .replace(/[۰-۹]/g, d => String(d.charCodeAt(0) - 0x06F0))
+    .replace(/\s+/g, "")
+    .replace(/[^\d]/g, "");
+}
+async function pinHash(pin){
+  const s = "mydesk:" + pin;
+  if (typeof crypto !== "undefined" && crypto.subtle && crypto.subtle.digest){
+    try{ return await sha256Hex(s); }
+    catch(e){ /* يسقط إلى البديل */ }
+  }
+  return sha256Fallback(s);
+}
 
 /* ── القفل ── */
 function showLock(){
@@ -127,15 +201,23 @@ function unlockOk(){
   document.getElementById("app").hidden = false;
   boot();
 }
-async function tryUnlock(){
-  const v = document.getElementById("pin").value.trim();
-  const h = await sha256Hex("mydesk:" + v);
-  if (h === PIN_HASH){ unlockOk(); return; }
+function lockError(msg){
   const card = document.getElementById("lockCard");
-  document.getElementById("err").textContent = "رمز غير صحيح";
+  document.getElementById("err").textContent = msg;
   card.classList.remove("shake"); void card.offsetWidth; card.classList.add("shake");
   document.getElementById("pin").value = "";
   document.getElementById("pin").focus();
+}
+async function tryUnlock(){
+  try{
+    const v = normalizePin(document.getElementById("pin").value);
+    if (v.length !== 4){ lockError("أدخل 4 أرقام"); return; }
+    const h = await pinHash(v);
+    if (h === PIN_HASH){ unlockOk(); return; }
+    lockError("رمز غير صحيح");
+  }catch(e){
+    lockError("تعذّر فتح الرمز — أعد المحاولة");
+  }
 }
 document.getElementById("unlockBtn").addEventListener("click", tryUnlock);
 document.getElementById("pin").addEventListener("keydown", e => { if (e.key === "Enter") tryUnlock(); });

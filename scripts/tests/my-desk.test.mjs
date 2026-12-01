@@ -6,6 +6,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync, existsSync } from "node:fs";
 import { execSync } from "node:child_process";
+import { createHash } from "node:crypto";
 
 const read = p => readFileSync(p, "utf8");
 
@@ -20,6 +21,35 @@ test("page exists, is noindex, and reads only its own brief.json", () => {
   // باب الرمز: مفتاح SHA-256 بطول64 على الأقل.
   const m = html.match(/PIN_HASH\s*=\s*"([0-9a-f]{64,})"/);
   assert.ok(m, "PIN_HASH (64-hex) missing — page must stay gated");
+  // حمايات الفتح الثلاث (قياس2026-12-01: «لا يفتح حتى بالـPIN»):
+  // تطبيع الأرقام العربية، وبديل SHA-256 لو غاب crypto.subtle، وcatch ظاهر.
+  assert.match(html, /function normalizePin/, "Arabic-Indic digit normalization missing");
+  assert.match(html, /function sha256Fallback/, "pure-JS SHA-256 fallback missing");
+  assert.match(html, /تعذّر فتح الرمز/, "visible crypto-failure message missing");
+});
+
+test("unlock helpers: Arabic digits normalize and fallback SHA-256 is correct", () => {
+  const html = read("my-desk/index.html");
+  const js = html.match(/<script>([\s\S]*?)<\/script>/)[1];
+  const np = js.match(/function normalizePin[\s\S]*?\n}/);
+  const fb = js.match(/function sha256Fallback[\s\S]*?\n}/);
+  assert.ok(np && fb, "helpers not extractable");
+  // تطبيع بدون DOM
+  const normalizePin = new Function(`${np[0]}; return normalizePin;`)();
+  assert.equal(normalizePin("٥٦٦٦"), "5666", "Arabic-Indic digits");
+  assert.equal(normalizePin("۵۶۶۶"), "5666", "Persian digits");
+  assert.equal(normalizePin(" 5 6 6 6 "), "5666", "spaces stripped");
+  // البديل يجب أن يطابق node:crypto — بما فيها الاستدعاءات المتتالية
+  // (النسخة المخزَّنة كانت تُتلف بعد أول استدعاء — قياس مُثبت).
+  const fbFn = new Function(`${fb[0]}; return sha256Fallback;`)();
+  for (const v of ["mydesk:5666", "abc", "", "mydesk:1111"]){
+    assert.equal(fbFn(v), createHash("sha256").update(v).digest("hex"),
+      `fallback mismatch for ${JSON.stringify(v)}`);
+  }
+  // والمفتاح المعروض يطابق تجزئة الرمز المعتمد
+  const pin = html.match(/PIN_HASH\s*=\s*"([0-9a-f]{64,})"/)[1];
+  assert.equal(createHash("sha256").update("mydesk:5666").digest("hex"), pin,
+    "PIN_HASH must be sha256('mydesk:5666')");
 });
 
 test("brief.json parses with schema 1 and sane cards", () => {
