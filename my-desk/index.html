@@ -29,9 +29,18 @@
   .lock .logo{font-size:44px}
   .lock h1{font-size:26px;margin:8px 0 2px}
   .lock p{color:var(--muted);font-size:14px;margin-bottom:18px}
-  .lock input{width:100%;font-size:30px;letter-spacing:14px;text-align:center;padding:12px;
-    border:2px solid var(--line);border-radius:14px;direction:ltr;outline:none;background:#f8fafc}
-  .lock input:focus{border-color:var(--info)}
+  .dots{display:flex;gap:12px;justify-content:center;margin:6px 0 14px;direction:ltr}
+  .dots i{width:15px;height:15px;border-radius:50%;border:2px solid #cbd5e1;background:#fff;
+    transition:.15s}
+  .dots i.on{background:linear-gradient(135deg,var(--info),#7c3aed);
+    border-color:#7c3aed;transform:scale(1.18)}
+  .pad{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;direction:ltr;margin-bottom:14px}
+  .pad button{padding:13px 0;font-size:20px;font-weight:700;border:0;border-radius:12px;
+    background:#f1f5f9;color:var(--ink);cursor:pointer;transition:.1s;
+    -webkit-tap-highlight-color:transparent;user-select:none}
+  .pad button:active{background:#e2e8f0;transform:scale(.95)}
+  .pad .del{background:#fee2e2;color:var(--urgent);font-size:18px}
+  .pad-gap{visibility:hidden}
   .lock button{width:100%;margin-top:14px;padding:13px;font-size:17px;font-weight:700;color:#fff;
     background:linear-gradient(135deg,var(--info),#7c3aed);border:0;border-radius:14px;cursor:pointer}
   .lock button:active{transform:scale(.98)}
@@ -79,8 +88,25 @@
     <div class="logo">🏠</div>
     <h1>مكتبي</h1>
     <p>أدخل رمز الدخول</p>
-    <input id="pin" type="password" inputmode="numeric" maxlength="4"
-           autocomplete="off" placeholder="••••" aria-label="رمز الدخول">
+    <!-- لوحة أرقام داخل الصفحة: لا لوحة مفاتيح النظام أصلًا (أُزيلت بعد قياس
+         أن النص المُدخل من لوحة الهاتف لا يصل نظيفًا رغم صحة المفتاح) -->
+    <div class="dots" id="dots" aria-label="رمز الدخول">
+      <i></i><i></i><i></i><i></i>
+    </div>
+    <div class="pad" id="pad">
+      <button type="button" data-d="1">1</button>
+      <button type="button" data-d="2">2</button>
+      <button type="button" data-d="3">3</button>
+      <button type="button" data-d="4">4</button>
+      <button type="button" data-d="5">5</button>
+      <button type="button" data-d="6">6</button>
+      <button type="button" data-d="7">7</button>
+      <button type="button" data-d="8">8</button>
+      <button type="button" data-d="9">9</button>
+      <button type="button" data-d="del" class="del" aria-label="حذف">⌫</button>
+      <button type="button" data-d="0">0</button>
+      <span class="pad-gap" aria-hidden="true"></span>
+    </div>
     <button id="unlockBtn">افتح</button>
     <div class="err" id="err"></div>
   </div>
@@ -195,7 +221,6 @@ async function pinHash(pin){
 function showLock(){
   document.getElementById("lock").hidden = false;
   document.getElementById("app").hidden = true;
-  document.getElementById("pin").focus();
 }
 function unlockOk(){
   try{ localStorage.setItem(UNLOCK_KEY, "1"); }catch(e){}
@@ -207,12 +232,12 @@ function lockError(msg){
   const card = document.getElementById("lockCard");
   document.getElementById("err").textContent = msg;
   card.classList.remove("shake"); void card.offsetWidth; card.classList.add("shake");
-  document.getElementById("pin").value = "";
-  document.getElementById("pin").focus();
+  pinBuf = "";
+  renderDots();
 }
 async function tryUnlock(){
   try{
-    const raw = document.getElementById("pin").value;
+    const raw = pinBuf;
     const norm = normalizePin(raw);
     if (!raw.trim()){ lockError("أدخل الرمز"); return; }
     /* يُجرَّب المدخل كما هو ثم بعد التطبيع — يغطي أي اختلاف في اللوحة */
@@ -231,12 +256,25 @@ async function tryUnlock(){
     lockError("تعذّر فتح الرمز — أعد المحاولة");
   }
 }
-/* رسالة الخطأ تُمحى فور الكتابة — حتى لا تبقى رسالة قديمة فوق حقل جديد */
-document.getElementById("pin").addEventListener("input", () => {
+/* ── لوحة الأرقام داخل الصفحة: القيمة من الضغطات فقط، لا لوحة مفاتيح النظام ── */
+let pinBuf = "";
+function renderDots(){
+  document.querySelectorAll("#dots i").forEach((el, i) => {
+    el.classList.toggle("on", i < pinBuf.length);
+  });
+}
+document.getElementById("pad").addEventListener("click", (e) => {
+  const b = e.target.closest("button[data-d]");
+  if (!b) return;
   document.getElementById("err").textContent = "";
+  const d = b.getAttribute("data-d");
+  if (d === "del"){ pinBuf = pinBuf.slice(0, -1); renderDots(); return; }
+  if (pinBuf.length >= 4) return;
+  pinBuf += d;
+  renderDots();
+  if (pinBuf.length === 4) tryUnlock();   /* تجربة فورية مع الرابعة */
 });
 document.getElementById("unlockBtn").addEventListener("click", tryUnlock);
-document.getElementById("pin").addEventListener("keydown", e => { if (e.key === "Enter") tryUnlock(); });
 
 /* ── أدوات ── */
 function cairoNow(){ return new Date(Date.now()); }

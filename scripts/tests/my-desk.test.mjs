@@ -26,8 +26,13 @@ test("page exists, is noindex, and reads only its own brief.json", () => {
   assert.match(html, /function normalizePin/, "Arabic-Indic digit normalization missing");
   assert.match(html, /function sha256Fallback/, "pure-JS SHA-256 fallback missing");
   assert.match(html, /تعذّر فتح الرمز/, "visible crypto-failure message missing");
-  // رسالة الخطأ تُمحى عند الكتابة (لا رسائل قديمة فوق حقل جديد — قياس اللقطة2026-12-01)
-  assert.match(html, /addEventListener\("input"/, "error must clear on input");
+  // لا لوحة مفاتيح النظام أصلًا: القيمة من ضغطات لوحة الصفحة فقط
+  // (قياس2026-12-01: المفتاح صحيح والكود يفتح، لكن نص لوحة الهاتف لا يصل نظيفًا)
+  assert.ok(!html.includes('id="pin"'), "system-keyboard input must be gone");
+  assert.match(html, /id="pad"/, "in-page numeric keypad missing");
+  assert.match(html, /data-d="del"/, "keypad delete key missing");
+  // لا مرجع متبقٍ للحقل المحذوف — سطر واحد كهذا يقتل السكربت عند التحميل
+  assert.ok(!/getElementById\("pin"\)/.test(html), "dangling #pin reference would kill the script");
   // يُجرَّب المدخل كما هو وبعد التطبيع معًا
   assert.match(html, /Array\.from\(new Set\(\[raw\.trim\(\), norm\]\)\)/, "raw+normalized candidates missing");
 });
