@@ -4,7 +4,7 @@
 //   المشغّل قراءة-فقط بحواجز مثبتة، والدستور والـrobots يذكران المجلد.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync, existsSync } from "node:fs";
+import { readFileSync, existsSync, writeFileSync } from "node:fs";
 import { execSync } from "node:child_process";
 import { createHash } from "node:crypto";
 
@@ -158,12 +158,28 @@ test("constitution and robots mention my-desk", () => {
 });
 
 test("digest script runs locally and produces a valid brief", () => {
-  const before = JSON.parse(read("my-desk/brief.json"));
-  execSync("node scripts/desk-digest.mjs", { stdio: "pipe" });
-  const after = JSON.parse(read("my-desk/brief.json"));
-  assert.equal(after.schema, 1);
-  assert.ok(after.stats.properties >= 100, "properties count lost");
-  assert.equal(after.stats.clients, before.stats.clients, "D1-derived stats must be preserved without flags");
-  assert.ok(after.cards.length >= 1, "agent cards must survive");
-  assert.ok(Date.parse(after.generated_at) >= Date.parse(before.generated_at), "generated_at must move forward");
+  // بطاقات السجل الحقيقي تنتي وحدها بانتقال اليوم (سقطت2026-12-0200:15 القاهرة
+  // «agent cards must survive») — لذا نحقن بطاقة اختبار صالحة حتى2099
+  // ونستعيد الملفين بعد الاختبار (كان التشغيل يلوّث brief.json محليًا).
+  const logPath = "my-desk/agent-log.jsonl";
+  const briefPath = "my-desk/brief.json";
+  const origLog = read(logPath);
+  const origBrief = read(briefPath);
+  try {
+    const before = JSON.parse(origBrief);
+    const probe = { at: new Date().toISOString().slice(0, 10), tone: "info",
+      text: "بطاقة اختبار للآلية", expires: "2099-01-01T00:00:00.000Z" };
+    writeFileSync(logPath, origLog + JSON.stringify(probe) + "\n");
+    execSync("node scripts/desk-digest.mjs", { stdio: "pipe" });
+    const after = JSON.parse(read(briefPath));
+    assert.equal(after.schema, 1);
+    assert.ok(after.stats.properties >= 100, "properties count lost");
+    assert.equal(after.stats.clients, before.stats.clients, "D1-derived stats must be preserved without flags");
+    assert.ok(after.cards.some(c => c.text === "بطاقة اختبار للآلية"),
+      "injected agent card must survive the digest");
+    assert.ok(Date.parse(after.generated_at) >= Date.parse(before.generated_at), "generated_at must move forward");
+  } finally {
+    writeFileSync(logPath, origLog);
+    writeFileSync(briefPath, origBrief);
+  }
 });
