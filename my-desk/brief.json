@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "generated_at": "2026-12-01T12:33:37.530Z",
+  "generated_at": "2026-12-01T12:42:38.904Z",
   "day": "2026-12-01",
   "stats": {
     "clients": 102,
@@ -8,16 +8,8 @@
     "conversations_today": 0,
     "messages_today": 0
   },
-  "headline": "وصلت 126 عقار جديد اليوم — راجعها وقت ما تشاء",
+  "headline": "لا محادثات بعد اليوم — الصفحة تُحدَّث وحدها",
   "cards": [
-    {
-      "id": "r-props-new",
-      "tone": "info",
-      "source": "repo",
-      "at": "2026-12-01",
-      "text": "وصلت 126 عقار جديد اليوم إلى المستودع",
-      "expires": "2026-12-02T22:00:00.000Z"
-    },
     {
       "id": "a-2026-12-01-1",
       "tone": "good",
