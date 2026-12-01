@@ -401,11 +401,17 @@ function initNotif(){
   const st = document.getElementById("notifState");
   row.hidden = false;
   let ready = false;
+  /* قراءة الحالة: أصل المتصفح Notification.permission (دائم الوجود —
+     مساحة OneSignal كانت تفشل صامتًا فيبقى الزر كما هو بعد السماح) */
+  const readPerm = () => {
+    try{ if (typeof Notification !== "undefined" && Notification.permission) return Notification.permission; }catch(e){}
+    try{ if (window.OneSignal && OneSignal.Notifications && OneSignal.Notifications.permission) return OneSignal.Notifications.permission; }catch(e){}
+    return "default";
+  };
   const paint = () => {
     st.textContent = "";
     try{
-      const perm = (window.OneSignal && OneSignal.Notifications)
-        ? OneSignal.Notifications.permission : "default";
+      const perm = readPerm();
       if (perm === "granted"){
         btn.hidden = true;
         row.classList.add("on");
@@ -413,6 +419,9 @@ function initNotif(){
       }else if (perm === "denied"){
         btn.hidden = true;
         st.textContent = "الإشعارات محظورة — فعّلها من إعدادات المتصفح لهذا الموقع";
+      }else{
+        btn.hidden = false;
+        row.classList.remove("on");
       }
     }catch(e){}
   };
@@ -429,11 +438,19 @@ function initNotif(){
       ready = true;
       btn.onclick = async () => {
         btn.disabled = true;
-        try{ await OneSignal.Notifications.requestPermission(); }catch(e){}
+        try{
+          if (window.OneSignal && OneSignal.Notifications && OneSignal.Notifications.requestPermission)
+            await OneSignal.Notifications.requestPermission();
+          else if (typeof Notification !== "undefined" && Notification.requestPermission)
+            await Notification.requestPermission();
+        }catch(e){}
         btn.disabled = false;
         paint();
       };
       paint();
+      /* رسم لحظي عند العودة من إعدادات المتصفح (سمح/حجب ثم رجوع للصفحة) */
+      document.addEventListener("visibilitychange", () => { if (!document.hidden) paint(); });
+      window.addEventListener("focus", paint);
     }catch(e){
       /* رسالة حقيقية لا عامة — بها نعرف الدواء مباشرة (init يرفض عند خلل الإعداد/العامل) */
       st.textContent = "تعذّر بدء الخدمة: " + String((e && (e.message || e)) || "خطأ مجهول");
