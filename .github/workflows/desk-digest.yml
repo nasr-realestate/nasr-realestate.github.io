@@ -10,6 +10,12 @@ on:
   schedule:
     - cron: '0 4 * * *'          # 06:00 بتوقيت القاهرة — قبل بداية اليوم
   workflow_dispatch:
+    inputs:
+      test:
+        description: 'إشعار اختبار إلى ntfy (لا يعتمد على تغيّر الملخص)'
+        required: false
+        type: boolean
+        default: false
 
 concurrency:
   group: my-desk-digest
@@ -99,6 +105,7 @@ jobs:
           '
 
       - name: Commit brief.json only (no other path)
+        id: commit
         shell: bash
         run: |
           set -euo pipefail
@@ -107,6 +114,7 @@ jobs:
           git add my-desk/brief.json
           if git diff --cached --quiet; then
             echo "brief.json unchanged — nothing to commit"
+            echo "changed=0" >> "$GITHUB_OUTPUT"
             exit 0
           fi
           # لا [skip ci] هنا عن قصد: النشر (deploy.yml) موقّع على push إلى master،
@@ -115,3 +123,36 @@ jobs:
           # إضافيًا يوميًا، والنشر أهم.
           git commit -m "my-desk: تحديث ملخص اليوم (تلقائي)"
           git push origin HEAD
+          echo "changed=1" >> "$GITHUB_OUTPUT"
+
+      # إشعار ntfy — فقط عند تغيّر فعلي (أو اختبار يدوي): بلا تغيّر = بلا إزعاج.
+      # اسم الموضوع سرّ NTFY_TOPIC يضبطه المالك بنفسه؛ بدون السرّ يتخطّى بهدوء.
+      # نشر JSON إلى ntfy.sh (لا هيدر-عنوان عربي — ترميز UTF-8 مضمون في الجسم).
+      - name: ntfy notification (on change or manual test)
+        if: steps.commit.outputs.changed == '1' || inputs.test == true
+        shell: bash
+        env:
+          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+        run: |
+          set -euo pipefail
+          if [ -z "${NTFY_TOPIC:-}" ]; then
+            echo "::notice::NTFY_TOPIC secret is not set — skipping ntfy notification"
+            exit 0
+          fi
+          title="المكتبة اليومي — تحديث جديد"
+          headline=$(jq -r '.headline // "تحديث جديد في المكتبة"' my-desk/brief.json)
+          stats=$(jq -r '"عملاء: \(.stats.clients // "?") · رسائل اليوم: \(.stats.messages_today // "?") · محادثات: \(.stats.conversations_today // "?")"' my-desk/brief.json)
+          if [ "${{ inputs.test }}" = "true" ] && [ "${{ steps.commit.outputs.changed }}" != "1" ]; then
+            title="المكتبة — اختبار الإشعارات"
+            headline="إشعار اختبار — التكامل يعمل"
+            stats="لو توصلك هذه الرسالة فإخبار ntfy جاهز لتصلك أنت وللفريق عند كل تحديث"
+          fi
+          jq -n --arg topic "$NTFY_TOPIC" --arg title "$title" \
+               --arg message "$(printf '%s\n%s' "$headline" "$stats")" \
+               --arg click "https://nasr-realestate.github.io/my-desk/" \
+               '{topic:$topic, title:$title, message:$message, click:$click,
+                 tags:["memo","chart_with_upwards_trend"], priority:4}' \
+            | curl -fsS --retry 2 --retry-delay 5 --max-time 20 \
+                   -H "Content-Type: application/json" --data-binary @- \
+                   https://ntfy.sh/
+          echo
