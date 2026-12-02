@@ -21,6 +21,14 @@ areaNumeric: 120
 roomsNumeric: 2
 bathsNumeric: 1
 status: available
+# ── 🎙️ الإعلان الصوتي — مُنتَج عبر مسار الإنتاج الموحّد ──
+# المصدر الوحيد للإعدادات: _data/voice_identity.json (المواصفة المركزية)
+# لا تُعدَّل هذه الحقول يدويًا ولا تُغيَّر إعدادات الصوت دون قيد في
+# _data/audio_voice_log.json — البوابة scripts/audio/verify-voice-identity.mjs تمنع النشر.
+audio_ad: true
+audio_file: "/assets/audio/properties/ahmed-fakhry-120m-rent.mp3"
+audio_duration: "27 ثانية"
+audio_script: "محتاج شقة مية وعشرين متر في مدينة نصر؟ في شارع أحمد فخري في المنطقة السادسة، شارع هادئ. الدور الأول من غير ما تعتمد على المصعد. اتنين غرف نوم وريسبشن يسع تلات قطع، وحمّام واحد. الإيجار تلاتين ألف جنيه شهريًا. تشطيب سوبر لوكس وبلكونة كبيرة مقفولة. لو عجبك، كلمني دلوقتي على واتساب سمسار طلبك ونحدد معاينة."
 ---
 
 <div class="property-detail-wrapper">

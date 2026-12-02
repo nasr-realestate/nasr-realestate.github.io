@@ -27,9 +27,9 @@
     "scope_note": "تسري هذه السياسة على الأعمال الأصلية التي يملكها صاحب المشروع فقط. وتظل حقوق المكتبات والخطوط والأيقونات والمواد المرخّصة والوقائع العقارية وأصول العقارات وصورها لأصحابها الأصليين، ولا ينشئ هذا التوثيق ملكية لحقوق الغير أو سندًا لملكية عقار.",
     "citation": "سمسار طلبك — طارق طنطاوي، مع رابط الصفحة الأصلية"
   },
-  "generated_at": "2026-12-01T23:42:14.356Z",
+  "generated_at": "2026-12-02T12:49:49.580Z",
   "total_count": 127,
-  "last_updated": "2026-12-01",
+  "last_updated": "2026-12-02",
   "endpoints": {
     "site": "https://nasr-realestate.github.io",
     "properties_page": "https://nasr-realestate.github.io/properties/",
@@ -315,7 +315,7 @@
       "url": "https://nasr-realestate.github.io/properties/ahmed-fakhry-120m-rent/",
       "slug": "ahmed-fakhry-120m-rent",
       "source_path": "_properties/ahmed-fakhry-120m-rent.md",
-      "source_sha256": "48a3f7be2e61dab8eac67410a386c97ffa5d14523c4419ee68c9784ab7bd5edc",
+      "source_sha256": "ac34c7662e9f892f221796ce259f02c493c8f3fee0d54854bf93a1e0cc10f503",
       "transaction": "rent",
       "propertyType": "apartment",
       "category": "apartments-rent",

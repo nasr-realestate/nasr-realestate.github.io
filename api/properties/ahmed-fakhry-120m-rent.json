@@ -1,6 +1,6 @@
 {
   "schema_version": "3.0",
-  "generated_at": "2026-12-01T23:42:14.356Z",
+  "generated_at": "2026-12-02T12:49:49.580Z",
   "type": "RealEstateListing",
   "source": "https://nasr-realestate.github.io",
   "rights": {
@@ -73,7 +73,7 @@
     "description": "شقة120م للإيجار في المنطقة السادسة مدينة نصر، الدور الأول،2 غرف نوم وريسبشن3 قطع، تشطيب سوبر لوكس غير مفروشة، اتجاه شرقي، بلكونة كبيرة مقفولة، باب مصفح وعدادات مستقلة. الإيجار30,000 جنيه شهريًا. يصلح سكني أو مكتب إداري.",
     "image": "https://nasr-realestate.github.io/assets/img/properties/Ahmed-Fakhry-120m-Rent.webp",
     "imageFile": "Ahmed-Fakhry-120m-Rent.webp",
-    "audioFile": null,
+    "audioFile": "/assets/audio/properties/ahmed-fakhry-120m-rent.mp3",
     "status": "available",
     "last_confirmed_at": null,
     "availability_status": "needs_confirmation",
