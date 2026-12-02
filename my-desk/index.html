@@ -114,11 +114,15 @@
   .card .actions a,.card .actions button{font-size:12.5px;font-weight:700;padding:7px 13px;
     border-radius:10px;border:0;cursor:pointer;text-decoration:none;transition:.12s}
   .card .actions a{background:linear-gradient(135deg,#2563eb,#7c3aed);color:#fff}
-  .card .actions .done-btn{background:#f1f5f9;color:var(--ink);border:1.5px solid var(--line)}
-  .card .actions a:active,.card .actions .done-btn:active{transform:scale(.96)}
-  .card.done{opacity:.55}
-  .card.done .txt{text-decoration:line-through;text-decoration-color:var(--muted)}
-  .card.done .actions .done-btn{background:#dcfce7;border-color:#86efac;color:#166534}
+  .card .actions .act-btn{background:#dcfce7;color:#166534;border:1.5px solid #86efac}
+  .card .actions a:active,.card .actions .act-btn:active{transform:scale(.96)}
+  /* الحالة المشتركة: ما سجّله الفريق على جدول الإجراءات — يراه الجميع */
+  .card .st{display:inline-block;margin-top:7px;font-size:12.5px;font-weight:700;
+    color:#166534;background:#dcfce7;border-radius:9px;padding:5px10px}
+  #toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);
+    background:#0f172a;color:#fff;font-size:13.5px;font-weight:600;
+    padding:11px16px;border-radius:12px;box-shadow:010px30px rgba(0,0,0,.35);
+    z-index:60;max-width:92vw;text-align:center;line-height:1.5}
 </style>
 </head>
 <body>
@@ -175,19 +179,26 @@
     <span class="notif-state" id="notifState"></span>
   </div>
 
+  <div id="toast" hidden></div>
   <footer id="foot"></footer>
 </main>
 
 <script>
 "use strict";
-/* مكتبي — ملخص اليوم. البيانات من brief.json فقط (يولّده المشغّل يوميًا). */
+/* مكتبي — ملخص اليوم. البيانات من brief.json (يولّده المشغّل يوميًا)
+   + actions.json (حالة إجراءات الفريق من جدول جوجل — يزامّنها المشغّل كل5 دقائق). */
 const PIN_HASH = "de2f11b206c25f30eaff9309892f081b244a84e2fe65a9aa3b28436ebad57f00";
 const UNLOCK_KEY = "mydesk_v1";
 const TONES = { info:"#2563eb", good:"#16a34a", warn:"#d97706", urgent:"#dc2626" };
 const REFRESH_MS = 5 * 60 * 1000;   /* جلب جديد كل 5 دقائق */
 const TICK_MS = 30 * 1000;          /* فحص الظهور/الاختفاء كل 30 ثانية */
+const ACTIONS_MS = 60 * 1000;       /* قراءة حالة إجراءات الفريق كل دقيقة */
+/* جدول فريق الإجراءات — الحالة تُقرأ منه عبر actions.json (يولّده المشغّل كل 5 دقائق) */
+const SHEET_URL = "https://docs.google.com/spreadsheets/d/1q2aFvJLXV4cfw1fCVpk_ieMsVor7WVy8D1luU1pfZFk/edit#gid=1628113016";
 
 let BRIEF = null;
+let STATUSES = new Map();   /* الحالة المشتركة: نص البطاقة → {action,name} */
+let LAST_CARDS = [];        /* آخر قائمة معروضة — لربط زر «✓ إجراء» ببطاقته */
 
 async function sha256Hex(text){
   const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
@@ -381,7 +392,7 @@ function render(){
     box.innerHTML = `<div class="empty">لا توجد تحديثات سارية الآن ✨<br>
       <span style="font-size:12.5px">كل بطاقة تظهر في وقتها ثم تختفي وحدها</span></div>`;
   } else {
-    box.innerHTML = cards.map(c => {
+    box.innerHTML = cards.map((c, i) => {
       const tone = TONES[c.tone] || TONES.info;
       const meta = [];
       if (c.due) meta.push(`<span class="badge">⏰ من ${fmtTime(c.due)}</span>`);
@@ -390,44 +401,76 @@ function render(){
       else if (c.source === "repo") meta.push(`<span class="badge">من المستودع</span>`);
       else if (c.source === "crm") meta.push(`<span class="badge">من القاعدة</span>`);
       if (c.at) meta.push(`<span class="badge">${escapeHtml(c.at)}</span>`);
-      /* تصرف البطاقة: فتح الرابط حين وُجد + تم/تراجع (حالة الجهاز — بلا كتابة على الخادم) */
+      /* الحالة المشتركة: ما سجّله الفريق على جدول الإجراءات — يظهر للجميع */
+      const st = STATUSES.get(String(c.text || "").trim());
+      const stLine = st
+        ? `<div class="st">✓ ${escapeHtml(st.action)}${st.name ? " — " + escapeHtml(st.name) : ""}</div>`
+        : "";
+      /* تصرف البطاقة: فتح الرابط حين وُجد + «✓ إجراء» يفتح جدول الفريق والبطاقة نُسخت للصق */
       const url = cardUrl(c);
-      const done = isDone(c.id);
       const actions = [];
       if (url) actions.push(`<a href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer">فتح ↗</a>`);
-      actions.push(`<button type="button" class="done-btn" data-done="${escapeHtml(c.id)}">${done ? "تراجع" : "✓ تم"}</button>`);
-      return `<div class="card${done ? " done" : ""}" style="--tone:${tone}">
+      actions.push(`<button type="button" class="act-btn" data-act="${i}">✓ إجراء</button>`);
+      return `<div class="card" style="--tone:${tone}">
         <span class="dot"></span>
         <div class="txt">${escapeHtml(c.text)}
           ${meta.length ? `<div class="meta">${meta.join("")}</div>` : ""}
+          ${stLine}
           <div class="actions">${actions.join("")}</div>
         </div></div>`;
     }).join("");
   }
 
+  LAST_CARDS = cards;
   const gen = BRIEF.generated_at ? fmtTime(BRIEF.generated_at) : "—";
   document.getElementById("foot").innerHTML =
     `<span class="live"></span> يتجدد تلقائيًا · آخر تحديث ${gen}<br>
      مساحة الفريق: عروض وطلبات ومحادثات سمسار طلبك — التفاصيل لمن يملك الرمز<br>
-     تُخفي البطاقة تلقائيًا بعد انتهاء وقتها · «✓ تم» حالة خاصة بجهازك`;
+     تُخفي البطاقة تلقائيًا بعد انتهاء وقتها · زر «✓ إجراء» يسجّل الحالة على جدول الفريق ويراها الجميع`;
 }
 function escapeHtml(s){
   return String(s).replace(/[&<>"']/g, m =>
     ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
 }
 
-/* ── مساحة الفريق: حالة «تم» + روابط البطاقات + أرشيف التقارير ── */
+/* ── مساحة الفريق: الحالة المشتركة (جدول الإجراءات) + الروابط + أرشيف التقارير ── */
 let ARCHIVE = null;              /* null = اليوم (brief الحيّ)؛ كائن = تقرير مؤرشف */
-const DONE_KEY = "mydesk_done_v1";
-function readDone(){
-  try{ return JSON.parse(localStorage.getItem(DONE_KEY) || "{}") || {}; }catch(e){ return {}; }
+
+/* جلب حالة الإجراءات: actions.json يولّده المشغّل كل5 دقائق من جدول الفريق */
+async function loadActions(){
+  try{
+    const r = await fetch("actions.json", { cache:"no-store" });
+    if (!r.ok) throw new Error(r.status);
+    const data = await r.json();
+    const m = new Map();
+    for (const s of (data.statuses || [])){
+      if (s && s.card) m.set(String(s.card).trim(), s);
+    }
+    STATUSES = m;
+    render();
+  }catch(e){ /* بلا ملف حالة: الصفحة تعمل عاديًّا */ }
 }
-function isDone(id){ return !!readDone()[id]; }
-function toggleDone(id){
-  const m = readDone();
-  if (m[id]) delete m[id]; else m[id] = 1;
-  try{ localStorage.setItem(DONE_KEY, JSON.stringify(m)); }catch(e){}
-  render();
+/* نسخ نص البطاقة للصقه في الجدول (مع بديل قديم للمتصفحات المتعثرة) */
+function copyText(t){
+  if (navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(t).catch(() => copyTextFallback(t));
+  } else copyTextFallback(t);
+}
+function copyTextFallback(t){
+  try{
+    const ta = document.createElement("textarea");
+    ta.value = t; ta.style.position = "fixed"; ta.style.opacity = "0";
+    document.body.appendChild(ta); ta.select();
+    document.execCommand("copy"); document.body.removeChild(ta);
+  }catch(e){ /* تعذّر النسخ — رسالة الإرشاد تظهر على أي حال */ }
+}
+let toastTimer = null;
+function toast(msg){
+  const el = document.getElementById("toast");
+  if (!el) return;
+  el.textContent = msg; el.hidden = false;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { el.hidden = true; }, 4200);
 }
 function cardUrl(c){
   const raw = c.link || (String(c.text || "").match(/https?:\/\/[^\s<>"']+/) || [])[0];
@@ -487,8 +530,13 @@ document.getElementById("rpChips").addEventListener("click", (e) => {
   if (b) openReport(b.getAttribute("data-day"));
 });
 document.getElementById("cards").addEventListener("click", (e) => {
-  const b = e.target.closest("button[data-done]");
-  if (b) toggleDone(b.getAttribute("data-done"));
+  const b = e.target.closest("button[data-act]");
+  if (!b) return;
+  const c = LAST_CARDS[+b.dataset.act];
+  if (!c) return;
+  copyText(String(c.text || ""));
+  toast("📋 نُسخ نص البطاقة — الصقه في أول خانة فارغة، ثم اختر الإجراء واسمك");
+  window.open(SHEET_URL, "_blank", "noopener");
 });
 
 /* ── الجلب ── */
@@ -507,7 +555,9 @@ function boot(){
   render();
   load();
   loadReportsIndex();
+  loadActions();
   setInterval(load, REFRESH_MS);
+  setInterval(loadActions, ACTIONS_MS);  /* الحالة المشتركة تتحدث كل دقيقة */
   setInterval(render, TICK_MS);   /* يعيد الحساب: بطاقات تظهر عند موعدها وتختفي بعده */
 }
 

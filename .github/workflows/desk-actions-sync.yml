@@ -1,0 +1,51 @@
+# مزامنة إجراءات فريق المكتب — كل5 دقائق.
+#
+# الجدول (القراءة العامة): إجراءات المكتب — أعمدة [البطاقة، الإجراء، الاسم].
+# المشغّل يقرأ تصدير CSV ويعيد توليده كـ my-desk/actions.json — تقرؤه الصفحة
+# من نفسها (نفس أصل brief.json). الكتابة في المستودع عبر commit عادي:
+#   - بلا أي وسم تخطي للنشر إطلاقًا: النشر (deploy.yml) موقّع على push إلى
+#     master، ووسم التخطي يتخطّيه فتبقى الصفحة على حالة قديمة (الدرس مُثبت
+#    2026-12-01).
+#   - لا يُكتب الملف إلا عند تغيير حقيقي (محتوى ثابت بلا توقيت → git diff هادئ).
+#   - لا أسرار إطلاقًا: الجدول منشور للقراءة العامة — لا توكن ولا مفتاح.
+name: Desk actions sync
+
+on:
+  schedule:
+    - cron: "*/5 * * * *"    # كل5 دقائق (توقيت UTC —24/7)
+  workflow_dispatch: {}       # تشغيل يدوي للاختبار
+
+permissions:
+  contents: write
+
+concurrency:
+  group: desk-actions-sync
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Fetch the actions sheet (public CSV)
+        run: >
+          curl -fsSL --retry 3 --retry-delay 5
+          "https://docs.google.com/spreadsheets/d/1q2aFvJLXV4cfw1fCVpk_ieMsVor7WVy8D1luU1pfZFk/export?format=csv&gid=1628113016"
+          -o /tmp/desk-actions.csv
+
+      - name: Normalize into my-desk/actions.json
+        run: node scripts/desk-actions-sync.mjs /tmp/desk-actions.csv my-desk/actions.json
+
+      - name: Commit only when the statuses really changed
+        run: |
+          if git diff --quiet -- my-desk/actions.json; then
+            echo "لا تغيير — بلا commit"
+            exit 0
+          fi
+          git config user.name "desk-actions-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add my-desk/actions.json
+          git commit -m "desk: تحديث حالة إجراءات الفريق"
+          git push
