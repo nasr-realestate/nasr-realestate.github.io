@@ -4,7 +4,7 @@
 //   المشغّل قراءة-فقط بحواجز مثبتة، والدستور والـrobots يذكران المجلد.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync, existsSync, writeFileSync } from "node:fs";
+import { readFileSync, existsSync, writeFileSync, unlinkSync } from "node:fs";
 import { execSync } from "node:child_process";
 import { createHash } from "node:crypto";
 
@@ -117,14 +117,25 @@ test("agent-log.jsonl: every line is valid JSON with required fields", () => {
   }
 });
 
-test("desk-digest.mjs is read-only over sources and writes only brief.json", () => {
+test("desk-digest.mjs is read-only over sources and writes only inside my-desk/", () => {
   const src = read("scripts/desk-digest.mjs");
-  // الكتابة الوحيدة المسموحة: writeFileSync لـbrief.json.
+  // الكتابة المسموحة: brief.json + أرشيف reports/ فقط (توسّع مطلوب2026-12-02
+  // لعرض «تقرير أمس وأول أمس» — لا كتابة خارج my-desk/ أبدًا).
   const writes = src.match(/writeFileSync\([^,]+/g) || [];
-  assert.equal(writes.length, 1, `unexpected write targets: ${writes.join(", ")}`);
-  assert.match(writes[0], /BRIEF/, "the only write must be brief.json");
+  assert.ok(writes.length >= 1 && writes.length <= 3, `unexpected write targets: ${writes.join(", ")}`);
+  for (const w of writes){
+    // الهدف إما BRIEF/REPORTS أو جسم الدالة المساعدة writeJson(file, …).
+    assert.match(w, /BRIEF|REPORTS|^writeFileSync\(file$/, `write outside my-desk scope: ${w}`);
+  }
+  // الممر المسموح للملفات: writeJson(BRIEF, …) وwriteJson(join(REPORTS, …)).
+  assert.match(src, /writeJson\(BRIEF, brief\)/, "brief must be written via writeJson(BRIEF, …)");
+  assert.match(src, /writeJson\(join\(REPORTS/, "report archive must be written under REPORTS");
+  assert.match(src, /indexPath = join\(REPORTS, "index\.json"\)/, "index must live inside my-desk/reports/");
   // لا شبكة ولا استدعاءات قاعدة في السكربت.
   assert.ok(!/fetch\(|https?:\/\//.test(src), "script must not call the network");
+  // فلترة المهام الشخصية: cat:"private" أو نص المهام — ملزمة قبل أي بطاقة.
+  assert.match(src, /isPrivateEntry/, "private-entry filter missing");
+  assert.match(src, /PRIVATE_RE/, "private text pattern missing");
 });
 
 test("workflow: SELECT-only barrier, masked token, commit limited to brief.json", () => {
@@ -138,7 +149,8 @@ test("workflow: SELECT-only barrier, masked token, commit limited to brief.json"
     assert.ok(/add-mask|\$\{\{|\$\{CLOUDFLARE_API_TOKEN|#/.test(line),
       `token echoed outside masking: ${line.trim()}`);
   }
-  assert.match(wf, /git add my-desk\/brief\.json/, "commit must add brief.json only");
+  assert.match(wf, /git add my-desk\/brief\.json my-desk\/reports\//,
+    "commit must add brief.json + reports archive only");
   // لا [skip ci] في رسالة الـcommit: النشر (deploy.yml) موقّع على push إلى master،
   // وskip-ci يتخطّاه فيتوقف تحديث الصفحة اليومي — قياس مُثبت2026-12-01.
   // (الفحص على سطر git commit فقط — ذكر العبارة في تعليق مسموح.)
@@ -165,11 +177,19 @@ test("digest script runs locally and produces a valid brief", () => {
   const briefPath = "my-desk/brief.json";
   const origLog = read(logPath);
   const origBrief = read(briefPath);
+  const day = new Date().toISOString().slice(0, 10);
+  const reportPath = `my-desk/reports/${day}.json`;
+  const indexPath = "my-desk/reports/index.json";
+  const origReport = existsSync(reportPath) ? read(reportPath) : null;
+  const origIndex = existsSync(indexPath) ? read(indexPath) : null;
   try {
     const before = JSON.parse(origBrief);
-    const probe = { at: new Date().toISOString().slice(0, 10), tone: "info",
+    const probe = { at: day, tone: "info",
       text: "بطاقة اختبار للآلية", expires: "2099-01-01T00:00:00.000Z" };
-    writeFileSync(logPath, origLog + JSON.stringify(probe) + "\n");
+    /* مهمة شخصية يجب أن تُستبعد: cat:"private" + نص أيقونة (طبقتان) */
+    const probePrivate = { at: day, tone: "info", cat: "private",
+      text: "إنشاء أيقونة جديدة للاختصار", expires: "2099-01-01T00:00:00.000Z" };
+    writeFileSync(logPath, origLog + JSON.stringify(probe) + "\n" + JSON.stringify(probePrivate) + "\n");
     execSync("node scripts/desk-digest.mjs", { stdio: "pipe" });
     const after = JSON.parse(read(briefPath));
     assert.equal(after.schema, 1);
@@ -177,9 +197,24 @@ test("digest script runs locally and produces a valid brief", () => {
     assert.equal(after.stats.clients, before.stats.clients, "D1-derived stats must be preserved without flags");
     assert.ok(after.cards.some(c => c.text === "بطاقة اختبار للآلية"),
       "injected agent card must survive the digest");
+    assert.ok(!after.cards.some(c => /أيقون/.test(c.text)),
+      "private task cards must never enter brief.json");
     assert.ok(Date.parse(after.generated_at) >= Date.parse(before.generated_at), "generated_at must move forward");
+    // أرشيف التقارير: نسخة اليوم + فهرس التواريخ
+    const rep = JSON.parse(read(reportPath));
+    assert.equal(rep.day, day, "report archive must be written for the run day");
+    const idx = JSON.parse(read(indexPath));
+    assert.ok(Array.isArray(idx.days) && idx.days.includes(day), "reports/index.json must list the day");
+    // الصفحة: شريط التقارير + تصرف البطاقات (فتح/تم) + عرض الأرشيف
+    const html = read("my-desk/index.html");
+    assert.match(html, /reports\/index\.json/, "page must fetch the reports index");
+    assert.match(html, /data-done=/, "per-card done action missing");
+    assert.match(html, /archBanner/, "archive banner (report view) missing");
   } finally {
     writeFileSync(logPath, origLog);
     writeFileSync(briefPath, origBrief);
+    if (origReport !== null) writeFileSync(reportPath, origReport);
+    else { try { unlinkSync(reportPath); } catch {} }
+    if (origIndex !== null) writeFileSync(indexPath, origIndex);
   }
 });
