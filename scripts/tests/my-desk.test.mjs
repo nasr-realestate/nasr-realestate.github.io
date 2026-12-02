@@ -22,10 +22,8 @@ test("page exists, is noindex, and reads only its own brief.json", () => {
   const ALLOWED_EXTERNAL = [
     /^https:\/\/cdn\.onesignal\.com\//,
     /^https:\/\/nasr-realestate\.github\.io\//,
-    /* جدول إجراءات الفريق (زر «✓ إجراء» يفتحه — مشاركة المالك المعتمدة2026-12-02).
-       الصفحة لا تقرأ الجدول مباشرة (المشغّل يقرأ CSV ويكتفي بـactions.json)
-       — الرابط وجهة فتح للتحرير فقط. */
-    /^https:\/\/docs\.google\.com\/spreadsheets\//
+    /* واتساب: وجهة زر «✓ إجراء» (رسالة جاهزة لمجموعة الفريق) — نداء فتح فقط */
+    /^https:\/\/wa\.me\//
   ];
   const externals = (html.match(/https?:\/\/(?!www\.w3\.org)[^\s"'`]+/g) || [])
     .filter(u => !ALLOWED_EXTERNAL.some(re => re.test(u)));
@@ -212,11 +210,12 @@ test("digest script runs locally and produces a valid brief", () => {
     // الصفحة: شريط التقارير + زر الإجراء المشترك + الحالة + عرض الأرشيف
     const html = read("my-desk/index.html");
     assert.match(html, /reports\/index\.json/, "page must fetch the reports index");
-    assert.match(html, /data-act=/, "per-card shared action button missing");
-    assert.match(html, /fetch\("actions\.json"/, "page must fetch shared statuses");
-    assert.match(html, /1q2aFvJLXV4cfw1fCVpk_ieMsVor7WVy8D1luU1pfZFk/,
-      "actions sheet id must stay pinned in the page");
+    assert.match(html, /data-act=/, "per-card action button missing");
+    assert.match(html, /wa\.me\/\?text=/, "action must open WhatsApp with a pre-filled message");
+    assert.match(html, /WA_ACTIONS/, "inline action chips missing");
     assert.match(html, /id="toast"/, "guidance toast missing");
+    assert.ok(!html.includes("docs.google.com"),
+      "sheet flow must stay gone (owner: واتساب هو الأساس)");
     assert.match(html, /archBanner/, "archive banner (report view) missing");
   } finally {
     writeFileSync(logPath, origLog);
