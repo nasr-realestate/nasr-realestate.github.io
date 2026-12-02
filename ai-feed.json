@@ -27,8 +27,8 @@
     "scope_note": "تسري هذه السياسة على الأعمال الأصلية التي يملكها صاحب المشروع فقط. وتظل حقوق المكتبات والخطوط والأيقونات والمواد المرخّصة والوقائع العقارية وأصول العقارات وصورها لأصحابها الأصليين، ولا ينشئ هذا التوثيق ملكية لحقوق الغير أو سندًا لملكية عقار.",
     "citation": "سمسار طلبك — طارق طنطاوي، مع رابط الصفحة الأصلية"
   },
-  "generated_at": "2026-12-02T14:21:33.160Z",
-  "total_count": 127,
+  "generated_at": "2026-12-02T16:49:11.014Z",
+  "total_count": 128,
   "last_updated": "2026-12-02",
   "endpoints": {
     "site": "https://nasr-realestate.github.io",
@@ -41,15 +41,15 @@
     "mcp": "https://nasr-ai-gateway.footcai-555.workers.dev/mcp"
   },
   "facets": {
-    "total": 127,
+    "total": 128,
     "by_transaction": {
-      "sale": 102,
+      "sale": 103,
       "rent": 25
     },
     "by_property_type": {
       "apartment": 99,
+      "shop": 11,
       "office": 10,
-      "shop": 10,
       "villa": 7,
       "clinic": 1
     },
@@ -99,6 +99,7 @@
       "شارع جمال الدين دويدار": 1,
       "شارع حلمي عبد العاطي": 1,
       "شارع خضر التوني": 1,
+      "شارع رئيسي": 1,
       "شارع طرابلس": 1,
       "شارع عبد الحليم عبد الله": 1,
       "شارع عبد الحميد بدوي الرئيسي": 1,
@@ -202,6 +203,7 @@
       "قابل للتحديث (مرونة في الديكور)": 1,
       "كاملة التشطيب": 1,
       "كلاسيك فاخر (باركيه زان)": 1,
+      "مؤجر بعقد ساري": 1,
       "متشطبة بالكامل - بالتكييفات والمطبخ": 1,
       "مساحة ضخمة بفيو مفتوح": 1,
       "مستويان — رخام فاخر وباركيه مسمار ومطبخ أرو عمرو حلمي": 1,
@@ -265,12 +267,12 @@
         }
       },
       "shop": {
-        "count": 10,
+        "count": 11,
         "sale": {
           "min": 1850000,
           "max": 45000000,
-          "median": 18375000,
-          "count": 4
+          "median": 29000000,
+          "count": 5
         },
         "rent": {
           "min": 12000,
@@ -299,7 +301,7 @@
       "min": 1100000,
       "max": 120000000,
       "median": 5500000,
-      "count": 98
+      "count": 99
     },
     "overall_rent_price": {
       "min": 9000,
@@ -337,6 +339,38 @@
       "image": "https://nasr-realestate.github.io/assets/img/properties/Ahmed-Fakhry-120m-Rent.webp",
       "date": "2026-12-02T00:00:00.000Z",
       "meta_title": "شقة120م للإيجار بالمنطقة السادسة مدينة نصر |20,000 ج.م",
+      "availability_status": "needs_confirmation",
+      "last_confirmed_at": null,
+      "scope": "city"
+    },
+    {
+      "id": "ramo-nasr-city-136m",
+      "title": "محل 136م للبيع - أرضي 71م ودور تاني 65م - شارع رئيسي مدينة نصر",
+      "url": "https://nasr-realestate.github.io/properties/shop-sale-ramo-nasr-city-136m/",
+      "slug": "shop-sale-ramo-nasr-city-136m",
+      "source_path": "_properties/2026-12-02-shop-sale-ramo-nasr-city-136m.md",
+      "source_sha256": "8cca921d66c60fbdb6349d62973a24a775d0bd3c73a505e94f79578351fea6ed",
+      "transaction": "sale",
+      "propertyType": "shop",
+      "category": "shops",
+      "location": "شارع رئيسي - 6 عمارات رامو - مدينة نصر",
+      "zone": "شارع رئيسي",
+      "price": "29,000,000 ج.م",
+      "priceNumeric": 29000000,
+      "area": "136 متر مربع",
+      "areaNumeric": 136,
+      "rooms": "أرضي 71م + دور تاني 65م",
+      "roomsNumeric": null,
+      "baths": "1",
+      "bathsNumeric": 1,
+      "floor": "أرضي تجاري ودور تاني - ارتفاع سقف 6.5م",
+      "finish": "مؤجر بعقد ساري",
+      "finishing": "مؤجر بعقد ساري",
+      "furnished": "",
+      "description": "محل تجاري 136م للبيع على شارع رئيسي بمدينة نصر: أرضي 71م ودور تاني 65م، ارتفاع سقف 6.5م وسقف خرساني فاصل. مؤجر بعقد ساري بـ 90,000 جنيه شهرياً ومتبقي عامان. المطلوب 29,000,000 جنيه. منطقة سكنية تجارية حيوية معروفة بتجارة الملابس بالجملة.",
+      "image": "https://nasr-realestate.github.io/assets/img/properties/ramo-nasr-city-136m.webp",
+      "date": "2026-12-02T00:00:00.000Z",
+      "meta_title": "محل 136م للبيع بمدينة نصر | 29,000,000 ج.م - عائد 90 ألف شهرياً",
       "availability_status": "needs_confirmation",
       "last_confirmed_at": null,
       "scope": "city"
