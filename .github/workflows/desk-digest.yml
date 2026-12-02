@@ -3,7 +3,8 @@
 # القاعدة الدائمة (نسخة مصغّرة من crm-daily-kpi):
 #   1. قراءة فقط على قاعدة CRM: SELECT واحد بحواجز مثبتة الكلمة، ولا كتابة أبدًا.
 #   2. التوكن مُقنَّع قبل أول طلب، ولا xtrace ولا طباعة له.
-#   3. يُكتب ملف واحد فقط: my-desk/brief.json (وهو أيضًا كل ما يُرسل للـcommit).
+#   3. يُكتب داخل my-desk/ فقط: brief.json + أرشيف reports/ (تقرير اليوم + الفهرس)
+#      — كُلّم التوسع2026-12-02 لطلب المالك عرض «تقرير أمس وأول أمس» للفريق.
 #   4. لا يُشغَّل إلا بجدول مجدول أو يدوي — بلا أي مفعّل تلقائي آخر.
 name: my-desk daily digest
 on:
@@ -104,14 +105,14 @@ jobs:
             console.log("brief.json ok — cards=" + b.cards.length);
           '
 
-      - name: Commit brief.json only (no other path)
+      - name: Commit brief.json + reports archive (no other path)
         id: commit
         shell: bash
         run: |
           set -euo pipefail
           git config user.name "nasr-desk-bot"
           git config user.email "nasr-desk-bot@users.noreply.github.com"
-          git add my-desk/brief.json
+          git add my-desk/brief.json my-desk/reports/
           if git diff --cached --quiet; then
             echo "brief.json unchanged — nothing to commit"
             echo "changed=0" >> "$GITHUB_OUTPUT"

@@ -93,6 +93,32 @@
   .notif button:active{transform:scale(.97)}
   .notif .notif-state{font-size:12.5px;color:var(--muted)}
   .notif.on{border-right-color:var(--good)}
+  /* ── مساحة الفريق: التقارير + تصرف البطاقات ── */
+  .team-tag{font-size:11px;font-weight:700;color:#7c3aed;background:#f3e8ff;
+    border-radius:999px;padding:3px 9px;margin-right:6px;vertical-align:middle}
+  .reports{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+  .reports .rp-label{font-size:13px;font-weight:700;color:var(--muted)}
+  .rp-chip{font-size:13px;font-weight:700;padding:8px 14px;border-radius:999px;
+    border:1.5px solid var(--line);background:#fff;color:var(--ink);cursor:pointer;
+    transition:.12s;box-shadow:0 2px 8px rgba(15,23,42,.05)}
+  .rp-chip:active{transform:scale(.96)}
+  .rp-chip.on{background:linear-gradient(135deg,#0ea5e9,#6366f1);color:#fff;
+    border-color:transparent;box-shadow:0 6px 16px rgba(99,102,241,.35)}
+  .arch-banner{display:flex;align-items:center;justify-content:space-between;gap:10px;
+    background:#0f172a;color:#fff;border-radius:14px;padding:11px 14px;
+    font-size:14px;font-weight:700;margin-bottom:12px;box-shadow:0 8px 22px rgba(15,23,42,.3)}
+  .arch-banner button{padding:8px 14px;font-size:13px;font-weight:700;border:0;
+    border-radius:10px;background:#e2e8f0;color:var(--ink);cursor:pointer}
+  .arch-banner button:active{transform:scale(.96)}
+  .card .actions{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
+  .card .actions a,.card .actions button{font-size:12.5px;font-weight:700;padding:7px 13px;
+    border-radius:10px;border:0;cursor:pointer;text-decoration:none;transition:.12s}
+  .card .actions a{background:linear-gradient(135deg,#2563eb,#7c3aed);color:#fff}
+  .card .actions .done-btn{background:#f1f5f9;color:var(--ink);border:1.5px solid var(--line)}
+  .card .actions a:active,.card .actions .done-btn:active{transform:scale(.96)}
+  .card.done{opacity:.55}
+  .card.done .txt{text-decoration:line-through;text-decoration-color:var(--muted)}
+  .card.done .actions .done-btn{background:#dcfce7;border-color:#86efac;color:#166534}
 </style>
 </head>
 <body>
@@ -128,12 +154,20 @@
 
 <main id="app" hidden>
   <header>
-    <div class="brand"><span class="logo-sm">🏠</span> مكتبي</div>
+    <div class="brand"><span class="logo-sm">🏠</span> مكتبي <span class="team-tag">مساحة الفريق</span></div>
     <div class="date" id="date"></div>
   </header>
 
   <section class="stats" id="stats"></section>
   <div class="headline" id="headline" hidden></div>
+  <section class="reports" id="reports" hidden>
+    <span class="rp-label">📂 التقارير:</span>
+    <span id="rpChips" style="display:contents"></span>
+  </section>
+  <div class="arch-banner" id="archBanner" hidden>
+    <span id="archTitle"></span>
+    <button type="button" id="archBack">عودة لليوم</button>
+  </div>
   <section class="cards" id="cards"></section>
 
   <div class="notif" id="notif" hidden>
@@ -339,7 +373,9 @@ function render(){
   if (BRIEF.headline){ h.textContent = BRIEF.headline; h.hidden = false; }
   else h.hidden = true;
 
-  const cards = (BRIEF.cards || []).filter(c => visible(c, now));
+  const cards = ARCHIVE
+    ? (ARCHIVE.cards || [])            /* الأرشيف: كل بطاقات اليوم كما كانت */
+    : (BRIEF.cards || []).filter(c => visible(c, now));
   const box = document.getElementById("cards");
   if (!cards.length){
     box.innerHTML = `<div class="empty">لا توجد تحديثات سارية الآن ✨<br>
@@ -349,14 +385,22 @@ function render(){
       const tone = TONES[c.tone] || TONES.info;
       const meta = [];
       if (c.due) meta.push(`<span class="badge">⏰ من ${fmtTime(c.due)}</span>`);
-      if (c.expires) meta.push(`<span class="badge">ينتهي ${fmtTime(c.expires)}</span>`);
+      if (c.expires && !ARCHIVE) meta.push(`<span class="badge">ينتهي ${fmtTime(c.expires)}</span>`);
       if (c.source === "agent") meta.push(`<span class="badge">من الوكيل</span>`);
       else if (c.source === "repo") meta.push(`<span class="badge">من المستودع</span>`);
       else if (c.source === "crm") meta.push(`<span class="badge">من القاعدة</span>`);
-      return `<div class="card" style="--tone:${tone}">
+      if (c.at) meta.push(`<span class="badge">${escapeHtml(c.at)}</span>`);
+      /* تصرف البطاقة: فتح الرابط حين وُجد + تم/تراجع (حالة الجهاز — بلا كتابة على الخادم) */
+      const url = cardUrl(c);
+      const done = isDone(c.id);
+      const actions = [];
+      if (url) actions.push(`<a href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer">فتح ↗</a>`);
+      actions.push(`<button type="button" class="done-btn" data-done="${escapeHtml(c.id)}">${done ? "تراجع" : "✓ تم"}</button>`);
+      return `<div class="card${done ? " done" : ""}" style="--tone:${tone}">
         <span class="dot"></span>
         <div class="txt">${escapeHtml(c.text)}
           ${meta.length ? `<div class="meta">${meta.join("")}</div>` : ""}
+          <div class="actions">${actions.join("")}</div>
         </div></div>`;
     }).join("");
   }
@@ -364,12 +408,88 @@ function render(){
   const gen = BRIEF.generated_at ? fmtTime(BRIEF.generated_at) : "—";
   document.getElementById("foot").innerHTML =
     `<span class="live"></span> يتجدد تلقائيًا · آخر تحديث ${gen}<br>
-     تُخفي البطاقة تلقائيًا بعد انتهاء وقتها`;
+     مساحة الفريق: عروض وطلبات ومحادثات سمسار طلبك — التفاصيل لمن يملك الرمز<br>
+     تُخفي البطاقة تلقائيًا بعد انتهاء وقتها · «✓ تم» حالة خاصة بجهازك`;
 }
 function escapeHtml(s){
   return String(s).replace(/[&<>"']/g, m =>
     ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
 }
+
+/* ── مساحة الفريق: حالة «تم» + روابط البطاقات + أرشيف التقارير ── */
+let ARCHIVE = null;              /* null = اليوم (brief الحيّ)؛ كائن = تقرير مؤرشف */
+const DONE_KEY = "mydesk_done_v1";
+function readDone(){
+  try{ return JSON.parse(localStorage.getItem(DONE_KEY) || "{}") || {}; }catch(e){ return {}; }
+}
+function isDone(id){ return !!readDone()[id]; }
+function toggleDone(id){
+  const m = readDone();
+  if (m[id]) delete m[id]; else m[id] = 1;
+  try{ localStorage.setItem(DONE_KEY, JSON.stringify(m)); }catch(e){}
+  render();
+}
+function cardUrl(c){
+  const raw = c.link || (String(c.text || "").match(/https?:\/\/[^\s<>"']+/) || [])[0];
+  if (!raw) return null;
+  return /^https?:\/\//.test(raw) ? raw.replace(/[.,؛)]+$/, "") : null;
+}
+function fmtDayLabel(ds){
+  const today = cairoNow(); today.setHours(0,0,0,0);
+  const d = new Date(ds + "T00:00:00"); d.setHours(0,0,0,0);
+  const diff = Math.round((today - d) / 86400000);
+  if (diff === 1) return "أمس";
+  if (diff === 2) return "أول أمس";
+  try{ return d.toLocaleDateString("ar-EG-u-nu-latn", { weekday:"short", day:"numeric", month:"short" }); }
+  catch(e){ return ds; }
+}
+async function loadReportsIndex(){
+  try{
+    const r = await fetch("reports/index.json", { cache:"no-store" });
+    if (!r.ok) throw new Error(r.status);
+    const data = await r.json();
+    const today = cairoNow(); today.setHours(0,0,0,0);
+    const days = (data.days || []).filter(ds => {
+      const d = new Date(ds + "T00:00:00"); d.setHours(0,0,0,0);
+      return d.getTime() !== today.getTime();   /* اليوم = العرض الحيّ */
+    }).slice(0, 6);
+    const box = document.getElementById("rpChips");
+    const sec = document.getElementById("reports");
+    if (!days.length){ sec.hidden = true; return; }
+    sec.hidden = false;
+    box.innerHTML = days.map(ds =>
+      `<button type="button" class="rp-chip" data-day="${ds}">${fmtDayLabel(ds)}</button>`).join("");
+  }catch(e){ /* بلا فهرس: الصفحة تعمل بلا شريط التقارير */ }
+}
+async function openReport(ds){
+  try{
+    const r = await fetch(`reports/${ds}.json`, { cache:"no-store" });
+    if (!r.ok) throw new Error(r.status);
+    ARCHIVE = await r.json();
+    document.getElementById("archTitle").textContent = `📋 تقرير ${fmtDayLabel(ds)} — ${ds}`;
+    document.getElementById("archBanner").hidden = false;
+    document.getElementById("headline").hidden = true;
+    document.querySelectorAll(".rp-chip").forEach(b => b.classList.toggle("on", b.dataset.day === ds));
+    render();
+    document.getElementById("cards").scrollIntoView({ behavior:"smooth", block:"start" });
+  }catch(e){ /* تقرير مفقود — تجاهله بهدوء */ }
+}
+function backToToday(){
+  ARCHIVE = null;
+  document.getElementById("archBanner").hidden = true;
+  document.querySelectorAll(".rp-chip").forEach(b => b.classList.remove("on"));
+  if (BRIEF && BRIEF.headline) document.getElementById("headline").hidden = false;
+  render();
+}
+document.getElementById("archBack").addEventListener("click", backToToday);
+document.getElementById("rpChips").addEventListener("click", (e) => {
+  const b = e.target.closest("button[data-day]");
+  if (b) openReport(b.getAttribute("data-day"));
+});
+document.getElementById("cards").addEventListener("click", (e) => {
+  const b = e.target.closest("button[data-done]");
+  if (b) toggleDone(b.getAttribute("data-done"));
+});
 
 /* ── الجلب ── */
 async function load(){
@@ -386,6 +506,7 @@ async function load(){
 function boot(){
   render();
   load();
+  loadReportsIndex();
   setInterval(load, REFRESH_MS);
   setInterval(render, TICK_MS);   /* يعيد الحساب: بطاقات تظهر عند موعدها وتختفي بعده */
 }

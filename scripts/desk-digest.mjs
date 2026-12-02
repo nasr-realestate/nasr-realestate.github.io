@@ -4,7 +4,12 @@
  *
  * القاعدة الدائمة: هذا السكربت **قراءة فقط** على كل المصادر
  * (المستودع + سجل مخرجات الوكيل + أرقام تمرّر إليه من Actions) و
- * لا يكتب إلا ملفًا واحدًا: my-desk/brief.json.
+ * لا يكتب إلا داخل my-desk/: brief.json + أرشيف reports/<يوم>.json + reports/index.json
+ * (أرشيف التقارير — بطلب المالك2026-12-02 لعرض «تقرير أمس وأول أمس» ببساطة).
+ *
+ * نطاق المحتوى (مساحة الفريق): عروض وطلبات ومحادثات سمسار طلبك فقط.
+ * أي سجل بـ cat:"private" أو بنص مهام المالك الشخصية (أيقونات/عبارات شعرية…)
+ * يُستبعد هنا — لا يدخل brief ولا الأرشيف أبدًا.
  *
  * الاستعمال:
  *   node scripts/desk-digest.mjs \
@@ -21,7 +26,7 @@
  *   - due مفقود → تظهر فورًا
  * أي سطر تالف يُتخطّى ولا يُفشل التشغيل.
  */
-import { readFileSync, writeFileSync, existsSync, readdirSync } from "node:fs";
+import { readFileSync, writeFileSync, existsSync, readdirSync, mkdirSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
 
@@ -32,6 +37,16 @@ const LOG = join(DESK, "agent-log.jsonl");
 const PROPS = join(ROOT, "_properties");
 const TONES = new Set(["info", "good", "warn", "urgent"]);
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
+const REPORTS = join(DESK, "reports");
+/* مهام المالك الشخصية: لا تظهر للفريق أبدًا (cat:"private" صريح أو نص صريح) */
+const PRIVATE_RE = /أيقون|ايقون|عبارت?ه? شعري|شعري[هة]|بايو|prompt/i;
+function isPrivateEntry(e){
+  if (String(e.cat || "").toLowerCase() === "private") return true;
+  return PRIVATE_RE.test(String(e.text || ""));
+}
+function writeJson(file, data){
+  writeFileSync(file, JSON.stringify(data, null, 2) + "\n");
+}
 
 function parseArgs(argv){
   const out = {};
@@ -88,6 +103,7 @@ function readAgentCards(nowISO){
     if (!text || text.length > 400){
       console.warn(`agent-log line ${i + 1}: empty/long text — skipped`); continue;
     }
+    if (isPrivateEntry(e)) continue; /* مهام شخصية — خارج مساحة الفريق */
     const tone = TONES.has(e.tone) ? e.tone : "info";
     const expires = e.expires
       ? String(e.expires)
@@ -99,6 +115,7 @@ function readAgentCards(nowISO){
       at: e.at, expires,
     };
     if (e.due) card.due = String(e.due);
+    if (e.link && /^https?:\/\//.test(String(e.link))) card.link = String(e.link);
     cards.push(card);
   }
   return cards;
@@ -165,10 +182,26 @@ function main(){
     cards,
   };
 
-  writeFileSync(BRIEF, JSON.stringify(brief, null, 2) + "\n");
+  writeJson(BRIEF, brief);
+
+  /* أرشيف التقارير: نسخة اليوم + فهرس التواريخ (الأحدث أولًا) */
+  if (!existsSync(REPORTS)) mkdirSync(REPORTS, { recursive: true });
+  writeJson(join(REPORTS, `${day}.json`), brief);
+  let index = [];
+  const indexPath = join(REPORTS, "index.json");
+  if (existsSync(indexPath)){
+    try{
+      const parsed = JSON.parse(readFileSync(indexPath, "utf8"));
+      if (Array.isArray(parsed.days)) index = parsed.days.filter(d => DATE_RE.test(String(d)));
+    }catch{ /* فهرس تالف يُعاد بناؤه */ }
+  }
+  index = Array.from(new Set([day, ...index])).sort().reverse();
+  writeJson(indexPath, { updated_at: nowISO, days: index });
+
   console.log(
     `desk-digest: wrote brief.json — clients=${stats.clients} properties=${stats.properties} ` +
-    `conversations_today=${stats.conversations_today} cards=${cards.length}`
+    `conversations_today=${stats.conversations_today} cards=${cards.length} ` +
+    `| report ${day} archived (${index.length} days)`
   );
 }
 
