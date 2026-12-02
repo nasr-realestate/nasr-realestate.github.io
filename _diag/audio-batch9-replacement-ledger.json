@@ -607,6 +607,19 @@
       "replacementApprovedBy": "المالك بعد سماع عينة النطق في جلسة Arena المباشرة",
       "replacementReason": "تصحيح مخارج حروف اسم أحمد فخري فقط، مع بقاء السعر والصور والنص دون تغيير",
       "replacementReport": "_diag/ibrahim-nawar-fakhry-pronunciation-replacement.md"
+    },
+    {
+      "slug": "ahmed-fakhry-120m-rent",
+      "audioFile": "assets/audio/properties/ahmed-fakhry-120m-rent.mp3",
+      "propertySource": "_properties/ahmed-fakhry-120m-rent.md",
+      "originalSha256": "fa450b349476a91c1104bda7eee1fe091b2d2d25d153cd4373feafc0049a76bd",
+      "originalBytes": 108970,
+      "originalDurationSeconds": 26.688,
+      "originalId3Version": "2.3",
+      "originalCommDescription": "نص الإعلان",
+      "originalSpeakerCosineToReference": 0.9552,
+      "originalClassification": "compatible-with-reference",
+      "originalProductionSession": "ahmed-fakhry-rent-listing (owner selected voice-00)"
     }
   ],
   "replacementChains": {
@@ -645,6 +658,23 @@
           }
         ],
         "note": "استبدال 2026-11-21: السعر 5→6 مليون قابل للتفاوض. الملف السابق 2aa4c266… كان نسخة 2026-11-19 بنص «السعر خمسة مليون جنيه» (cos=0.9679). الملف الجديد 42695a0… بنص «السعر ستة مليون جنيه، وفي تفاوض للجدية» (cos=0.9417، فوق حد الهوية 0.9351). كل الأثر محفوظ هنا وفي سطر السجل."
+      },
+      {
+        "slug": "ahmed-fakhry-120m-rent",
+        "originalSha256": "fa450b349476a91c1104bda7eee1fe091b2d2d25d153cd4373feafc0049a76bd",
+        "links": [
+          {
+            "sha256": "93594bd4b92108a90b9bc6120ee8f3586b3edbb4627132d17d783ff4a7703635",
+            "replacedSha256": "fa450b349476a91c1104bda7eee1fe091b2d2d25d153cd4373feafc0049a76bd",
+            "replacedAt": "2026-12-02",
+            "reason": "تعديل الإيجار من30,000 إلى20,000 جنيه شهريًا بناءً على أمر المالك الصريح — النص الصوتي الجديد يطابق السعر المعدّل",
+            "approvedBy": "owner-in-session",
+            "speakerCosineToReference": 0.9434,
+            "durationSeconds": 26.184,
+            "bytes": 106952
+          }
+        ],
+        "note": "استبدال2026-12-02: السعر30,000→20,000 ج.م/شهر. السابق fa450b3… بنص «تلاتين ألف» (cos=0.9552)، الجديد93594bd4… بنص «عشرين ألف» (cos=0.9434، فوق حد الهوية0.9351)."
       }
     ]
   }

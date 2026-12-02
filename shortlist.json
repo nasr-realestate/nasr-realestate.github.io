@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "generated_at": "2026-12-02T12:49:49.580Z",
+  "generated_at": "2026-12-02T14:21:33.160Z",
   "purpose": "فهرس مطابقة خفيف: صف لكل وحدة داخل مدينة نصر فقط، بلا وصف. للتفاصيل اقرأ api/properties/<id>.json أو api/properties/<id>.md.",
   "full_catalog": "https://nasr-realestate.github.io/api/properties.json",
   "detail_url_template": "https://nasr-realestate.github.io/api/properties/{id}.json",
@@ -33,7 +33,7 @@
       "tx": "rent",
       "pt": "apartment",
       "z": "المنطقة السادسة",
-      "p": 30000,
+      "p": 20000,
       "a": 120,
       "r": 2,
       "b": 1,

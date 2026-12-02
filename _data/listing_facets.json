@@ -11,7 +11,7 @@
   "catalog": {
     "per_page": 24,
     "total_pages": 5,
-    "version": "14d4a984e915",
+    "version": "c4e8db7e108c",
     "order": [
       "ahmed-fakhry-120m-rent",
       "apartment-sale-safarat-100m",
@@ -691,9 +691,9 @@
         "abbas-el-akkad"
       ],
       "related": [
-        "ahmed-fakhry-120m-rent",
         "degla-landmark-122m-rent",
-        "apartment-rent-furnished-mostafa-nahas-33k"
+        "apartment-rent-furnished-mostafa-nahas-33k",
+        "furnished-apartment-rent-hayat-compound-safarat-200m"
       ]
     },
     "golden-square-garden-156m": {
@@ -812,7 +812,7 @@
       "related": [
         "rent-abdel-hamid-lotfy-tayaran-150m",
         "rent-waha-50th-street-163m",
-        "apartment-rent-gamal-dewidar-enppi-nasr-city-160m"
+        "ahmed-fakhry-120m-rent"
       ]
     },
     "genena-mall-186m-office-residence": {
@@ -1423,9 +1423,9 @@
         "apartments-for-rent"
       ],
       "related": [
+        "ahmed-fakhry-120m-rent",
         "apartment-rent-tawfik-buildings-25k",
-        "apartment-rent-mostafa-nahas-main-25k",
-        "police-towers-rent-280m"
+        "apartment-rent-mostafa-nahas-main-25k"
       ]
     },
     "luxury-apartment-rent-al-azhar-street-nasr-city-200m": {
@@ -1959,7 +1959,7 @@
       "related": [
         "apartment-rent-mostafa-nahas-main-25k",
         "police-towers-rent-280m",
-        "ahmed-fakhry-120m-rent"
+        "rent-furnished-batrawy-30k"
       ]
     },
     "koresh-hassanein-heikal-220m": {
@@ -2240,7 +2240,7 @@
       "deal": "rent",
       "type": "apartment",
       "furnished": "unfurnished",
-      "price": 30000,
+      "price": 20000,
       "area": 120,
       "rooms": 2,
       "baths": 1,
@@ -2253,8 +2253,8 @@
       ],
       "related": [
         "rent-tayaran-panorama-35k",
-        "rent-furnished-batrawy-30k",
-        "degla-landmark-122m-rent"
+        "apartment-rent-gamal-dewidar-enppi-nasr-city-160m",
+        "apartment-rent-tawfik-buildings-25k"
       ]
     },
     "ahmed-qasem-125m-lux": {
@@ -2417,9 +2417,9 @@
         "apartments-for-rent"
       ],
       "related": [
-        "ahmed-fakhry-120m-rent",
         "rent-furnished-batrawy-30k",
-        "apartment-rent-furnished-mostafa-nahas-33k"
+        "apartment-rent-furnished-mostafa-nahas-33k",
+        "furnished-apartment-rent-hayat-compound-safarat-200m"
       ]
     },
     "duplex-safarat-invest-220m": {
@@ -2966,8 +2966,8 @@
         "sixth-district"
       ],
       "related": [
-        "ahmed-fakhry-120m-rent",
         "police-towers-rent-280m",
+        "ahmed-fakhry-120m-rent",
         "rent-abdel-hamid-lotfy-tayaran-150m"
       ]
     },
@@ -2990,8 +2990,8 @@
       ],
       "related": [
         "rent-abdel-hamid-lotfy-tayaran-150m",
-        "apartment-rent-gamal-dewidar-enppi-nasr-city-160m",
-        "apartment-rent-tawfik-buildings-25k"
+        "ahmed-fakhry-120m-rent",
+        "apartment-rent-gamal-dewidar-enppi-nasr-city-160m"
       ]
     },
     "republican-guard-197m": {
