@@ -116,6 +116,9 @@ function readAgentCards(nowISO){
     };
     if (e.due) card.due = String(e.due);
     if (e.link && /^https?:\/\//.test(String(e.link))) card.link = String(e.link);
+    /* تصنيف البطاقة (عرض/طلب/بيع/إيجار…) — يظهر كشارة؛ cat:"private" مُستبعد أعلاه */
+    const cat = String(e.cat || "").trim();
+    if (cat && cat.toLowerCase() !== "private") card.cat = cat.slice(0, 40);
     cards.push(card);
   }
   return cards;

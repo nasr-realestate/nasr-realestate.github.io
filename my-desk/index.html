@@ -116,6 +116,10 @@
   .card .actions a{background:linear-gradient(135deg,#2563eb,#7c3aed);color:#fff}
   .card .actions .act-btn{background:#dcfce7;color:#166534;border:1.5px solid #86efac}
   .card .actions a:active,.card .actions .act-btn:active{transform:scale(.96)}
+  /* شارة تصنيف البطاقة (عرض/طلب/بيع/إيجار…) — تُفهم من أول نظرة */
+  .cat-pill{display:block;width:max-content;background:#eef2ff;color:#3730a3;
+    border:1.5px solid #c7d2fe;border-radius:999px;padding:3px12px;
+    font-size:11.5px;font-weight:800;margin-bottom:7px}
   /* شرائح الإجراء — تنبثق داخل البطقة نفسها (بلا تنقّل لحسابات أو جداول) */
   .card .chip{background:#fff;color:var(--ink);border:1.5px solid var(--line);
     font-size:12.5px;font-weight:700;padding:6px10px;border-radius:999px;cursor:pointer}
@@ -197,6 +201,32 @@ const TICK_MS = 30 * 1000;          /* فحص الظهور/الاختفاء كل
 /* الحالة المشتركة عبر واتساب («واتساب هو الأساس»): زر «✓ إجراء» ينبثق داخل
    البطقة، ثم يفتح واتساب برسالة جاهزة — والمرسل تُعرف هويته من واتساب نفسه. */
 const WA_ACTIONS = ["تم الرد", "تم التواصل", "جاهز للإرسال", "ملغي"];
+/* قوالب واتساب حسب نوع البطاقة — جاهزة، احترافية، قصيرة، مباشرة.
+   {t} = نص البطاقة؛ يُضاف رابطها تلقائيًّا إن وُجد. */
+const CHIP_TEMPLATES = {
+  /* عرض (بيع/إيجار): من يرى العرض يطلب التفاصيل/المعاينة */
+  offer: [
+    ["📎 أرسل التفاصيل", "أرسل لي التفاصيل كاملة لـ«{t}» من فضلك."],
+    ["📅 أرتب معاينة", "أرغب في ترتيب معاينة لـ«{t}» — متى يناسبك؟"],
+    ["✅ مهتم", "مهتم بـ«{t}» — أرجو تأكيد التوافر والسعر."],
+  ],
+  /* طلب (طلب عميل/بحث): صاحب العرض يشارك أو يطلب التفاصيل */
+  request: [
+    ["🙋 لدي عرض مناسب", "لدي عرض مناسب بخصوص: {t}"],
+    ["📩 أرسل التفاصيل", "أرجو إرسال تفاصيل الطلب كاملًا: {t}"],
+    ["🔄 سأتابع", "سأتابع هذا الطلب وأبلغك بالتحديث: {t}"],
+  ],
+};
+const CAT_KIND = {
+  "عرض": "offer", "بيع": "offer", "إيجار": "offer",
+  "طلب": "request", "بحث": "request", "بحث عن شقة": "request",
+};
+/* بلا تصنيف → شرائح حالة الفريق الأربع (السلوك القديم) */
+function chipSetFor(cat){
+  const kind = CAT_KIND[String(cat || "").trim()];
+  if (kind) return CHIP_TEMPLATES[kind];
+  return WA_ACTIONS.map(a => [a, "✅ " + a + "\n{t}"]);
+}
 /* وجهة الإجراءات: رقم المكتب الثانوي — المخصّص لهذه الغاية وحدها (زوّدني
    به المالك2026-12-02). فتح مباشر للمحادثة بلا قائمة اختيار. */
 const WA_TARGET = "201133548289";
@@ -410,9 +440,10 @@ function render(){
       const actions = [];
       if (url) actions.push(`<a href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer">فتح ↗</a>`);
       actions.push(`<button type="button" class="act-btn" data-act="${i}">✓ إجراء</button>`);
+      const pill = c.cat ? `<span class="cat-pill">${escapeHtml(c.cat)}</span>` : "";
       return `<div class="card" style="--tone:${tone}">
         <span class="dot"></span>
-        <div class="txt">${escapeHtml(c.text)}
+        <div class="txt">${pill}${escapeHtml(c.text)}
           ${meta.length ? `<div class="meta">${meta.join("")}</div>` : ""}
           <div class="actions">${actions.join("")}</div>
         </div></div>`;
@@ -436,10 +467,10 @@ let ARCHIVE = null;              /* null = اليوم (brief الحيّ)؛ كا�
 
 /* فتح واتساب برسالة الحالة جاهزة — والمرسل تُعرف هويته من واتساب نفسه،
    فلا اسم يُكتب ولا حساب يُختار ولا جدول يُفتح. */
-function waSend(ci, action){
+function waSend(ci, template){
   const c = LAST_CARDS[ci];
   if (!c) return;
-  let msg = "✅ " + action + "\n" + String(c.text || "").trim();
+  let msg = String(template || "").replace(/\{t\}/g, String(c.text || "").trim());
   const url = cardUrl(c);
   if (url) msg += "\n" + url;
   window.open("https://wa.me/" + WA_TARGET + "?text=" + encodeURIComponent(msg), "_blank", "noopener");
@@ -514,7 +545,7 @@ document.getElementById("cards").addEventListener("click", (e) => {
   /* شرائح الإجراء داخل البطقة نفسها — بلا تنقّل لحسابات أو جداول */
   const chip = e.target.closest("button[data-chip]");
   if (chip){
-    waSend(+chip.dataset.ci, chip.getAttribute("data-chip"));
+    waSend(+chip.dataset.ci, chip.getAttribute("data-msg"));
     render(); /* يعيد صف البطاقة إلى زر «✓ إجراء» */
     return;
   }
@@ -522,11 +553,14 @@ document.getElementById("cards").addEventListener("click", (e) => {
   const b = e.target.closest("button[data-act]");
   if (!b) return;
   const ci = +b.dataset.act;
-  if (!LAST_CARDS[ci]) return;
-  /* انبثاق الشرائح في المكان — هنا الإبداع بدل فتح جدول واختيار حساب */
-  b.parentElement.innerHTML = WA_ACTIONS.map(a =>
-    `<button type="button" class="chip" data-ci="${ci}" data-chip="${escapeHtml(a)}">${escapeHtml(a)}</button>`
-  ).join("") + `<button type="button" class="chip chip-x" data-close>✕</button>`;
+  const first = LAST_CARDS[ci];
+  if (!first) return;
+  /* انبثاق شرائح حسب نوع البطاقة — قوالب جاهزة قصيرة مباشرة (اطلب/شارك/تابع) */
+  const chips = chipSetFor(first.cat).map(([label, tpl]) =>
+    `<button type="button" class="chip" data-ci="${ci}" data-msg="${escapeHtml(tpl)}">${escapeHtml(label)}</button>`
+  );
+  b.parentElement.innerHTML = chips.join("") +
+    `<button type="button" class="chip chip-x" data-close>✕</button>`;
 });
 
 /* ── الجلب ── */
