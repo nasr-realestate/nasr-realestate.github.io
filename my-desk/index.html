@@ -197,6 +197,9 @@ const TICK_MS = 30 * 1000;          /* فحص الظهور/الاختفاء كل
 /* الحالة المشتركة عبر واتساب («واتساب هو الأساس»): زر «✓ إجراء» ينبثق داخل
    البطقة، ثم يفتح واتساب برسالة جاهزة — والمرسل تُعرف هويته من واتساب نفسه. */
 const WA_ACTIONS = ["تم الرد", "تم التواصل", "جاهز للإرسال", "ملغي"];
+/* وجهة الإجراءات: رقم المكتب الثانوي — المخصّص لهذه الغاية وحدها (زوّدني
+   به المالك2026-12-02). فتح مباشر للمحادثة بلا قائمة اختيار. */
+const WA_TARGET = "201133548289";
 
 let BRIEF = null;
 let LAST_CARDS = [];        /* آخر قائمة معروضة — لربط شرائح الإجراء ببطاقتها */
@@ -439,8 +442,8 @@ function waSend(ci, action){
   let msg = "✅ " + action + "\n" + String(c.text || "").trim();
   const url = cardUrl(c);
   if (url) msg += "\n" + url;
-  window.open("https://wa.me/?text=" + encodeURIComponent(msg), "_blank", "noopener");
-  toast("📤 فُتح واتساب — أرسلها إلى مجموعة الفريق. يرى الجميع الحالة ومن أرسلها.");
+  window.open("https://wa.me/" + WA_TARGET + "?text=" + encodeURIComponent(msg), "_blank", "noopener");
+  toast("📤 فُتحت محادثة المكتب برسالة جاهزة — اضغط إرسال فقط.");
 }
 let toastTimer = null;
 function toast(msg){

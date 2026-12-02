@@ -211,7 +211,10 @@ test("digest script runs locally and produces a valid brief", () => {
     const html = read("my-desk/index.html");
     assert.match(html, /reports\/index\.json/, "page must fetch the reports index");
     assert.match(html, /data-act=/, "per-card action button missing");
-    assert.match(html, /wa\.me\/\?text=/, "action must open WhatsApp with a pre-filled message");
+    // الرابط يُبنى بالتركيب ("wa.me/" + WA_TARGET + "?text=") — نحرس البنية لا النص الحرفي
+    assert.match(html, /WA_TARGET = "201133548289"/, "office WhatsApp number must stay pinned");
+    assert.match(html, /wa\.me\/" \+ WA_TARGET \+ "\?text=/,
+      "action must build the office WhatsApp URL");
     assert.match(html, /WA_ACTIONS/, "inline action chips missing");
     assert.match(html, /id="toast"/, "guidance toast missing");
     assert.ok(!html.includes("docs.google.com"),
