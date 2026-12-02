@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "generated_at": "2026-12-02T21:45:11.524Z",
-  "day": "2026-12-02",
+  "generated_at": "2026-12-02T22:25:38.772Z",
+  "day": "2026-12-03",
   "stats": {
     "clients": 102,
     "properties": 128,
@@ -50,6 +50,15 @@
       "id": "a-2026-12-02-8",
       "tone": "good",
       "text": "خيارات جاهزة لطلب المغسلة: (1) الأنسب —190م شارع النزهة60ألف/شهر (أرضي110+علوي80، تجاري متعدد الأغراض) https://nasr-realestate.github.io/properties/commercial-shop-for-rent-nozha-street-nasr-city/ (2)130م كابول55ألف/شهر أرضي بمدخل مستقل — للأنشطة الإدارية/التجارية يُفضَّل https://nasr-realestate.github.io/properties/commercial-hq-rent-kabul-street-nasr-city-130m/ — التوافر يحتاج تأكيد المالك",
+      "source": "agent",
+      "at": "2026-12-02",
+      "expires": "2026-12-03T21:59:59.000Z",
+      "cat": "عرض"
+    },
+    {
+      "id": "a-2026-12-02-9",
+      "tone": "info",
+      "text": "🆕 بطاقة تجريبية — جرّبها: اضغط ✓ إجراء وستظهر قوالب العرض (أرسل التفاصيل / أرتب معاينة / مهتم) — تُخفى وحدها بعد يومين https://nasr-realestate.github.io/properties/shop-sale-ramo-nasr-city-136m/",
       "source": "agent",
       "at": "2026-12-02",
       "expires": "2026-12-03T21:59:59.000Z",
