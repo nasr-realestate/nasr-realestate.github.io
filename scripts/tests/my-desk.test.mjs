@@ -224,6 +224,9 @@ test("digest script runs locally and produces a valid brief", () => {
     // عطل2026-12-02: الشرائح تحمل data-msg والمحدِّس بحث عن data-chip → نقر ميّت
     assert.match(html, /closest\("button\[data-msg\]"\)/,
       "chip click selector must match the chip attribute (data-msg)");
+    // صورة المالك أعلى المكتب: شاشة القفل + الشريط (طلب2026-12-02)
+    assert.match(html, /team\/tareq-160\.webp/, "owner photo must top the desk page");
+    assert.ok(!/<div class="logo">🏠<\/div>/.test(html), "house emoji must be replaced by the owner photo");
     // شريط تعاون الزملاء: مدخل دائم لإدخال عرض/طلب إلى المكتب
     assert.match(html, /id="addBtn"/, "cooperation submit bar missing");
     assert.match(html, /تعاون بين زملاء العقارات/, "cooperation template missing");
