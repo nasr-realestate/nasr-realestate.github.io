@@ -1,15 +1,23 @@
 {
   "schema": 1,
-  "generated_at": "2026-12-02T21:59:59.999Z",
+  "generated_at": "2026-12-02T20:37:22.003Z",
   "day": "2026-12-02",
   "stats": {
-    "clients": null,
-    "properties": null,
-    "conversations_today": null,
-    "messages_today": null
+    "clients": 102,
+    "properties": 128,
+    "conversations_today": 0,
+    "messages_today": 0
   },
-  "headline": null,
+  "headline": "وصلت 2 عقار جديد اليوم — راجعها وقت ما تشاء",
   "cards": [
+    {
+      "id": "r-props-new",
+      "tone": "info",
+      "source": "repo",
+      "at": "2026-12-02",
+      "text": "وصلت 2 عقار جديد اليوم إلى المستودع",
+      "expires": "2026-12-03T22:00:00.000Z"
+    },
     {
       "id": "a-2026-12-02-4",
       "tone": "warn",
