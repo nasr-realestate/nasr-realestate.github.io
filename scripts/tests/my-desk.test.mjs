@@ -186,7 +186,7 @@ test("digest script runs locally and produces a valid brief", () => {
   const origIndex = existsSync(indexPath) ? read(indexPath) : null;
   try {
     const before = JSON.parse(origBrief);
-    const probe = { at: day, tone: "info",
+    const probe = { at: day, tone: "info", cat: "طلب",
       text: "بطاقة اختبار للآلية", expires: "2099-01-01T00:00:00.000Z" };
     /* مهمة شخصية يجب أن تُستبعد: cat:"private" + نص أيقونة (طبقتان) */
     const probePrivate = { at: day, tone: "info", cat: "private",
@@ -197,8 +197,8 @@ test("digest script runs locally and produces a valid brief", () => {
     assert.equal(after.schema, 1);
     assert.ok(after.stats.properties >= 100, "properties count lost");
     assert.equal(after.stats.clients, before.stats.clients, "D1-derived stats must be preserved without flags");
-    assert.ok(after.cards.some(c => c.text === "بطاقة اختبار للآلية"),
-      "injected agent card must survive the digest");
+    assert.ok(after.cards.some(c => c.text === "بطاقة اختبار للآلية" && c.cat === "طلب"),
+      "injected agent card must survive the digest WITH its category");
     assert.ok(!after.cards.some(c => /أيقون/.test(c.text)),
       "private task cards must never enter brief.json");
     assert.ok(Date.parse(after.generated_at) >= Date.parse(before.generated_at), "generated_at must move forward");
@@ -216,6 +216,14 @@ test("digest script runs locally and produces a valid brief", () => {
     assert.match(html, /wa\.me\/" \+ WA_TARGET \+ "\?text=/,
       "action must build the office WhatsApp URL");
     assert.match(html, /WA_ACTIONS/, "inline action chips missing");
+    // قوالب حسب نوع البطاقة (عرض → طلب تفاصيل؛ طلب → عرض مناسب) + شارة التصنيف
+    assert.match(html, /CHIP_TEMPLATES/, "type-aware WhatsApp templates missing");
+    assert.match(html, /أرسل لي التفاصيل كاملة/, "offer template missing");
+    assert.match(html, /لدي عرض مناسب/, "request template missing");
+    assert.match(html, /cat-pill/, "category badge missing");
+    // هوية الإشعار = صورة المالك لا شعار الموقع (طلب2026-12-02)
+    const wf = read(".github/workflows/desk-digest.yml");
+    assert.match(wf, /tareq-160\.webp/, "push notification avatar must be the owner's photo");
     assert.match(html, /id="toast"/, "guidance toast missing");
     assert.ok(!html.includes("docs.google.com"),
       "sheet flow must stay gone (owner: واتساب هو الأساس)");

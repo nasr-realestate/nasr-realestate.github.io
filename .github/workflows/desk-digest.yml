@@ -156,10 +156,11 @@ jobs:
           fi
           # web_url: حقل الويب المخصص لوجهة النقر (url العام لم يصل custom.u
           # فسقط النقر على location.origin = الجذر — قياس2026-12-01 من كود الـSW)
-          # أيقونة العلامة: بلاها يظهر الإشعار بلا صورة (شكوى المالك2026-12-01)
+          # هوية الإشعار: صورة المالك (طلب2026-12-02 «بدل شعار الموقع صورتي»)
+          # — نفس الصورة الظاهرة في صفحات العقارات (tareq-160.webp)
           jq -n --arg app_id "$app_id" --arg title "$title" --arg body "$body" \
                --arg url "https://nasr-realestate.github.io/my-desk/" \
-               --arg icon "https://nasr-realestate.github.io/assets/img/icon-512.png" \
+               --arg icon "https://nasr-realestate.github.io/assets/img/team/tareq-160.webp" \
                '{app_id:$app_id, included_segments:["All"],
                  headings:{ar:$title, en:$title}, contents:{ar:$body, en:$body},
                  web_url:$url, data:{url:$url},
