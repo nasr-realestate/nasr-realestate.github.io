@@ -1,12 +1,12 @@
 # سمسار طلبك — الكتالوج الكامل (llms-full.txt)
 
-> النسخة الكاملة من llms.txt: كل العقارات المعروضة (127 وحدة) في ملف واحد، بصيغة Markdown تُقرأ مباشرة. الوسيط: طارق طنطاوي — مدينة نصر، القاهرة — منذ 2014. المصدر الرقمي: https://nasr-realestate.github.io/api/properties.json
+> النسخة الكاملة من llms.txt: كل العقارات المعروضة (128 وحدة) في ملف واحد، بصيغة Markdown تُقرأ مباشرة. الوسيط: طارق طنطاوي — مدينة نصر، القاهرة — منذ 2014. المصدر الرقمي: https://nasr-realestate.github.io/api/properties.json
 
 ## بيانات الملف
 
 - **آخر تحديث**: 2026-12-02
-- **إجمالي الوحدات**: 127
-- **للبيع**: 102 · **للإيجار**: 25
+- **إجمالي الوحدات**: 128
+- **للبيع**: 103 · **للإيجار**: 25
 - **العملة**: الجنيه المصري (EGP)
 - **طبيعة الأسعار**: أسعار طلب معلنة، وليست أسعار إتمام؛ لا تفترض قابلية التفاوض إلا إذا ذكرها نص الوحدة صراحةً
 - **الملفات المكمّلة**: [llms.txt](https://nasr-realestate.github.io/llms.txt) · [ai-feed.json](https://nasr-realestate.github.io/ai-feed.json) · [api/properties.json](https://nasr-realestate.github.io/api/properties.json)
@@ -24,7 +24,7 @@
 - **شقة للإيجار** (16): `ahmed-fakhry-120m-rent` · `apartment-rent-furnished-mostafa-nahas-33k` · `apartment-rent-tawfik-buildings-25k` · `apartment-rent-mostafa-nahas-main-25k` · `furnished-apartment-rent-hayat-compound-safarat-200m` · `luxury-apartment-rent-al-azhar-street-nasr-city-200m` · `apartment-rent-gamal-dewidar-enppi-nasr-city-160m` · `rent-waha-50th-street-163m` · `rent-abdel-hamid-lotfy-tayaran-150m` · `lavida-rent-2units-jan26` · `rent-furnished-batrawy-30k` · `obour-buildings-rent-47` · `rent-tayaran-panorama-35k` · `degla-landmark-122m-rent` · `police-towers-rent-280m` · `sheraton-nozha-165m-rent`
 - **فيلا للبيع** (6): `rehab-villa-model-h-gate9` · `villa-new-cairo-1st-district-568m` · `villa-south-90th-120m` · `duplex-7th-district-150m` · `duplex-safarat-invest-220m` · `duplex-villa-badawy`
 - **فيلا للإيجار** (1): `andalus1-duplex-285m`
-- **محل تجاري للبيع** (6): `saudi-buildings-golf-110m` · `pharmacy-sale-10th-district-32m` · `shop-sale-abbas-akkad-invest` · `shop-tayaran-togari-400m` · `showroom-ahmed-fakhry-600m` · `banafseg2-showroom-340m`
+- **محل تجاري للبيع** (7): `shop-sale-ramo-nasr-city-136m` · `saudi-buildings-golf-110m` · `pharmacy-sale-10th-district-32m` · `shop-sale-abbas-akkad-invest` · `shop-tayaran-togari-400m` · `showroom-ahmed-fakhry-600m` · `banafseg2-showroom-340m`
 - **محل تجاري للإيجار** (4): `commercial-hq-rent-kabul-street-nasr-city-130m` · `commercial-shop-for-rent-nozha-street-nasr-city` · `shop-rent-makram-ebeid-67m` · `shop-abbas-elakkad-60m-jan26`
 - **مكتب إداري للبيع** (6): `commercial-mohamed-hasan-elgamal` · `admin-hq-enppi` · `admin-hq-sale-9th-district` · `admin-office-nahas-145m` · `admin-tayaran-st-400m` · `office-sale-moez-eldawla-250m`
 - **مكتب إداري للإيجار** (4): `administrative-unit-rent-nasr-city-41m` · `office-storage-rent-hassanein-heikal-nasr-city-73m` · `admin-rent-nozha-main-260m` · `office-rent-hay-sabe-190m`
@@ -49,7 +49,7 @@
 - **بجوار الحديقة الدولية** (2)
 - **رابعة العدوية** (2)
 - **زهراء مدينة نصر** (2)
-- _و43 منطقة/شارع بوحدة واحدة — التفاصيل داخل البطاقات._
+- _و44 منطقة/شارع بوحدة واحدة — التفاصيل داخل البطاقات._
 
 ## ملخص الأسعار (استرشادي من الأسعار المعروضة)
 
@@ -59,7 +59,7 @@
 | شقة | rent | 16 | 9,000 | 25,000 | 35,000 |
 | فيلا | sale | 6 | 3,800,000 | 16,750,000 | 120,000,000 |
 | فيلا | rent | 1 | 55,000 | 55,000 | 55,000 |
-| محل تجاري | sale | 4 | 1,850,000 | 18,375,000 | 45,000,000 |
+| محل تجاري | sale | 5 | 1,850,000 | 29,000,000 | 45,000,000 |
 | محل تجاري | rent | 4 | 12,000 | 35,500 | 60,000 |
 | مكتب إداري | sale | 6 | 5,500,000 | 7,250,000 | 35,000,000 |
 | مكتب إداري | rent | 4 | 15,000 | 24,000 | 70,000 |
@@ -1975,7 +1975,24 @@
 - **الصورة**: https://nasr-realestate.github.io/assets/img/properties/duplex-andalus.webp
 - **تاريخ النشر**: 2025-12-16
 
-## محل تجاري للبيع — 6 وحدة
+## محل تجاري للبيع — 7 وحدة
+
+### محل 136م للبيع - أرضي 71م ودور تاني 65م - شارع رئيسي مدينة نصر
+
+- **المعرّف (slug)**: `shop-sale-ramo-nasr-city-136m`
+- **الرابط**: https://nasr-realestate.github.io/properties/shop-sale-ramo-nasr-city-136m/
+- **السعر**: 29,000,000 ج.م
+- **priceNumeric**: 29000000 EGP
+- **transaction**: sale
+- **propertyType**: shop
+- **المساحة**: 136 م²
+- **الحمامات**: 1
+- **التشطيب**: مؤجر بعقد ساري
+- **الدور**: أرضي تجاري ودور تاني - ارتفاع سقف 6.5م
+- **الموقع**: شارع رئيسي - 6 عمارات رامو - مدينة نصر
+- **المنطقة**: شارع رئيسي
+- **الصورة**: https://nasr-realestate.github.io/assets/img/properties/ramo-nasr-city-136m.webp
+- **تاريخ النشر**: 2026-12-02
 
 ### مقر تجاري 110م صافي (بدون أعمدة) للبيع - عمارات السعودية أرض الجولف
 
@@ -2347,4 +2364,4 @@
 
 ---
 
-_نسخة Markdown كاملة — 127 وحدة. © 2026 سمسار طلبك — طارق طنطاوي. جميع الحقوق محفوظة في الأعمال الأصلية المملوكة لصاحب المشروع. الاقتباس المحدود مسموح مع ذكر المصدر ورابط الصفحة الأصلية. إعادة استخدام الكود أو إعادة النشر أو التدريب الآلي تتطلب إذنًا كتابيًا. السياسة: https://nasr-realestate.github.io/intellectual-property.html_
+_نسخة Markdown كاملة — 128 وحدة. © 2026 سمسار طلبك — طارق طنطاوي. جميع الحقوق محفوظة في الأعمال الأصلية المملوكة لصاحب المشروع. الاقتباس المحدود مسموح مع ذكر المصدر ورابط الصفحة الأصلية. إعادة استخدام الكود أو إعادة النشر أو التدريب الآلي تتطلب إذنًا كتابيًا. السياسة: https://nasr-realestate.github.io/intellectual-property.html_

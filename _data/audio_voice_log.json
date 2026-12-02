@@ -44,17 +44,17 @@
   "measuredAt": "2026-12-02",
   "measurementTool": "scripts/audio/measure_voice_identity.py",
   "totals": {
-    "audioFiles": 143,
-    "linkedToPublishedPages": 139,
+    "audioFiles": 144,
+    "linkedToPublishedPages": 140,
     "retiredOrphans": 4,
     "ownerChosenReference": 1,
-    "producedUnderSpec": 139,
+    "producedUnderSpec": 140,
     "legacyGrandfathered": 1,
     "byClassification": {
       "reference": 1,
       "clear-difference": 27,
       "compatible-with-reference": 110,
-      "possible-deviation-review": 5
+      "possible-deviation-review": 6
     }
   },
   "entries": [
@@ -5483,6 +5483,41 @@
       "linkedToPublishedPage": true,
       "replacesPublishedFile": true,
       "originalSha256BeforeReplacement": "fa450b349476a91c1104bda7eee1fe091b2d2d25d153cd4373feafc0049a76bd",
+      "note": null
+    },
+    {
+      "slug": "shop-sale-ramo-nasr-city-136m",
+      "audioFile": "assets/audio/properties/shop-sale-ramo-nasr-city-136m.mp3",
+      "propertySource": "_properties/2026-12-02-shop-sale-ramo-nasr-city-136m.md",
+      "origin": "produced-under-spec",
+      "productionSession": "unified-pipeline (2026-12-02)",
+      "producedAt": "2026-12-02",
+      "engine": "Arena built-in TTS",
+      "voiceId": "voice-01",
+      "voiceIdScope": "session-local",
+      "voiceIdPersistent": false,
+      "auditionRounds": 2,
+      "auditionLanguage": "ar-EG",
+      "auditionTextSource": "assets/audio/properties/apartment-sale-helmy-abdel-aaty-seraj-mall-230m.mp3",
+      "speakerCosineToReference": 0.921,
+      "sameVoiceBandMin": 0.9116,
+      "sameVoiceBandP5": 0.9351,
+      "classification": "possible-deviation-review",
+      "approval": "owner-in-session",
+      "approvalReason": null,
+      "ownerOverride": false,
+      "ownerOverrideReason": null,
+      "ownerOverrideApprovedBy": null,
+      "identityLimit": null,
+      "durationSeconds": 26.184,
+      "durationLabel": "27 ثانية",
+      "bytes": 106952,
+      "sha256": "3466783eb9f8db8f77823ae28c2da6c8707f3c92e4d762644b285425a4065db7",
+      "script": "بتدور على محل تجاري بالشارع الرئيسي في مدينة نصر؟ أرضي واحد وسبعين ودور تاني خمسة وستين متر، بإجمالي مية وستة وتلاتين متر، وارتفاع سقف ستة ونص وسقف خرساني فاصل. مؤجر بعقد ساري بتسعاين ألف شهرياً ومتبقي عامان. المطلوب تسعة وعشرين مليون جنيه. لو عجبك، كلمني دلوقتي على واتساب سمسار طلبك ونحدد معاينة.",
+      "words": 52,
+      "linkedToPublishedPage": true,
+      "replacesPublishedFile": false,
+      "originalSha256BeforeReplacement": null,
       "note": null
     }
   ]

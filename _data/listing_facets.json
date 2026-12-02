@@ -2,17 +2,18 @@
   "_comment": "مولّد آليًا — لا تعدّله يدويًا. node scripts/build-listing-facets.mjs",
   "min_listings_for_index": 6,
   "totals": {
-    "all": 127,
-    "in_area": 115,
+    "all": 128,
+    "in_area": 116,
     "out_of_area": 12,
-    "in_area_sale": 93,
+    "in_area_sale": 94,
     "in_area_rent": 22
   },
   "catalog": {
     "per_page": 24,
     "total_pages": 5,
-    "version": "c4e8db7e108c",
+    "version": "4f373ccac992",
     "order": [
+      "shop-sale-ramo-nasr-city-136m",
       "ahmed-fakhry-120m-rent",
       "apartment-sale-safarat-100m",
       "apartment-sale-moez-eldawla-92m",
@@ -183,14 +184,14 @@
       }
     },
     "commercial": {
-      "count": 20,
+      "count": 21,
       "indexable": true,
-      "sale": 12,
+      "sale": 13,
       "rent": 8,
       "by_type": {
         "clinic": 1,
         "office": 10,
-        "shop": 9
+        "shop": 10
       },
       "sale_price": {
         "min": 1850000,
@@ -385,9 +386,9 @@
         "commercial"
       ],
       "related": [
+        "shop-sale-ramo-nasr-city-136m",
         "shop-sale-abbas-akkad-invest",
-        "shop-tayaran-togari-400m",
-        "saudi-buildings-golf-110m"
+        "shop-tayaran-togari-400m"
       ]
     },
     "makaryafi-260m": {
@@ -1094,9 +1095,9 @@
         "commercial"
       ],
       "related": [
+        "shop-sale-ramo-nasr-city-136m",
         "pharmacy-sale-10th-district-32m",
-        "shop-sale-abbas-akkad-invest",
-        "shop-tayaran-togari-400m"
+        "shop-sale-abbas-akkad-invest"
       ]
     },
     "truegate-compound-waha-108m": {
@@ -2116,6 +2117,29 @@
       ],
       "related": []
     },
+    "shop-sale-ramo-nasr-city-136m": {
+      "id": "ramo-nasr-city-136m",
+      "in_area": true,
+      "out_of_area_reasons": [],
+      "deal": "sale",
+      "type": "shop",
+      "furnished": null,
+      "price": 29000000,
+      "area": 136,
+      "rooms": null,
+      "baths": 1,
+      "date": "2026-12-02",
+      "card_image": "/assets/img/properties/cards/ramo-nasr-city-136m.webp",
+      "image": "/assets/img/properties/ramo-nasr-city-136m.webp",
+      "segments": [
+        "commercial"
+      ],
+      "related": [
+        "shop-sale-abbas-akkad-invest",
+        "shop-tayaran-togari-400m",
+        "pharmacy-sale-10th-district-32m"
+      ]
+    },
     "admin-hq-enppi": {
       "id": "admin-hq-enppi",
       "in_area": true,
@@ -2347,8 +2371,8 @@
       "segments": [],
       "related": [
         "pharmacy-sale-10th-district-32m",
-        "shop-sale-abbas-akkad-invest",
-        "shop-tayaran-togari-400m"
+        "shop-sale-ramo-nasr-city-136m",
+        "shop-sale-abbas-akkad-invest"
       ]
     },
     "commercial-mohamed-hasan-elgamal": {
@@ -2395,8 +2419,8 @@
       ],
       "related": [
         "shop-sale-abbas-akkad-invest",
-        "pharmacy-sale-10th-district-32m",
-        "saudi-buildings-golf-110m"
+        "shop-sale-ramo-nasr-city-136m",
+        "pharmacy-sale-10th-district-32m"
       ]
     },
     "degla-landmark-122m-rent": {
@@ -3156,9 +3180,9 @@
         "abbas-el-akkad"
       ],
       "related": [
+        "shop-sale-ramo-nasr-city-136m",
         "shop-tayaran-togari-400m",
-        "pharmacy-sale-10th-district-32m",
-        "saudi-buildings-golf-110m"
+        "pharmacy-sale-10th-district-32m"
       ]
     },
     "showroom-ahmed-fakhry-600m": {
@@ -3180,9 +3204,9 @@
         "sixth-district"
       ],
       "related": [
+        "shop-sale-ramo-nasr-city-136m",
         "saudi-buildings-golf-110m",
-        "pharmacy-sale-10th-district-32m",
-        "shop-sale-abbas-akkad-invest"
+        "pharmacy-sale-10th-district-32m"
       ]
     },
     "sunrise-towers-288m": {
