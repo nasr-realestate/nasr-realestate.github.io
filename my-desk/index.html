@@ -121,10 +121,17 @@
     border:1.5px solid #c7d2fe;border-radius:999px;padding:3px12px;
     font-size:11.5px;font-weight:800;margin-bottom:7px}
   /* شرائح الإجراء — تنبثق داخل البطقة نفسها (بلا تنقّل لحسابات أو جداول) */
-  .card .chip{background:#fff;color:var(--ink);border:1.5px solid var(--line);
-    font-size:12.5px;font-weight:700;padding:6px10px;border-radius:999px;cursor:pointer}
+  .card .chip{background:linear-gradient(135deg,#16a34a,#15803d);color:#fff;border:none;
+    font-size:12.5px;font-weight:800;padding:7px12px;border-radius:999px;cursor:pointer;
+    box-shadow:02px6px rgba(22,163,74,.25)}
   .card .chip:active{transform:scale(.96)}
-  .card .chip.chip-x{background:#f1f5f9;color:var(--muted)}
+  .card .chip.chip-x{background:#f1f5f9;color:var(--muted);box-shadow:none;
+    border:1.5px solid var(--line)}
+  /* تعاون الزملاء: مدخل دائم لإدخال عرض/طلب — يفتح واتساب المكتب بقالب جاهز */
+  .add-bar{display:block;width:100%;margin:14px0 4px;padding:12px14px;border:none;
+    border-radius:14px;background:linear-gradient(135deg,#2563eb,#7c3aed);color:#fff;
+    font-size:14.5px;font-weight:800;cursor:pointer;box-shadow:04px14px rgba(37,99,235,.28)}
+  .add-bar:active{transform:scale(.98)}
   #toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);
     background:#0f172a;color:#fff;font-size:13.5px;font-weight:600;
     padding:11px16px;border-radius:12px;box-shadow:010px30px rgba(0,0,0,.35);
@@ -178,6 +185,7 @@
     <span id="archTitle"></span>
     <button type="button" id="archBack">عودة لليوم</button>
   </div>
+  <button type="button" id="addBtn" class="add-bar">➕ أدخل عرضًا أو طلبًا إلى المكتب</button>
   <section class="cards" id="cards"></section>
 
   <div class="notif" id="notif" hidden>
@@ -455,7 +463,7 @@ function render(){
   document.getElementById("foot").innerHTML =
     `<span class="live"></span> يتجدد تلقائيًا · آخر تحديث ${gen}<br>
      مساحة الفريق: عروض وطلبات ومحادثات سمسار طلبك — التفاصيل لمن يملك الرمز<br>
-     تُخفي البطاقة تلقائيًا بعد انتهاء وقتها · زر «✓ إجراء» يرسل الحالة إلى واتساب الفريق برسالة جاهزة`;
+     تُخفي البطاقة تلقائيًا بعد انتهاء وقتها · تعاون الزملاء: «✓ إجراء» على أي بطاقة يُرسَل للمكتب، و«➕ أدخل» بما لديك`;
 }
 function escapeHtml(s){
   return String(s).replace(/[&<>"']/g, m =>
@@ -541,9 +549,16 @@ document.getElementById("rpChips").addEventListener("click", (e) => {
   const b = e.target.closest("button[data-day]");
   if (b) openReport(b.getAttribute("data-day"));
 });
+/* تعاون الزملاء: زميل يملك عرضًا أو سمع بطلب عميل ← أرسله للمكتب بقالب جاهز */
+document.getElementById("addBtn").addEventListener("click", () => {
+  window.open("https://wa.me/" + WA_TARGET + "?text=" + encodeURIComponent(
+    "👋 تعاون بين زملاء العقارات — أريد إدخال هذا إلى المكتب:\n(اكتب هنا عرضك أو طلب عميلك)"),
+    "_blank", "noopener");
+  toast("📤 فُتحت محادثة المكتب — اكتب عرضك أو طلبك وأرسل.");
+});
 document.getElementById("cards").addEventListener("click", (e) => {
   /* شرائح الإجراء داخل البطقة نفسها — بلا تنقّل لحسابات أو جداول */
-  const chip = e.target.closest("button[data-chip]");
+  const chip = e.target.closest("button[data-msg]");
   if (chip){
     waSend(+chip.dataset.ci, chip.getAttribute("data-msg"));
     render(); /* يعيد صف البطاقة إلى زر «✓ إجراء» */

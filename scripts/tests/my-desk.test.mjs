@@ -221,6 +221,12 @@ test("digest script runs locally and produces a valid brief", () => {
     assert.match(html, /أرسل لي التفاصيل كاملة/, "offer template missing");
     assert.match(html, /لدي عرض مناسب/, "request template missing");
     assert.match(html, /cat-pill/, "category badge missing");
+    // عطل2026-12-02: الشرائح تحمل data-msg والمحدِّس بحث عن data-chip → نقر ميّت
+    assert.match(html, /closest\("button\[data-msg\]"\)/,
+      "chip click selector must match the chip attribute (data-msg)");
+    // شريط تعاون الزملاء: مدخل دائم لإدخال عرض/طلب إلى المكتب
+    assert.match(html, /id="addBtn"/, "cooperation submit bar missing");
+    assert.match(html, /تعاون بين زملاء العقارات/, "cooperation template missing");
     // هوية الإشعار = صورة المالك لا شعار الموقع (طلب2026-12-02)
     const wf = read(".github/workflows/desk-digest.yml");
     assert.match(wf, /tareq-160\.webp/, "push notification avatar must be the owner's photo");
