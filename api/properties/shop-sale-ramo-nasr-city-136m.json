@@ -1,6 +1,6 @@
 {
   "schema_version": "3.0",
-  "generated_at": "2026-12-02T16:49:11.014Z",
+  "generated_at": "2026-12-02T17:22:40.055Z",
   "type": "RealEstateListing",
   "source": "https://nasr-realestate.github.io",
   "rights": {
@@ -55,7 +55,7 @@
     "transaction": "sale",
     "propertyType": "shop",
     "category": "shops",
-    "location": "شارع رئيسي - 6 عمارات رامو - مدينة نصر",
+    "location": "شارع رئيسي - عمارات رامو - مدينة نصر",
     "zone": "شارع رئيسي",
     "price": "29,000,000 ج.م",
     "priceNumeric": 29000000,

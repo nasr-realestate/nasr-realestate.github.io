@@ -2,7 +2,7 @@
 layout: property_page
 title: "محل 136م للبيع - أرضي 71م ودور تاني 65م - شارع رئيسي مدينة نصر"
 date: 2026-12-02
-location: "شارع رئيسي - 6 عمارات رامو - مدينة نصر"
+location: "شارع رئيسي - عمارات رامو - مدينة نصر"
 price: "29,000,000 ج.م"
 category: "shops"
 id: "ramo-nasr-city-136m"
@@ -65,7 +65,7 @@ audio_script: "بتدور على محل تجاري بالشارع الرئيسي
     <section class="detail-section">
         <h2 class="detail-title"><i class="fas fa-store"></i> محل تجاري جاهز للتشغيل أو الاستثمار في مدينة نصر</h2>
         <div class="detail-text">
-            <p>نعرض <strong>محل تجاري بمساحة إجمالية 136 متر مربع</strong> في <strong>6 عمارات رامو</strong> على
+            <p>نعرض <strong>محل تجاري بمساحة إجمالية 136 متر مربع</strong> في <strong>عمارات رامو</strong> على
             <strong>الشارع الرئيسي</strong> بمدينة نصر: دور أرضي <strong>71 متر</strong> ودور تاني
             <strong>65 متر</strong>، بارتفاع سقف <strong>6.5 متر</strong> يمنح مساحة استغلال ممتازة، و
             <strong>سقف خرساني فاصل</strong> بين الدورين يمنح كل دور استقلالية كاملة.</p>
@@ -85,7 +85,7 @@ audio_script: "بتدور على محل تجاري بالشارع الرئيسي
             <div class="spec-item"><span><i class="fas fa-layer-group gold-text"></i> الدور الأرضي:</span> <strong>71 متر مربع</strong></div>
             <div class="spec-item"><span><i class="fas fa-stairs gold-text"></i> الدور التاني:</span> <strong>65 متر مربع</strong></div>
             <div class="spec-item"><span><i class="fas fa-arrows-alt-v gold-text"></i> ارتفاع السقف:</span> <strong>6.5 متر (سقف خرساني فاصل)</strong></div>
-            <div class="spec-item"><span><i class="fas fa-map-marked-alt gold-text"></i> الموقع:</span> <strong>شارع رئيسي - 6 عمارات رامو</strong></div>
+            <div class="spec-item"><span><i class="fas fa-map-marked-alt gold-text"></i> الموقع:</span> <strong>شارع رئيسي - عمارات رامو</strong></div>
             <div class="spec-item"><span><i class="fas fa-file-invoice-dollar gold-text"></i> الإيجار الشهري:</span> <strong>90,000 ج.م (عقد ساري)</strong></div>
             <div class="spec-item"><span><i class="fas fa-hourglass-half gold-text"></i> مدة العقد المتبقية:</span> <strong>عامان</strong></div>
             <div class="spec-item"><span><i class="fas fa-bath gold-text"></i> الحمام:</span> <strong>1</strong></div>
