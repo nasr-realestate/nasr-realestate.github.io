@@ -17,6 +17,11 @@ on:
         required: false
         type: boolean
         default: false
+      notify:
+        description: 'تنبيه متفق عليه (فرصة/عرض/حدث مهم) — يُرسل للمكتبة فورًا'
+        required: false
+        type: string
+        default: ''
 
 concurrency:
   group: my-desk-digest
@@ -130,10 +135,11 @@ jobs:
       # معرّف التطبيق عام ويُقرأ من الصفحة (مصدر واحد)؛ السرّ ONESIGNAL_REST_KEY
       # يضبطه المالك بنفسه. بلا سرّ أو بلا معرّف: يتخطّى بهدوء بملاحظة.
       - name: OneSignal push (on change or manual test)
-        if: steps.commit.outputs.changed == '1' || inputs.test == true
+        if: steps.commit.outputs.changed == '1' || inputs.test == true || (inputs.notify != null && inputs.notify != '')
         shell: bash
         env:
           ONESIGNAL_REST_KEY: ${{ secrets.ONESIGNAL_REST_KEY }}
+          NOTIFY: ${{ inputs.notify }}
         run: |
           set -euo pipefail
           if [ -z "${ONESIGNAL_REST_KEY:-}" ]; then
@@ -153,6 +159,11 @@ jobs:
           if [ "${{ inputs.test }}" = "true" ]; then
             title="المكتبة — اختبار الإشعارات"
             body="لو توصلك هذه الرسالة فالمكتبة جاهزة لتصلك أنت وللفريق عند كل تحديث"
+          fi
+          # تنبيه متفق عليه مع المالك (فرصة/عرض/حدث مهم) — نص حر يُمرَّر عبر env لا تداخل
+          if [ -n "${NOTIFY:-}" ]; then
+            title="تنبيه المكتب — تحديث جديد"
+            body="$NOTIFY"
           fi
           # web_url: حقل الويب المخصص لوجهة النقر (url العام لم يصل custom.u
           # فسقط النقر على location.origin = الجذر — قياس2026-12-01 من كود الـSW)

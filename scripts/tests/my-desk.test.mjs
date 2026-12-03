@@ -233,6 +233,10 @@ test("digest script runs locally and produces a valid brief", () => {
     // هوية الإشعار = صورة المالك لا شعار الموقع (طلب2026-12-02)
     const wf = read(".github/workflows/desk-digest.yml");
     assert.match(wf, /tareq-160\.webp/, "push notification avatar must be the owner's photo");
+    // قناة التنبيه المتفق عليه مع المالك (فرصة/عرض/حدث مهم)
+    assert.match(wf, /notify:/, "custom notify input missing");
+    assert.match(wf, /inputs\.notify != null && inputs\.notify != ''/,
+      "notify step gate missing");
     assert.match(html, /id="toast"/, "guidance toast missing");
     assert.ok(!html.includes("docs.google.com"),
       "sheet flow must stay gone (owner: واتساب هو الأساس)");
