@@ -231,8 +231,11 @@ test("digest script runs locally and produces a valid brief", () => {
     assert.match(html, /id="addBtn"/, "cooperation submit bar missing");
     assert.match(html, /تعاون بين زملاء العقارات/, "cooperation template missing");
     // هوية الإشعار = صورة المالك لا شعار الموقع (طلب2026-12-02)
+    // PNG256 لا webp: توثيق OneSignal يهمل أيقونة ويب غير PNG/JPG/GIF (شكوى2026-12-03)
     const wf = read(".github/workflows/desk-digest.yml");
-    assert.match(wf, /tareq-160\.webp/, "push notification avatar must be the owner's photo");
+    assert.match(wf, /tareq-256\.png/, "push notification avatar must be owner photo (PNG256)");
+    assert.match(wf, /chrome_web_image/, "large notification photo (chrome_web_image) missing");
+    assert.match(html, /apple-touch-icon/, "iOS notification icon (apple-touch-icon) missing");
     // قناة التنبيه المتفق عليه مع المالك (فرصة/عرض/حدث مهم)
     assert.match(wf, /notify:/, "custom notify input missing");
     assert.match(wf, /inputs\.notify != null && inputs\.notify != ''/,
