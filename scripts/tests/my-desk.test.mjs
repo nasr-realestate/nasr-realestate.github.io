@@ -179,7 +179,11 @@ test("digest script runs locally and produces a valid brief", () => {
   const briefPath = "my-desk/brief.json";
   const origLog = read(logPath);
   const origBrief = read(briefPath);
-  const day = new Date().toISOString().slice(0, 10);
+  // يوم الملخّص = تاريخ القاهرة كما في desk-digest.mjs (cairoDate) — بـUTC يفشل
+  // الاختبار يوميًا بين22:00–24:00 UTC حين يسبق تاريخ UTC تاريخ القاهرة
+  const day = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Africa/Cairo", year: "numeric", month: "2-digit", day: "2-digit",
+  }).format(new Date());
   const reportPath = `my-desk/reports/${day}.json`;
   const indexPath = "my-desk/reports/index.json";
   const origReport = existsSync(reportPath) ? read(reportPath) : null;
@@ -236,6 +240,10 @@ test("digest script runs locally and produces a valid brief", () => {
     assert.match(wf, /tareq-256\.png/, "push notification avatar must be owner photo (PNG256)");
     assert.match(wf, /chrome_web_image/, "large notification photo (chrome_web_image) missing");
     assert.match(html, /apple-touch-icon/, "iOS notification icon (apple-touch-icon) missing");
+    // إشعار الترحيب الإنجليزي («Thanks for subscribing!» بلا أيقونة) ممنوع — شكوى المالك
+    //2026-12-03 «لا أريد إشعار ترحيب… ودعنا ننتهي»؛ مكتوم في الكود منذ12-01 ويجب أن يبقى
+    assert.match(html, /welcomeNotification\s*:\s*\{\s*disable\s*:\s*true\s*\}/,
+      "welcome notification must stay muted (owner rule: no welcome push)");
     // قناة التنبيه المتفق عليه مع المالك (فرصة/عرض/حدث مهم)
     assert.match(wf, /notify:/, "custom notify input missing");
     assert.match(wf, /inputs\.notify != null && inputs\.notify != ''/,
