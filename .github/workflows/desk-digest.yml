@@ -168,14 +168,17 @@ jobs:
           # web_url: حقل الويب المخصص لوجهة النقر (url العام لم يصل custom.u
           # فسقط النقر على location.origin = الجذر — قياس2026-12-01 من كود الـSW)
           # هوية الإشعار: صورة المالك (طلب2026-12-02 «بدل شعار الموقع صورتي»)
-          # — نفس الصورة الظاهرة في صفحات العقارات (tareq-160.webp)
+          # — PNG256×256 لا webp: توثيق OneSignal لأيقونات الويب = PNG/JPG/GIF فقط،
+          # فكانت أيقونة webp تُهمل ويرجع المتصفح الجرس الافتراضي (شكوى2026-12-03).
+          # chrome_web_image: صورة كبيرة تحت النص حتى لا تُفوت الصورة على أي جهاز.
           jq -n --arg app_id "$app_id" --arg title "$title" --arg body "$body" \
                --arg url "https://nasr-realestate.github.io/my-desk/" \
-               --arg icon "https://nasr-realestate.github.io/assets/img/team/tareq-160.webp" \
+               --arg img "https://nasr-realestate.github.io/assets/img/team/tareq-256.png" \
                '{app_id:$app_id, included_segments:["All"],
                  headings:{ar:$title, en:$title}, contents:{ar:$body, en:$body},
                  web_url:$url, data:{url:$url},
-                 icon:$icon, chrome_web_icon:$icon, firefox_icon:$icon, safari_web_icon:$icon}' \
+                 icon:$img, chrome_web_icon:$img, firefox_icon:$img, safari_web_icon:$img,
+                 chrome_web_image:$img}' \
             | curl -fsS --retry 2 --retry-delay 5 --max-time 20 \
                    -H "Content-Type: application/json" \
                    -H "Authorization: Basic $ONESIGNAL_REST_KEY" \
