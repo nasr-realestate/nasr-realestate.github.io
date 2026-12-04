@@ -22,6 +22,11 @@ on:
         required: false
         type: string
         default: ''
+      devices:
+        description: 'اعرض لائحة الأجهزة المشتركة فقط — بدون إرسال أي إشعار'
+        required: false
+        type: boolean
+        default: false
 
 concurrency:
   group: my-desk-digest
@@ -135,7 +140,7 @@ jobs:
       # معرّف التطبيق عام ويُقرأ من الصفحة (مصدر واحد)؛ السرّ ONESIGNAL_REST_KEY
       # يضبطه المالك بنفسه. بلا سرّ أو بلا معرّف: يتخطّى بهدوء بملاحظة.
       - name: OneSignal push (on change or manual test)
-        if: steps.commit.outputs.changed == '1' || inputs.test == true || (inputs.notify != null && inputs.notify != '')
+        if: inputs.devices != true && (steps.commit.outputs.changed == '1' || inputs.test == true || (inputs.notify != null && inputs.notify != ''))
         shell: bash
         env:
           ONESIGNAL_REST_KEY: ${{ secrets.ONESIGNAL_REST_KEY }}
@@ -189,12 +194,64 @@ jobs:
           # (blob.core.windows.net خارج المضيفات المسموحة، قياس2026-12-04) — نريد رؤية
           # «كم جهازًا استلم» و«أي الأجهزة مشترك» بلا فتح السجلات.
           printf '%s' "$resp" | jq -r '"::notice::OneSignal id=\(.id // "?") recipients=\(.recipients // 0)\(if .errors == null then "" elif (.errors | type) == "array" then " errors=" + (.errors | join("; ")) else " errors=" + (.errors | tostring) end)"' || true
-          # لائحة الأجهزة المشترك إليها — حقول عامة فقط (بلا معرّفات ولا أسماء أجهزة ولا موقع)
-          players=$(curl -fsS --retry 1 --retry-delay 3 --max-time 15 \
-                  -H "Authorization: Basic $ONESIGNAL_REST_KEY" \
-                  "https://onesignal.com/api/v1/apps/$app_id/players?limit=15" || true)
-          if [ -n "$players" ]; then
-            printf '%s' "$players" | jq -r '"::notice::subscribed devices total=\(.total_count // ((.players // []) | length))", ((.players // []) | sort_by(-(.last_active // 0)) | .[0:15][] | "::notice::device platform=\(.platform // "-") model=\(.device_model // "-") os=\(.device_os // "-") last_active=\((.last_active // 0) | if . <= 0 then "-" elif . > 1000000000000 then ((./1000 | floor | todate)) else (. | todate) end)")' || true
-          else
-            echo "::notice::subscribed devices query failed"
+
+      # لائحة اشتراكات OneSignal (الأجهزة) — خطوة عرض فقط بلا إرسال: -f devices=true.
+      # تُقرأ عبر api.github.com لأن سجلات التشغيل تصل EOF من بيئة العمل.
+      # الحقول المعروضة عامة فقط: بلا player id ولا رمز الدفع ولا موقع.
+      # المسار الصحيح: GET /players?app_id= (مسار apps/{id}/players غير موجود — قياس2026-12-04).
+      - name: List OneSignal devices (view only, no push)
+        if: inputs.devices == true
+        shell: bash
+        env:
+          ONESIGNAL_REST_KEY: ${{ secrets.ONESIGNAL_REST_KEY }}
+        run: |
+          set -euo pipefail
+          if [ -z "${ONESIGNAL_REST_KEY:-}" ]; then
+            echo "::notice::ONESIGNAL_REST_KEY secret is not set — no device list"
+            exit 0
           fi
+          app_id=$(sed -n 's/.*const ONESIGNAL_APP_ID = "\([^"]*\)".*/\1/p' my-desk/index.html | head -1)
+          if [ -z "$app_id" ]; then
+            echo "::notice::ONESIGNAL_APP_ID empty in my-desk/index.html — no device list"
+            exit 0
+          fi
+          pf=$(mktemp)
+          pcode=$(curl -sS --retry 1 --retry-delay 3 --max-time 15 -o "$pf" -w '%{http_code}' \
+                  -H "Authorization: Basic $ONESIGNAL_REST_KEY" \
+                  "https://onesignal.com/api/v1/players?app_id=$app_id&limit=15" || true)
+          if [ "$pcode" != "200" ]; then
+            echo "::notice::subscriptions query failed http=${pcode:-000}"
+            rm -f "$pf"
+            exit 0
+          fi
+          jq -r '
+            def nplat:
+              if . == null then "-"
+              elif . == 0 then "ios"
+              elif . == 1 then "android"
+              elif . == 2 then "amazon"
+              elif . == 4 then "chrome-ext"
+              elif . == 5 then "chrome-web"
+              elif . == 6 then "windows-wns"
+              elif . == 7 then "safari"
+              elif . == 8 then "firefox"
+              elif . == 9 then "macos"
+              elif . == 10 then "alexa"
+              elif . == 11 then "email"
+              elif . == 13 then "huawei"
+              elif . == 14 then "sms"
+              else ("type-" + tostring) end;
+            def nstat:
+              if . == null then "unknown"
+              elif . > 0 then "subscribed"
+              elif . == 0 or . == -99 then "never"
+              elif . == -2 then "unsubscribed"
+              elif . == -20 or . == -21 then "perm-revoked"
+              elif . == -22 then "opted-out"
+              elif . == -23 or . == -24 then "sw-error"
+              else ("state-" + tostring) end;
+            "::notice::subscriptions total=\(.total_count // ((.players // []) | length)) receiving=\([.players[]? | select((.notification_types // 0) > 0)] | length)",
+            ((.players // []) | sort_by(-(.last_active // 0)) | .[0:15][] |
+              "::notice::device platform=\(.device_type | nplat) status=\(.notification_types | nstat) os=\(.device_os // "-") model=\(.device_model // "-") last_active=\((.last_active // 0) | if . <= 0 then "-" elif . > 1000000000000 then ((./1000 | floor | todate)) else (. | todate) end)")
+          ' "$pf" || echo "::notice::subscriptions response unparsable"
+          rm -f "$pf"
