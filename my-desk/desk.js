@@ -1,0 +1,506 @@
+"use strict";
+/* مكتبي — ملخص اليوم. البيانات من brief.json (يولّده المشغّل يوميًا).
+   الحالة المشتركة عبر واتساب: زر «✓ إجراء» يرسل رسالة جاهزة إلى مجموعة الفريق. */
+const PIN_HASH = "de2f11b206c25f30eaff9309892f081b244a84e2fe65a9aa3b28436ebad57f00";
+const UNLOCK_KEY = "mydesk_v1";
+const TONES = { info:"#2563eb", good:"#16a34a", warn:"#d97706", urgent:"#dc2626" };
+const REFRESH_MS = 5 * 60 * 1000;   /* جلب جديد كل 5 دقائق */
+const TICK_MS = 30 * 1000;          /* فحص الظهور/الاختفاء كل 30 ثانية */
+/* الحالة المشتركة عبر واتساب («واتساب هو الأساس»): زر «✓ إجراء» ينبثق داخل
+   البطقة، ثم يفتح واتساب برسالة جاهزة — والمرسل تُعرف هويته من واتساب نفسه. */
+const WA_ACTIONS = ["تم الرد", "تم التواصل", "جاهز للإرسال", "ملغي"];
+/* قوالب واتساب حسب نوع البطاقة — جاهزة، احترافية، قصيرة، مباشرة.
+   {t} = نص البطاقة؛ يُضاف رابطها تلقائيًّا إن وُجد. */
+const CHIP_TEMPLATES = {
+  /* عرض (بيع/إيجار): من يرى العرض يطلب التفاصيل/المعاينة */
+  offer: [
+    ["📎 أرسل التفاصيل", "أرسل لي التفاصيل كاملة لـ«{t}» من فضلك."],
+    ["📅 أرتب معاينة", "أرغب في ترتيب معاينة لـ«{t}» — متى يناسبك؟"],
+    ["✅ مهتم", "مهتم بـ«{t}» — أرجو تأكيد التوافر والسعر."],
+  ],
+  /* طلب (طلب عميل/بحث): صاحب العرض يشارك أو يطلب التفاصيل */
+  request: [
+    ["🙋 لدي عرض مناسب", "لدي عرض مناسب بخصوص: {t}"],
+    ["📩 أرسل التفاصيل", "أرجو إرسال تفاصيل الطلب كاملًا: {t}"],
+    ["🔄 سأتابع", "سأتابع هذا الطلب وأبلغك بالتحديث: {t}"],
+  ],
+};
+const CAT_KIND = {
+  "عرض": "offer", "بيع": "offer", "إيجار": "offer",
+  "طلب": "request", "بحث": "request", "بحث عن شقة": "request",
+};
+/* بلا تصنيف → شرائح حالة الفريق الأربع (السلوك القديم) */
+function chipSetFor(cat){
+  const kind = CAT_KIND[String(cat || "").trim()];
+  if (kind) return CHIP_TEMPLATES[kind];
+  return WA_ACTIONS.map(a => [a, "✅ " + a + "\n{t}"]);
+}
+/* وجهة الإجراءات: رقم المكتب الثانوي — المخصّص لهذه الغاية وحدها (زوّدني
+   به المالك2026-12-02). فتح مباشر للمحادثة بلا قائمة اختيار. */
+const WA_TARGET = "201133548289";
+
+let BRIEF = null;
+let LAST_CARDS = [];        /* آخر قائمة معروضة — لربط شرائح الإجراء ببطاقتها */
+
+async function sha256Hex(text){
+  const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
+  return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2,"0")).join("");
+}
+/* جدول أولياء SHA-256 (H وK): 64 عنصرًا من غربلة الأعداد — مُستخرجًا من
+   الدالة الرئيسية حتى يبقى تعقيدها تحت السقف، والناتج مطابق للحرف
+   (مُتحقَّق منه في الاختبارات ضد node:crypto). */
+function sha256Schedule(){
+  const mp = Math.pow, mw = mp(2, 32);
+  const hash = [], k = [];
+  const composite = {};
+  let candidate = 2;
+  for (let idx = 0; idx < 64; idx++){
+    while (composite[candidate]) candidate++;
+    for (let i = 0; i < 313; i += candidate) composite[i] = candidate;
+    hash[idx] = (mp(candidate, 0.5) * mw) | 0;
+    k[idx] = (mp(candidate, 1 / 3) * mw) | 0;
+    candidate++;
+  }
+  return { hash, k, mw };
+}
+
+/* تعبئة الرسالة إلى كلمات 32-بت — مُستخرجًا كذلك للتعقيد.
+   يتوقف بـnull عند حرف غير ASCII تمامًا كما في الأصل. */
+function sha256Words(ascii, bitLen, mw){
+  const words = [];
+  ascii += "\x80";
+  while (ascii.length % 64 - 56) ascii += "\x00";
+  for (let i = 0; i < ascii.length; i++){
+    const j = ascii.charCodeAt(i);
+    if (j >> 8) return null; /* ASCII فقط */
+    words[i >> 2] |= j << (((3 - i) % 4) * 8);
+  }
+  words[words.length] = (bitLen / mw) | 0;
+  words[words.length] = bitLen;
+  return words;
+}
+
+/* بديل خالص لـSHA-256: يعمل لو غاب crypto.subtle (سياق غير آمن أو متصفح قديم)
+   — نفس الناتج بالحرف. (تنفيذ معادَل أبيض/أزرق، مُتحقَّق منه ضد node:crypto.) */
+function sha256Fallback(ascii){
+  function rr(v, a){ return (v >>> a) | (v << (32 - a)); }
+  let result = "";
+  const bitLen = ascii.length * 8;
+  /* المصفوفتان منفصلتان عن كل استدعاء (لا تخزين عبر الاستدعاءات) — درس النسخة
+     المخزَّنة المُتلفة بالـsplice في الاستدعاء الأول موثّق في تاريخ الاختبارات. */
+  const { hash, k, mw } = sha256Schedule();
+  const words = sha256Words(ascii, bitLen, mw);
+  if (words === null) return null;
+  for (let j = 0; j < words.length;){
+    const w = words.slice(j, j + 16);
+    j += 16;
+    const old = hash.slice();
+    for (let i = 0; i < 64; i++){
+      const w15 = w[i - 15], w2 = w[i - 2];
+      const a = hash[0], e = hash[4];
+      if (i >= 16){
+        w[i] = (w[i - 16] + (rr(w15, 7) ^ rr(w15, 18) ^ (w15 >>> 3))
+          + w[i - 7] + (rr(w2, 17) ^ rr(w2, 19) ^ (w2 >>> 10))) | 0;
+      }
+      const t1 = hash[7]
+        + (rr(e, 6) ^ rr(e, 11) ^ rr(e, 25))
+        + ((e & hash[5]) ^ (~e & hash[6]))
+        + k[i]
+        + w[i];
+      const t2 = (rr(a, 2) ^ rr(a, 13) ^ rr(a, 22))
+        + ((a & hash[1]) ^ (a & hash[2]) ^ (hash[1] & hash[2]));
+      hash.splice(0, 8, ...( [ (t1 + t2) | 0 ].concat(hash.slice(0, 7)) ));
+      hash[4] = (hash[4] + t1) | 0;
+    }
+    for (let i = 0; i < 8; i++) hash[i] = (hash[i] + old[i]) | 0;
+  }
+  for (let i = 0; i < 8; i++){
+    for (let j = 3; j >= 0; j--){
+      const b = (hash[i] >> (j * 8)) & 255;
+      result += (b < 16 ? "0" : "") + b.toString(16);
+    }
+  }
+  return result;
+}
+/* تطبيع المدخل: أرقام عربية-هندية (٥٦٦٦) وفارسية (۵۶۶۶) وعريضة (５６６６)
+   إلى لاتينية + إزالة الفراغات وعلامات الاتجاه */
+function normalizePin(v){
+  return String(v == null ? "" : v)
+    .replace(/[٠-٩]/g, d => String(d.charCodeAt(0) - 0x0660))
+    .replace(/[۰-۹]/g, d => String(d.charCodeAt(0) - 0x06F0))
+    .replace(/[０-９]/g, d => String(d.charCodeAt(0) - 0xFF10))
+    .replace(/[\s\u200E\u200F\uFEFF]+/g, "")
+    .replace(/[^\d]/g, "");
+}
+async function pinHash(pin){
+  const s = "mydesk:" + pin;
+  if (typeof crypto !== "undefined" && crypto.subtle && crypto.subtle.digest){
+    try{ return await sha256Hex(s); }
+    catch(e){ /* يسقط إلى البديل */ }
+  }
+  return sha256Fallback(s);
+}
+
+/* ── القفل ── */
+function showLock(){
+  document.getElementById("lock").hidden = false;
+  document.getElementById("app").hidden = true;
+}
+function unlockOk(){
+  try{ localStorage.setItem(UNLOCK_KEY, "1"); }catch(e){}
+  document.getElementById("lock").hidden = true;
+  document.getElementById("app").hidden = false;
+  boot();
+}
+function lockError(msg){
+  const card = document.getElementById("lockCard");
+  document.getElementById("err").textContent = msg;
+  card.classList.remove("shake");
+  /* قراءة التدفق مقصودة: تُلغي ثم تُعيد تشغيل حركة الاهتزاز */
+  // eslint-disable-next-line sonarjs/void-use
+  void card.offsetWidth;
+  card.classList.add("shake");
+  pinBuf = "";
+  renderDots();
+}
+async function tryUnlock(){
+  try{
+    const raw = pinBuf;
+    const norm = normalizePin(raw);
+    if (!raw.trim()){ lockError("أدخل الرمز"); return; }
+    /* يُجرَّب المدخل كما هو ثم بعد التطبيع — يغطي أي اختلاف في اللوحة */
+    const candidates = Array.from(new Set([raw.trim(), norm]));
+    for (const c of candidates){
+      if (c && (await pinHash(c)) === PIN_HASH){ unlockOk(); return; }
+    }
+    if (norm.length === 0){
+      lockError("استخدم أرقامًا فقط (0-9)");
+    } else if (norm.length !== 4){
+      lockError(`أدخل 4 أرقام (تم استلام ${norm.length})`);
+    } else {
+      lockError("رمز غير صحيح");
+    }
+  }catch(e){
+    console.debug("mydesk unlock:", e); /* تفاصيل المطوّر في الكونسول فقط — رسالة lockError تكفي المستخدم */
+    lockError("تعذّر فتح الرمز — أعد المحاولة");
+  }
+}
+/* ── لوحة الأرقام داخل الصفحة: القيمة من الضغطات فقط، لا لوحة مفاتيح النظام ── */
+let pinBuf = "";
+function renderDots(){
+  document.querySelectorAll("#dots i").forEach((el, i) => {
+    el.classList.toggle("on", i < pinBuf.length);
+  });
+}
+document.getElementById("pad").addEventListener("click", (e) => {
+  const b = e.target.closest("button[data-d]");
+  if (!b) return;
+  document.getElementById("err").textContent = "";
+  const d = b.getAttribute("data-d");
+  if (d === "del"){ pinBuf = pinBuf.slice(0, -1); renderDots(); return; }
+  if (pinBuf.length >= 4) return;
+  pinBuf += d;
+  renderDots();
+  if (pinBuf.length === 4) tryUnlock();   /* تجربة فورية مع الرابعة */
+});
+document.getElementById("unlockBtn").addEventListener("click", tryUnlock);
+
+/* ── أدوات ── */
+function cairoNow(){ return new Date(Date.now()); }
+function fmtTime(iso){
+  try{
+    return new Date(iso).toLocaleTimeString("ar-EG-u-nu-latn",
+      { hour:"2-digit", minute:"2-digit" });
+  }catch(e){ return ""; }
+}
+function fmtDate(d){
+  try{
+    return d.toLocaleDateString("ar-EG-u-nu-latn",
+      { weekday:"long", day:"numeric", month:"long" });
+  }catch(e){ return ""; }
+}
+function visible(card, now){
+  const t = now.getTime();
+  if (card.due && t < new Date(card.due).getTime()) return false;      /* قبل موعده: مخفي */
+  if (card.expires && t > new Date(card.expires).getTime()) return false; /* بعد وقته: اختفى */
+  return true;
+}
+
+/* ── العرض ── */
+function render(){
+  const now = cairoNow();
+  document.getElementById("date").textContent = fmtDate(now);
+  if (!BRIEF) return;
+
+  const s = BRIEF.stats || {};
+  const chips = [
+    { lbl:"عملاءك الآن", val:s.clients,           tone:TONES.info  },
+    { lbl:"عقاراتك",     val:s.properties,        tone:TONES.good  },
+    { lbl:"محادثات اليوم", val:s.conversations_today, tone:"#7c3aed" },
+    { lbl:"رسائل اليوم", val:s.messages_today,    tone:TONES.warn  },
+  ];
+  document.getElementById("stats").innerHTML = chips.map(c => `
+    <div class="stat" style="--tone:${c.tone}">
+      <div class="num">${(c.val === null || c.val === undefined) ? "—" : c.val}</div>
+      <div class="lbl">${c.lbl}</div>
+    </div>`).join("");
+
+  const h = document.getElementById("headline");
+  if (BRIEF.headline){ h.textContent = BRIEF.headline; h.hidden = false; }
+  else h.hidden = true;
+
+  const cards = ARCHIVE
+    ? (ARCHIVE.cards || [])            /* الأرشيف: كل بطاقات اليوم كما كانت */
+    : (BRIEF.cards || []).filter(c => visible(c, now));
+  const box = document.getElementById("cards");
+  if (!cards.length){
+    box.innerHTML = `<div class="empty">لا توجد تحديثات سارية الآن ✨<br>
+      <span style="font-size:12.5px">كل بطاقة تظهر في وقتها ثم تختفي وحدها</span></div>`;
+  } else {
+    box.innerHTML = cards.map((c, i) => {
+      const tone = TONES[c.tone] || TONES.info;
+      const meta = [];
+      if (c.due) meta.push(`<span class="badge">⏰ من ${fmtTime(c.due)}</span>`);
+      if (c.expires && !ARCHIVE) meta.push(`<span class="badge">ينتهي ${fmtTime(c.expires)}</span>`);
+      if (c.source === "agent") meta.push(`<span class="badge">من الوكيل</span>`);
+      else if (c.source === "repo") meta.push(`<span class="badge">من المستودع</span>`);
+      else if (c.source === "crm") meta.push(`<span class="badge">من القاعدة</span>`);
+      if (c.at) meta.push(`<span class="badge">${escapeHtml(c.at)}</span>`);
+      /* تصرف البطاقة: فتح الرابط حين وُجد + «✓ إجراء» يفتح واتساب برسالة جاهزة */
+      const url = cardUrl(c);
+      const actions = [];
+      if (url) actions.push(`<a href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer">فتح ↗</a>`);
+      actions.push(`<button type="button" class="act-btn" data-act="${i}">✓ إجراء</button>`);
+      const pill = c.cat ? `<span class="cat-pill">${escapeHtml(c.cat)}</span>` : "";
+      return `<div class="card" style="--tone:${tone}">
+        <span class="dot"></span>
+        <div class="txt">${pill}${escapeHtml(c.text)}
+          ${meta.length ? `<div class="meta">${meta.join("")}</div>` : ""}
+          <div class="actions">${actions.join("")}</div>
+        </div></div>`;
+    }).join("");
+  }
+
+  LAST_CARDS = cards;
+  const gen = BRIEF.generated_at ? fmtTime(BRIEF.generated_at) : "—";
+  document.getElementById("foot").innerHTML =
+    `<span class="live"></span> يتجدد تلقائيًا · آخر تحديث ${gen}<br>
+     مساحة الفريق: عروض وطلبات ومحادثات سمسار طلبك — التفاصيل لمن يملك الرمز<br>
+     تُخفي البطاقة تلقائيًا بعد انتهاء وقتها · تعاون الزملاء: «✓ إجراء» على أي بطاقة يُرسَل للمكتب، و«➕ أدخل» بما لديك`;
+}
+function escapeHtml(s){
+  return String(s).replace(/[&<>"']/g, m =>
+    ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
+}
+
+/* ── مساحة الفريق: الحالة المشتركة (واتساب) + الروابط + أرشيف التقارير ── */
+let ARCHIVE = null;              /* null = اليوم (brief الحيّ)؛ كائن = تقرير مؤرشف */
+
+/* فتح واتساب برسالة الحالة جاهزة — والمرسل تُعرف هويته من واتساب نفسه،
+   فلا اسم يُكتب ولا حساب يُختار ولا جدول يُفتح. */
+function waSend(ci, template){
+  const c = LAST_CARDS[ci];
+  if (!c) return;
+  let msg = String(template || "").replace(/\{t\}/g, String(c.text || "").trim());
+  const url = cardUrl(c);
+  if (url) msg += "\n" + url;
+  window.open("https://wa.me/" + WA_TARGET + "?text=" + encodeURIComponent(msg), "_blank", "noopener");
+  toast("📤 فُتحت محادثة المكتب برسالة جاهزة — اضغط إرسال فقط.");
+}
+let toastTimer = null;
+function toast(msg){
+  const el = document.getElementById("toast");
+  if (!el) return;
+  el.textContent = msg; el.hidden = false;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { el.hidden = true; }, 4200);
+}
+function cardUrl(c){
+  const raw = c.link || (String(c.text || "").match(/https?:\/\/[^\s<>"']+/) || [])[0];
+  if (!raw) return null;
+  if (!/^https?:\/\//.test(raw)) return null;
+  let out = raw;
+  while (/[.,؛)]$/.test(out)) out = out.slice(0, -1);
+  return out;
+}
+function fmtDayLabel(ds){
+  const today = cairoNow(); today.setHours(0,0,0,0);
+  const d = new Date(ds + "T00:00:00"); d.setHours(0,0,0,0);
+  const diff = Math.round((today - d) / 86400000);
+  if (diff === 1) return "أمس";
+  if (diff === 2) return "أول أمس";
+  try{ return d.toLocaleDateString("ar-EG-u-nu-latn", { weekday:"short", day:"numeric", month:"short" }); }
+  catch(e){ return ds; }
+}
+async function loadReportsIndex(){
+  try{
+    const r = await fetch("reports/index.json", { cache:"no-store" });
+    if (!r.ok) throw new Error(r.status);
+    const data = await r.json();
+    const today = cairoNow(); today.setHours(0,0,0,0);
+    const days = (data.days || []).filter(ds => {
+      const d = new Date(ds + "T00:00:00"); d.setHours(0,0,0,0);
+      return d.getTime() !== today.getTime();   /* اليوم = العرض الحيّ */
+    }).slice(0, 6);
+    const box = document.getElementById("rpChips");
+    const sec = document.getElementById("reports");
+    if (!days.length){ sec.hidden = true; return; }
+    sec.hidden = false;
+    box.innerHTML = days.map(ds =>
+      `<button type="button" class="rp-chip" data-day="${ds}">${fmtDayLabel(ds)}</button>`).join("");
+  }catch(e){ /* بلا فهرس: الصفحة تعمل بلا شريط التقارير */ }
+}
+async function openReport(ds){
+  try{
+    const r = await fetch(`reports/${ds}.json`, { cache:"no-store" });
+    if (!r.ok) throw new Error(r.status);
+    ARCHIVE = await r.json();
+    document.getElementById("archTitle").textContent = `📋 تقرير ${fmtDayLabel(ds)} — ${ds}`;
+    document.getElementById("archBanner").hidden = false;
+    document.getElementById("headline").hidden = true;
+    document.querySelectorAll(".rp-chip").forEach(b => b.classList.toggle("on", b.dataset.day === ds));
+    render();
+    document.getElementById("cards").scrollIntoView({ behavior:"smooth", block:"start" });
+  }catch(e){ /* تقرير مفقود — تجاهله بهدوء */ }
+}
+function backToToday(){
+  ARCHIVE = null;
+  document.getElementById("archBanner").hidden = true;
+  document.querySelectorAll(".rp-chip").forEach(b => b.classList.remove("on"));
+  if (BRIEF && BRIEF.headline) document.getElementById("headline").hidden = false;
+  render();
+}
+document.getElementById("archBack").addEventListener("click", backToToday);
+document.getElementById("rpChips").addEventListener("click", (e) => {
+  const b = e.target.closest("button[data-day]");
+  if (b) openReport(b.getAttribute("data-day"));
+});
+/* تعاون الزملاء: زميل يملك عرضًا أو سمع بطلب عميل ← أرسله للمكتب بقالب جاهز */
+document.getElementById("addBtn").addEventListener("click", () => {
+  window.open("https://wa.me/" + WA_TARGET + "?text=" + encodeURIComponent(
+    "👋 تعاون بين زملاء العقارات — أريد إدخال هذا إلى المكتب:\n(اكتب هنا عرضك أو طلب عميلك)"),
+    "_blank", "noopener");
+  toast("📤 فُتحت محادثة المكتب — اكتب عرضك أو طلبك وأرسل.");
+});
+document.getElementById("cards").addEventListener("click", (e) => {
+  /* شرائح الإجراء داخل البطقة نفسها — بلا تنقّل لحسابات أو جداول */
+  const chip = e.target.closest("button[data-msg]");
+  if (chip){
+    waSend(+chip.dataset.ci, chip.getAttribute("data-msg"));
+    render(); /* يعيد صف البطاقة إلى زر «✓ إجراء» */
+    return;
+  }
+  if (e.target.closest("button[data-close]")){ render(); return; }
+  const b = e.target.closest("button[data-act]");
+  if (!b) return;
+  const ci = +b.dataset.act;
+  const first = LAST_CARDS[ci];
+  if (!first) return;
+  /* انبثاق شرائح حسب نوع البطاقة — قوالب جاهزة قصيرة مباشرة (اطلب/شارك/تابع) */
+  const chips = chipSetFor(first.cat).map(([label, tpl]) =>
+    `<button type="button" class="chip" data-ci="${ci}" data-msg="${escapeHtml(tpl)}">${escapeHtml(label)}</button>`
+  );
+  b.parentElement.innerHTML = chips.join("") +
+    `<button type="button" class="chip chip-x" data-close>✕</button>`;
+});
+
+/* ── الجلب ── */
+async function load(){
+  try{
+    const r = await fetch("brief.json", { cache:"no-store" });
+    if (!r.ok) throw new Error(r.status);
+    BRIEF = await r.json();
+    render();
+  }catch(e){
+    console.debug("mydesk brief:", e); /* تفاصيل المطوّر في الكونسول فقط — رسالة التذييل تكفي المستخدم */
+    document.getElementById("foot").innerHTML =
+      `<span style="color:var(--urgent)">تعذّر جلب التحديث — أعد المحاولة</span>`;
+  }
+}
+function boot(){
+  render();
+  load();
+  loadReportsIndex();
+  setInterval(load, REFRESH_MS);
+  setInterval(render, TICK_MS);   /* يعيد الحساب: بطاقات تظهر عند موعدها وتختفي بعده */
+}
+
+/* ── إشعارات المكتبة — سماح واحد من المتصفح (OneSignal Web Push) ──
+   لا تطبيق للفريق: زر داخل الصفحة ← طلب سماح المتصفح ← موافقة واحدة لكل جهاز.
+   معرّف التطبيق عام (يظهر في الكود)؛ إرسال الإشعارات من المشغّل بسرّ منفصل. */
+const ONESIGNAL_APP_ID = "4aa3aed6-b64b-4687-ac67-30232f113da6"; /* عام — من معالج OneSignal (يظهر في كود الصفحة) */
+function initNotif(){
+  const row = document.getElementById("notif");
+  if (!row || !ONESIGNAL_APP_ID) return;   /* بلا معرّف: بلا زر (يظهر بعد الضبط) */
+  const btn = document.getElementById("notifBtn");
+  const st = document.getElementById("notifState");
+  row.hidden = false;
+  let ready = false;
+  /* قراءة الحالة: أصل المتصفح Notification.permission (دائم الوجود —
+     مساحة OneSignal كانت تفشل صامتًا فيبقى الزر كما هو بعد السماح) */
+  const readPerm = () => {
+    try{ if (typeof Notification !== "undefined" && Notification.permission) return Notification.permission; }catch(e){}
+    try{ if (window.OneSignal && OneSignal.Notifications && OneSignal.Notifications.permission) return OneSignal.Notifications.permission; }catch(e){}
+    return "default";
+  };
+  const paint = () => {
+    st.textContent = "";
+    try{
+      const perm = readPerm();
+      if (perm === "granted"){
+        btn.hidden = true;
+        row.classList.add("on");
+        st.textContent = "الإشعارات مفعّلة ✓";
+      }else if (perm === "denied"){
+        btn.hidden = true;
+        st.textContent = "الإشعارات محظورة — فعّلها من إعدادات المتصفح لهذا الموقع";
+      }else{
+        btn.hidden = false;
+        row.classList.remove("on");
+      }
+    }catch(e){ /* OneSignal اختياري — الصفحة تعمل كاملة بدونه */ }
+  };
+  window.OneSignalDeferred = window.OneSignalDeferred || [];
+  window.OneSignalDeferred.push(async function(OneSignal){
+    try{
+      await OneSignal.init({ appId: ONESIGNAL_APP_ID, notifyButton:{ enable:false },
+        /* كتم إشعارات الترحيب الإنجليزية التلقائية («Thanks for subscribing!» بلا أيقونة)
+           — ظهرت مرتين عند الاشتراك2026-12-01 وربكت المالك */
+        welcomeNotification:{ disable:true } });
+      /* وجهة افتراضية محفوظة للعامل: أي إشعار بلا رابط يفتح المكتبة لا الجذر
+         (في كود الـSW: fallback = defaultUrl ثم location.origin) */
+      try{ OneSignal.Notifications.setDefaultUrl("https://nasr-realestate.github.io/my-desk/"); }catch(e){}
+      ready = true;
+      btn.onclick = async () => {
+        btn.disabled = true;
+        try{
+          if (window.OneSignal && OneSignal.Notifications && OneSignal.Notifications.requestPermission)
+            await OneSignal.Notifications.requestPermission();
+          else if (typeof Notification !== "undefined" && Notification.requestPermission)
+            await Notification.requestPermission();
+        }catch(e){}
+        btn.disabled = false;
+        paint();
+      };
+      paint();
+      /* رسم لحظي عند العودة من إعدادات المتصفح (سمح/حجب ثم رجوع للصفحة) */
+      document.addEventListener("visibilitychange", () => { if (!document.hidden) paint(); });
+      window.addEventListener("focus", paint);
+    }catch(e){
+      /* رسالة حقيقية لا عامة — بها نعرف الدواء مباشرة (init يرفض عند خلل الإعداد/العامل) */
+      st.textContent = "تعذّر بدء الخدمة: " + String((e && (e.message || e)) || "خطأ مجهول");
+    }
+  });
+  setTimeout(() => {
+    if (!ready) st.textContent = "ملف الإشعارات لم يُحمَّل — أعد فتح الصفحة برابط ?v=fix2";
+  }, 10000);
+}
+
+/* ── البداية ── */
+(function init(){
+  let ok = false;
+  try{ ok = localStorage.getItem(UNLOCK_KEY) === "1"; }catch(e){}
+  if (ok){ document.getElementById("lock").hidden = true; document.getElementById("app").hidden = false; boot(); }
+  else showLock();
+  initNotif();
+})();
