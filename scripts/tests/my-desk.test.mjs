@@ -269,6 +269,10 @@ test("digest script runs locally and produces a valid brief", () => {
       "notification history (view-only) missing");
     assert.match(wf, /has\("recipients"\)/,
       "create-response must distinguish absent recipients from real 0");
+    // حد GitHub ~10 ملاحظات notice لكل خطوة: السجل يجب أن يكون خطوة مستقلة
+    // وإلا يُقتطع قسم الأجهزة (قياس2026-12-04: 12 ملاحظة فقط خرجت بالخطوة الواحدة)
+    assert.ok((wf.match(/inputs\.devices == true/g) || []).length >= 2,
+      "notification history must be its own step (10-annotation cap per step)");
     assert.match(html, /id="toast"/, "guidance toast missing");
     assert.ok(!html.includes("docs.google.com"),
       "sheet flow must stay gone (owner: واتساب هو الأساس)");
