@@ -216,50 +216,6 @@ jobs:
             echo "::notice::ONESIGNAL_APP_ID empty in my-desk/index.html — no device list"
             exit 0
           fi
-          # ── سجل الإشعارات المرسلة (قراءة فقط — بلا أي إرسال) ──
-          # يكشف ما سجّله النظام عن كل اختبار: id/send_at/recipients إن وُجد،
-          # وأرقام التسليم من عرض الإشعار الواحد (outcomes). نصوص الرسائل لا تُطبع أبدًا.
-          nf=$(mktemp)
-          ncode=$(curl -sS --retry 1 --retry-delay 3 --max-time 15 -o "$nf" -w '%{http_code}' \
-                  -H "Authorization: Basic $ONESIGNAL_REST_KEY" \
-                  "https://onesignal.com/api/v1/notifications?app_id=$app_id&limit=10" || true)
-          if [ "$ncode" != "200" ]; then
-            echo "::notice::notification history failed http=${ncode:-000}"
-          else
-            jq -r '
-              def jstat:
-                if . == null then "-"
-                elif type == "array" then (map(tostring) | join(";") | if . == "" then "-" else . end | .[0:300])
-                elif type == "object" then (to_entries | map("\(.key)=\(.value|tostring)") | join(" ") | if . == "" then "-" else . end | .[0:300])
-                elif type == "number" then (if . > 1000000000 then (floor | todate) else tostring end)
-                else (tostring | .[0:300]) end;
-              "::notice::history total=\(.total_count // "-") count=\((.notifications // []) | length) keys=\(((.notifications // [])[0] // {}) | keys | sort | join(","))",
-              ((.notifications // [])[0:10][] |
-                "::notice::sent id=\((.id // "-") | tostring | .[0:8]) send_at=\(.send_at // "-" | if type == "number" then (if . <= 0 then "-" elif . > 1000000000000 then ((./1000 | floor | todate)) else (. | floor | todate) end) elif type == "string" then (.[0:25]) else "-" end) recipients=\(if has("recipients") then (.recipients | tostring) else "absent" end) canceled=\(.canceled // "-") errors=\((.errors // null) | jstat)")
-            ' "$nf" || echo "::notice::notification history unparsable"
-            mapfile -t recent < <(jq -r '(.notifications // []) | map(select((.send_at // 0) as $s | (($s | type) != "number") or ($s > (now - 86400)))) | sort_by(.send_at // 0) | reverse | .[0:3] | .[] | (.id // empty)' "$nf")
-            for sid in "${recent[@]:0:3}"; do
-              [ -n "$sid" ] || continue
-              sf=$(mktemp)
-              scode=$(curl -sS --retry 1 --retry-delay 3 --max-time 15 -o "$sf" -w '%{http_code}' \
-                      -H "Authorization: Basic $ONESIGNAL_REST_KEY" \
-                      "https://onesignal.com/api/v1/notifications/$sid?app_id=$app_id" || true)
-              if [ "$scode" = "200" ]; then
-                jq -r '
-                  "::notice::view id=\((.id // "-") | tostring | .[0:8]) keys=\(keys | sort | join(","))",
-                  (to_entries[] |
-                    select(.key | test("recipient|deliver|success|fail|click|open|count|outcome|stat|error|warn|cancel"; "i")) |
-                    select((.value | type) == "number" or (.value | type) == "string" or (.value | type) == "array" or (.value | type) == "object") |
-                    "::notice::view \(.key)=\(.value | if type == "array" then (map(tostring) | join(";")) elif type == "object" then (to_entries | map("\(.key)=\(.value|tostring)") | join(" ")) elif type == "number" then (if . > 1000000000 then (floor | todate) else tostring end) else tostring end | .[0:300])")
-                ' "$sf" || echo "::notice::single notification unparsable"
-              else
-                echo "::notice::single view failed http=${scode:-000}"
-              fi
-              rm -f "$sf"
-            done
-          fi
-          rm -f "$nf"
-
           pf=$(mktemp)
           pcode=$(curl -sS --retry 1 --retry-delay 3 --max-time 15 -o "$pf" -w '%{http_code}' \
                   -H "Authorization: Basic $ONESIGNAL_REST_KEY" \
@@ -295,9 +251,66 @@ jobs:
               elif . == -22 then "opted-out"
               elif . == -23 or . == -24 then "sw-error"
               else ("state-" + tostring) end;
-            "::notice::subscriptions total=\(.total_count // ((.players // []) | length)) permission_yes=\([.players[]? | select((.notification_types // 0) > 0)] | length) invalid=\([.players[]? | select(.invalid_identifier == true)] | length) no_state=\([.players[]? | select(.notification_types == null and .invalid_identifier == null)] | length)",
-            "::notice::player fields=\(((.players // [])[0] // {}) | (keys | sort | join(",")) | if . == "" then "-" else . end)",
-            ((.players // []) | sort_by(-(.last_active // 0)) | .[0:15][] |
+            "::notice::subscriptions total=\(.total_count // ((.players // []) | length)) shown=\(([9, ((.players // []) | length)] | min)) permission_yes=\([.players[]? | select((.notification_types // 0) > 0)] | length) invalid=\([.players[]? | select(.invalid_identifier == true)] | length) no_state=\([.players[]? | select(.notification_types == null and .invalid_identifier == null)] | length) fields=\((((.players // [])[0] // {}) | (keys | sort | join(",")) | .[0:160]))",
+            ((.players // []) | sort_by(-(.last_active // 0)) | .[0:9][] |
               "::notice::device platform=\(.device_type | nplat) status=\(.notification_types | nstat) state=\({notification_types: .notification_types, invalid_identifier: .invalid_identifier, enabled: .enabled, state: .state, opted_in: .opted_in} | to_entries | map(select(.value != null and (.value | type) != "object" and (.value | type) != "array")) | map("\(.key)=\(.value)") | join(" ") | if . == "" then "-" else . end) os=\(.device_os // "-") model=\(.device_model // "-") last_active=\((.last_active // 0) | if . <= 0 then "-" elif . > 1000000000000 then ((./1000 | floor | todate)) else (. | todate) end)")
           ' "$pf" || echo "::notice::subscriptions response unparsable"
           rm -f "$pf"
+
+      # سجل الإشعارات المرسلة — خطوة عرض فقط (devices=true). حد GitHub ~10 ملاحظات
+      # notice لكل خطوة يقتطع الزائد، فكل قسم في خطوة مستقلة والإخراج مضغوط:
+      # ملخص +6 إشعارات (الأحدث بالأولوية) + عرض واحد — =8 ملاحظات. النصوص لا تُطبع.
+      - name: OneSignal notification history (view only, no push)
+        if: inputs.devices == true
+        shell: bash
+        env:
+          ONESIGNAL_REST_KEY: ${{ secrets.ONESIGNAL_REST_KEY }}
+        run: |
+          set -euo pipefail
+          if [ -z "${ONESIGNAL_REST_KEY:-}" ]; then
+            echo "::notice::ONESIGNAL_REST_KEY missing — no history"
+            exit 0
+          fi
+          app_id=$(sed -n 's/.*const ONESIGNAL_APP_ID = "\([^"]*\)".*/\1/p' my-desk/index.html | head -1)
+          if [ -z "$app_id" ]; then
+            echo "::notice::ONESIGNAL_APP_ID empty — no history"
+            exit 0
+          fi
+          nf=$(mktemp)
+          ncode=$(curl -sS --retry 1 --retry-delay 3 --max-time 15 -o "$nf" -w '%{http_code}' \
+                  -H "Authorization: Basic $ONESIGNAL_REST_KEY" \
+                  "https://onesignal.com/api/v1/notifications?app_id=$app_id&limit=10" || true)
+          if [ "$ncode" != "200" ]; then
+            echo "::notice::notification history failed http=${ncode:-000}"
+            rm -f "$nf"
+            exit 0
+          fi
+          jq -r '
+            def ts: [.queued_at // empty, .completed_at // empty, .send_after // empty, .send_at // empty] | map(select(type == "number")) | max // 0;
+            def jstat:
+              if . == null then "-"
+              elif type == "array" then (map(tostring) | join(";") | if . == "" then "-" else . end | .[0:200])
+              elif type == "object" then (to_entries | map("\(.key)=\(.value|tostring)") | join(" ") | if . == "" then "-" else . end | .[0:200])
+              elif type == "number" then (if . > 1000000000 then (floor | todate) else tostring end)
+              else (tostring | .[0:200]) end;
+            def tss: if type == "number" then (if . > 1000000000000 then ((./1000 | floor | todate)) elif . > 0 then (floor | todate) else "-" end) elif type == "string" then (.[0:25]) else "-" end;
+            "::notice::history total=\(.total_count // "-") shown=\((.notifications // []) | length)",
+            ((.notifications // []) | sort_by(ts) | reverse | .[0:6][] |
+              "::notice::sent id=\((.id // "-") | tostring | .[0:8]) queued=\(.queued_at // "-" | tss) completed=\(.completed_at // "-" | tss) heads=\((.headings // {}) | (.ar // .en // "-") | tostring | gsub("[\r\n]"; " ") | .[0:60]) canceled=\(.canceled // "-") stats=\({successful: .successful, failed: .failed, received: .received, errored: .errored, remaining: .remaining, converted: .converted, platform_delivery_stats: .platform_delivery_stats} | to_entries | map(select(.value != null)) | map("\(.key)=\(.value | tostring)") | join(" ") | if . == "" then "-" else . end | .[0:260]) errors=\((.errors // null) | jstat)")
+          ' "$nf" || echo "::notice::notification history unparsable"
+          nid=$(jq -r 'def ts: [.queued_at // empty, .completed_at // empty, .send_after // empty, .send_at // empty] | map(select(type == "number")) | max // 0; ((.notifications // []) | sort_by(ts) | reverse | .[0].id) // empty' "$nf")
+          if [ -n "$nid" ]; then
+            sf=$(mktemp)
+            scode=$(curl -sS --retry 1 --retry-delay 3 --max-time 15 -o "$sf" -w '%{http_code}' \
+                    -H "Authorization: Basic $ONESIGNAL_REST_KEY" \
+                    "https://onesignal.com/api/v1/notifications/$nid?app_id=$app_id" || true)
+            if [ "$scode" = "200" ]; then
+              jq -r '
+                "::notice::view id=\((.id // "-") | tostring | .[0:8]) \([to_entries[] | select(.key | test("recipient|deliver|success|fail|click|open|count|outcome|stat|error|warn|cancel|queued|completed"; "i")) | select((.value | type) == "number" or (.value | type) == "string" or (.value | type) == "array" or (.value | type) == "object") | "\(.key)=\(.value | if type == "array" then (map(tostring) | join(";")) elif type == "object" then (to_entries | map("\(.key)=\(.value|tostring)") | join(",")) elif type == "number" then (if . > 1000000000 then (floor | todate) else tostring end) else tostring end)"] | join(" ") | .[0:400])"
+              ' "$sf" || echo "::notice::single notification unparsable"
+            else
+              echo "::notice::single view failed http=${scode:-000}"
+            fi
+            rm -f "$sf"
+          fi
+          rm -f "$nf"
