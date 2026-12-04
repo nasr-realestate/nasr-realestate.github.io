@@ -171,7 +171,7 @@ jobs:
           # — PNG256×256 لا webp: توثيق OneSignal لأيقونات الويب = PNG/JPG/GIF فقط،
           # فكانت أيقونة webp تُهمل ويرجع المتصفح الجرس الافتراضي (شكوى2026-12-03).
           # chrome_web_image: صورة كبيرة تحت النص حتى لا تُفوت الصورة على أي جهاز.
-          jq -n --arg app_id "$app_id" --arg title "$title" --arg body "$body" \
+          resp=$(jq -n --arg app_id "$app_id" --arg title "$title" --arg body "$body" \
                --arg url "https://nasr-realestate.github.io/my-desk/" \
                --arg img "https://nasr-realestate.github.io/assets/img/team/tareq-256.png" \
                '{app_id:$app_id, included_segments:["All"],
@@ -180,8 +180,21 @@ jobs:
                  icon:$img, chrome_web_icon:$img, firefox_icon:$img, safari_web_icon:$img,
                  chrome_web_image:$img}' \
             | curl -fsS --retry 2 --retry-delay 5 --max-time 20 \
-                   -H "Content-Type: application/json" \
-                   -H "Authorization: Basic $ONESIGNAL_REST_KEY" \
-                   --data-binary @- \
-                   https://onesignal.com/api/v1/notifications
-          echo
+                  -H "Content-Type: application/json" \
+                  -H "Authorization: Basic $ONESIGNAL_REST_KEY" \
+                  --data-binary @- \
+                  https://onesignal.com/api/v1/notifications)
+          echo "$resp"
+          # ملاحظات تُقرأ عبر api.github.com مباشرة — سجلات التشغيل تصل EOF من بيئة العمل
+          # (blob.core.windows.net خارج المضيفات المسموحة، قياس2026-12-04) — نريد رؤية
+          # «كم جهازًا استلم» و«أي الأجهزة مشترك» بلا فتح السجلات.
+          printf '%s' "$resp" | jq -r '"::notice::OneSignal id=\(.id // "?") recipients=\(.recipients // 0)\(if .errors == null then "" elif (.errors | type) == "array" then " errors=" + (.errors | join("; ")) else " errors=" + (.errors | tostring) end)"' || true
+          # لائحة الأجهزة المشترك إليها — حقول عامة فقط (بلا معرّفات ولا أسماء أجهزة ولا موقع)
+          players=$(curl -fsS --retry 1 --retry-delay 3 --max-time 15 \
+                  -H "Authorization: Basic $ONESIGNAL_REST_KEY" \
+                  "https://onesignal.com/api/v1/apps/$app_id/players?limit=15" || true)
+          if [ -n "$players" ]; then
+            printf '%s' "$players" | jq -r '"::notice::subscribed devices total=\(.total_count // ((.players // []) | length))", ((.players // []) | sort_by(-(.last_active // 0)) | .[0:15][] | "::notice::device platform=\(.platform // "-") model=\(.device_model // "-") os=\(.device_os // "-") last_active=\((.last_active // 0) | if . <= 0 then "-" elif . > 1000000000000 then ((./1000 | floor | todate)) else (. | todate) end)")' || true
+          else
+            echo "::notice::subscribed devices query failed"
+          fi

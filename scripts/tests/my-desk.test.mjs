@@ -248,6 +248,12 @@ test("digest script runs locally and produces a valid brief", () => {
     assert.match(wf, /notify:/, "custom notify input missing");
     assert.match(wf, /inputs\.notify != null && inputs\.notify != ''/,
       "notify step gate missing");
+    // رؤية الأجهزة المستقبِلة: السجلات تصل EOF من بيئة العمل (blob.core.windows.net
+    // خارج المضيفات) — فردّ الإشعار والمشتركون يُعرضان كملاحظات تُقرأ عبر api.github.com
+    assert.match(wf, /::notice::OneSignal id=/,
+      "push response must surface as a readable annotation (recipients count)");
+    assert.match(wf, /apps\/\$app_id\/players/,
+      "subscribed device list missing from notify step");
     assert.match(html, /id="toast"/, "guidance toast missing");
     assert.ok(!html.includes("docs.google.com"),
       "sheet flow must stay gone (owner: واتساب هو الأساس)");
