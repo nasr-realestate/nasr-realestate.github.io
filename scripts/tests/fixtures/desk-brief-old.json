@@ -1,0 +1,24 @@
+{
+  "schema": 1,
+  "generated_at": "2026-12-04T06:00:00.000Z",
+  "day": "2026-12-04",
+  "stats": {
+    "clients": 100,
+    "properties": 120,
+    "conversations_today": 0,
+    "messages_today": 0
+  },
+  "headline": "عيّنة اصطناعية للشكل القديم — لا بيانات حقيقية",
+  "cards": [
+    {
+      "id": "fixture-old-1",
+      "tone": "info",
+      "source": "repo",
+      "at": "2026-12-04",
+      "text": "بطاقة تجريبية قديمة المخطط — نص واقف بذاته بلا أي بيانات حقيقية",
+      "expires": "2026-12-05T22:00:00.000Z",
+      "cat": "عرض",
+      "link": "https://nasr-realestate.github.io/properties/example/"
+    }
+  ]
+}
