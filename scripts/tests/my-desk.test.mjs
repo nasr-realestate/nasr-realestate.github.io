@@ -264,6 +264,11 @@ test("digest script runs locally and produces a valid brief", () => {
       "device listing must surface subscription state fields");
     assert.match(wf, /warnings=/,
       "push annotation must include OneSignal warnings");
+    // سجل الإشعارات (قراءة فقط): يكشف ما سجّله النظام عن كل اختبار — بلا إرسال
+    assert.match(wf, /notifications\?app_id=\$app_id/,
+      "notification history (view-only) missing");
+    assert.match(wf, /has\("recipients"\)/,
+      "create-response must distinguish absent recipients from real 0");
     assert.match(html, /id="toast"/, "guidance toast missing");
     assert.ok(!html.includes("docs.google.com"),
       "sheet flow must stay gone (owner: واتساب هو الأساس)");
