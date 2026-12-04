@@ -24,18 +24,24 @@
  *   - tone ∈ info|good|warn|urgent   (افتراضي: info)
  *   - expires مفقود → نهاية يوم الغد بتوقيت القاهرة (البطاقة تختفي وحدها)
  *   - due مفقود → تظهر فورًا
+ *   - id مفقود → تجزئة محتوى ثابتة (لا رقم سطر — لا يتأثر بإدراج قبله)
+ *   - stage موجود → إدخال صفقة منظمة يذهب إلى brief.deals لا إلى البطاقات
  * أي سطر تالف يُتخطّى ولا يُفشل التشغيل.
+ *
+ * البناء النقي في scripts/desk-brief-build.mjs (معرّفات ثابتة + أولوية مشتقة
+ * + مؤشرات + ترتيب «الآن»)؛ وعقد validateBrief يمرّ قبل أي كتابة (مانوس PR3).
  */
 import { readFileSync, writeFileSync, existsSync, readdirSync, mkdirSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
+import { buildBrief } from "./desk-brief-build.mjs";
+import { validateBrief } from "./desk-schema.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const DESK = join(ROOT, "my-desk");
 const BRIEF = join(DESK, "brief.json");
 const LOG = join(DESK, "agent-log.jsonl");
 const PROPS = join(ROOT, "_properties");
-const TONES = new Set(["info", "good", "warn", "urgent"]);
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 const REPORTS = join(DESK, "reports");
 /* مهام المالك الشخصية: لا تظهر للفريق أبدًا (cat:"private" صريح أو نص صريح) */
@@ -71,13 +77,6 @@ function cairoDate(d = new Date()){
     timeZone: "Africa/Cairo", year: "numeric", month: "2-digit", day: "2-digit",
   }).format(d);
 }
-function cairoEndOfTomorrowISO(atDate){
-  /* 00:00 بتوقيت القاهرة لليوم التالي بعد `atDate` */
-  const [y, m, d] = atDate.split("-").map(Number);
-  const base = Date.UTC(y, m - 1, d, 22, 0, 0); /* 00:00 القاهرة = 22:00 UTC يوم سابق */
-  const next = new Date(base + 24 * 3600 * 1000);
-  return next.toISOString();
-}
 function countProperties(){
   if (!existsSync(PROPS)) return null;
   return readdirSync(PROPS).filter(f => f.endsWith(".md")).length;
@@ -86,9 +85,9 @@ function readPrevious(){
   if (!existsSync(BRIEF)) return null;
   try{ return JSON.parse(readFileSync(BRIEF, "utf8")); }catch{ return null; }
 }
-function readAgentCards(nowISO){
+function readAgentEntries(){
   if (!existsSync(LOG)) return [];
-  const cards = [];
+  const entries = [];
   const lines = readFileSync(LOG, "utf8").split(/\r?\n/);
   for (let i = 0; i < lines.length; i++){
     const raw = lines[i].trim();
@@ -100,28 +99,16 @@ function readAgentCards(nowISO){
       console.warn(`agent-log line ${i + 1}: bad at — skipped`); continue;
     }
     const text = String(e.text || "").trim();
-    if (!text || text.length > 400){
+    const isDeal = e.stage !== undefined;
+    const hasTitle = String(e.title || "").trim().length > 0;
+    if (isDeal ? (!text && !hasTitle) : (!text || text.length > 400)){
       console.warn(`agent-log line ${i + 1}: empty/long text — skipped`); continue;
     }
     if (isPrivateEntry(e)) continue; /* مهام شخصية — خارج مساحة الفريق */
-    const tone = TONES.has(e.tone) ? e.tone : "info";
-    const expires = e.expires
-      ? String(e.expires)
-      : cairoEndOfTomorrowISO(e.at);
-    if (new Date(expires).getTime() <= new Date(nowISO).getTime()) continue; /* منتهية */
-    const card = {
-      id: `a-${e.at}-${i + 1}`,
-      tone, text, source: "agent",
-      at: e.at, expires,
-    };
-    if (e.due) card.due = String(e.due);
-    if (e.link && /^https?:\/\//.test(String(e.link))) card.link = String(e.link);
-    /* تصنيف البطاقة (عرض/طلب/بيع/إيجار…) — يظهر كشارة؛ cat:"private" مُستبعد أعلاه */
-    const cat = String(e.cat || "").trim();
-    if (cat && cat.toLowerCase() !== "private") card.cat = cat.slice(0, 40);
-    cards.push(card);
+    entries.push({ ...e, at: e.at, text });
   }
-  return cards;
+  /* البناء (معرّفات/أولوية/صفقات/مؤشرات/ترتيب) في desk-brief-build.mjs */
+  return entries;
 }
 function headlineFor(convos, propsNew){
   const n = convos || 0;
@@ -158,32 +145,20 @@ function main(){
                     stats.properties !== null && stats.properties > prevProps)
     ? stats.properties - prevProps : 0;
 
-  const cards = readAgentCards(nowISO);
+  const entries = readAgentEntries();
 
   const contactsNew = intArg(args, "contacts-new", 0);
-  if (contactsNew > 0){
-    cards.unshift({
-      id: "r-contacts-new", tone: "good", source: "crm", at: day,
-      text: `+${contactsNew} عميل جديد اليوم`,
-      expires: cairoEndOfTomorrowISO(day),
-    });
-  }
-  if (propsNew > 0){
-    cards.unshift({
-      id: "r-props-new", tone: "info", source: "repo", at: day,
-      text: `وصلت ${propsNew} عقار جديد اليوم إلى المستودع`,
-      expires: cairoEndOfTomorrowISO(day),
-    });
-  }
-
-  const brief = {
-    schema: 1,
-    generated_at: nowISO,
-    day,
-    stats,
+  const brief = buildBrief({
+    entries, stats,
     headline: headlineFor(stats.conversations_today, propsNew),
-    cards,
-  };
+    day, nowISO, propsNew, contactsNew,
+  });
+  /* بوابة العقد (مانوس PR2): مخرجات غير صالحة لا تُكتب أبدًا */
+  const errs = validateBrief(brief);
+  if (errs.length){
+    console.error(`desk-digest: brief مرفوض — ${errs.join(" · ")}`);
+    process.exit(1);
+  }
 
   writeJson(BRIEF, brief);
 
@@ -203,7 +178,7 @@ function main(){
 
   console.log(
     `desk-digest: wrote brief.json — clients=${stats.clients} properties=${stats.properties} ` +
-    `conversations_today=${stats.conversations_today} cards=${cards.length} ` +
+    `conversations_today=${stats.conversations_today} cards=${brief.cards.length} ` +
     `| report ${day} archived (${index.length} days)`
   );
 }
