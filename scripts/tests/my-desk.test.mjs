@@ -249,11 +249,16 @@ test("digest script runs locally and produces a valid brief", () => {
     assert.match(wf, /inputs\.notify != null && inputs\.notify != ''/,
       "notify step gate missing");
     // رؤية الأجهزة المستقبِلة: السجلات تصل EOF من بيئة العمل (blob.core.windows.net
-    // خارج المضيفات) — فردّ الإشعار والمشتركون يُعرضان كملاحظات تُقرأ عبر api.github.com
+    // خارج المضيفات) — فردّ الإشعار يظهر كملاحظة، واللائحة خطوة مستقلة بلا إرسال.
     assert.match(wf, /::notice::OneSignal id=/,
       "push response must surface as a readable annotation (recipients count)");
-    assert.match(wf, /apps\/\$app_id\/players/,
-      "subscribed device list missing from notify step");
+    // المسار الصحيح GET /players?app_id= — مسار apps/{id}/players غير موجود (404 قياس2026-12-04)
+    assert.match(wf, /players\?app_id=\$app_id/,
+      "subscriptions listing must use GET /players?app_id=");
+    assert.match(wf, /inputs\.devices == true/,
+      "devices listing step gate missing");
+    assert.match(wf, /inputs\.devices != true/,
+      "push must be suppressed when devices listing requested");
     assert.match(html, /id="toast"/, "guidance toast missing");
     assert.ok(!html.includes("docs.google.com"),
       "sheet flow must stay gone (owner: واتساب هو الأساس)");
