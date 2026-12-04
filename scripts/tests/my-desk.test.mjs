@@ -13,8 +13,11 @@ const read = p => readFileSync(p, "utf8");
 test("page exists, is noindex, and reads only its own brief.json", () => {
   assert.ok(existsSync("my-desk/index.html"), "my-desk/index.html missing");
   const html = read("my-desk/index.html");
+  /* فصل الواجهة (مانوس PR4): البيانات والمنطق في ملفات محلية بجانب الصفحة */
+  const js = read("my-desk/desk.js");
+  const css = read("my-desk/desk.css");
   assert.match(html, /<meta name="robots" content="noindex, nofollow">/, "noindex missing");
-  assert.match(html, /brief\.json/, "page must fetch brief.json");
+  assert.match(js, /brief\.json/, "page must fetch brief.json");
   // لا نداءات لعناوين خارجية — الصفحة تعمل من مجلدها وحده.
   // استثناء مقصود وحيد: CDN تطبيق OneSignal (إشعارات Web Push) — لا بديل عنه
   // للنموذج الموزَّع، والصفحة تتدهور بلطف لو غاب (رسالة خطأ في صف الإشعارات).
@@ -25,46 +28,65 @@ test("page exists, is noindex, and reads only its own brief.json", () => {
     /* واتساب: وجهة زر «✓ إجراء» (رسالة جاهزة لمجموعة الفريق) — نداء فتح فقط */
     /^https:\/\/wa\.me\//
   ];
-  const externals = (html.match(/https?:\/\/(?!www\.w3\.org)[^\s"'`]+/g) || [])
-    .filter(u => !ALLOWED_EXTERNAL.some(re => re.test(u)));
-  assert.equal(externals.length, 0, `external URLs in page: ${externals.join(", ")}`);
+  for (const [name, text] of Object.entries({ "index.html": html, "desk.js": js, "desk.css": css })) {
+    const externals = (text.match(/https?:\/\/(?!www\.w3\.org)[^\s"'`]+/g) || [])
+      .filter(u => !ALLOWED_EXTERNAL.some(re => re.test(u)));
+    assert.equal(externals.length, 0, `external URLs in ${name}: ${externals.join(", ")}`);
+  }
   // إشعارات المكتبة: صف الزر + معرّف التطبيق + ملف الـSW على الجذر
-  assert.match(html, /const ONESIGNAL_APP_ID/, "ONESIGNAL_APP_ID constant missing");
+  assert.match(js, /const ONESIGNAL_APP_ID/, "ONESIGNAL_APP_ID constant missing");
   assert.match(html, /id="notifBtn"/, "notification enable button missing");
   assert.ok(existsSync("OneSignalSDKWorker.js"), "OneSignal service worker file missing");
   // باب الرمز: مفتاح SHA-256 بطول64 على الأقل.
-  const m = html.match(/PIN_HASH\s*=\s*"([0-9a-f]{64,})"/);
+  const m = js.match(/PIN_HASH\s*=\s*"([0-9a-f]{64,})"/);
   assert.ok(m, "PIN_HASH (64-hex) missing — page must stay gated");
   // حمايات الفتح الثلاث (قياس2026-12-01: «لا يفتح حتى بالـPIN»):
   // تطبيع الأرقام العربية، وبديل SHA-256 لو غاب crypto.subtle، وcatch ظاهر.
-  assert.match(html, /function normalizePin/, "Arabic-Indic digit normalization missing");
-  assert.match(html, /function sha256Fallback/, "pure-JS SHA-256 fallback missing");
-  assert.match(html, /تعذّر فتح الرمز/, "visible crypto-failure message missing");
+  assert.match(js, /function normalizePin/, "Arabic-Indic digit normalization missing");
+  assert.match(js, /function sha256Fallback/, "pure-JS SHA-256 fallback missing");
+  assert.match(js, /تعذّر فتح الرمز/, "visible crypto-failure message missing");
   // لا لوحة مفاتيح النظام أصلًا: القيمة من ضغطات لوحة الصفحة فقط
   // (قياس2026-12-01: المفتاح صحيح والكود يفتح، لكن نص لوحة الهاتف لا يصل نظيفًا)
   assert.ok(!html.includes('id="pin"'), "system-keyboard input must be gone");
   assert.match(html, /id="pad"/, "in-page numeric keypad missing");
   assert.match(html, /data-d="del"/, "keypad delete key missing");
   // لا مرجع متبقٍ للحقل المحذوف — سطر واحد كهذا يقتل السكربت عند التحميل
-  assert.ok(!/getElementById\("pin"\)/.test(html), "dangling #pin reference would kill the script");
+  assert.ok(!/getElementById\("pin"\)/.test(js), "dangling #pin reference would kill the script");
   // إخفاء حقيقي للقفل: display في قاعدة .lock{...} يتجاوز [hidden] في UA —
   // سبب «الصحيحة لا تفتح ولا رسالة» (لقطة2026-12-0118:56:4 نقاط بلا خطأ والقفل باقٍ).
-  const lockBase = html.match(/\.lock\{([^}]*)\}/);
+  const lockBase = css.match(/\.lock\{([^}]*)\}/);
   assert.ok(lockBase, ".lock base rule missing");
   assert.ok(!/display\s*:/.test(lockBase[1]),
     "display in .lock base rule overrides [hidden] — the lock can never hide");
-  assert.match(html, /\.lock:not\(\[hidden\]\)\{display:flex/,
+  assert.match(css, /\.lock:not\(\[hidden\]\)\{display:flex/,
     "lock must opt into flex only when it is visible");
   // يُجرَّب المدخل كما هو وبعد التطبيع معًا
-  assert.match(html, /Array\.from\(new Set\(\[raw\.trim\(\), norm\]\)\)/, "raw+normalized candidates missing");
+  assert.match(js, /Array\.from\(new Set\(\[raw\.trim\(\), norm\]\)\)/, "raw+normalized candidates missing");
+});
+
+// عقد الفصل (مانوس PR4): الصفحة علامات فقط، والمنطق والنمط في ملفين محليين
+// بجانبها — بلا خطوة بناء (GitHub Pages ثابت كما هو).
+test("interface split: markup-only page with local desk.css and desk.js", () => {
+  const html = read("my-desk/index.html");
+  assert.match(html, /<link rel="stylesheet" href="desk\.css">/, "desk.css link missing");
+  assert.match(html, /<script src="desk\.js"><\/script>/, "desk.js tag missing");
+  assert.ok(existsSync("my-desk/desk.css"), "my-desk/desk.css missing");
+  assert.ok(existsSync("my-desk/desk.js"), "my-desk/desk.js missing");
+  assert.ok(!/<style[\s>]/.test(html), "inline <style> must stay out of index.html");
+  const inline = html.match(/<script>([\s\S]*?)<\/script>/g) || [];
+  assert.equal(inline.length, 0, "inline <script> must stay out of index.html");
+  // مسارات محلية نسبية (لا تبدأ بجذر افتراضي آخر)
+  assert.ok(!/(?:href|src)="\//.test(html.replace(/(?:href|src)="\/assets\//g, "")),
+    "desk resources must use relative paths (site assets under /assets/ excepted)");
 });
 
 test("unlock helpers: Arabic digits normalize and fallback SHA-256 is correct", () => {
-  const html = read("my-desk/index.html");
-  const js = html.match(/<script>([\s\S]*?)<\/script>/)[1];
+  const js = read("my-desk/desk.js");
   const np = js.match(/function normalizePin[\s\S]*?\n}/);
   const fb = js.match(/function sha256Fallback[\s\S]*?\n}/);
-  assert.ok(np && fb, "helpers not extractable");
+  const sch = js.match(/function sha256Schedule[\s\S]*?\n}/); // مُستخرجان في فصل الواجهة (PR4)
+  const wrd = js.match(/function sha256Words[\s\S]*?\n}/);
+  assert.ok(np && fb && sch && wrd, "helpers not extractable");
   // تطبيع بدون DOM
   const normalizePin = new Function(`${np[0]}; return normalizePin;`)();
   assert.equal(normalizePin("٥٦٦٦"), "5666", "Arabic-Indic digits");
@@ -75,13 +97,13 @@ test("unlock helpers: Arabic digits normalize and fallback SHA-256 is correct", 
   assert.equal(normalizePin("abcd"), "", "non-digits removed (diagnostic path)");
   // البديل يجب أن يطابق node:crypto — بما فيها الاستدعاءات المتتالية
   // (النسخة المخزَّنة كانت تُتلف بعد أول استدعاء — قياس مُثبت).
-  const fbFn = new Function(`${fb[0]}; return sha256Fallback;`)();
+  const fbFn = new Function(`${sch[0]}; ${wrd[0]}; ${fb[0]}; return sha256Fallback;`)();
   for (const v of ["mydesk:5666", "abc", "", "mydesk:1111"]){
     assert.equal(fbFn(v), createHash("sha256").update(v).digest("hex"),
       `fallback mismatch for ${JSON.stringify(v)}`);
   }
   // والمفتاح المعروض يطابق تجزئة الرمز المعتمد
-  const pin = html.match(/PIN_HASH\s*=\s*"([0-9a-f]{64,})"/)[1];
+  const pin = js.match(/PIN_HASH\s*=\s*"([0-9a-f]{64,})"/)[1];
   assert.equal(createHash("sha256").update("mydesk:5666").digest("hex"), pin,
     "PIN_HASH must be sha256('mydesk:5666')");
 });
@@ -252,27 +274,28 @@ test("digest script runs locally and produces a valid brief", () => {
     assert.ok(Array.isArray(idx.days) && idx.days.includes(day), "reports/index.json must list the day");
     // الصفحة: شريط التقارير + زر الإجراء المشترك + الحالة + عرض الأرشيف
     const html = read("my-desk/index.html");
-    assert.match(html, /reports\/index\.json/, "page must fetch the reports index");
-    assert.match(html, /data-act=/, "per-card action button missing");
+    const page = html + "\n" + read("my-desk/desk.js") + "\n" + read("my-desk/desk.css");
+    assert.match(page, /reports\/index\.json/, "page must fetch the reports index");
+    assert.match(page, /data-act=/, "per-card action button missing");
     // الرابط يُبنى بالتركيب ("wa.me/" + WA_TARGET + "?text=") — نحرس البنية لا النص الحرفي
-    assert.match(html, /WA_TARGET = "201133548289"/, "office WhatsApp number must stay pinned");
-    assert.match(html, /wa\.me\/" \+ WA_TARGET \+ "\?text=/,
+    assert.match(page, /WA_TARGET = "201133548289"/, "office WhatsApp number must stay pinned");
+    assert.match(page, /wa\.me\/" \+ WA_TARGET \+ "\?text=/,
       "action must build the office WhatsApp URL");
-    assert.match(html, /WA_ACTIONS/, "inline action chips missing");
+    assert.match(page, /WA_ACTIONS/, "inline action chips missing");
     // قوالب حسب نوع البطاقة (عرض → طلب تفاصيل؛ طلب → عرض مناسب) + شارة التصنيف
-    assert.match(html, /CHIP_TEMPLATES/, "type-aware WhatsApp templates missing");
-    assert.match(html, /أرسل لي التفاصيل كاملة/, "offer template missing");
-    assert.match(html, /لدي عرض مناسب/, "request template missing");
-    assert.match(html, /cat-pill/, "category badge missing");
+    assert.match(page, /CHIP_TEMPLATES/, "type-aware WhatsApp templates missing");
+    assert.match(page, /أرسل لي التفاصيل كاملة/, "offer template missing");
+    assert.match(page, /لدي عرض مناسب/, "request template missing");
+    assert.match(page, /cat-pill/, "category badge missing");
     // عطل2026-12-02: الشرائح تحمل data-msg والمحدِّس بحث عن data-chip → نقر ميّت
-    assert.match(html, /closest\("button\[data-msg\]"\)/,
+    assert.match(page, /closest\("button\[data-msg\]"\)/,
       "chip click selector must match the chip attribute (data-msg)");
     // صورة المالك أعلى المكتب: شاشة القفل + الشريط (طلب2026-12-02)
-    assert.match(html, /team\/tareq-160\.webp/, "owner photo must top the desk page");
+    assert.match(page, /team\/tareq-160\.webp/, "owner photo must top the desk page");
     assert.ok(!/<div class="logo">🏠<\/div>/.test(html), "house emoji must be replaced by the owner photo");
     // شريط تعاون الزملاء: مدخل دائم لإدخال عرض/طلب إلى المكتب
-    assert.match(html, /id="addBtn"/, "cooperation submit bar missing");
-    assert.match(html, /تعاون بين زملاء العقارات/, "cooperation template missing");
+    assert.match(page, /id="addBtn"/, "cooperation submit bar missing");
+    assert.match(page, /تعاون بين زملاء العقارات/, "cooperation template missing");
     // هوية الإشعار = صورة المالك لا شعار الموقع (طلب2026-12-02)
     // PNG256 لا webp: توثيق OneSignal يهمل أيقونة ويب غير PNG/JPG/GIF (شكوى2026-12-03)
     const wf = read(".github/workflows/desk-digest.yml");
@@ -282,10 +305,10 @@ test("digest script runs locally and produces a valid brief", () => {
       "large photo (chrome_web_image) must stay removed — owner wants only small circular icon");
     assert.match(wf, /icon:\$img, chrome_web_icon:\$img/,
       "small circular icon fields missing from push payload");
-    assert.match(html, /apple-touch-icon/, "iOS notification icon (apple-touch-icon) missing");
+    assert.match(page, /apple-touch-icon/, "iOS notification icon (apple-touch-icon) missing");
     // إشعار الترحيب الإنجليزي («Thanks for subscribing!» بلا أيقونة) ممنوع — شكوى المالك
     //2026-12-03 «لا أريد إشعار ترحيب… ودعنا ننتهي»؛ مكتوم في الكود منذ12-01 ويجب أن يبقى
-    assert.match(html, /welcomeNotification\s*:\s*\{\s*disable\s*:\s*true\s*\}/,
+    assert.match(page, /welcomeNotification\s*:\s*\{\s*disable\s*:\s*true\s*\}/,
       "welcome notification must stay muted (owner rule: no welcome push)");
     // قناة التنبيه المتفق عليه مع المالك (فرصة/عرض/حدث مهم)
     assert.match(wf, /notify:/, "custom notify input missing");
@@ -316,10 +339,10 @@ test("digest script runs locally and produces a valid brief", () => {
     // وإلا يُقتطع قسم الأجهزة (قياس2026-12-04: 12 ملاحظة فقط خرجت بالخطوة الواحدة)
     assert.ok((wf.match(/inputs\.devices == true/g) || []).length >= 2,
       "notification history must be its own step (10-annotation cap per step)");
-    assert.match(html, /id="toast"/, "guidance toast missing");
+    assert.match(page, /id="toast"/, "guidance toast missing");
     assert.ok(!html.includes("docs.google.com"),
       "sheet flow must stay gone (owner: واتساب هو الأساس)");
-    assert.match(html, /archBanner/, "archive banner (report view) missing");
+    assert.match(page, /archBanner/, "archive banner (report view) missing");
   } finally {
     writeFileSync(logPath, origLog);
     writeFileSync(briefPath, origBrief);
