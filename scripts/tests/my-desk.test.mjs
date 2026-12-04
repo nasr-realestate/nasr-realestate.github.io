@@ -4,7 +4,7 @@
 //   المشغّل قراءة-فقط بحواجز مثبتة، والدستور والـrobots يذكران المجلد.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync, existsSync, writeFileSync, unlinkSync } from "node:fs";
+import { readFileSync, existsSync, writeFileSync, unlinkSync, readdirSync } from "node:fs";
 import { execSync } from "node:child_process";
 import { createHash } from "node:crypto";
 
@@ -117,6 +117,45 @@ test("agent-log.jsonl: every line is valid JSON with required fields", () => {
     assert.ok(!/\d{10,}/.test(e.text), `line ${i + 1}: phone-like digits in text`);
     assert.ok(!/(ghp_|AKIA|Bearer\s)/i.test(e.text), `line ${i + 1}: secret-like text`);
   }
+});
+
+// حارس الخصوصية المنشَّر (تقرير مانوس2026-12-04 — PR1): بيانات المكتب كلها
+// (brief + السجل + أرشيف التقارير) بلا هواتف بصيغها المنسّقة ولا معرّفات CRM.
+// المستودع عام: noindex وrobots وقفل الرمز لا يمنعان التنزيل المباشر.
+// الاستثناء المقصود: رقم واتساب المكتب العمومي (wa.me/201133548289) — هو نفسه
+// في كل صفحات الموقع ومقصود الظهور؛ يُستبعد قبل الفحص. الأسماء لا تُفحص بالنمط
+// (لا regex لأسماء) — النصوص تمرّ بمعايير النشر المعتمدة: بطاقة بلا اسم ولا هاتف.
+test("privacy guard: published desk data carries no phone formats or CRM ids", () => {
+  const dataFiles = [
+    "my-desk/brief.json",
+    "my-desk/agent-log.jsonl",
+    ...readdirSync("my-desk/reports").filter(f => f.endsWith(".json"))
+      .map(f => `my-desk/reports/${f}`),
+  ];
+  const OFFICE_WA = ["201133548289", "01133548289"]; // رقم المكتب العمومي (مسموح)
+  const stripOffice = t => OFFICE_WA.reduce((s, x) => s.split(x).join(""), t);
+  const FORBIDDEN = [
+    { re: /(^|[^\d])01[0125]\d{8}([^\d]|$)/, what: "رقم مصري متنقل بصيغة محلية" },
+    { re: /(^|[^\d])02\d{8}([^\d]|$)/, what: "رقم أرضي مصري" },
+    { re: /(?:\+20|0020)1[0125]\d{8}/, what: "رقم مصري بصيغة دولية" },
+    { re: /\b[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\b/i, what: "معرّف CRM/UUID" },
+  ];
+  for (const file of dataFiles) {
+    const text = stripOffice(read(file));
+    for (const { re, what } of FORBIDDEN) {
+      const m = text.match(re);
+      assert.equal(m, null,
+        `${file}: ${what}${m ? ` — «${m[0].trim()}»` : ""} — بيانات المكتب المنشورة بلا هواتف/معرّفات (المستودع عام)`);
+    }
+  }
+  // أوزان تجريبية: الحارس يثبت أنه يصيد (لا حارس نائم) على نماذج اصطناعية.
+  assert.match("اتصل 01012345678 لاحقًا", FORBIDDEN[0].re, "guard asleep: local mobile");
+  assert.match("الرقم +201119876543", FORBIDDEN[2].re, "guard asleep: intl format");
+  assert.match("id=123e4567-e89b-42d3-a456-426614174000", FORBIDDEN[3].re, "guard asleep: uuid");
+  assert.ok(!FORBIDDEN[0].re.test("المطلوب 3000000 جنيه"),
+    "price must not trigger the phone pattern");
+  assert.ok(!FORBIDDEN[0].re.test(stripOffice("اتصل 201133548289 أو 01133548289")),
+    "office WhatsApp must stay allowed after stripping");
 });
 
 test("desk-digest.mjs is read-only over sources and writes only inside my-desk/", () => {
