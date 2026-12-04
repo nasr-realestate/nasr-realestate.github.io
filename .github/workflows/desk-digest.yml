@@ -140,7 +140,7 @@ jobs:
       # معرّف التطبيق عام ويُقرأ من الصفحة (مصدر واحد)؛ السرّ ONESIGNAL_REST_KEY
       # يضبطه المالك بنفسه. بلا سرّ أو بلا معرّف: يتخطّى بهدوء بملاحظة.
       - name: OneSignal push (on change or manual test)
-        if: inputs.devices != true && (steps.commit.outputs.changed == '1' || inputs.test == true || (inputs.notify != null && inputs.notify != ''))
+        if: (steps.commit.outputs.changed == '1' || inputs.test == true || (inputs.notify != null && inputs.notify != '')) && (inputs.devices != true || inputs.test == true || (inputs.notify != null && inputs.notify != ''))
         shell: bash
         env:
           ONESIGNAL_REST_KEY: ${{ secrets.ONESIGNAL_REST_KEY }}
@@ -193,7 +193,7 @@ jobs:
           # ملاحظات تُقرأ عبر api.github.com مباشرة — سجلات التشغيل تصل EOF من بيئة العمل
           # (blob.core.windows.net خارج المضيفات المسموحة، قياس2026-12-04) — نريد رؤية
           # «كم جهازًا استلم» و«أي الأجهزة مشترك» بلا فتح السجلات.
-          printf '%s' "$resp" | jq -r '"::notice::OneSignal id=\(.id // "?") recipients=\(.recipients // 0)\(if .errors == null then "" elif (.errors | type) == "array" then " errors=" + (.errors | join("; ")) else " errors=" + (.errors | tostring) end)"' || true
+          printf '%s' "$resp" | jq -r '"::notice::OneSignal id=\(.id // "?") recipients=\(.recipients // 0)\(if .errors == null then "" elif (.errors | type) == "array" then " errors=" + (.errors | join("; ")) else " errors=" + (.errors | tostring) end)\(if .warnings == null then "" elif (.warnings | type) == "array" then " warnings=" + (.warnings | join("; ")) else " warnings=" + (.warnings | tostring) end)"' || true
 
       # لائحة اشتراكات OneSignal (الأجهزة) — خطوة عرض فقط بلا إرسال: -f devices=true.
       # تُقرأ عبر api.github.com لأن سجلات التشغيل تصل EOF من بيئة العمل.
@@ -250,8 +250,9 @@ jobs:
               elif . == -22 then "opted-out"
               elif . == -23 or . == -24 then "sw-error"
               else ("state-" + tostring) end;
-            "::notice::subscriptions total=\(.total_count // ((.players // []) | length)) receiving=\([.players[]? | select((.notification_types // 0) > 0)] | length)",
+            "::notice::subscriptions total=\(.total_count // ((.players // []) | length)) permission_yes=\([.players[]? | select((.notification_types // 0) > 0)] | length) invalid=\([.players[]? | select(.invalid_identifier == true)] | length) no_state=\([.players[]? | select(.notification_types == null and .invalid_identifier == null)] | length)",
+            "::notice::player fields=\(((.players // [])[0] // {}) | (keys | sort | join(",")) | if . == "" then "-" else . end)",
             ((.players // []) | sort_by(-(.last_active // 0)) | .[0:15][] |
-              "::notice::device platform=\(.device_type | nplat) status=\(.notification_types | nstat) os=\(.device_os // "-") model=\(.device_model // "-") last_active=\((.last_active // 0) | if . <= 0 then "-" elif . > 1000000000000 then ((./1000 | floor | todate)) else (. | todate) end)")
+              "::notice::device platform=\(.device_type | nplat) status=\(.notification_types | nstat) state=\({notification_types: .notification_types, invalid_identifier: .invalid_identifier, enabled: .enabled, state: .state, opted_in: .opted_in} | to_entries | map(select(.value != null and (.value | type) != "object" and (.value | type) != "array")) | map("\(.key)=\(.value)") | join(" ") | if . == "" then "-" else . end) os=\(.device_os // "-") model=\(.device_model // "-") last_active=\((.last_active // 0) | if . <= 0 then "-" elif . > 1000000000000 then ((./1000 | floor | todate)) else (. | todate) end)")
           ' "$pf" || echo "::notice::subscriptions response unparsable"
           rm -f "$pf"

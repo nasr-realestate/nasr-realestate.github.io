@@ -258,7 +258,12 @@ test("digest script runs locally and produces a valid brief", () => {
     assert.match(wf, /inputs\.devices == true/,
       "devices listing step gate missing");
     assert.match(wf, /inputs\.devices != true/,
-      "push must be suppressed when devices listing requested");
+      "devices-only dispatch must not push (test/notify may override)");
+    // حقول الحالة البديلة: notification_types غائب من ردّ /players (قياس2026-12-04 status=unknown)
+    assert.match(wf, /invalid_identifier/,
+      "device listing must surface subscription state fields");
+    assert.match(wf, /warnings=/,
+      "push annotation must include OneSignal warnings");
     assert.match(html, /id="toast"/, "guidance toast missing");
     assert.ok(!html.includes("docs.google.com"),
       "sheet flow must stay gone (owner: واتساب هو الأساس)");
