@@ -90,7 +90,7 @@
               "type": "string"
             },
             "description": "معرّف الوحدة",
-            "example": "ahmed-fakhry-120m-rent"
+            "example": "shop-sale-ramses-extension-75m"
           }
         ],
         "responses": {

@@ -27,9 +27,9 @@
     "scope_note": "تسري هذه السياسة على الأعمال الأصلية التي يملكها صاحب المشروع فقط. وتظل حقوق المكتبات والخطوط والأيقونات والمواد المرخّصة والوقائع العقارية وأصول العقارات وصورها لأصحابها الأصليين، ولا ينشئ هذا التوثيق ملكية لحقوق الغير أو سندًا لملكية عقار.",
     "citation": "سمسار طلبك — طارق طنطاوي، مع رابط الصفحة الأصلية"
   },
-  "generated_at": "2026-12-02T17:22:40.055Z",
-  "total_count": 128,
-  "last_updated": "2026-12-02",
+  "generated_at": "2026-12-04T19:28:04.253Z",
+  "total_count": 129,
+  "last_updated": "2026-12-04",
   "endpoints": {
     "site": "https://nasr-realestate.github.io",
     "properties_page": "https://nasr-realestate.github.io/properties/",
@@ -41,14 +41,14 @@
     "mcp": "https://nasr-ai-gateway.footcai-555.workers.dev/mcp"
   },
   "facets": {
-    "total": 128,
+    "total": 129,
     "by_transaction": {
-      "sale": 103,
+      "sale": 104,
       "rent": 25
     },
     "by_property_type": {
       "apartment": 99,
-      "shop": 11,
+      "shop": 12,
       "office": 10,
       "villa": 7,
       "clinic": 1
@@ -92,6 +92,7 @@
       "شارع إبراهيم بن المهدي": 1,
       "شارع إبراهيم نوار": 1,
       "شارع إبراهيم نواره": 1,
+      "شارع إمتداد رمسيس الرئيسي": 1,
       "شارع ابن برد": 1,
       "شارع الأزهار": 1,
       "شارع النصر": 1,
@@ -205,6 +206,7 @@
       "كلاسيك فاخر (باركيه زان)": 1,
       "مؤجر بعقد ساري": 1,
       "متشطبة بالكامل - بالتكييفات والمطبخ": 1,
+      "مجهز كمطعم وبه مدخنة": 1,
       "مساحة ضخمة بفيو مفتوح": 1,
       "مستويان — رخام فاخر وباركيه مسمار ومطبخ أرو عمرو حلمي": 1,
       "مفروش (فندقي فاخر)": 1,
@@ -267,12 +269,12 @@
         }
       },
       "shop": {
-        "count": 11,
+        "count": 12,
         "sale": {
           "min": 1850000,
           "max": 45000000,
-          "median": 29000000,
-          "count": 5
+          "median": 17875000,
+          "count": 6
         },
         "rent": {
           "min": 12000,
@@ -301,7 +303,7 @@
       "min": 1100000,
       "max": 120000000,
       "median": 5500000,
-      "count": 99
+      "count": 100
     },
     "overall_rent_price": {
       "min": 9000,
@@ -311,6 +313,38 @@
     }
   },
   "properties": [
+    {
+      "id": "ramses-extension-75m",
+      "title": "محل 75م للبيع - أرضي مرتفع وبدروم - إمتداد رمسيس مدينة نصر",
+      "url": "https://nasr-realestate.github.io/properties/shop-sale-ramses-extension-75m/",
+      "slug": "shop-sale-ramses-extension-75m",
+      "source_path": "_properties/2026-12-04-shop-sale-ramses-extension-75m.md",
+      "source_sha256": "23b8921052df48d1e80e461331d96318657a72d1d7176d93d6ddf34e333a978c",
+      "transaction": "sale",
+      "propertyType": "shop",
+      "category": "shops",
+      "location": "شارع إمتداد رمسيس الرئيسي - آخر الشارع أمام استاد القاهرة الدولية - مدينة نصر",
+      "zone": "شارع إمتداد رمسيس الرئيسي",
+      "price": "3,000,000 ج.م",
+      "priceNumeric": 3000000,
+      "area": "75 متر مربع",
+      "areaNumeric": 75,
+      "rooms": "أرضي مرتفع + بدروم",
+      "roomsNumeric": null,
+      "baths": "1",
+      "bathsNumeric": 1,
+      "floor": "أرضي مرتفع + بدروم به حمام وسلّم",
+      "finish": "مجهز كمطعم وبه مدخنة",
+      "finishing": "مجهز كمطعم وبه مدخنة",
+      "furnished": "",
+      "description": "محل تجاري 75م للبيع في شارع إمتداد رمسيس الرئيسي بمدينة نصر، آخر الشارع مواجهًا للبوابة الرئيسية لاستاد القاهرة الدولية ومسجد آل رشدان. أرضي مرتفع مع بدروم به حمام وسلّم، مجهز كمطعم وبه مدخنة ويصلح لجميع الأغراض والأنشطة التجارية. مالك أول من صندوق الإسكان بالمجمع التجاري - البيع بالتنازل ونقل الملكية بالصندوق. المطلوب 3,000,000 جنيه.",
+      "image": "https://nasr-realestate.github.io/assets/img/properties/ramses-extension-75m.webp",
+      "date": "2026-12-04T00:00:00.000Z",
+      "meta_title": "محل 75م للبيع بإمتداد رمسيس مدينة نصر | 3,000,000 ج.م - مجهز مطعم",
+      "availability_status": "needs_confirmation",
+      "last_confirmed_at": null,
+      "scope": "city"
+    },
     {
       "id": "ahmed-fakhry-120m-rent",
       "title": "شقة120م للإيجار - الدور الأول - المنطقة السادسة مدينة نصر",

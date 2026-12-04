@@ -219,7 +219,7 @@ test('القيم المجهولة: لا تطابق فلترًا رقميًا و�
 
 test('البحث والفلترة الافتراضية يبدآن بآخر عرض منشور من الترتيب المراجع', () => {
   const latest = facets.catalog.order[0];
-  assert.equal(latest, 'shop-sale-ramo-nasr-city-136m');
+  assert.equal(latest, 'shop-sale-ramses-extension-75m');
   assert.equal(run('', {}, 'newest')[0].u, `/properties/${latest}/`);
   // استعلام «شقة» يستبعد محل البيع في الرأس — أول النتائج أحدث شقة منشورة
   assert.equal(run('شقة للايجار', {}, 'newest')[0].u, '/properties/ahmed-fakhry-120m-rent/');
