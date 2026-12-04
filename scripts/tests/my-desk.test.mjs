@@ -238,7 +238,11 @@ test("digest script runs locally and produces a valid brief", () => {
     // PNG256 لا webp: توثيق OneSignal يهمل أيقونة ويب غير PNG/JPG/GIF (شكوى2026-12-03)
     const wf = read(".github/workflows/desk-digest.yml");
     assert.match(wf, /tareq-256\.png/, "push notification avatar must be owner photo (PNG256)");
-    assert.match(wf, /chrome_web_image/, "large notification photo (chrome_web_image) missing");
+    // بلا صورة كبيرة: طلب2026-12-04 «صغيره دائريه كأي اشعار عادي» — الأيقونة الصغيرة فقط
+    assert.doesNotMatch(wf, /chrome_web_image/,
+      "large photo (chrome_web_image) must stay removed — owner wants only small circular icon");
+    assert.match(wf, /icon:\$img, chrome_web_icon:\$img/,
+      "small circular icon fields missing from push payload");
     assert.match(html, /apple-touch-icon/, "iOS notification icon (apple-touch-icon) missing");
     // إشعار الترحيب الإنجليزي («Thanks for subscribing!» بلا أيقونة) ممنوع — شكوى المالك
     //2026-12-03 «لا أريد إشعار ترحيب… ودعنا ننتهي»؛ مكتوم في الكود منذ12-01 ويجب أن يبقى
