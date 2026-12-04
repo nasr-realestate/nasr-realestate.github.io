@@ -175,15 +175,15 @@ jobs:
           # هوية الإشعار: صورة المالك (طلب2026-12-02 «بدل شعار الموقع صورتي»)
           # — PNG256×256 لا webp: توثيق OneSignal لأيقونات الويب = PNG/JPG/GIF فقط،
           # فكانت أيقونة webp تُهمل ويرجع المتصفح الجرس الافتراضي (شكوى2026-12-03).
-          # chrome_web_image: صورة كبيرة تحت النص حتى لا تُفوت الصورة على أي جهاز.
+          # بلا صورة كبيرة للعرض (حُذف حقل الصورة الكبرى بطلب2026-12-04 «صغيره
+          # دائريه كأي اشعار عادي»): صورته تظهر كأيقونة صغيرة دائرية بجانب النص فقط.
           resp=$(jq -n --arg app_id "$app_id" --arg title "$title" --arg body "$body" \
                --arg url "https://nasr-realestate.github.io/my-desk/" \
                --arg img "https://nasr-realestate.github.io/assets/img/team/tareq-256.png" \
                '{app_id:$app_id, included_segments:["All"],
                  headings:{ar:$title, en:$title}, contents:{ar:$body, en:$body},
                  web_url:$url, data:{url:$url},
-                 icon:$img, chrome_web_icon:$img, firefox_icon:$img, safari_web_icon:$img,
-                 chrome_web_image:$img}' \
+                 icon:$img, chrome_web_icon:$img, firefox_icon:$img, safari_web_icon:$img}' \
             | curl -fsS --retry 2 --retry-delay 5 --max-time 20 \
                   -H "Content-Type: application/json" \
                   -H "Authorization: Basic $ONESIGNAL_REST_KEY" \
