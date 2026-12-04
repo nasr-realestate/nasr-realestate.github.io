@@ -193,7 +193,8 @@ jobs:
           # ملاحظات تُقرأ عبر api.github.com مباشرة — سجلات التشغيل تصل EOF من بيئة العمل
           # (blob.core.windows.net خارج المضيفات المسموحة، قياس2026-12-04) — نريد رؤية
           # «كم جهازًا استلم» و«أي الأجهزة مشترك» بلا فتح السجلات.
-          printf '%s' "$resp" | jq -r '"::notice::OneSignal id=\(.id // "?") recipients=\(.recipients // 0)\(if .errors == null then "" elif (.errors | type) == "array" then " errors=" + (.errors | join("; ")) else " errors=" + (.errors | tostring) end)\(if .warnings == null then "" elif (.warnings | type) == "array" then " warnings=" + (.warnings | join("; ")) else " warnings=" + (.warnings | tostring) end)"' || true
+          # قراءة صادقة: قد يكون الحقل recipients غائبًا أصلًا (≠ صفر) — نطبع المفاتيح أيضًا
+          printf '%s' "$resp" | jq -r '(if type == "object" then . else {} end) | "::notice::OneSignal id=\(.id // "?") recipients=\(if has("recipients") then (.recipients | tostring) else "absent" end) keys=\(keys | sort | join(","))\(if .errors == null then "" elif (.errors | type) == "array" then " errors=" + (.errors | join("; ")) else " errors=" + (.errors | tostring) end)\(if .warnings == null then "" elif (.warnings | type) == "array" then " warnings=" + (.warnings | join("; ")) else " warnings=" + (.warnings | tostring) end)"' || true
 
       # لائحة اشتراكات OneSignal (الأجهزة) — خطوة عرض فقط بلا إرسال: -f devices=true.
       # تُقرأ عبر api.github.com لأن سجلات التشغيل تصل EOF من بيئة العمل.
@@ -215,6 +216,50 @@ jobs:
             echo "::notice::ONESIGNAL_APP_ID empty in my-desk/index.html — no device list"
             exit 0
           fi
+          # ── سجل الإشعارات المرسلة (قراءة فقط — بلا أي إرسال) ──
+          # يكشف ما سجّله النظام عن كل اختبار: id/send_at/recipients إن وُجد،
+          # وأرقام التسليم من عرض الإشعار الواحد (outcomes). نصوص الرسائل لا تُطبع أبدًا.
+          nf=$(mktemp)
+          ncode=$(curl -sS --retry 1 --retry-delay 3 --max-time 15 -o "$nf" -w '%{http_code}' \
+                  -H "Authorization: Basic $ONESIGNAL_REST_KEY" \
+                  "https://onesignal.com/api/v1/notifications?app_id=$app_id&limit=10" || true)
+          if [ "$ncode" != "200" ]; then
+            echo "::notice::notification history failed http=${ncode:-000}"
+          else
+            jq -r '
+              def jstat:
+                if . == null then "-"
+                elif type == "array" then (map(tostring) | join(";") | if . == "" then "-" else . end | .[0:300])
+                elif type == "object" then (to_entries | map("\(.key)=\(.value|tostring)") | join(" ") | if . == "" then "-" else . end | .[0:300])
+                elif type == "number" then (if . > 1000000000 then (floor | todate) else tostring end)
+                else (tostring | .[0:300]) end;
+              "::notice::history total=\(.total_count // "-") count=\((.notifications // []) | length) keys=\(((.notifications // [])[0] // {}) | keys | sort | join(","))",
+              ((.notifications // [])[0:10][] |
+                "::notice::sent id=\((.id // "-") | tostring | .[0:8]) send_at=\(.send_at // "-" | if type == "number" then (if . <= 0 then "-" elif . > 1000000000000 then ((./1000 | floor | todate)) else (. | floor | todate) end) elif type == "string" then (.[0:25]) else "-" end) recipients=\(if has("recipients") then (.recipients | tostring) else "absent" end) canceled=\(.canceled // "-") errors=\((.errors // null) | jstat)")
+            ' "$nf" || echo "::notice::notification history unparsable"
+            mapfile -t recent < <(jq -r '(.notifications // []) | map(select((.send_at // 0) as $s | (($s | type) != "number") or ($s > (now - 86400)))) | sort_by(.send_at // 0) | reverse | .[0:3] | .[] | (.id // empty)' "$nf")
+            for sid in "${recent[@]:0:3}"; do
+              [ -n "$sid" ] || continue
+              sf=$(mktemp)
+              scode=$(curl -sS --retry 1 --retry-delay 3 --max-time 15 -o "$sf" -w '%{http_code}' \
+                      -H "Authorization: Basic $ONESIGNAL_REST_KEY" \
+                      "https://onesignal.com/api/v1/notifications/$sid?app_id=$app_id" || true)
+              if [ "$scode" = "200" ]; then
+                jq -r '
+                  "::notice::view id=\((.id // "-") | tostring | .[0:8]) keys=\(keys | sort | join(","))",
+                  (to_entries[] |
+                    select(.key | test("recipient|deliver|success|fail|click|open|count|outcome|stat|error|warn|cancel"; "i")) |
+                    select((.value | type) == "number" or (.value | type) == "string" or (.value | type) == "array" or (.value | type) == "object") |
+                    "::notice::view \(.key)=\(.value | if type == "array" then (map(tostring) | join(";")) elif type == "object" then (to_entries | map("\(.key)=\(.value|tostring)") | join(" ")) elif type == "number" then (if . > 1000000000 then (floor | todate) else tostring end) else tostring end | .[0:300])")
+                ' "$sf" || echo "::notice::single notification unparsable"
+              else
+                echo "::notice::single view failed http=${scode:-000}"
+              fi
+              rm -f "$sf"
+            done
+          fi
+          rm -f "$nf"
+
           pf=$(mktemp)
           pcode=$(curl -sS --retry 1 --retry-delay 3 --max-time 15 -o "$pf" -w '%{http_code}' \
                   -H "Authorization: Basic $ONESIGNAL_REST_KEY" \
