@@ -80,32 +80,39 @@ test("interface split: markup-only page with local desk.css and desk.js", () => 
     "desk resources must use relative paths (site assets under /assets/ excepted)");
 });
 
-test("unlock helpers: Arabic digits normalize and fallback SHA-256 is correct", () => {
+test("unlock helpers: Arabic digits normalize and fallback SHA-256 is correct", async () => {
   const js = read("my-desk/desk.js");
   const np = js.match(/function normalizePin[\s\S]*?\n}/);
   const fb = js.match(/function sha256Fallback[\s\S]*?\n}/);
   const sch = js.match(/function sha256Schedule[\s\S]*?\n}/); // مُستخرجان في فصل الواجهة (PR4)
   const wrd = js.match(/function sha256Words[\s\S]*?\n}/);
   assert.ok(np && fb && sch && wrd, "helpers not extractable");
-  // تطبيع بدون DOM
+  // تطبيع بدون DOM — بأرقام اختبار محايدة فقط (PR9: لا رمز فعلي في ملفات الاختبار)
   const normalizePin = new Function(`${np[0]}; return normalizePin;`)();
-  assert.equal(normalizePin("٥٦٦٦"), "5666", "Arabic-Indic digits");
-  assert.equal(normalizePin("۵۶۶۶"), "5666", "Persian digits");
-  assert.equal(normalizePin(" 5 6 6 6 "), "5666", "spaces stripped");
-  assert.equal(normalizePin("５６６６"), "5666", "fullwidth digits");
-  assert.equal(normalizePin("\u200E5666\u200F"), "5666", "bidi marks stripped");
+  assert.equal(normalizePin("١٢٣٤"), "1234", "Arabic-Indic digits");
+  assert.equal(normalizePin("۱۲۳۴"), "1234", "Persian digits");
+  assert.equal(normalizePin(" 1 2 3 4 "), "1234", "spaces stripped");
+  assert.equal(normalizePin("１２３４"), "1234", "fullwidth digits");
+  assert.equal(normalizePin("\u200E1234\u200F"), "1234", "bidi marks stripped");
   assert.equal(normalizePin("abcd"), "", "non-digits removed (diagnostic path)");
   // البديل يجب أن يطابق node:crypto — بما فيها الاستدعاءات المتتالية
   // (النسخة المخزَّنة كانت تُتلف بعد أول استدعاء — قياس مُثبت).
   const fbFn = new Function(`${sch[0]}; ${wrd[0]}; ${fb[0]}; return sha256Fallback;`)();
-  for (const v of ["mydesk:5666", "abc", "", "mydesk:1111"]){
+  for (const v of ["mydesk:unit-test-1", "abc", "", "mydesk:another-fixture"]){
     assert.equal(fbFn(v), createHash("sha256").update(v).digest("hex"),
       `fallback mismatch for ${JSON.stringify(v)}`);
   }
-  // والمفتاح المعروض يطابق تجزئة الرمز المعتمد
+  // آلية الفتح نفسها مُختبرة على مدخل اختباري — رمز المالك لا يُلمس ولا يُكرَّر
+  const ph = js.match(/async function pinHash[\s\S]*?\n}/);
+  const hx = js.match(/async function sha256Hex[\s\S]*?\n}/);
+  assert.ok(ph && hx, "pinHash/sha256Hex not extractable");
+  const pinHash = new Function(`${hx[0]}; ${sch[0]}; ${wrd[0]}; ${fb[0]}; ${ph[0]}; return pinHash;`)();
+  const derived = await pinHash("unit-test-1");
+  assert.equal(derived, createHash("sha256").update("mydesk:unit-test-1").digest("hex"),
+    "unlock mechanism = sha256('mydesk:' + input), proven without the real PIN");
+  // المفتاح المعروض:64-hex فقط — اتساقه مع آلية pinHash مُثبت أعلاه (بلا مقارنة بالرمز الفعلي)
   const pin = js.match(/PIN_HASH\s*=\s*"([0-9a-f]{64,})"/)[1];
-  assert.equal(createHash("sha256").update("mydesk:5666").digest("hex"), pin,
-    "PIN_HASH must be sha256('mydesk:5666')");
+  assert.match(pin, /^[0-9a-f]{64}$/, "PIN_HASH must be a64-hex digest");
 });
 
 test("brief.json parses with schema 1 and sane cards", () => {
@@ -597,4 +604,49 @@ test("PR8: deep links validate the id, survive the PIN screen, route after load"
   assert.match(js, /welcomeNotification:\{ disable:true \}/, "welcome notification must stay muted");
   assert.match(wf, /tareq-256\.png/, "small icon must stay");
   assert.ok(!/large_icon|big_picture/.test(wf), "no large image field allowed");
+});
+
+/* ══ PR9: سلوك التوجيه العميق فعليًا (stubbed — بلا متصفح ولا شبكة) ══ */
+test("PR9: deep-link routing — invalid id silent, not-found friendly, strictly after load", () => {
+  const js = read("my-desk/desk.js");
+  const pick = re => { const m = js.match(re); assert.ok(m, `extract: ${re}`); return m[0]; };
+  const routeSrc = pick(/const CARD_HASH_RE = .+/)
+    + pick(/function parseCardHash[\s\S]*?\n}/)
+    + pick(/function routeFromHash[\s\S]*?\n}/);
+  const run = (hash, brief, opts = {}) => {
+    const msgs = [];
+    let scrolled = false;
+    const el = { scrollIntoView(){ scrolled = true; }, classList:{ add(){}, remove(){} } };
+    const doc = { querySelector: () => (opts.noEl ? null : el) };
+    // الوسيطات تُمرَّر للفحوى مباشرة حتى يلتقط routeFromHash مخيماتها
+    const f = new Function("location", "BRIEF", "toast", "visible", "cairoNow", "document", "setTimeout",
+      routeSrc + "; return routeFromHash;")(
+      { hash }, brief, m => msgs.push(m), opts.visible || (() => true),
+      () => new Date(), doc, () => 0);
+    const ret = f();
+    return { ret, msgs, scrolled };
+  };
+  // معرّف غير صالح (هاتف) → صامت تمامًا — لا رسالة ولا توجيه
+  const a = run("#card-01133548289", { cards: [{ id: "01133548289" }] });
+  assert.equal(a.ret, false, "phone-like id must be ignored");
+  assert.equal(a.msgs.length, 0, "invalid id must not toast anything");
+  // غير موجود → رسالة لطيفة (لا خطأ ولا استثناء)
+  const b = run("#card-ghost-xyz12345", { cards: [] });
+  assert.equal(b.ret, true);
+  assert.ok(b.msgs.some(m => m.includes("لم نجد البطاقة المطلوبة")), "friendly not-found message");
+  // موجود لكنه خارج العرض (فلاتر/انتهاء) → صديق
+  const c = run("#card-real-card-0001", { cards: [{ id: "real-card-0001" }] }, { noEl: true });
+  assert.equal(c.ret, true);
+  assert.ok(c.msgs.some(m => m.includes("ليست معروضة")), "friendly hidden message");
+  // موجود ومعروض → لفّ بلا رسالة
+  const d = run("#card-real-card-0001", { cards: [{ id: "real-card-0001" }] });
+  assert.equal(d.ret, true);
+  assert.equal(d.msgs.length, 0, "successful route must not toast");
+  assert.ok(d.scrolled, "successful route must scroll to the card");
+  // بعد القفل والتحميل: البيانات تسبق التوجيه داخل load() (القفل لا يُتجاوز أبدًا)
+  const loadIdx = js.indexOf("async function load()");
+  const briefIdx = js.indexOf("BRIEF = await r.json()", loadIdx);
+  assert.ok(loadIdx > 0 && briefIdx > loadIdx, "BRIEF assignment must be inside load()");
+  assert.ok(js.indexOf("routeFromHash();", briefIdx) > briefIdx,
+    "route must run strictly after data arrival");
 });
