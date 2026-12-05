@@ -60,6 +60,31 @@
     <span id="archTitle"></span>
     <button type="button" id="archBack">عودة لليوم</button>
   </div>
+  <div class="tools" id="tools">
+    <input type="search" id="q" placeholder="🔍 ابحث في نص البطاقات…" autocomplete="off" aria-label="بحث في البطاقات">
+    <div class="filters">
+      <select id="fCat" aria-label="فلتر الفئة"><option value="">الفئة: الكل</option></select>
+      <select id="fPri" aria-label="فلتر الأولوية">
+        <option value="">الأولوية: الكل</option>
+        <option value="urgent">عاجل</option>
+        <option value="high">مرتفع</option>
+        <option value="normal">عادي</option>
+      </select>
+      <select id="fStat" aria-label="فلتر الحالة">
+        <option value="">الحالة: الكل</option>
+        <option value="active">جارٍ</option>
+        <option value="done">تم محليًا ✓</option>
+      </select>
+      <select id="fDay" aria-label="فلتر اليوم">
+        <option value="">اليوم: الكل</option>
+        <option value="today">اليوم</option>
+        <option value="week">هذا الأسبوع</option>
+        <option value="none">بلا موعد</option>
+      </select>
+      <button type="button" id="clearF" hidden>مسح الفلاتر</button>
+    </div>
+    <div class="local-note">حالة «✓ إجراء» تُحفظ على هذا الجهاز فقط — غير متزامنة بين الزملاء</div>
+  </div>
   <button type="button" id="addBtn" class="add-bar">➕ أدخل عرضًا أو طلبًا إلى المكتب</button>
   <section class="cards" id="cards"></section>
 

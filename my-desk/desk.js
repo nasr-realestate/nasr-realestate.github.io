@@ -1,6 +1,7 @@
 "use strict";
 /* مكتبي — ملخص اليوم. البيانات من brief.json (يولّده المشغّل يوميًا).
-   الحالة المشتركة عبر واتساب: زر «✓ إجراء» يرسل رسالة جاهزة إلى مجموعة الفريق. */
+   «✓ إجراء» = وسم محلي على هذا الجهاز (لا يُشارك ولا يحذف البطاقة)؛
+   التعاون مع الفريق عبر «📤 رسالة» (واتساب بقالب جاهز) و«➕ أدخل». */
 const PIN_HASH = "de2f11b206c25f30eaff9309892f081b244a84e2fe65a9aa3b28436ebad57f00";
 const UNLOCK_KEY = "mydesk_v1";
 const TONES = { info:"#2563eb", good:"#16a34a", warn:"#d97706", urgent:"#dc2626" };
@@ -38,6 +39,17 @@ function chipSetFor(cat){
 /* وجهة الإجراءات: رقم المكتب الثانوي — المخصّص لهذه الغاية وحدها (زوّدني
    به المالك2026-12-02). فتح مباشر للمحادثة بلا قائمة اختيار. */
 const WA_TARGET = "201133548289";
+
+/* ── PR5: توقيت صريح + حالة إجراء محلية (جهاز واحد — لا مشاركة) ── */
+const CAIRO_TZ = "Africa/Cairo";          /* كل التواريخ تُعرض بتوقيت القاهرة صراحة */
+const ACTIONS_KEY = "mydesk_actions_v1";  /* localStorage: معرّفات وُسمت محليًا (لا محتوى بطاقات) */
+const PRI_LABELS = { urgent:"عاجل", high:"مرتفع", normal:"عادي" };
+const OWNER_LABELS = { office:"المكتب", owner:"المالك", colleague:"زميل" };
+const STATUS_LABELS = { active:"جارٍ", done:"تم" };
+/* السجلات المُهيكلة فقط — لا استنتاج من نص حر أبدًا */
+const STAGE_LABELS = { new:"جديد", interested:"مهتم", viewing:"معاينة",
+  offer_negotiation:"تفاوض عرض", closed:"مغلق" };
+const RESULT_LABELS = { sold:"مباع", deferred:"مؤجل", cancelled:"ملغى" };
 
 let BRIEF = null;
 let LAST_CARDS = [];        /* آخر قائمة معروضة — لربط شرائح الإجراء ببطاقتها */
@@ -205,18 +217,23 @@ document.getElementById("pad").addEventListener("click", (e) => {
 });
 document.getElementById("unlockBtn").addEventListener("click", tryUnlock);
 
-/* ── أدوات ── */
-function cairoNow(){ return new Date(Date.now()); }
+/* ── أدوات — كل العرض بتوقيت القاهرة صريحًا (لا يعتمد على منطقة الجهاز) ── */
+function cairoNow(){ return new Date(Date.now()); }   /* لحظة مطلقة — المقارنات بها صحيحة في أي منطقة */
+/* مفتاح يوم القاهرة (YYYY-MM-DD): حدود «اليوم» بتوقيت القاهرة لا بتوقيت الجهاز */
+function dayKey(d){
+  return new Intl.DateTimeFormat("en-CA", { timeZone: CAIRO_TZ,
+    year:"numeric", month:"2-digit", day:"2-digit" }).format(d);
+}
 function fmtTime(iso){
   try{
     return new Date(iso).toLocaleTimeString("ar-EG-u-nu-latn",
-      { hour:"2-digit", minute:"2-digit" });
+      { hour:"2-digit", minute:"2-digit", timeZone: CAIRO_TZ });
   }catch(e){ return ""; }
 }
 function fmtDate(d){
   try{
     return d.toLocaleDateString("ar-EG-u-nu-latn",
-      { weekday:"long", day:"numeric", month:"long" });
+      { weekday:"long", day:"numeric", month:"long", timeZone: CAIRO_TZ });
   }catch(e){ return ""; }
 }
 function visible(card, now){
@@ -226,7 +243,166 @@ function visible(card, now){
   return true;
 }
 
+/* ── PR5: مفاتيح وبحث وفلاتر وتسلسل (دوال نقية تُختبر في Node) ── */
+function cardKey(c){
+  /* المعرّف أولاً؛ وبديل مشتق من المحتوى يبقى ثابتًا ما دامت البطاقة نفسها */
+  if (c && c.id) return String(c.id);
+  const t = c && c.text ? String(c.text) : "";
+  return "k-" + (c && c.at ? c.at : "") + "-" + t.slice(0, 48);
+}
+function loadActions(){
+  try{ return JSON.parse(localStorage.getItem(ACTIONS_KEY) || "{}") || {}; }
+  catch(e){ return {}; }
+}
+function saveActions(map){
+  try{ localStorage.setItem(ACTIONS_KEY, JSON.stringify(map)); }
+  catch(e){ /* وضع خاص: نتجاهله — لا يُكتب شيء في أي مكان آخر */ }
+}
+/* تبديل نقي: يعيد خريطة جديدة — لا يمسّ البطاقات ولا يحذفها أبدًا */
+function toggleAction(map, key){
+  const out = Object.assign({}, map);
+  if (out[key]) delete out[key]; else out[key] = "done";
+  return out;
+}
+function readFilters(){
+  const g = id => { const el = document.getElementById(id); return el ? el.value : ""; };
+  return { q:(g("q") || "").trim(), cat:g("fCat"), pri:g("fPri"), stat:g("fStat"), day:g("fDay") };
+}
+function filtersActive(f){
+  return !!(f && (f.q || f.cat || f.pri || f.stat || f.day));
+}
+function clearFilters(){
+  ["q","fCat","fPri","fStat","fDay"].forEach(id => {
+    const el = document.getElementById(id); if (el) el.value = "";
+  });
+  const b = document.getElementById("clearF"); if (b) b.hidden = true;
+}
+/* فلترة نقية — مقسّمة لوحدات صغيرة تبقى كلها تحت سقف التعقيد */
+function normAr(s){
+  return String(s || "").replace(/[أإآ]/g, "ا").replace(/ة/g, "ه")
+    .replace(/\s+/g, " ").toLowerCase();
+}
+function matchesQuery(c, nk, norm){
+  if (!nk) return true;
+  return norm(String(c.text || "") + " " + String(c.cat || "")).includes(nk);
+}
+function dayMatch(c, f, todayK, weekK){
+  if (!f.day) return true;
+  if (f.day === "none") return !c.due;
+  if (!c.due) return false;
+  const dk = dayKey(new Date(c.due));
+  if (f.day === "today") return dk <= todayK;
+  if (f.day === "week") return dk <= weekK;
+  return true;
+}
+function cardMatches(c, f, nk, norm, todayK, weekK, actions){
+  if (!matchesQuery(c, nk, norm)) return false;
+  if (f.cat && String(c.cat || "") !== f.cat) return false;
+  if (f.pri && String(c.priority || "normal") !== f.pri) return false;
+  if (f.stat){
+    const done = !!actions[cardKey(c)];
+    if (f.stat === "done" && !done) return false;
+    if (f.stat === "active" && done) return false;
+  }
+  return dayMatch(c, f, todayK, weekK);
+}
+function filterCards(cards, f, now, actions){
+  const q = String((f && f.q) || "").trim();
+  const norm = normAr;
+  const nk = norm(q);
+  const todayK = dayKey(now), weekK = dayKey(new Date(now.getTime() + 7 * 86400000));
+  return (cards || []).filter(c => cardMatches(c, f, nk, norm, todayK, weekK, actions || {}));
+}
+/* تسلسل الشاشة: «الآن» (مستحق اليوم أو متأخر أو عاجل) ← إجراءات اليوم */
+function sectionize(cards, now){
+  const todayK = dayKey(now);
+  const nowSec = [], laterSec = [];
+  for (const c of cards){
+    const dueK = c.due ? dayKey(new Date(c.due)) : null;
+    const urgent = c.priority === "urgent" || c.tone === "urgent";
+    if ((dueK && dueK <= todayK) || urgent) nowSec.push(c);
+    else laterSec.push(c);
+  }
+  return [
+    { key:"now", title:"الآن", cards:nowSec },
+    { key:"today", title:"إجراءات اليوم", cards:laterSec },
+  ];
+}
+
 /* ── العرض ── */
+/* شرائح الحالة أعلى البطاقة — من الحقول المُهيكلة وحدها */
+function metaHtml(c, done){
+  const meta = [];
+  if (c.priority && PRI_LABELS[c.priority])
+    meta.push(`<span class="pri pri-${escapeHtml(String(c.priority))}">${PRI_LABELS[c.priority]}</span>`);
+  if (done) meta.push(`<span class="pri st-done">✓ تم محليًا</span>`);
+  else if (c.status && STATUS_LABELS[c.status])
+    meta.push(`<span class="pri st-active">${STATUS_LABELS[c.status]}</span>`);
+  if (c.owner && OWNER_LABELS[c.owner])
+    meta.push(`<span class="own">مسؤول: ${OWNER_LABELS[c.owner]}</span>`);
+  if (c.due) meta.push(`<span class="badge">⏰ من ${fmtTime(c.due)}</span>`);
+  if (c.expires && !ARCHIVE) meta.push(`<span class="badge">ينتهي ${fmtTime(c.expires)}</span>`);
+  if (c.source === "agent") meta.push(`<span class="badge">من الوكيل</span>`);
+  else if (c.source === "repo") meta.push(`<span class="badge">من المستودع</span>`);
+  else if (c.source === "crm") meta.push(`<span class="badge">من القاعدة</span>`);
+  if (c.at) meta.push(`<span class="badge">${escapeHtml(c.at)}</span>`);
+  return meta.length ? `<div class="meta">${meta.join("")}</div>` : "";
+}
+function cardHtml(c, i, actions){
+  const tone = TONES[c.tone] || TONES.info;
+  const done = !!actions[cardKey(c)];
+  /* تصرف البطاقة: الرابط ثانوي · «✓ إجراء» محلي · «📤 رسالة» تعاون واتساب */
+  const url = cardUrl(c);
+  const row = [];
+  if (url) row.push(`<a href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer">فتح ↗</a>`);
+  row.push(`<button type="button" class="act-btn${done ? " is-done" : ""}" data-act="${i}" aria-pressed="${done}">${done ? "✓ تم محليًا" : "✓ إجراء"}</button>`);
+  row.push(`<button type="button" class="wa-btn" data-wa="${i}">📤 رسالة</button>`);
+  const pill = c.cat ? `<span class="cat-pill">${escapeHtml(c.cat)}</span>` : "";
+  return `<div class="card${done ? " done" : ""}" style="--tone:${tone}">
+    <span class="dot"></span>
+    <div class="txt">${pill}${escapeHtml(c.text)}
+      ${metaHtml(c, done)}
+      <div class="actions">${row.join("")}</div>
+    </div></div>`;
+}
+/* الصفقات: من السجلات المُهيكلة (deals[]) وحدها — لا مرحلة تُقرأ من نص حر */
+function dealNextHtml(d){
+  if (!d.nextAction || !d.nextAction.text) return "";
+  const due = d.nextAction.due ? " · " + fmtTime(d.nextAction.due) : "";
+  return `<div class="deal-next">التالي: ${escapeHtml(String(d.nextAction.text))}${due}</div>`;
+}
+function dealsHtml(deals){
+  if (!deals.length) return "";
+  return `<div class="sec-head">🧭 الصفقات<span class="sec-count">${deals.length}</span></div>
+    <div class="cards">${deals.map(d => {
+      const stage = STAGE_LABELS[d.stage] || escapeHtml(String(d.stage));
+      const res = d.result ? ` — ${RESULT_LABELS[d.result] || escapeHtml(d.result)}` : "";
+      return `<div class="card" style="--tone:#0f172a">
+        <span class="dot"></span>
+        <div class="txt"><span class="deal-stage">${stage}${res}</span>
+          <div>${escapeHtml(String(d.title || ""))}</div>${dealNextHtml(d)}</div></div>`;
+    }).join("")}</div>`;
+}
+/* خيارات «الفئة» من البيانات الحالية — مع الحفاظ على الاختيار الحالي */
+function syncCatOptions(base){
+  const catSel = document.getElementById("fCat");
+  if (!catSel) return;
+  const cats = Array.from(new Set(base.map(c => String(c.cat || "").trim()).filter(Boolean)));
+  const cur = catSel.value;
+  catSel.innerHTML = `<option value="">الفئة: الكل</option>` +
+    cats.map(c => `<option value="${escapeHtml(c)}"${c === cur ? " selected" : ""}>${escapeHtml(c)}</option>`).join("");
+  if (cur && !cats.includes(cur)) catSel.value = "";
+}
+/* حالة فارغة مفيدة: مفلترة ← مخرج؛ لا شيء أصلًا ← رسالة عامة */
+function emptyStateHtml(f){
+  if (filtersActive(f)){
+    return `<div class="empty">لا نتائج مطابقة للبحث أو الفلاتر 🔎<br>
+      <span style="font-size:12.5px">جرّب كلمة أقصر أو امسح الفلاتر</span><br>
+      <button type="button" id="emptyReset">مسح الفلاتر</button></div>`;
+  }
+  return `<div class="empty">لا توجد تحديثات سارية الآن ✨<br>
+    <span style="font-size:12.5px">كل بطاقة تظهر في وقتها ثم تختفي وحدها</span></div>`;
+}
 function render(){
   const now = cairoNow();
   document.getElementById("date").textContent = fmtDate(now);
@@ -249,36 +425,27 @@ function render(){
   if (BRIEF.headline){ h.textContent = BRIEF.headline; h.hidden = false; }
   else h.hidden = true;
 
-  const cards = ARCHIVE
+  const actions = loadActions();
+  const base = ARCHIVE
     ? (ARCHIVE.cards || [])            /* الأرشيف: كل بطاقات اليوم كما كانت */
     : (BRIEF.cards || []).filter(c => visible(c, now));
+  /* خيارات الفئة تُبنى من البيانات الحالية مع الحفاظ على الاختيار */
+  syncCatOptions(base);
+  const f = readFilters();
+  const cards = filterCards(base, f, now, actions);
   const box = document.getElementById("cards");
-  if (!cards.length){
-    box.innerHTML = `<div class="empty">لا توجد تحديثات سارية الآن ✨<br>
-      <span style="font-size:12.5px">كل بطاقة تظهر في وقتها ثم تختفي وحدها</span></div>`;
+  const deals = (!ARCHIVE && Array.isArray(BRIEF.deals) && BRIEF.deals.length)
+    ? BRIEF.deals.filter(d => d && d.stage) : [];
+  if (!cards.length && !deals.length){
+    box.innerHTML = emptyStateHtml(f);
   } else {
-    box.innerHTML = cards.map((c, i) => {
-      const tone = TONES[c.tone] || TONES.info;
-      const meta = [];
-      if (c.due) meta.push(`<span class="badge">⏰ من ${fmtTime(c.due)}</span>`);
-      if (c.expires && !ARCHIVE) meta.push(`<span class="badge">ينتهي ${fmtTime(c.expires)}</span>`);
-      if (c.source === "agent") meta.push(`<span class="badge">من الوكيل</span>`);
-      else if (c.source === "repo") meta.push(`<span class="badge">من المستودع</span>`);
-      else if (c.source === "crm") meta.push(`<span class="badge">من القاعدة</span>`);
-      if (c.at) meta.push(`<span class="badge">${escapeHtml(c.at)}</span>`);
-      /* تصرف البطاقة: فتح الرابط حين وُجد + «✓ إجراء» يفتح واتساب برسالة جاهزة */
-      const url = cardUrl(c);
-      const actions = [];
-      if (url) actions.push(`<a href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer">فتح ↗</a>`);
-      actions.push(`<button type="button" class="act-btn" data-act="${i}">✓ إجراء</button>`);
-      const pill = c.cat ? `<span class="cat-pill">${escapeHtml(c.cat)}</span>` : "";
-      return `<div class="card" style="--tone:${tone}">
-        <span class="dot"></span>
-        <div class="txt">${pill}${escapeHtml(c.text)}
-          ${meta.length ? `<div class="meta">${meta.join("")}</div>` : ""}
-          <div class="actions">${actions.join("")}</div>
-        </div></div>`;
-    }).join("");
+    const idxOf = new Map(cards.map((c, i) => [c, i]));
+    const secs = sectionize(cards, now).filter(x => x.cards.length);
+    box.innerHTML = secs.map(x => `
+      <div class="sec-head${x.key === "now" ? " now" : ""}">${x.key === "now" ? "⚡" : "📋"}
+        ${x.title}<span class="sec-count">${x.cards.length}</span></div>
+      <div class="cards">${x.cards.map(c => cardHtml(c, idxOf.get(c), actions)).join("")}</div>
+    `).join("") + dealsHtml(deals);
   }
 
   LAST_CARDS = cards;
@@ -286,7 +453,7 @@ function render(){
   document.getElementById("foot").innerHTML =
     `<span class="live"></span> يتجدد تلقائيًا · آخر تحديث ${gen}<br>
      مساحة الفريق: عروض وطلبات ومحادثات سمسار طلبك — التفاصيل لمن يملك الرمز<br>
-     تُخفي البطاقة تلقائيًا بعد انتهاء وقتها · تعاون الزملاء: «✓ إجراء» على أي بطاقة يُرسَل للمكتب، و«➕ أدخل» بما لديك`;
+     تُخفي البطاقة تلقائيًا بعد انتهاء وقتها · «✓ إجراء» وسم محلي على جهازك، و«📤 رسالة» تعاون الفريق`;
 }
 function escapeHtml(s){
   return String(s).replace(/[&<>"']/g, m =>
@@ -324,24 +491,25 @@ function cardUrl(c){
   return out;
 }
 function fmtDayLabel(ds){
-  const today = cairoNow(); today.setHours(0,0,0,0);
-  const d = new Date(ds + "T00:00:00"); d.setHours(0,0,0,0);
-  const diff = Math.round((today - d) / 86400000);
+  const todayK = dayKey(cairoNow());
+  if (ds === todayK) return "اليوم";
+  /* فرق الأيام عبر مفتاحين مبنيين على مفاتيح القاهرة — بلا منتصف ليل الجهاز */
+  const a = Date.parse(ds + "T00:00:00Z"), b = Date.parse(todayK + "T00:00:00Z");
+  const diff = Math.round((b - a) / 86400000);
   if (diff === 1) return "أمس";
   if (diff === 2) return "أول أمس";
-  try{ return d.toLocaleDateString("ar-EG-u-nu-latn", { weekday:"short", day:"numeric", month:"short" }); }
-  catch(e){ return ds; }
+  try{
+    return new Date(ds + "T00:00:00Z").toLocaleDateString("ar-EG-u-nu-latn",
+      { weekday:"short", day:"numeric", month:"short", timeZone: CAIRO_TZ });
+  }catch(e){ return ds; }
 }
 async function loadReportsIndex(){
   try{
     const r = await fetch("reports/index.json", { cache:"no-store" });
     if (!r.ok) throw new Error(r.status);
     const data = await r.json();
-    const today = cairoNow(); today.setHours(0,0,0,0);
-    const days = (data.days || []).filter(ds => {
-      const d = new Date(ds + "T00:00:00"); d.setHours(0,0,0,0);
-      return d.getTime() !== today.getTime();   /* اليوم = العرض الحيّ */
-    }).slice(0, 6);
+    const todayK = dayKey(cairoNow());
+    const days = (data.days || []).filter(ds => ds !== todayK).slice(0, 6);
     const box = document.getElementById("rpChips");
     const sec = document.getElementById("reports");
     if (!days.length){ sec.hidden = true; return; }
@@ -383,26 +551,52 @@ document.getElementById("addBtn").addEventListener("click", () => {
   toast("📤 فُتحت محادثة المكتب — اكتب عرضك أو طلبك وأرسل.");
 });
 document.getElementById("cards").addEventListener("click", (e) => {
-  /* شرائح الإجراء داخل البطقة نفسها — بلا تنقّل لحسابات أو جداول */
+  /* حالة فارغة مفلترة: زر مسح داخل اللوحة نفسها */
+  if (e.target.closest("#emptyReset")){ clearFilters(); render(); return; }
+  /* شرائح واتساب داخل البطقة (زر «📤 رسالة») — تبقى كما كانت */
   const chip = e.target.closest("button[data-msg]");
   if (chip){
     waSend(+chip.dataset.ci, chip.getAttribute("data-msg"));
-    render(); /* يعيد صف البطاقة إلى زر «✓ إجراء» */
+    render(); /* يعيد صف البطاقة إلى أزرارها */
     return;
   }
   if (e.target.closest("button[data-close]")){ render(); return; }
-  const b = e.target.closest("button[data-act]");
-  if (!b) return;
-  const ci = +b.dataset.act;
-  const first = LAST_CARDS[ci];
-  if (!first) return;
-  /* انبثاق شرائح حسب نوع البطاقة — قوالب جاهزة قصيرة مباشرة (اطلب/شارك/تابع) */
-  const chips = chipSetFor(first.cat).map(([label, tpl]) =>
-    `<button type="button" class="chip" data-ci="${ci}" data-msg="${escapeHtml(tpl)}">${escapeHtml(label)}</button>`
-  );
-  b.parentElement.innerHTML = chips.join("") +
-    `<button type="button" class="chip chip-x" data-close>✕</button>`;
+  /* «✓ إجراء» = وسم محلي على هذا الجهاز — يُضاف ويُزال، البطاقة لا تُحذف أبدًا */
+  const a = e.target.closest("button[data-act]");
+  if (a){
+    const c = LAST_CARDS[+a.dataset.act];
+    if (!c) return;
+    const key = cardKey(c);
+    const map = toggleAction(loadActions(), key);
+    saveActions(map);
+    toast(map[key]
+      ? "✓ حُفظ الوسم محليًا على هذا الجهاز — غير متزامن مع أجهزة أخرى."
+      : "أُزيل الوسم المحلي من هذا الجهاز.");
+    render();
+    return;
+  }
+  const w = e.target.closest("button[data-wa]");
+  if (w){
+    const first = LAST_CARDS[+w.dataset.wa];
+    if (!first) return;
+    /* انبثاق شرائح حسب نوع البطاقة — قوالب جاهزة قصيرة مباشرة (اطلب/شارك/تابع) */
+    const chips = chipSetFor(first.cat).map(([label, tpl]) =>
+      `<button type="button" class="chip" data-ci="${+w.dataset.wa}" data-msg="${escapeHtml(tpl)}">${escapeHtml(label)}</button>`
+    );
+    w.parentElement.innerHTML = chips.join("") +
+      `<button type="button" class="chip chip-x" data-close>✕</button>`;
+  }
 });
+/* ── PR5: البحث والفلاتر (إعادة رسم لحظية) ── */
+["q","fCat","fPri","fStat","fDay"].forEach(id => {
+  const el = document.getElementById(id);
+  if (el) el.addEventListener("input", () => {
+    const b = document.getElementById("clearF");
+    if (b) b.hidden = !filtersActive(readFilters());
+    render();
+  });
+});
+document.getElementById("clearF").addEventListener("click", () => { clearFilters(); render(); });
 
 /* ── الجلب ── */
 async function load(){
