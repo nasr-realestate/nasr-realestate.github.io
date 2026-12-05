@@ -76,10 +76,14 @@ test("interface split: markup-only page with local desk.css and desk.js", () => 
     "CSS link must stay relative to the published page path");
   assert.ok(existsSync("my-desk/" + cssLink.split("?")[0]),
     "linked CSS file must exist in the published path");
-  if (html.includes("brand-mark")){
-    assert.match(cssLink, /^desk\.css\?v=/,
-      "new markup must request a versioned CSS URL (cache-mismatch guard)");
-  }
+  /* حارس النسخة بالبصمة (قاعدة موثَّقة — مطالبة مانوس5): أي تعديل على
+     desk.css يغيّر البصمة → رابط قديم = فشل الاختبار بكتابة القيمة المتوقعة
+     للنسخة — نسيان التحديث مستحيل. */
+  const cssV = cssLink.split("?")[1] || "";
+  const expectedV = createHash("sha256").update(read("my-desk/desk.css"))
+    .digest("hex").slice(0, 8);
+  assert.equal(cssV, "v=" + expectedV,
+    `desk.css changed without bumping the link — set href="desk.css?v=${expectedV}"`);
   /* قواعد الشاشة الضيقة: الالتفاف أولًا ثم قواعد ≤410px (لا قصّ ولا تراكب) */
   const css = read("my-desk/desk.css");
   assert.match(css, /header\{[^}]*flex-wrap:wrap/,
