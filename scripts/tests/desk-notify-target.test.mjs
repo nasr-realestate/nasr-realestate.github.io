@@ -3,7 +3,7 @@
 // للإرسال — وحدات نقيّة تُختبَر بلا OneSignal وبلا متصفح وبلا شبكة.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readFileSync, existsSync } from "node:fs";
 import { pickTargetCard, buildSnippet, notifyTitle, deepLink, maskPrivate,
   parseCreateResponse, buildPayload, GENERAL_URL } from "../desk-notify-target.mjs";
 
@@ -71,6 +71,11 @@ test("snippet: short, word-boundary, strictly a prefix of the selected card", ()
   const clean = long.replace(/\s+/g, " ").trim();
   assert.ok(clean.startsWith(body), "snippet must be a prefix of the card text (no invention)");
   assert.equal(clean[body.length], " ", "cut must land on a word boundary, never mid-word");
+  /* حارس I19: لا يُعيد الكلمة الأولى وحدها — الكلمات تبقى حتى حد القصّ */
+  const words = body.split(" ").filter(Boolean);
+  assert.ok(words.length >= 10,
+    `snippet must keep words up to the cut — got only ${words.length} word(s) (first-word trap)`);
+  assert.ok(body.length >= 80, `snippet body must be substantial, got ${body.length} chars`);
 });
 
 test("snippet: phones and emails are masked before the payload is built", () => {
@@ -206,4 +211,28 @@ test("deep-link: plan covers archive / filters / scroll decisions", () => {
   assert.ok(js.includes("تصفّح السجل من شريط التقارير"), "archive path must explain where to go");
   assert.ok(js.indexOf("routeFromHash();", js.indexOf("BRIEF = await r.json()")) > 0,
     "routing stays strictly after data arrival post-unlock");
+});
+
+/* ──8. مصدر الأيقونة والرابط العميق (بلا تخمين — من المستودع نفسه) ── */
+test("icon: approved owner photo is a tracked file, not a guessed URL", () => {
+  assert.match(wf, /https:\/\/nasr-realestate\.github\.io\/assets\/img\/team\/tareq-256\.png/,
+    "payload icon must point at the site's own approved photo path");
+  assert.ok(existsSync("assets/img/team/tareq-256.png"),
+    "the icon file must exist in the repo (no guessed/remote URL)");
+  assert.ok(!/chrome_web_image|large_icon|big_picture/.test(wf), "no large image field");
+});
+
+test("deep-link: hash routing runs only after unlock+load; id validated; desk root fallback", () => {
+  // القفل: التوجيه داخل load() بعد فتح القفل فقط (init: unlocked → boot → load)
+  const bootIdx = js.indexOf("function boot()");
+  assert.ok(bootIdx > 0, "boot must exist");
+  assert.ok(js.indexOf("routeFromHash();", js.indexOf("BRIEF = await r.json()")) > 0,
+    "routing must run strictly after data arrival (never pre-unlock)");
+  assert.ok(/if \(ok\)\{[^}]*boot\(\)/.test(js), "boot (and thus routing) only on unlocked path");
+  // المعرّف يُتحقَّق ثم يُبنى الرابط من الهدف نفسه — وإلا الجذر
+  assert.equal(deepLink("a-2026-12-05-ba1ad39a"),
+    "https://nasr-realestate.github.io/my-desk/#card-a-2026-12-05-ba1ad39a");
+  assert.equal(deepLink("01133548289"), GENERAL_URL, "phone-like id must fall back to desk root");
+  // مسار المكتب نفسه يحمل المعالج (parseCardHash في desk.js)
+  assert.ok(js.includes("CARD_HASH_RE"), "desk must parse #card- hashes itself");
 });
