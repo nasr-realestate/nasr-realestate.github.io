@@ -176,3 +176,9 @@
 .empty button{display:inline-block;margin-top:10px;font-size:13px;font-weight:800;
   color:#4f46e5;background:#eef2ff;border:1.5px dashed #a5b4fc;border-radius:10px;
   padding:10px 18px;min-height:44px;cursor:pointer}
+/* ومضان الرابط العميق — البطاقة المقصودة من الإشعار */
+.card.flash{animation:flashring .7s ease 3}
+@keyframes flashring{
+  0%,100%{box-shadow:0 4px 14px rgba(15,23,42,.06)}
+  50%{box-shadow:0 0 0 3px #6366f1,0 4px 18px rgba(99,102,241,.4)}
+}

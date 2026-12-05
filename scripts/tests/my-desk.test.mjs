@@ -516,3 +516,85 @@ test("PR7: reports/index.json equals the report files on disk — no day ever mi
   assert.match(read("my-desk/desk.js"), /\(ARCHIVE\.cards \|\| \[\]\)/,
     "archive must serve the full snapshot unfiltered");
 });
+
+/* ══ PR8: تغيير جوهري + روابط عميقة تمرّ بالقفل ══ */
+test("PR8: content hash excludes admin stamps only — timestamp churn never notifies", async () => {
+  const { contentHash } = await import("../desk-content-hash.mjs");
+  const base = {
+    schema: 1, generated_at: "2026-01-01T00:00:00.000Z", headline: "ح",
+    stats: { clients: 1, conversations_today: 2 },
+    cards: [{ id: "a-2026-01-01-abc12345", text: "شقة للبيع", expires: "2026-01-02T22:00:00.000Z" }],
+  };
+  /* طابع إداري فقط (generated_at) + صلاحية مشتقة تتجدد (expires) → نفس المحتوى */
+  const churn = JSON.parse(JSON.stringify(base));
+  churn.generated_at = "2026-01-02T09:30:00.000Z";
+  churn.cards[0].expires = "2026-01-03T22:00:00.000Z";
+  assert.equal(contentHash(base), contentHash(churn),
+    "admin-timestamp churn must NOT change the content hash (the nightly-false-alarm fix)");
+  /* تغيير محتوى عمل فعلي → تجزئة مختلفة */
+  const work = JSON.parse(JSON.stringify(base));
+  work.cards[0].text = "نص جديد بعد تعديل";
+  assert.notEqual(contentHash(base), contentHash(work), "card text change must change hash");
+  const added = JSON.parse(JSON.stringify(base));
+  added.cards.push({ id: "a-2026-01-01-def67890", text: "بطاقة جديدة" });
+  assert.notEqual(contentHash(base), contentHash(added), "new card must change hash");
+  const due = JSON.parse(JSON.stringify(base));
+  due.cards[0].due = "2026-01-05T10:00:00.000Z";
+  assert.notEqual(contentHash(base), contentHash(due), "due (real deadline) must change hash");
+  const stats = JSON.parse(JSON.stringify(base));
+  stats.stats.clients = 9;
+  assert.notEqual(contentHash(base), contentHash(stats), "stats change must change hash");
+  const deal = JSON.parse(JSON.stringify(base));
+  deal.deals = [{ id: "d1", stage: "new" }];
+  assert.notEqual(contentHash(base), contentHash(deal), "deals change must change hash");
+  assert.equal(contentHash(base), contentHash(base), "hash must be deterministic");
+  /* مصدر الوكيل: السكربت يُستدعى من البوابة في الـworkflow */
+  const wf = read(".github/workflows/desk-digest.yml");
+  assert.match(wf, /desk-content-hash\.mjs/, "workflow must use the content hash");
+  assert.match(wf, /content unchanged \(admin timestamps only\)/, "no-content → no notification gate missing");
+  assert.match(wf, /steps\.digest\.outputs\.old_hash/, "old hash must be captured before rebuild");
+});
+
+test("PR8: deep links validate the id, survive the PIN screen, route after load", () => {
+  const js = read("my-desk/desk.js");
+  const wf = read(".github/workflows/desk-digest.yml");
+  const pick = re => { const m = js.match(re); assert.ok(m, `extract failed: ${re}`); return m[0]; };
+  const parseCardHash = new Function(
+    pick(/const CARD_HASH_RE = .+/) +
+    pick(/function parseCardHash[\s\S]*?\n}/) +
+    `return parseCardHash;`)();
+  assert.equal(parseCardHash("#card-a-2026-12-04-abc12345"), "a-2026-12-04-abc12345");
+  assert.equal(parseCardHash("#card-01133548289"), null, "phone-like id must be rejected");
+  assert.equal(parseCardHash("#card-" + "9".repeat(10)), null, "7+ digit run must be rejected");
+  assert.equal(parseCardHash("#card-شقة"), null, "non-latin id must be rejected");
+  assert.equal(parseCardHash("#card-has space"), null, "space must be rejected");
+  assert.equal(parseCardHash("#other"), null, "foreign hash ignored");
+  assert.equal(parseCardHash(""), null, "empty hash ignored");
+  /* لا يتجاوز القفل: التوجيه داخل load() بعد وصول البيانات */
+  const loadIdx = js.indexOf("async function load()");
+  assert.ok(loadIdx > 0, "load() missing");
+  assert.ok(js.indexOf("routeFromHash();", loadIdx) > loadIdx,
+    "route must run inside load() — after unlock and data arrival");
+  assert.match(js, /window\.addEventListener\("hashchange"/, "hashchange must re-route");
+  assert.match(js, /data-key=/, "cards must carry data-key");
+  assert.match(js, /لم نجد البطاقة المطلوبة/, "not-found message missing");
+  assert.match(js, /ليست سارية الآن/, "expired-card message missing");
+  /* الـworkflow: web_url وdata.url متسقان + id مُتحقَّق منه قبل الرابط */
+  assert.match(wf, /web_url:\$url, data:\{url:\$url\}/, "web_url and data.url must share the validated url");
+  assert.match(wf, /#card-\$\{card_id\}/, "deep-link suffix missing");
+  assert.match(wf, /\[0-9\]\{7,\}/, "phone-like id guard missing in workflow");
+  /* مصدر app_id = desk.js (PR4 نقله — كان الإشعار يتخطّى بصمت) */
+  const appLines = wf.split("\n").filter(l => l.includes("app_id=$(sed"));
+  assert.ok(appLines.length >= 3, "all three app_id readers must exist");
+  for (const l of appLines){
+    assert.ok(l.includes("my-desk/desk.js"), `app_id must read desk.js: ${l.trim()}`);
+    assert.ok(!l.includes("index.html"), `stale index.html reader: ${l.trim()}`);
+  }
+  /* الإرسال يبقى مبوَّبًا: تغيير جوهري فقط أو اختبار يدوي صريح — لا قاعدة جديدة
+     تُفعِّل الإرسال تلقائيًا (المعايير معلّقة بانتظار المالك) */
+  assert.match(wf, /steps\.commit\.outputs\.changed == '1' \|\| inputs\.test == true/,
+    "send must stay gated on substantive change or explicit manual test");
+  assert.match(js, /welcomeNotification:\{ disable:true \}/, "welcome notification must stay muted");
+  assert.match(wf, /tareq-256\.png/, "small icon must stay");
+  assert.ok(!/large_icon|big_picture/.test(wf), "no large image field allowed");
+});

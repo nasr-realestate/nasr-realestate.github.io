@@ -55,6 +55,7 @@ jobs:
           node-version: '22'
 
       - name: Gather counts (read-only) and build brief.json
+        id: digest
         shell: bash
         run: |
           set -euo pipefail
@@ -113,6 +114,10 @@ jobs:
           if [ -n "$contacts_new" ]; then args+=(--contacts-new "$contacts_new"); fi
           if [ -n "$convos" ]; then args+=(--conversations "$convos"); fi
           if [ -n "$msgs" ]; then args+=(--messages "$msgs"); fi
+          # تجزئة المحتوى قبل إعادة البناء — بوابة التغيير الجوهري (PR8):
+          # generated_at يُعاد كتابته كل تشغيل فلا يُنشئ إشعارًا وحده.
+          old_hash=$(node scripts/desk-content-hash.mjs my-desk/brief.json 2>/dev/null || true)
+          echo "old_hash=$old_hash" >> "$GITHUB_OUTPUT"
           node scripts/desk-digest.mjs "${args[@]}"
           echo "::notice title=my-desk digest::contacts=${contacts:-?} convos=${convos:-?} msgs=${msgs:-?}"
 
@@ -143,7 +148,16 @@ jobs:
           # إضافيًا يوميًا، والنشر أهم.
           git commit -m "my-desk: تحديث ملخص اليوم (تلقائي)"
           git push origin HEAD
-          echo "changed=1" >> "$GITHUB_OUTPUT"
+          # بوابة التغيير الجوهري (PR8): المحتوى عدا الطوابع الإدارية — القاعدة
+          # الكاملة (داخل/خارج المقارنة) موثقة في وصف PR8 للمالك للمراجعة.
+          new_hash=$(node scripts/desk-content-hash.mjs my-desk/brief.json)
+          old_hash="${{ steps.digest.outputs.old_hash }}"
+          if [ -n "$old_hash" ] && [ "$new_hash" = "$old_hash" ]; then
+            echo "content unchanged (admin timestamps only) — no notification"
+            echo "changed=0" >> "$GITHUB_OUTPUT"
+          else
+            echo "changed=1" >> "$GITHUB_OUTPUT"
+          fi
 
       # إشعار Web Push (OneSignal) — فقط عند تغيّر فعلي (أو اختبار يدوي).
       # معرّف التطبيق عام ويُقرأ من الصفحة (مصدر واحد)؛ السرّ ONESIGNAL_REST_KEY
@@ -160,9 +174,11 @@ jobs:
             echo "::notice::ONESIGNAL_REST_KEY secret is not set — skipping push notification"
             exit 0
           fi
-          app_id=$(sed -n 's/.*const ONESIGNAL_APP_ID = "\([^"]*\)".*/\1/p' my-desk/index.html | head -1)
+          # المصدر desk.js — PR4 نقل الثابت من index.html (كان app_id فارغًا
+          # والإشعار يتخطّى بصمت — اكتُشف عند مراجعة PR8).
+          app_id=$(sed -n 's/.*const ONESIGNAL_APP_ID = "\([^"]*\)".*/\1/p' my-desk/desk.js | head -1)
           if [ -z "$app_id" ]; then
-            echo "::notice::ONESIGNAL_APP_ID empty in my-desk/index.html — skipping push notification"
+            echo "::notice::ONESIGNAL_APP_ID empty in my-desk/desk.js — skipping push notification"
             exit 0
           fi
           title="المكتبة اليومي — تحديث جديد"
@@ -186,8 +202,17 @@ jobs:
           # فكانت أيقونة webp تُهمل ويرجع المتصفح الجرس الافتراضي (شكوى2026-12-03).
           # بلا صورة كبيرة للعرض (حُذف حقل الصورة الكبرى بطلب2026-12-04 «صغيره
           # دائريه كأي اشعار عادي»): صورته تظهر كأيقونة صغيرة دائرية بجانب النص فقط.
+          # رابط عميق إلى البطاقة المقصودة (الأولى = الأكثر إلحاحًا في brief):
+          # معرّف مُتحقَّق منه فقط — [a-z0-9-] وبلا سلسلة أرقام7+ (لا هاتف ولا
+          # اسم ولا CRM في الرابط أبدًا) — وإلا الوجهة الجذر المكتب.
+          base_url="https://nasr-realestate.github.io/my-desk/"
+          card_id=$(jq -r '.cards[0].id // empty' my-desk/brief.json)
+          url="$base_url"
+          if [[ "$card_id" =~ ^[a-z0-9][a-z0-9-]{0,62}$ ]] && ! [[ "$card_id" =~ [0-9]{7,} ]]; then
+            url="${base_url}#card-${card_id}"
+          fi
           resp=$(jq -n --arg app_id "$app_id" --arg title "$title" --arg body "$body" \
-               --arg url "https://nasr-realestate.github.io/my-desk/" \
+               --arg url "$url" \
                --arg img "https://nasr-realestate.github.io/assets/img/team/tareq-256.png" \
                '{app_id:$app_id, included_segments:["All"],
                  headings:{ar:$title, en:$title}, contents:{ar:$body, en:$body},
@@ -220,9 +245,9 @@ jobs:
             echo "::notice::ONESIGNAL_REST_KEY secret is not set — no device list"
             exit 0
           fi
-          app_id=$(sed -n 's/.*const ONESIGNAL_APP_ID = "\([^"]*\)".*/\1/p' my-desk/index.html | head -1)
+          app_id=$(sed -n 's/.*const ONESIGNAL_APP_ID = "\([^"]*\)".*/\1/p' my-desk/desk.js | head -1)
           if [ -z "$app_id" ]; then
-            echo "::notice::ONESIGNAL_APP_ID empty in my-desk/index.html — no device list"
+            echo "::notice::ONESIGNAL_APP_ID empty in my-desk/desk.js — no device list"
             exit 0
           fi
           pf=$(mktemp)
@@ -280,7 +305,7 @@ jobs:
             echo "::notice::ONESIGNAL_REST_KEY missing — no history"
             exit 0
           fi
-          app_id=$(sed -n 's/.*const ONESIGNAL_APP_ID = "\([^"]*\)".*/\1/p' my-desk/index.html | head -1)
+          app_id=$(sed -n 's/.*const ONESIGNAL_APP_ID = "\([^"]*\)".*/\1/p' my-desk/desk.js | head -1)
           if [ -z "$app_id" ]; then
             echo "::notice::ONESIGNAL_APP_ID empty — no history"
             exit 0

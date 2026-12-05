@@ -362,7 +362,7 @@ function cardHtml(c, i, actions){
   row.push(`<button type="button" class="act-btn${done ? " is-done" : ""}" data-act="${i}" aria-pressed="${done}">${done ? "✓ تم محليًا" : "✓ إجراء"}</button>`);
   row.push(`<button type="button" class="wa-btn" data-wa="${i}">📤 رسالة</button>`);
   const pill = c.cat ? `<span class="cat-pill">${escapeHtml(c.cat)}</span>` : "";
-  return `<div class="card${done ? " done" : ""}" style="--tone:${tone}">
+  return `<div class="card${done ? " done" : ""}" style="--tone:${tone}" data-key="${escapeHtml(cardKey(c))}">
     <span class="dot"></span>
     <div class="txt">${pill}${escapeHtml(c.text)}
       ${metaHtml(c, done)}
@@ -646,6 +646,33 @@ document.getElementById("cards").addEventListener("click", (e) => {
   });
 });
 document.getElementById("clearF").addEventListener("click", () => { clearFilters(); render(); });
+/* تغيّر الوجهة (لصق رابط/تعديل) — يُوجَّه إذا كانت البيانات حاضرة */
+window.addEventListener("hashchange", () => { if (BRIEF) routeFromHash(); });
+
+/* ── PR8: رابط عميق #card-<id> — يمرّ بالقفل ثم يُوجَّه بعد تحميل البيانات ──
+   المعرّف يُتحقق منه: [a-z0-9-] فقط وبلا سلسلة أرقام7+ — لا هاتف ولا اسم
+   ولا CRM يمكن أن يدخل الرابط أبدًا. */
+const CARD_HASH_RE = /^#card-([a-z0-9][a-z0-9-]{0,62})$/;
+function parseCardHash(hash){
+  const m = CARD_HASH_RE.exec(String(hash || ""));
+  if (!m) return null;
+  const id = m[1];
+  if (/\d{7,}/.test(id)) return null;
+  return id;
+}
+function routeFromHash(){
+  const id = parseCardHash(location.hash);
+  if (!id || !BRIEF) return false;
+  const c = (BRIEF.cards || []).find(x => x && String(x.id || "") === id);
+  if (!c){ toast("لم نجد البطاقة المطلوبة — قد تكون انتهت أو تغيّرت."); return true; }
+  if (!visible(c, cairoNow())){ toast("البطاقة المطلوبة ليست سارية الآن."); return true; }
+  const el = document.querySelector('.card[data-key="' + id + '"]');
+  if (!el){ toast("البطاقة المطلوبة ليست معروضة حاليًا."); return true; }
+  el.scrollIntoView({ behavior:"smooth", block:"center" });
+  el.classList.add("flash");
+  setTimeout(() => el.classList.remove("flash"), 2400);
+  return true;
+}
 
 /* ── الجلب ── */
 async function load(){
@@ -654,6 +681,7 @@ async function load(){
     if (!r.ok) throw new Error(r.status);
     BRIEF = await r.json();
     render();
+    routeFromHash();   /* بعد وصول البيانات — لا يتجاوز القفل أبدًا */
   }catch(e){
     console.debug("mydesk brief:", e); /* تفاصيل المطوّر في الكونسول فقط — رسالة التذييل تكفي المستخدم */
     document.getElementById("foot").innerHTML =
