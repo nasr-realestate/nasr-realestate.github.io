@@ -68,8 +68,24 @@ test("page exists, is noindex, and reads only its own brief.json", () => {
 // بجانبها — بلا خطوة بناء (GitHub Pages ثابت كما هو).
 test("interface split: markup-only page with local desk.css and desk.js", () => {
   const html = read("my-desk/index.html");
-  assert.match(html, /<link rel="stylesheet" href="desk\.css(\?[^"]*)?">/,
-    "desk.css link missing");
+  /* رابط CSS: نسبي + ملفه منشور فعلًا + البنية الجديدة تفرض رابطًا مُنقّطًا
+     (مانوس: HTML جديد بنسخة CSS مخزّنة قديمة = اختلاط — ممنوع) */
+  const cssLink = (html.match(/<link rel="stylesheet" href="(desk\.css[^"]*)">/) || [])[1];
+  assert.ok(cssLink, "desk.css link missing");
+  assert.equal(cssLink.split("?")[0], "desk.css",
+    "CSS link must stay relative to the published page path");
+  assert.ok(existsSync("my-desk/" + cssLink.split("?")[0]),
+    "linked CSS file must exist in the published path");
+  if (html.includes("brand-mark")){
+    assert.match(cssLink, /^desk\.css\?v=/,
+      "new markup must request a versioned CSS URL (cache-mismatch guard)");
+  }
+  /* قواعد الشاشة الضيقة: الالتفاف أولًا ثم قواعد ≤410px (لا قصّ ولا تراكب) */
+  const css = read("my-desk/desk.css");
+  assert.match(css, /header\{[^}]*flex-wrap:wrap/,
+    "header must wrap instead of overflowing on narrow screens");
+  assert.match(css, /@media \(max-width:410px\)/,
+    "compact rules for screens ≤410px missing");
   assert.match(html, /<script src="desk\.js"><\/script>/, "desk.js tag missing");
   assert.ok(existsSync("my-desk/desk.css"), "my-desk/desk.css missing");
   assert.ok(existsSync("my-desk/desk.js"), "my-desk/desk.js missing");
