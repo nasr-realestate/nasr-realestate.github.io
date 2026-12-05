@@ -66,8 +66,18 @@
   @keyframes shake{25%{transform:translateX(6px)}75%{transform:translateX(-6px)}}
   /* ── الصفحة ── */
   #app{max-width:640px;margin:0 auto}
-  header{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}
-  .brand{font-size:22px;font-weight:800;display:flex;align-items:center;gap:9px;min-width:0}
+  header{display:flex;align-items:center;justify-content:space-between;gap:10px;
+    margin-bottom:14px;flex-wrap:wrap}
+  .brand{font-size:22px;font-weight:800;display:flex;align-items:center;gap:9px;
+    min-width:0;flex:1 1 auto;overflow:hidden}
+  /* شاشات ضيقة: الرأس يتنكّر ولا ينكسر (لا تراكب ولا قصّ) */
+  @media (max-width:410px){
+    .brand{font-size:19px;gap:7px}
+    .brand-mark{width:32px;height:32px}
+    .team-tag{font-size:10px;padding:2px 7px;margin-right:2px}
+    .date{font-size:12px;padding:5px 9px}
+    .logo-sm img{width:28px;height:28px}
+  }
   .brand-mark{width:38px;height:38px;border-radius:50%;object-fit:cover;flex:none;
     border:1.5px solid rgba(66,197,65,.55);
     box-shadow:0 0 14px rgba(66,197,65,.35),0 4px 12px rgba(0,0,0,.45)}
