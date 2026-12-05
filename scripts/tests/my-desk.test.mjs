@@ -68,7 +68,8 @@ test("page exists, is noindex, and reads only its own brief.json", () => {
 // بجانبها — بلا خطوة بناء (GitHub Pages ثابت كما هو).
 test("interface split: markup-only page with local desk.css and desk.js", () => {
   const html = read("my-desk/index.html");
-  assert.match(html, /<link rel="stylesheet" href="desk\.css">/, "desk.css link missing");
+  assert.match(html, /<link rel="stylesheet" href="desk\.css(\?[^"]*)?">/,
+    "desk.css link missing");
   assert.match(html, /<script src="desk\.js"><\/script>/, "desk.js tag missing");
   assert.ok(existsSync("my-desk/desk.css"), "my-desk/desk.css missing");
   assert.ok(existsSync("my-desk/desk.js"), "my-desk/desk.js missing");
