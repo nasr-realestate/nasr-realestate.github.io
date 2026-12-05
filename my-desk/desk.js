@@ -47,9 +47,13 @@ const PRI_LABELS = { urgent:"عاجل", high:"مرتفع", normal:"عادي" };
 const OWNER_LABELS = { office:"المكتب", owner:"المالك", colleague:"زميل" };
 const STATUS_LABELS = { active:"جارٍ", done:"تم" };
 /* السجلات المُهيكلة فقط — لا استنتاج من نص حر أبدًا */
+const STAGE_ORDER = ["new", "interested", "viewing", "offer_negotiation", "closed"];
 const STAGE_LABELS = { new:"جديد", interested:"مهتم", viewing:"معاينة",
   offer_negotiation:"تفاوض عرض", closed:"مغلق" };
 const RESULT_LABELS = { sold:"مباع", deferred:"مؤجل", cancelled:"ملغى" };
+/* مفاتيح ممنوعة: صفقة تحمل أيًا منها لا تُعرض أبدًا (لا اسم ولا هاتف ولا CRM) */
+const IDENTITY_KEYS = ["phone", "client", "clientName", "client_name",
+  "crmId", "crm_id", "whatsapp", "customer"];
 
 let BRIEF = null;
 let LAST_CARDS = [];        /* آخر قائمة معروضة — لربط شرائح الإجراء ببطاقتها */
@@ -366,21 +370,66 @@ function cardHtml(c, i, actions){
     </div></div>`;
 }
 /* الصفقات: من السجلات المُهيكلة (deals[]) وحدها — لا مرحلة تُقرأ من نص حر */
+function isIsoLite(s){ return typeof s === "string" && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(s); }
+/* بوابة عرض تطابق قواعد desk-schema.validateDeal (دفاعًا في العرض أيضًا) —
+   مقسّمة لبوابات صغيرة تبقى كلها تحت سقف التعقيد */
+function dealShapeOk(d){
+  if (typeof d.id !== "string" || !d.id) return false;
+  if (d.stage !== undefined && !STAGE_ORDER.includes(d.stage)) return false;
+  if (d.stage === "closed" && !RESULT_LABELS[d.result]) return false;
+  if (d.result !== undefined && d.stage !== "closed") return false;
+  return true;
+}
+function nextActionOk(na){
+  if (!na || typeof na !== "object" || typeof na.text !== "string") return false;
+  if (na.due !== undefined && !isIsoLite(na.due)) return false;
+  if (na.owner !== undefined && !OWNER_LABELS[na.owner]) return false;
+  return true;
+}
+function historyOk(h){
+  if (!Array.isArray(h)) return false;
+  for (const e of h)
+    if (!e || typeof e !== "object" || !isIsoLite(e.at) || !STAGE_ORDER.includes(e.stage)) return false;
+  return true;
+}
+function dealOk(d){
+  if (!d || typeof d !== "object") return false;
+  if (!dealShapeOk(d)) return false;
+  if (d.nextAction !== undefined && !nextActionOk(d.nextAction)) return false;
+  if (d.history !== undefined && !historyOk(d.history)) return false;
+  for (const k of IDENTITY_KEYS) if (d[k] !== undefined) return false;
+  return true;
+}
+/* شريط تسلسل المراحل — الترتيب ثابت في البنية لا في العرض */
+function dealRailHtml(d){
+  const cur = Math.max(0, STAGE_ORDER.indexOf(d.stage || "new"));
+  const steps = STAGE_ORDER.map((s, i) =>
+    `<span class="deal-step${i < cur ? " done" : ""}${i === cur ? " on" : ""}">${STAGE_LABELS[s]}</span>`);
+  return `<div class="deal-steps" aria-label="تسلسل المراحل">${steps.join("")}</div>`;
+}
 function dealNextHtml(d){
   if (!d.nextAction || !d.nextAction.text) return "";
   const due = d.nextAction.due ? " · " + fmtTime(d.nextAction.due) : "";
-  return `<div class="deal-next">التالي: ${escapeHtml(String(d.nextAction.text))}${due}</div>`;
+  const own = d.nextAction.owner
+    ? " · " + (OWNER_LABELS[d.nextAction.owner] || escapeHtml(String(d.nextAction.owner))) : "";
+  return `<div class="deal-next">التالي: ${escapeHtml(String(d.nextAction.text))}${due}${own}</div>`;
+}
+function dealHistHtml(d){
+  const h = Array.isArray(d.history) && d.history.length ? d.history[d.history.length - 1] : null;
+  if (!h) return "";
+  return `<div class="deal-hist">آخر تحديث ${fmtTime(h.at)} · ${STAGE_LABELS[h.stage] || escapeHtml(String(h.stage))}</div>`;
 }
 function dealsHtml(deals){
   if (!deals.length) return "";
   return `<div class="sec-head">🧭 الصفقات<span class="sec-count">${deals.length}</span></div>
     <div class="cards">${deals.map(d => {
-      const stage = STAGE_LABELS[d.stage] || escapeHtml(String(d.stage));
-      const res = d.result ? ` — ${RESULT_LABELS[d.result] || escapeHtml(d.result)}` : "";
-      return `<div class="card" style="--tone:#0f172a">
+      const res = d.result
+        ? `<span class="deal-result">${RESULT_LABELS[d.result] || escapeHtml(String(d.result))}</span>` : "";
+      return `<div class="card deal" style="--tone:#0f172a">
         <span class="dot"></span>
-        <div class="txt"><span class="deal-stage">${stage}${res}</span>
-          <div>${escapeHtml(String(d.title || ""))}</div>${dealNextHtml(d)}</div></div>`;
+        <div class="txt">${dealRailHtml(d)}
+          <div class="deal-title">${escapeHtml(String(d.title || ""))}</div>${res}
+          ${dealNextHtml(d)}${dealHistHtml(d)}</div></div>`;
     }).join("")}</div>`;
 }
 /* خيارات «الفئة» من البيانات الحالية — مع الحفاظ على الاختيار الحالي */
@@ -435,7 +484,7 @@ function render(){
   const cards = filterCards(base, f, now, actions);
   const box = document.getElementById("cards");
   const deals = (!ARCHIVE && Array.isArray(BRIEF.deals) && BRIEF.deals.length)
-    ? BRIEF.deals.filter(d => d && d.stage) : [];
+    ? BRIEF.deals.filter(dealOk) : [];   /* ما لا يجتاز التحقق لا يُعرض */
   if (!cards.length && !deals.length){
     box.innerHTML = emptyStateHtml(f);
   } else {

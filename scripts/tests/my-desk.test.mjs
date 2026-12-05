@@ -442,3 +442,54 @@ test("PR5: search, filters, NOW hierarchy and structured deals", () => {
   assert.match(js, /data-wa=/, "cooperation message button missing");
   assert.match(html, /id="addBtn"/, "cooperation bar missing");
 });
+
+/* ══ PR6: مسار الصفقات المنظمة — من السجلات المُهيكلة المُتحقق منها فقط ══ */
+test("PR6: deals render only after dealOk — sequence kept, never inferred from text", () => {
+  const js = read("my-desk/desk.js");
+  const pick = re => { const m = js.match(re); assert.ok(m, `extract failed: ${re}`); return m[0]; };
+  /* تسلسل المراحل محفوظ كبنية */
+  const order = js.match(/const STAGE_ORDER = (\[[^\]]+\])/);
+  assert.ok(order, "STAGE_ORDER missing");
+  assert.deepEqual(JSON.parse(order[1].replace(/'/g, "\"")),
+    ["new", "interested", "viewing", "offer_negotiation", "closed"],
+    "stage sequence must be preserved exactly");
+  const labels = pick(/const STAGE_LABELS = \{[^}]+\}/);
+  for (const s of ["new", "interested", "viewing", "offer_negotiation", "closed"])
+    assert.ok(labels.includes(s + ":"), `STAGE_LABELS missing "${s}"`);
+  /* بوابة dealOk — نفس قواعد desk-schema.validateDeal */
+  const dealOk = new Function(
+    `const STAGE_ORDER = ["new","interested","viewing","offer_negotiation","closed"];` +
+    `const RESULT_LABELS = { sold:"مباع", deferred:"مؤجل", cancelled:"ملغى" };` +
+    `const OWNER_LABELS = { office:"المكتب", owner:"المالك", colleague:"زميل" };` +
+    pick(/const IDENTITY_KEYS = \[[^\]]+\];/) +
+    pick(/function isIsoLite[\s\S]*?\n}/) +
+    pick(/function dealShapeOk[\s\S]*?\n}/) +
+    pick(/function nextActionOk[\s\S]*?\n}/) +
+    pick(/function historyOk[\s\S]*?\n}/) +
+    pick(/function dealOk[\s\S]*?\n}/) +
+    `return dealOk;`)();
+  const good = { id:"d1", stage:"viewing", title:"محل للاستثمار",
+    nextAction:{ text:"تأكيد المعاينة", due:"2026-12-05T10:00:00+02:00", owner:"office" },
+    history:[{ at:"2026-12-01T09:00:00+02:00", stage:"new" }] };
+  assert.ok(dealOk(good), "valid structured deal must pass");
+  assert.ok(dealOk({ id:"d2", stage:"new" }), "minimal valid deal must pass (optional fields)");
+  assert.ok(!dealOk({ ...good, stage:"unknown" }), "unknown stage must be rejected");
+  assert.ok(!dealOk({ id:"d3", stage:"closed" }), "closed without result must be rejected");
+  assert.ok(!dealOk({ ...good, result:"sold" }), "result without stage=closed must be rejected");
+  assert.ok(!dealOk({ ...good, nextAction:{ text:"x", due:"not-a-date" } }), "bad nextAction.due must be rejected");
+  assert.ok(!dealOk({ ...good, nextAction:{ text:"x", owner:"boss" } }), "unknown owner must be rejected");
+  assert.ok(!dealOk({ ...good, history:[{ at:"bad", stage:"new" }] }), "bad history must be rejected");
+  assert.ok(!dealOk({ ...good, phone:"01000000000" }), "identity key (phone) must be rejected");
+  assert.ok(!dealOk({ ...good, crm_id:"abc123" }), "identity key (crm_id) must be rejected");
+  assert.ok(!dealOk({ id:123 }), "non-string id must be rejected");
+  /* مصدر وحيد: من BRIEF.deals — لا تحويل بطاقات، لا كتابة، لا استنتاج من نص */
+  assert.match(js, /const deals = \(!ARCHIVE && Array\.isArray\(BRIEF\.deals\)/,
+    "deals must come from BRIEF.deals only");
+  assert.ok(!/BRIEF\.deals\s*=/.test(js), "page must never write deals");
+  assert.ok(!/stage\s*=\s*[^;\n]*\.text/.test(js), "stage must never be parsed from free text");
+  assert.ok(!/cards\.map\([^)]*deal/i.test(js), "cards must never be converted into deals");
+  /* الخطوة التالية والمسؤول وآخر تاريخ — من الحقول المُهيكلة فقط */
+  assert.match(js, /nextAction\.owner/, "next-action owner must render");
+  assert.match(js, /function dealRailHtml/, "stage rail missing");
+  assert.match(js, /function dealHistHtml/, "structured history line missing");
+});
