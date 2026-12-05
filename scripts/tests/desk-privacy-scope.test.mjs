@@ -52,9 +52,11 @@ test("privacy scope: notification text is structured-only and git publishes allo
   for (const { re, what } of PHONE_PATTERNS){
     assert.ok(!re.test(wfT), `workflow: forbidden ${what} in notification pipeline`);
   }
-  // جسم الإشعار = headline + نصوص البطائق فقط (لا حقول اتصال في الرسائل أصلًا)
-  assert.match(wf, /\.headline \/\/ "تحديث جديد في المكتبة"/, "body must start from headline field");
-  assert.match(wf, /\.cards\[\]\? \| "• " \+ \.text/, "body must join structured card text only");
+  // جسم الإشعار = مقتطف البطاقة المتغيّرة وحدها (لا نصوص ثلاث بطاقات ولا حقول اتصال)
+  assert.match(wf, /\.headline \/\/ "تحديث جديد في المكتبة"/, "body must fall back to headline field");
+  assert.match(wf, /\.snippet \/\/ empty/, "body must come from the target-card snippet only");
+  assert.ok(!wf.includes('.cards[]? | "• " + .text'),
+    "joining three full card texts into the body is no longer allowed");
   assert.ok(!/\$\{[^}]*phone[^}]*\}/i.test(wf), "no phone interpolation into message");
   // ما يُنشر من الـCI = brief.json + reports/ فقط (مصادقة على مخرجات CI)
   const adds = wf.split("\n").map(l => l.trim()).filter(l => l.startsWith("git add "));
