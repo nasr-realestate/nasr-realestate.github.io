@@ -5,10 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
-<meta name="color-scheme" content="light">
+<meta name="color-scheme" content="dark">
 <title>مكتبي — ملخص اليوم</title>
 <!-- أيقونة iOS: إشعار الويب على آيفون يعرض أيقونة الشاشة الرئيسية لا أيقونة الرسالة -->
 <link rel="apple-touch-icon" href="../assets/img/team/tareq-256.png">
+<!-- خط Cairo الرسمي للموقع — محلي بلا أي طلب خارجي -->
+<link rel="stylesheet" href="../assets/css/cairo.css">
 <!-- العنوان الرسمي من معالج OneSignal (v16) — كان نسخنا الأول404 فظهر «فشل الاتصال» -->
 <script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
 <link rel="stylesheet" href="desk.css">
@@ -46,8 +48,15 @@
 
 <main id="app" hidden>
   <header>
-    <div class="brand"><span class="logo-sm"><img src="/assets/img/team/tareq-160.webp" alt="طارق طنطاوي"></span> مكتبي <span class="team-tag">مساحة الفريق</span></div>
-    <div class="date" id="date"></div>
+    <div class="brand">
+      <img class="brand-mark" src="/assets/img/logo.webp" alt="سمسار طلبك">
+      <span class="brand-name">مكتبي</span>
+      <span class="team-tag">مساحة الفريق</span>
+    </div>
+    <div class="head-end">
+      <div class="date" id="date"></div>
+      <span class="logo-sm"><img src="/assets/img/team/tareq-160.webp" alt="طارق طنطاوي"></span>
+    </div>
   </header>
 
   <section class="stats" id="stats"></section>
