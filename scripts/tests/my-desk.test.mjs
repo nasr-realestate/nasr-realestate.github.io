@@ -493,3 +493,26 @@ test("PR6: deals render only after dealOk — sequence kept, never inferred from
   assert.match(js, /function dealRailHtml/, "stage rail missing");
   assert.match(js, /function dealHistHtml/, "structured history line missing");
 });
+
+/* ══ PR7: الأرشيف — الفهرس يُعاد بناؤه من ملفات القرص ولا يوم يضيع ══ */
+test("PR7: reports/index.json equals the report files on disk — no day ever missing", () => {
+  const files = readdirSync("my-desk/reports")
+    .filter(f => /^\d{4}-\d{2}-\d{2}\.json$/.test(f))
+    .map(f => f.slice(0, 10)).sort().reverse();
+  assert.ok(files.length >= 2, "expected archived report files on disk");
+  const idx = JSON.parse(read("my-desk/reports/index.json"));
+  assert.deepEqual(idx.days, files,
+    "index days must equal disk files — the exact gap Manos found (2026-12-03 was listed in no index)");
+  /* الإعادة بناء من القرص — لا دمج مع فهرس قديم */
+  const src = read("scripts/desk-digest.mjs");
+  assert.match(src, /readdirSync\(REPORTS\)/, "digest must scan the reports directory");
+  assert.ok(!/new Set\(\[day, \.\.\.index\]\)/.test(src), "old-index merge must be gone");
+  assert.match(src, /indexPath = join\(REPORTS, "index\.json"\)/, "test161 literal must stay");
+  /* تعريف واضح: انتهاء الوقت إخفاء لا حذف + العلامات المحلية لا تُرحَّل */
+  const page = read("my-desk/index.html") + read("my-desk/desk.js");
+  assert.match(page, /إخفاء لا حذف/, "expires-is-not-deletion definition missing");
+  assert.match(page, /لا تُرحَّل/, "local marks must not be claimed as migrated");
+  /* الأرشيف يعرض كل بطاقة كما كانت — بلا فلتر الانتهاء */
+  assert.match(read("my-desk/desk.js"), /\(ARCHIVE\.cards \|\| \[\]\)/,
+    "archive must serve the full snapshot unfiltered");
+});
