@@ -41,9 +41,12 @@ function buildSnippet(text, max = 140){
   const cut = clean.slice(0, max);
   const sp = cut.lastIndexOf(" ");
   const raw = sp > 40 ? cut.slice(0, sp) : cut;
-  /* قصّ عند حد كلمة + إزالة ما قبلها — نمط منفي خطي بلا تراجع (S5852) */
-  const m = raw.match(/^[^،,\-–—\s]+/);
-  return (m ? m[0] : raw.trim()) + "…";
+  /* إزالة ما قبل الكلمة الأخيرة من نهاية القصّ فقط — بلا نمط مربوط بالبداية
+     (كان /^…+/ يعيد الكلمة الأولى وحدها — أصل البلاغ I19): كل الكلمات
+     تبقى حتى حد القصّ وتنتهي بعلامة حذف. */
+  let end = raw.length;
+  while (end > 0 && "،,-–— \t".includes(raw[end - 1])) end--;
+  return raw.slice(0, end) + "…";
 }
 
 /** عنوان عربي من تصنيف/أولوية البطاقة المتغيّرة — بلا اختراع ولا وعود: */
