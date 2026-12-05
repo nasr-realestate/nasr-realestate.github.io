@@ -162,24 +162,22 @@ function main(){
 
   writeJson(BRIEF, brief);
 
-  /* أرشيف التقارير: نسخة اليوم + فهرس التواريخ (الأحدث أولًا) */
+  /* أرشيف التقارير: نسخة اليوم + فهرس يُعاد بناؤه من ملفات القرص —
+     المصدر الوحيد = الملفات الموجودة فعليًا. الدمج مع فهرس قديم كان يُسقط
+     أيامًا كاملة (2026-12-03 مفقودة رغم وجود ملفها — قياس مانوس PR7). */
   if (!existsSync(REPORTS)) mkdirSync(REPORTS, { recursive: true });
   writeJson(join(REPORTS, `${day}.json`), brief);
-  let index = [];
   const indexPath = join(REPORTS, "index.json");
-  if (existsSync(indexPath)){
-    try{
-      const parsed = JSON.parse(readFileSync(indexPath, "utf8"));
-      if (Array.isArray(parsed.days)) index = parsed.days.filter(d => DATE_RE.test(String(d)));
-    }catch{ /* فهرس تالف يُعاد بناؤه */ }
-  }
-  index = Array.from(new Set([day, ...index])).sort().reverse();
-  writeJson(indexPath, { updated_at: nowISO, days: index });
+  const days = readdirSync(REPORTS)
+    .map(f => (f.endsWith(".json") ? f.slice(0, -5) : ""))
+    .filter(d => DATE_RE.test(d))
+    .sort().reverse();
+  writeJson(indexPath, { updated_at: nowISO, days });
 
   console.log(
     `desk-digest: wrote brief.json — clients=${stats.clients} properties=${stats.properties} ` +
     `conversations_today=${stats.conversations_today} cards=${brief.cards.length} ` +
-    `| report ${day} archived (${index.length} days)`
+    `| report ${day} archived (${days.length} days)`
   );
 }
 
