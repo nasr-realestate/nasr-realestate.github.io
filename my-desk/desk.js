@@ -660,13 +660,46 @@ function parseCardHash(hash){
   if (/\d{7,}/.test(id)) return null;
   return id;
 }
+/* قرار التوجيه (نقي — يُختبَر بلا متصفح): أين يقود الرابط العميق فعليًا.
+   archive    = بطاقة غائبة من الملخص الحيّ أو منتهية → شريط السجل (الأرشيف)
+   clear_filters = البطاقة موجودة وسارية لكن فلاتر البحث تخفيها → تُمسح ثم تُعرض
+   scroll     = البطاقة معروضة → لفّ ووميض    hidden     = غير معروضة رغم سريانها (حالة نادرة) → رسالة صريحة */
+function planDeepLink(s){
+  if (!s.inBrief || !s.visibleNow) return "archive";
+  if (s.elFound) return "scroll";
+  if (s.filtersOn) return "clear_filters";
+  return "hidden";
+}
+function filtersCurrentlyOn(){
+  return (typeof filtersActive === "function" && typeof readFilters === "function")
+    && filtersActive(readFilters());
+}
+/* مسار مفهوم إلى الأرشيف: حالة مُفسَّرة + توجيه إلى شريط السجل */
+function announceArchive(inBrief){
+  toast(inBrief
+    ? "البطاقة المطلوبة ليست سارية الآن — تصفّح السجل من شريط التقارير."
+    : "لم نجد البطاقة المطلوبة — قد تكون انتهت أو تغيّرت. تصفّح السجل من شريط التقارير.");
+  if (typeof document.getElementById === "function"){
+    const rep = document.getElementById("reports");
+    if (rep && !rep.hidden && typeof rep.scrollIntoView === "function")
+      rep.scrollIntoView({ behavior:"smooth", block:"start" });
+  }
+}
 function routeFromHash(){
   const id = parseCardHash(location.hash);
   if (!id || !BRIEF) return false;
   const c = (BRIEF.cards || []).find(x => x && String(x.id || "") === id);
-  if (!c){ toast("لم نجد البطاقة المطلوبة — قد تكون انتهت أو تغيّرت."); return true; }
-  if (!visible(c, cairoNow())){ toast("البطاقة المطلوبة ليست سارية الآن."); return true; }
-  const el = document.querySelector('.card[data-key="' + id + '"]');
+  const inBrief = !!c;
+  const visibleNow = inBrief && visible(c, cairoNow());
+  let el = document.querySelector('.card[data-key="' + id + '"]');
+  const plan = planDeepLink({ inBrief, visibleNow, elFound: !!el, filtersOn: filtersCurrentlyOn() });
+  if (plan === "archive"){ announceArchive(inBrief); return true; }
+  if (plan === "clear_filters"){
+    /* فلاتر تخفي البطاقة: تُمسح فورًا ثم يُعاد البحث — لا صمت ولا بطاقة بديلة */
+    if (typeof clearFilters === "function") clearFilters();
+    if (typeof render === "function") render();
+    el = document.querySelector('.card[data-key="' + id + '"]');
+  }
   if (!el){ toast("البطاقة المطلوبة ليست معروضة حاليًا."); return true; }
   el.scrollIntoView({ behavior:"smooth", block:"center" });
   el.classList.add("flash");
@@ -700,6 +733,23 @@ function boot(){
    لا تطبيق للفريق: زر داخل الصفحة ← طلب سماح المتصفح ← موافقة واحدة لكل جهاز.
    معرّف التطبيق عام (يظهر في الكود)؛ إرسال الإشعارات من المشغّل بسرّ منفصل. */
 const ONESIGNAL_APP_ID = "4aa3aed6-b64b-4687-ac67-30232f113da6"; /* عام — من معالج OneSignal (يظهر في كود الصفحة) */
+/* حالة الإشعارات (نقي — يُختبَر بلا متصفح): إذن المتصفح وحده لا يكفي أبدًا.
+   «مفعّل ✓» = اشتراك قائم (id موجود) ومُفعَّل (optedIn) فعلاً من Web SDK.
+   لا يُعرض أي معرّف اشتراك للمستخدم ولا يُسجَّل في CI. */
+function notifViewState(s){
+  const perm = s.permission || "default";
+  if (perm === "denied")
+    return { text:"الإشعارات محظورة — فعّلها من إعدادات المتصفح لهذا الموقع", showBtn:false, active:false };
+  if (perm === "granted"){
+    if (!s.ready)
+      return { text:"جارٍ التحقق من الاشتراك…", showBtn:false, active:false };
+    if (s.hasSub && s.optedIn)
+      return { text:"الإشعارات مفعّل ✓", showBtn:false, active:true };
+    return { text:"مسموح من المتصفح — الاشتراك غير مفعّل بعد", showBtn:true, active:false,
+      btnLabel:"أكمل تفعيل الاشتراك" };
+  }
+  return { text:"", showBtn:true, active:false, btnLabel:"فعّل إشعارات المكتبة" };
+}
 function initNotif(){
   const row = document.getElementById("notif");
   if (!row || !ONESIGNAL_APP_ID) return;   /* بلا معرّف: بلا زر (يظهر بعد الضبط) */
@@ -714,20 +764,24 @@ function initNotif(){
     try{ if (window.OneSignal && OneSignal.Notifications && OneSignal.Notifications.permission) return OneSignal.Notifications.permission; }catch(e){}
     return "default";
   };
+  const readSub = () => {
+    /* قراءة وجود الاشتراك وتفعيله فقط — لا يُخزَّن أي معرّف ولا يُعرض.
+       سلسلة اختيارية بلا التقاط: الغياب = اشتراك غائب (ورسم paint محميّ try) */
+    const u = window.OneSignal?.User?.PushSubscription;
+    return { hasSub: !!(u && u.id), optedIn: !!(u && u.optedIn) };
+  };
   const paint = () => {
-    st.textContent = "";
     try{
       const perm = readPerm();
-      if (perm === "granted"){
-        btn.hidden = true;
-        row.classList.add("on");
-        st.textContent = "الإشعارات مفعّلة ✓";
-      }else if (perm === "denied"){
-        btn.hidden = true;
-        st.textContent = "الإشعارات محظورة — فعّلها من إعدادات المتصفح لهذا الموقع";
-      }else{
-        btn.hidden = false;
+      const sub = ready ? readSub() : { hasSub:false, optedIn:false };
+      const v = notifViewState({ permission:perm, hasSub:sub.hasSub, optedIn:sub.optedIn, ready });
+      st.textContent = v.text;
+      btn.hidden = !v.showBtn;
+      if (v.showBtn){
+        btn.textContent = v.btnLabel || "فعّل إشعارات المكتبة";
         row.classList.remove("on");
+      }else{
+        row.classList.toggle("on", !!v.active);
       }
     }catch(e){ /* OneSignal اختياري — الصفحة تعمل كاملة بدونه */ }
   };
@@ -749,7 +803,13 @@ function initNotif(){
             await OneSignal.Notifications.requestPermission();
           else if (typeof Notification !== "undefined" && Notification.requestPermission)
             await Notification.requestPermission();
-        }catch(e){}
+          /* السماح وحده لا يكفي: إن لم يكن اشتراك Web Push قائمًا — أكمل إنشاءه
+             (ميثود Web SDK الموثقة — بلا طباعة أي معرّف) */
+          try{
+            const u = window.OneSignal && OneSignal.User && OneSignal.User.PushSubscription;
+            if (u && !u.id && typeof u.subscribe === "function") await u.subscribe();
+          }catch(e){ /* في أغلب المتصفحات يُنشأ الاشتراك تلقائيًا مع السماح */ }
+        }catch(e){ /* السماح قد يُرفض — الحالة تُعاد رسمها من paint() بعد الانتظار */ }
         btn.disabled = false;
         paint();
       };

@@ -344,8 +344,8 @@ test("digest script runs locally and produces a valid brief", () => {
       "notify step gate missing");
     // رؤية الأجهزة المستقبِلة: السجلات تصل EOF من بيئة العمل (blob.core.windows.net
     // خارج المضيفات) — فردّ الإشعار يظهر كملاحظة، واللائحة خطوة مستقلة بلا إرسال.
-    assert.match(wf, /::notice::OneSignal id=/,
-      "push response must surface as a readable annotation (recipients count)");
+    assert.match(wf, /::notice::result=created id=/,
+      "push response must surface as a readable annotation (creation result)");
     // المسار الصحيح GET /players?app_id= — مسار apps/{id}/players غير موجود (404 قياس2026-12-04)
     assert.match(wf, /players\?app_id=\$app_id/,
       "subscriptions listing must use GET /players?app_id=");
@@ -358,11 +358,13 @@ test("digest script runs locally and produces a valid brief", () => {
       "device listing must surface subscription state fields");
     assert.match(wf, /warnings=/,
       "push annotation must include OneSignal warnings");
+    assert.match(wf, /delivery_est=/,
+      "post-create stats must separate delivery estimate from creation");
     // سجل الإشعارات (قراءة فقط): يكشف ما سجّله النظام عن كل اختبار — بلا إرسال
     assert.match(wf, /notifications\?app_id=\$app_id/,
       "notification history (view-only) missing");
-    assert.match(wf, /has\("recipients"\)/,
-      "create-response must distinguish absent recipients from real 0");
+    assert.match(wf, /rejected_no_valid_subscriptions/,
+      "create-response must distinguish real recipients=0 as an explicit failure");
     // حد GitHub ~10 ملاحظات notice لكل خطوة: السجل يجب أن يكون خطوة مستقلة
     // وإلا يُقتطع قسم الأجهزة (قياس2026-12-04: 12 ملاحظة فقط خرجت بالخطوة الواحدة)
     assert.ok((wf.match(/inputs\.devices == true/g) || []).length >= 2,
@@ -633,6 +635,9 @@ test("PR9: deep-link routing — invalid id silent, not-found friendly, strictly
   const pick = re => { const m = js.match(re); assert.ok(m, `extract: ${re}`); return m[0]; };
   const routeSrc = pick(/const CARD_HASH_RE = .+/)
     + pick(/function parseCardHash[\s\S]*?\n}/)
+    + pick(/function planDeepLink[\s\S]*?\n}/)
+    + pick(/function filtersCurrentlyOn[\s\S]*?\n}/)
+    + pick(/function announceArchive[\s\S]*?\n}/)
     + pick(/function routeFromHash[\s\S]*?\n}/);
   const run = (hash, brief, opts = {}) => {
     const msgs = [];
