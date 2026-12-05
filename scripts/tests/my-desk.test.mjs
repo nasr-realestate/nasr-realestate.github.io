@@ -351,3 +351,94 @@ test("digest script runs locally and produces a valid brief", () => {
     if (origIndex !== null) writeFileSync(indexPath, origIndex);
   }
 });
+
+/* ══ PR5: شاشة «الآن» — توقيت القاهرة صريح، فلاتر، حالة محلية ══ */
+test("PR5: Africa/Cairo is explicit for times, dates and day keys", () => {
+  const js = read("my-desk/desk.js");
+  assert.match(js, /const CAIRO_TZ = "Africa\/Cairo"/, "CAIRO_TZ constant missing");
+  const uses = js.match(/timeZone:\s*CAIRO_TZ/g) || [];
+  assert.ok(uses.length >= 3, `expected ≥3 explicit timeZone:CAIRO_TZ uses, got ${uses.length}`);
+  const dayKey = new Function(
+    `const CAIRO_TZ = "Africa/Cairo"; ${js.match(/function dayKey[\s\S]*?\n}/)[0]}; return dayKey;`)();
+  /* 23:30 UTC = 01:30 صباح القاهرة بيوم التالي — يثبت أن حدود اليوم بتوقيت القاهرة */
+  assert.equal(dayKey(new Date("2026-01-01T23:30:00Z")), "2026-01-02",
+    "late-UTC instant must land on Cairo's next day");
+  assert.equal(dayKey(new Date("2026-01-01T21:30:00Z")), "2026-01-01",
+    "23:30 Cairo stays on the same day");
+  const fmtTime = new Function(
+    `const CAIRO_TZ = "Africa/Cairo"; ${js.match(/function fmtTime[\s\S]*?\n}/)[0]}; return fmtTime;`)();
+  assert.match(fmtTime("2026-01-01T23:30:00Z"), /01:30/,
+    "time must render Cairo (01:30) not UTC (23:30)");
+});
+
+test("PR5: local action state — pure toggle, persisted, never deletes, clearly labeled", () => {
+  const js = read("my-desk/desk.js");
+  const html = read("my-desk/index.html");
+  assert.match(js, /const ACTIONS_KEY = "mydesk_actions_v1"/, "storage key missing");
+  assert.match(js, /localStorage\.setItem\(ACTIONS_KEY/, "actions must persist to localStorage");
+  const toggleAction = new Function(`${js.match(/function toggleAction[\s\S]*?\n}/)[0]}; return toggleAction;`)();
+  const base = { a:"done" };
+  const on = toggleAction(base, "x");
+  assert.deepEqual(on, { a:"done", x:"done" }, "toggle adds the key");
+  assert.deepEqual(base, { a:"done" }, "input map untouched (pure function)");
+  assert.deepEqual(toggleAction(on, "x"), { a:"done" }, "toggle removes the key");
+  /* لا يُحذف من البطاقات أبدًا */
+  assert.ok(!/\.cards\.(splice|pop|shift)\(/.test(js), "cards must never be deleted");
+  /* الوضوح في الصفحة: محلية وغير متزامنة */
+  assert.match(html, /على هذا الجهاز فقط/, "local-only label must be visible in markup");
+  assert.match(html, /غير متزامنة/, "not-synced label must be visible in markup");
+  /* لا كتابة إلى Git أو خادم من المتصفح */
+  assert.ok(!/api\.github\.com/.test(js), "no GitHub API from the page");
+  assert.ok(!/method:\s*"(POST|PUT|DELETE|PATCH)"/.test(js), "no write HTTP methods");
+});
+
+test("PR5: search, filters, NOW hierarchy and structured deals", () => {
+  const js = read("my-desk/desk.js");
+  const html = read("my-desk/index.html");
+  for (const id of ["q","fCat","fPri","fStat","fDay","clearF"])
+    assert.ok(html.includes(`id="${id}"`), `#${id} toolbar control missing`);
+  const pick = re => { const m = js.match(re); assert.ok(m, `extract failed: ${re}`); return m[0]; };
+  const filterCards = new Function(
+    `const CAIRO_TZ = "Africa/Cairo";` +
+    pick(/function cardKey[\s\S]*?\n}/) +
+    pick(/function normAr[\s\S]*?\n}/) +
+    pick(/function matchesQuery[\s\S]*?\n}/) +
+    pick(/function dayMatch[\s\S]*?\n}/) +
+    pick(/function dayKey[\s\S]*?\n}/) +
+    pick(/function cardMatches[\s\S]*?\n}/) +
+    pick(/function filterCards[\s\S]*?\n}/) +
+    `return filterCards;`)();
+  const now = new Date("2026-12-04T10:00:00Z");
+  const cards = [
+    { id:"c1", text:"شقة للبيع في مدينة نصر", cat:"عرض", priority:"urgent", due:"2026-12-04T12:00:00Z" },
+    { id:"c2", text:"طلب شقة غرفتين", cat:"طلب", priority:"normal" },
+    { id:"c3", text:"محل تجاري للإيجار", cat:"إيجار", due:"2026-12-10T10:00:00Z" },
+  ];
+  assert.equal(filterCards(cards, { q:"مدينة" }, now, {}).length, 1, "text search");
+  assert.equal(filterCards(cards, { q:"شقة" }, now, {}).length, 2, "search across cards");
+  assert.equal(filterCards(cards, { pri:"urgent" }, now, {}).length, 1, "priority filter");
+  assert.equal(filterCards(cards, { cat:"طلب" }, now, {}).length, 1, "category filter");
+  assert.equal(filterCards(cards, { stat:"done" }, now, { c2:"done" }).length, 1, "local status filter");
+  assert.equal(filterCards(cards, { day:"today" }, now, {}).length, 1, "due today per Cairo day");
+  assert.equal(filterCards(cards, { day:"none" }, now, {}).length, 1, "cards without due date");
+  assert.equal(filterCards(cards, { q:"غير موجود إطلاقًا" }, now, {}).length, 0, "no match → empty");
+  const sectionize = new Function(
+    `const CAIRO_TZ = "Africa/Cairo";` +
+    pick(/function dayKey[\s\S]*?\n}/) +
+    pick(/function sectionize[\s\S]*?\n}/) +
+    `return sectionize;`)();
+  const secs = sectionize(cards, now);
+  assert.equal(secs[0].title, "الآن", "first section must be NOW");
+  assert.ok(secs[0].cards.some(c => c.id === "c1"), "due-today/urgent card → NOW section");
+  assert.ok(secs[1].cards.some(c => c.id === "c2"), "remaining cards → second section");
+  /* حالات فارغة مفيدة */
+  assert.match(js, /لا نتائج مطابقة/, "filtered empty state missing");
+  assert.match(js, /مسح الفلاتر/, "reset affordance missing");
+  /* الصفقات من السجلات المُهيكلة فقط — لا استنتاج من نص حر */
+  assert.match(js, /BRIEF\.deals/, "deals must come from structured records");
+  assert.match(js, /const STAGE_LABELS/, "stage label map missing");
+  assert.ok(!/stage\s*[:=][^;\n]*\.text/.test(js), "stage must never be parsed from free text");
+  /* شريط التعاون وزر الرسالة باقيان */
+  assert.match(js, /data-wa=/, "cooperation message button missing");
+  assert.match(html, /id="addBtn"/, "cooperation bar missing");
+});
