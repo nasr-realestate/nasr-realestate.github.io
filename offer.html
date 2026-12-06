@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#2563eb">
+<!-- صفحة أداة (رسالة لضغطة إشعار) — خارج الفهرسة وsitemap: نفس مسار crm.html. -->
+<meta name="robots" content="noindex, nofollow, noarchive">
+<title>رسالة من مكتبك</title>
+<style>
+  /* صفحة هبوط شخصية لضغطة الإشعار — طلب المالك2026-12-06:
+     «رسالة من صديق بصورتي» · ألوان زاهية وعصري · بطاقة خفيفة تشرح
+     المزيد · أزرار بنص داخلها · بلا أدوات تصفية ولا صناديق استعلام. */
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{
+    font-family:-apple-system,"Segoe UI","Noto Kufi Arabic",Tahoma,sans-serif;
+    min-height:100vh;direction:rtl;text-align:right;
+    background:linear-gradient(150deg,#e0f2fe 0%,#f0fdf4 45%,#fff7ed 100%);
+    color:#0f172a;padding:20px 16px 40px;
+  }
+  .wrap{max-width:560px;margin:0 auto}
+  /* ── الهوية: صورته + كلمة دافئة كأنها رسالة شخص ── */
+  .from{display:flex;align-items:center;gap:12px;margin-bottom:18px}
+  .from img{width:56px;height:56px;border-radius:50%;object-fit:cover;
+    border:3px solid #fff;box-shadow:0 4px 14px rgba(37,99,235,.25)}
+  .from .t1{font-size:18px;font-weight:800;color:#1e3a8a}
+  .from .t2{font-size:13px;color:#475569;margin-top:2px}
+  /* ── البطاقة العصرية الخفيفة ── */
+  .card{background:#fff;border-radius:26px;padding:22px 20px;
+    box-shadow:0 10px 34px rgba(15,23,42,.10);border:1px solid #e2e8f0}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+  .chip{font-size:13px;font-weight:700;padding:5px 12px;border-radius:999px}
+  .chip.cat{background:#dbeafe;color:#1d4ed8}
+  .chip.hot{background:#fee2e2;color:#b91c1c}
+  .chip.time{background:#dcfce7;color:#15803d}
+  .head{font-size:21px;font-weight:800;line-height:1.55;color:#0f172a;margin-bottom:12px}
+  .bullets{list-style:none;display:grid;gap:9px;margin-bottom:6px}
+  .bullets li{font-size:15.5px;line-height:1.7;color:#334155;
+    padding-right:22px;position:relative}
+  .bullets li::before{content:"◆";position:absolute;right:0;top:0;color:#2563eb;font-size:12px}
+  .full{display:none;font-size:15.5px;line-height:1.9;color:#334155;
+    background:#f8fafc;border-radius:16px;padding:14px;margin-top:12px;
+    border:1px dashed #cbd5e1}
+  .full.on{display:block}
+  /* ── الأزرار: نص مكتوب داخل الزر — لا أيقونات مربكة ── */
+  .acts{display:flex;flex-direction:column;gap:10px;margin-top:18px}
+  .btn{display:flex;align-items:center;justify-content:center;gap:8px;
+    width:100%;padding:15px 18px;border-radius:18px;border:0;cursor:pointer;
+    font-size:17px;font-weight:800;text-decoration:none;text-align:center}
+  .wa{background:#22c55e;color:#fff;box-shadow:0 6px 18px rgba(34,197,94,.35)}
+  .wa:active{transform:scale(.98)}
+  .more{background:#eff6ff;color:#1d4ed8;border:2px solid #bfdbfe}
+  .all{background:#fff;color:#475569;border:2px solid #e2e8f0;font-size:15px;padding:12px}
+  .empty{text-align:center;padding:38px 12px}
+  .empty .big{font-size:44px;margin-bottom:10px}
+  .empty p{color:#64748b;margin-bottom:16px;line-height:1.8}
+  footer{margin-top:22px;text-align:center;font-size:12.5px;color:#94a3b8}
+  .loading{text-align:center;color:#64748b;padding:46px 0;font-size:15px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="from">
+    <img src="assets/img/team/tareq-256.png" alt="صورة المكتب">
+    <div>
+      <div class="t1">رسالة من مكتبك</div>
+      <div class="t2">مكتب مدينة نصر — فرص وطلبات حقيقية</div>
+    </div>
+  </div>
+
+  <div id="app" class="loading">…جارٍ فتح الرسالة</div>
+
+  <footer>تصلك فقط الفرص التي تهمّك — بلا فلاتر ولا بحث</footer>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var WA = "201133548289";            /* رقم واتساب المكتب — مسموح بصراحة */
+  var ID_RE = /^[a-z0-9][a-z0-9-]{0,62}$/;
+  var app = document.getElementById("app");
+
+  function esc(s){
+    return String(s == null ? "" : s)
+      .replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")
+      .replace(/"/g,"&quot;");
+  }
+  function emoji(cat, pri){
+    if (pri === "urgent") return "🚨";
+    var m = { "طلب":"🎯", "عرض":"🏠", "تنبيه":"⚠️", "فرصة":"✨" };
+    return m[String(cat||"").trim()] || "✨";
+  }
+  function when(iso){
+    try{
+      var d = new Date(iso);
+      if (!isFinite(d)) return "";
+      return "ساري حتى " + d.toLocaleDateString("ar-EG", { day:"numeric", month:"long" });
+    }catch(e){ return ""; }
+  }
+  /* تقسيم نص البطاقة: أول مقطع = العنوان، والباقي تفاصيل بنقاط */
+  function splitText(t){
+    var parts = String(t||"").replace(/\s+/g," ").trim()
+      .split(/\s+[—–-]\s+/);
+    return { head: parts[0] || "", rest: parts.slice(1) };
+  }
+
+  function render(card){
+    if (!card){
+      app.className = "empty";
+      app.innerHTML =
+        '<div class="big">📦</div>' +
+        "<p>لا توجد رسالة جديدة الآن.<br>كل شيء مهمّك موجود في المكتبة.</p>" +
+        '<a class="btn all" href="my-desk/">🗂️ دخول المكتبة</a>';
+      return;
+    }
+    var txt = splitText(card.text);
+    var cat = String(card.cat || "فرصة");
+    var pri = String(card.priority || card.tone || "");
+    var chips = '<span class="chip cat">' + emoji(cat, pri) + " " + esc(cat) + "</span>";
+    if (pri === "urgent") chips += '<span class="chip hot">عاجل الآن</span>';
+    var w = when(card.expires);
+    if (w) chips += '<span class="chip time">⏱️ ' + esc(w) + "</span>";
+    /* بناء الرسالة: عنوان قصير + نقاط تفاصيل + نص كامل عند الطلب */
+    var bullets = txt.rest.map(function(s){ return "<li>" + esc(s) + "</li>"; }).join("");
+    var waText = "مرحبًا جدًا بخصوص " + esc(txt.head || cat);
+    app.className = "";
+    app.innerHTML =
+      '<div class="card">' +
+        '<div class="chips">' + chips + "</div>" +
+        '<div class="head">' + emoji(cat, pri) + " " + esc(txt.head || cat) + "</div>" +
+        (bullets ? '<ul class="bullets">' + bullets + "</ul>" : "") +
+        '<div class="full" id="full">' + esc(card.text) + "</div>" +
+        '<div class="acts">' +
+          '<a class="btn wa" href="https://wa.me/' + WA + "?text=" + encodeURIComponent(waText) + '">' +
+            "💬 تواصل عبر واتساب</a>" +
+          '<button class="btn more" id="moreBtn" type="button">📄 عرض التفاصيل كاملة</button>' +
+          '<a class="btn all" href="my-desk/">🗂️ كل البطاقات في المكتبة</a>' +
+        "</div>" +
+      "</div>";
+    var btn = document.getElementById("moreBtn");
+    btn.addEventListener("click", function(){
+      var f = document.getElementById("full");
+      var on = f.classList.toggle("on");
+      btn.textContent = on ? "📄 إخفاء التفاصيل" : "📄 عرض التفاصيل كاملة";
+    });
+  }
+
+  function boot(){
+    var want = "";
+    try { want = new URLSearchParams(location.search).get("c") || ""; } catch(e){}
+    fetch("my-desk/brief.json", { cache: "no-cache" })
+      .then(function(r){ return r.json(); })
+      .then(function(b){
+        var cards = (b && Array.isArray(b.cards)) ? b.cards : [];
+        var card = null;
+        if (want && ID_RE.test(want)) {
+          card = cards.filter(function(c){ return c && c.id === want; })[0] || null;
+        }
+        if (!card) card = cards[0] || null;   /* بلا معرّف أو مفقود = آخر رسالة */
+        render(card);
+      })
+      .catch(function(){ render(null); });
+  }
+  boot();
+})();
+</script>
+</body>
+</html>

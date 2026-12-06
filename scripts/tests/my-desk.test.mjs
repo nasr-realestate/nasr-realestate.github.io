@@ -619,7 +619,7 @@ test("PR8: deep links validate the id, survive the PIN screen, route after load"
   assert.match(js, /ليست سارية الآن/, "expired-card message missing");
   /* الـworkflow: web_url وdata.url متسقان + id مُتحقَّق منه قبل الرابط */
   assert.match(wf, /web_url:\$url, data:\{url:\$url\}/, "web_url and data.url must share the validated url");
-  assert.match(wf, /#card-\$\{card_id\}/, "deep-link suffix missing");
+  assert.match(wf, /\?c=\$\{card_id\}/, "offer-page deep-link suffix missing");
   assert.match(wf, /\[0-9\]\{7,\}/, "phone-like id guard missing in workflow");
   /* مصدر app_id = desk.js (PR4 نقله — كان الإشعار يتخطّى بصمت) */
   const appLines = wf.split("\n").filter(l => l.includes("app_id=$(sed"));

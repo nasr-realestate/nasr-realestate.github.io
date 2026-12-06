@@ -23,6 +23,10 @@
  */
 
 const DESK_BASE = "https://nasr-realestate.github.io/my-desk/";
+/* الوجهة الشخصية (طلب المالك2026-12-06): ضغطة الإشعار تفتح صفحة رسالة
+   عصرية خفيفة (صورة + بطاقة + أزرار بنصوصها) — لا مكتبي بفلاتره وبحثه.
+   offer.html تقرأ البطاقة من brief.json عبر ?c=<id> (وبدون معرّف = آخرها). */
+const OFFER_BASE = "https://nasr-realestate.github.io/offer.html";
 
 /* حمايا شاشة القفل: أي تسلسل10+ رقم (موبالي مصري/دولي) + بريد — تُمحى ولا
    تُطبع. نماذج خطية بلا تراجع متعدد (SonarJS barrier S5852): التسلسل يُراقَب
@@ -49,24 +53,30 @@ function buildSnippet(text, max = 140){
   return raw.slice(0, end) + "…";
 }
 
-/** عنوان عربي من تصنيف/أولوية البطاقة المتغيّرة — بلا اختراع ولا وعود: */
+/* إيموجي التصنيف — «كلمات تعنى الفرصة» بطلب المالك2026-12-06 (رسالة من
+   صديق لا عنوان نظام): طلب 🎯 · عرض 🏠 · تنبيه ⚠️ · فرصة ✨ · عاجل 🚨. */
+const CAT_EMOJI = { "طلب": "🎯", "عرض": "🏠", "تنبيه": "⚠️", "فرصة": "✨" };
+
+/** عنوان قصير صديقي من تصنيف/أولوية البطاقة — بلا اختراع ولا وعود: */
 function notifyTitle(card){
-  if (!card) return "المكتبة اليومي — تحديث جديد";
+  if (!card) return "📌 جديد من المكتب";
   const cat = String(card.cat || "").replace(/[\n\r"]/g, "").trim();
   const pri = String(card.priority || card.tone || "").trim();
-  const head = pri === "urgent" ? "عاجل" : (cat || "تحديث");
-  const tail = cat && head !== cat ? " · " + cat : "";
-  return ("المكتبة — " + head + tail).slice(0, 80);
+  const emo = pri === "urgent" ? "🚨" : (CAT_EMOJI[cat] || "✨");
+  const head = pri === "urgent"
+    ? ("عاجل" + (cat ? " · " + cat : ""))
+    : (cat || "فرصة جديدة");
+  return (emo + " " + head).slice(0, 80);
 }
 
-/** رابط عميق متحقق من المعرّف فقط — وإلا المكتب العام: */
+/** رابط عميق متحقق من المعرّف فقط — وإلا الصفحة العامة (آخر رسالة): */
 function deepLink(id){
   const s = String(id || "");
   const ok = /^[a-z0-9][a-z0-9-]{0,62}$/.test(s) && !/\d{7,}/.test(s);
-  return ok ? DESK_BASE + "#card-" + s : DESK_BASE;
+  return ok ? OFFER_BASE + "?c=" + s : OFFER_BASE;
 }
 
-const GENERAL_URL = DESK_BASE;
+const GENERAL_URL = OFFER_BASE;
 
 /* حقول المحتوى التي تعني «عملًا جديدًا» (مطابقة لبوابة التغيير PR8 داخل المقارنة) */
 const CONTENT_FIELDS = ["text", "tone", "cat", "priority", "status", "due", "link", "owner"];

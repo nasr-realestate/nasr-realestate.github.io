@@ -87,19 +87,21 @@ test("snippet: phones and emails are masked before the payload is built", () => 
 });
 
 test("title: from the target card category/priority, injection-safe", () => {
-  assert.equal(notifyTitle(null), "المكتبة اليومي — تحديث جديد");
+  assert.equal(notifyTitle(null), "📌 جديد من المكتب");
   assert.ok(notifyTitle(card("x", { cat: "طلب" })).includes("طلب"));
   assert.ok(notifyTitle(card("x", { cat: "عرض", priority: "urgent" })).includes("عاجل"));
   const t = notifyTitle(card("x", { cat: 'عرض"Injected' }));
   assert.ok(!t.includes('"'), "quotes must not leak into the title");
 });
 
-test("deepLink: validated id only — otherwise the general desk", () => {
+test("deepLink: validated id only — otherwise the general offer page", () => {
   assert.equal(deepLink("a-2026-12-05-ba1ad39a"),
-    "https://nasr-realestate.github.io/my-desk/#card-a-2026-12-05-ba1ad39a");
+    "https://nasr-realestate.github.io/offer.html?c=a-2026-12-05-ba1ad39a");
   assert.equal(deepLink("01133548289"), GENERAL_URL, "phone-like id → general");
   assert.equal(deepLink("x" + "9".repeat(10)), GENERAL_URL, "7+ digit run → general");
   assert.equal(deepLink(""), GENERAL_URL);
+  /* الوجهة الشخصية بطلب المالك2026-12-06 — لا مكتبي بفلاته */
+  assert.equal(GENERAL_URL, "https://nasr-realestate.github.io/offer.html");
 });
 
 /* ──4. تصنيف استجابة الإرسال: لا نجاح صامت ── */
@@ -126,7 +128,9 @@ test("workflow: target script wired end-to-end; honest results; gate kept", () =
   assert.ok(!wf.includes("jq -r '.cards[0].id // empty'"),
     "cards[0] must no longer choose the deep-link target");
   assert.match(wf, /web_url:\$url, data:\{url:\$url\}/, "web_url and data.url must share the validated url");
-  assert.match(wf, /#card-\$\{card_id\}/, "deep-link suffix must stay validated in bash");
+  assert.match(wf, /\?c=\$\{card_id\}/, "offer-page deep-link suffix must stay validated in bash");
+  assert.match(wf, /base_url="https:\/\/nasr-realestate\.github\.io\/offer\.html"/,
+    "notification must land on the personal offer page — not the filtered desk");
   assert.match(wf, /steps\.commit\.outputs\.changed == '1' \|\| inputs\.test == true/,
     "send must stay gated on substantive change or explicit manual test");
   assert.match(wf, /group: my-desk-digest/, "concurrency group must serialize overlapping runs");
@@ -229,10 +233,10 @@ test("deep-link: hash routing runs only after unlock+load; id validated; desk ro
   assert.ok(js.indexOf("routeFromHash();", js.indexOf("BRIEF = await r.json()")) > 0,
     "routing must run strictly after data arrival (never pre-unlock)");
   assert.ok(/if \(ok\)\{[^}]*boot\(\)/.test(js), "boot (and thus routing) only on unlocked path");
-  // المعرّف يُتحقَّق ثم يُبنى الرابط من الهدف نفسه — وإلا الجذر
+  // المعرّف يُتحقَّق ثم يُبنى الرابط من الهدف نفسه — وإلا الصفحة العامة
   assert.equal(deepLink("a-2026-12-05-ba1ad39a"),
-    "https://nasr-realestate.github.io/my-desk/#card-a-2026-12-05-ba1ad39a");
-  assert.equal(deepLink("01133548289"), GENERAL_URL, "phone-like id must fall back to desk root");
+    "https://nasr-realestate.github.io/offer.html?c=a-2026-12-05-ba1ad39a");
+  assert.equal(deepLink("01133548289"), GENERAL_URL, "phone-like id must fall back to offer root");
   // مسار المكتب نفسه يحمل المعالج (parseCardHash في desk.js)
   assert.ok(js.includes("CARD_HASH_RE"), "desk must parse #card- hashes itself");
 });
