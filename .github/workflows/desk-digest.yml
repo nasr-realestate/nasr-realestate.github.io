@@ -214,14 +214,16 @@ jobs:
           # بلا صورة كبيرة للعرض (حُذف حقل الصورة الكبرى بطلب2026-12-04 «صغيره
           # دائريه كأي اشعار عادي»): صورته تظهر كأيقونة صغيرة دائرية بجانب النص فقط.
           # رابط عميق إلى البطاقة المتغيّرة نفسها (من targetCard — لا cards[0]):
+          # وجهة الضغط (طلب المالك2026-12-06): الصفحة الشخصية offer.html
+          # (بطاقة عصرية خفيفة + واتساب — لا مكتبي بفلاته وبحثه).
           # معرّف مُتحقَّق منه مرتين — من السكربت ثم من حارس الـbash: [a-z0-9-]
           # وبلا سلسلة أرقام7+ (لا هاتف ولا اسم ولا CRM في الرابط أبدًا) —
-          # وإلا الوجهة الجذر المكتب العام.
-          base_url="https://nasr-realestate.github.io/my-desk/"
+          # وإلا وجهة الصفحة العامة (آخر رسالة).
+          base_url="https://nasr-realestate.github.io/offer.html"
           card_id=$(printf '%s' "$target" | jq -r '.id // empty')
           url="$base_url"
           if [[ "$card_id" =~ ^[a-z0-9][a-z0-9-]{0,62}$ ]] && ! [[ "$card_id" =~ [0-9]{7,} ]]; then
-            url="${base_url}#card-${card_id}"
+            url="${base_url}?c=${card_id}"
           fi
           resp=$(jq -n --arg app_id "$app_id" --arg title "$title" --arg body "$body" \
                --arg url "$url" \

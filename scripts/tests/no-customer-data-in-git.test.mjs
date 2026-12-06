@@ -24,7 +24,10 @@ import { fileURLToPath } from 'node:url';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 
 /** أرقام الوسيط المعلنة في الموقع نفسه (ليست بيانات عملاء). */
-const PUBLIC_NUMBERS = new Set(['201147758857', '01147758857', '201022171667', '01022171667']);
+/* أرقام ملكية عامة (المكتب/الحساب) — لا بيانات عملاء. رقم واتساب المكتب
+   العمومي أُضيف بطلب المالك2026-12-06 لزر الواتساب في offer.html. */
+const PUBLIC_NUMBERS = new Set(['201147758857', '01147758857', '201022171667',
+  '01022171667', '201133548289', '01133548289']);
 
 /** مجلدات تحتوي أرقامًا صناعية مشروعة (اختبارات + أدلة تشخيص داخلية غير منشورة). */
 const TEST_OR_INTERNAL = /^(_worker\/tests|_worker\/tests-draft|scripts\/tests|_diag)\//;
