@@ -37,6 +37,14 @@ test("page exists, is noindex, and reads only its own brief.json", () => {
   assert.match(js, /const ONESIGNAL_APP_ID/, "ONESIGNAL_APP_ID constant missing");
   assert.match(html, /id="notifBtn"/, "notification enable button missing");
   assert.ok(existsSync("OneSignalSDKWorker.js"), "OneSignal service worker file missing");
+  /* صراع النطاق2026-12-06: عامل مكتبي بنطاق /my-desk/ فقط — لا يُسجَّل أبدًا
+     على "/" حيث يملكها sw.js لكل صفحات الموقع (توثيق OneSignal: النطاق يجب
+     أن يختلف). أي إزالة لهذه الإعدادات تكسر إشعارات النظامين على جهاز واحد. */
+  assert.ok(existsSync("my-desk/OneSignalSDKWorker.js"), "my-desk scoped OneSignal worker missing");
+  assert.match(js, /serviceWorkerPath:\s*"\/my-desk\/OneSignalSDKWorker\.js"/,
+    "OneSignal must register the my-desk-scoped worker file");
+  assert.match(js, /serviceWorkerParam:\s*\{\s*scope:\s*"\/my-desk\/"\s*\}/,
+    "OneSignal worker scope must be /my-desk/ — never / (collides with sw.js)");
   // باب الرمز: مفتاح SHA-256 بطول64 على الأقل.
   const m = js.match(/PIN_HASH\s*=\s*"([0-9a-f]{64,})"/);
   assert.ok(m, "PIN_HASH (64-hex) missing — page must stay gated");
