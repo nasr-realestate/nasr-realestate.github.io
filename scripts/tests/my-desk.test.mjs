@@ -41,8 +41,12 @@ test("page exists, is noindex, and reads only its own brief.json", () => {
      على "/" حيث يملكها sw.js لكل صفحات الموقع (توثيق OneSignal: النطاق يجب
      أن يختلف). أي إزالة لهذه الإعدادات تكسر إشعارات النظامين على جهاز واحد. */
   assert.ok(existsSync("my-desk/OneSignalSDKWorker.js"), "my-desk scoped OneSignal worker missing");
-  assert.match(js, /serviceWorkerPath:\s*"\/my-desk\/OneSignalSDKWorker\.js"/,
-    "OneSignal must register the my-desk-scoped worker file");
+  /* تحقق2026-12-06 (رسالة404 حية من هاتف المالك): مسار نسبي للصفحة —
+     المطلق كان يُركَّب من الـSDK مزدوجًا (my-desk/my-desk/…) →404 وتعطّل. */
+  assert.match(js, /serviceWorkerPath:\s*"OneSignalSDKWorker\.js"/,
+    "OneSignal must register the page-relative my-desk worker file");
+  assert.match(js, /serviceWorkerParam:\s*\{\s*scope:\s*"\/my-desk\/"\s*\}/,
+    "worker scope must stay /my-desk/ (root sw.js must not be taken over)");
   assert.match(js, /serviceWorkerParam:\s*\{\s*scope:\s*"\/my-desk\/"\s*\}/,
     "OneSignal worker scope must be /my-desk/ — never / (collides with sw.js)");
   // باب الرمز: مفتاح SHA-256 بطول64 على الأقل.
@@ -98,7 +102,8 @@ test("interface split: markup-only page with local desk.css and desk.js", () => 
     "header must wrap instead of overflowing on narrow screens");
   assert.match(css, /@media \(max-width:410px\)/,
     "compact rules for screens ≤410px missing");
-  assert.match(html, /<script src="desk\.js"><\/script>/, "desk.js tag missing");
+  /* إصدار JS مثلاً CSS (?v=) — منع خلط النسخ الذي أخفى404 العامل2026-12-06 */
+  assert.match(html, /<script src="desk\.js\?v=[0-9a-f]+"><\/script>/, "desk.js tag missing version");
   assert.ok(existsSync("my-desk/desk.css"), "my-desk/desk.css missing");
   assert.ok(existsSync("my-desk/desk.js"), "my-desk/desk.js missing");
   assert.ok(!/<style[\s>]/.test(html), "inline <style> must stay out of index.html");
