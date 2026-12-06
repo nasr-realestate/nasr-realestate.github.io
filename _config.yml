@@ -163,6 +163,15 @@ defaults:
       path: "google1201055475d84276.html"
     values:
       sitemap: false
+  # 2026-12-06 — «رسالة من مكتبك» (/offer.html): صفحة هبوط شخصية لضغطة
+  # الإشعار (طلب المالك — صورة + بطاقة عصرية + واتساب)، ساكنة بلا front
+  # matter. بدون هذا الاستثناء تدخل sitemap.xml بلا canonical فيفشل فحص
+  # سلامة البناء — نفس مسار crm.html وmy-desk/ (نص الفشل المتوقع:
+  # sitemap: /offer.html canonical = null — قياس PR #380).
+  - scope:
+      path: "offer.html"
+    values:
+      sitemap: false
 
   # 2026-10-20 — وحدات خارج نطاق مدينة نصر (نفس OUT_OF_SCOPE_IDS في مزامنة D1،
   # ومولّدة من _data/listing_facets.json). تبقى صفحاتها متاحة بالرابط المباشر

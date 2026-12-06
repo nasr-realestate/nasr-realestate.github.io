@@ -9,6 +9,7 @@ import { readFileSync } from "node:fs";
 const page = readFileSync("offer.html", "utf8");
 const wf = readFileSync(".github/workflows/desk-digest.yml", "utf8");
 const nt = readFileSync("scripts/desk-notify-target.mjs", "utf8");
+const cfg = readFileSync("_config.yml", "utf8");
 const { notifyTitle } = await import("../desk-notify-target.mjs");
 
 /* ──1. الهوية: صورته وكلمة دافئة ── */
@@ -62,7 +63,16 @@ test("notification destination: workflow and target script agree on offer.html",
   assert.ok(!nt.includes("my-desk/#"), "desk deep links must be gone from the notify script");
 });
 
-/* ──6. عنوان صديقي: إيموجي الفرصة + تصنيف صادق ── */
+/* ──6. خارج sitemap وفهرسة — حارس فشل البناء (قياس PR #380) ── */
+test("offer: static tool page stays out of sitemap and search index", () => {
+  assert.match(page, /<meta name="robots" content="noindex/,
+    "offer.html must declare noindex (static tool page)");
+  assert.match(cfg, /path: "offer\.html"\n    values:\n      sitemap: false/,
+    "_config.yml must exclude offer.html from sitemap — otherwise it enters " +
+    "without canonical and the built-site integrity check fails");
+});
+
+/* ──7. عنوان صديقي: إيموجي الفرصة + تصنيف صادق ── */
 test("notification title: friendly emoji lead, honest category, no quotes", () => {
   assert.equal(notifyTitle(null), "📌 جديد من المكتب");
   assert.match(notifyTitle({ cat: "طلب" }), /^🎯 طلب/);
