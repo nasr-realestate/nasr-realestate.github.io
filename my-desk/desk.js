@@ -783,16 +783,9 @@ function initNotif(){
   window.OneSignalDeferred.push(async function(OneSignal){
     try{
       await OneSignal.init({ appId: ONESIGNAL_APP_ID, notifyButton:{ enable:false },
-        /* صراع النطاق2026-12-06 (توثيق OneSignal: نطاق العامل يجب أن يختلف):
-           sw.js يملك "/" لكل صفحات الموقع، وكان عامل OneSignal الجذري "/"
-           يستبدله عند كل زيارة هنا — فينكسر إشعار النظام الآخر على نفس الجهاز.
-           عامل مكتبي داخل my-desk/ بنطاق /my-desk/ فقط = لا تداخل. */
-        /* مسار نسبي للصفحة (تحقق2026-12-06 من رسالة404 الحية):
-           عامل الـSDK v16 يُركَّب من مسار الصفحة + المسار المعطى — فالمطلق
-           "/my-desk/…" صار "my-desk/my-desk/…" مزدوجًا و404 وتعطّل كامل.
-           "OneSignalSDKWorker.js" نسبي = يُحلّ إلى /my-desk/ الصحيح. */
-        serviceWorkerPath: "OneSignalSDKWorker.js",
-        serviceWorkerParam: { scope: "/my-desk/" },
+        /* رجوع بسيط كما كانت تعمل — قرار المالك2026-12-06: بلا إعداد مسار
+           مخصّص (serviceWorkerPath/Param مُزيلان والتسجيل الافتراضي كما كان
+           قبل تعقيد النطاق — تعقيد فشل على هاتفه ولم يعد مطلوبًا). */
         /* كتم إشعارات الترحيب الإنجليزية التلقائية («Thanks for subscribing!» بلا أيقونة)
            — ظهرت مرتين عند الاشتراك2026-12-01 وربكت المالك */
         welcomeNotification:{ disable:true } });
