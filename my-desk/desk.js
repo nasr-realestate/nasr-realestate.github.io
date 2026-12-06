@@ -734,13 +734,17 @@ function notifViewState(s){
   const perm = s.permission || "default";
   if (perm === "denied")
     return { text:"الإشعارات محظورة — فعّلها من إعدادات المتصفح لهذا الموقع", showBtn:false, active:false };
+  if (s.busy)
+    return { text:"جارٍ تفعيل الإشعارات…", showBtn:false, active:false };
   if (perm === "granted"){
     if (!s.ready)
       return { text:"جارٍ التحقق من الاشتراك…", showBtn:false, active:false };
     if (s.hasSub && s.optedIn)
       return { text:"الإشعارات مفعّل ✓", showBtn:false, active:true };
-    return { text:"مسموح من المتصفح — الاشتراك غير مفعّل بعد", showBtn:true, active:false,
-      btnLabel:"أكمل تفعيل الاشتراك" };
+    /* نقرة واحدة فقط — لا زر «أكمل» ثانٍ أبدًا (طلب المالك2026-12-06):
+       زر واحد دائم الاسم يعيد المحاولة، والنص يقول الحقيقة إن لم يكتمل. */
+    return { text:"لم يكتمل بعد — اضغط الزر مرة أخرى", showBtn:true, active:false,
+      btnLabel:"فعّل إشعارات المكتبة" };
   }
   return { text:"", showBtn:true, active:false, btnLabel:"فعّل إشعارات المكتبة" };
 }
@@ -751,6 +755,7 @@ function initNotif(){
   const st = document.getElementById("notifState");
   row.hidden = false;
   let ready = false;
+  let busy = false;   /* نقرة واحدة قيد التنفيذ — بلا زر ثانٍ ولا ضغط مزدوج */
   /* قراءة الحالة: أصل المتصفح Notification.permission (دائم الوجود —
      مساحة OneSignal كانت تفشل صامتًا فيبقى الزر كما هو بعد السماح) */
   const readPerm = () => {
@@ -768,7 +773,7 @@ function initNotif(){
     try{
       const perm = readPerm();
       const sub = ready ? readSub() : { hasSub:false, optedIn:false };
-      const v = notifViewState({ permission:perm, hasSub:sub.hasSub, optedIn:sub.optedIn, ready });
+      const v = notifViewState({ permission:perm, hasSub:sub.hasSub, optedIn:sub.optedIn, ready, busy });
       st.textContent = v.text;
       btn.hidden = !v.showBtn;
       if (v.showBtn){
@@ -794,20 +799,31 @@ function initNotif(){
       try{ OneSignal.Notifications.setDefaultUrl("https://nasr-realestate.github.io/my-desk/"); }catch(e){}
       ready = true;
       btn.onclick = async () => {
-        btn.disabled = true;
+        busy = true; btn.disabled = true; paint();
         try{
           if (window.OneSignal && OneSignal.Notifications && OneSignal.Notifications.requestPermission)
             await OneSignal.Notifications.requestPermission();
           else if (typeof Notification !== "undefined" && Notification.requestPermission)
             await Notification.requestPermission();
-          /* السماح وحده لا يكفي: إن لم يكن اشتراك Web Push قائمًا — أكمل إنشاءه
-             (ميثود Web SDK الموثقة — بلا طباعة أي معرّف) */
-          try{
-            const u = window.OneSignal && OneSignal.User && OneSignal.User.PushSubscription;
-            if (u && !u.id && typeof u.subscribe === "function") await u.subscribe();
-          }catch(e){ /* في أغلب المتصفحات يُنشأ الاشتراك تلقائيًا مع السماح */ }
-        }catch(e){ /* السماح قد يُرفض — الحالة تُعاد رسمها من paint() بعد الانتظار */ }
-        btn.disabled = false;
+          /* نقرة واحدة تُنهي كل شيء (طلب المالك2026-12-06: بلا خطوة «أكمل»):
+             السماح ← إنشاء الاشتراك أو تفعيله مع إعادة حتى يكتمل — بلا أي
+             معرّف مطبوع، وبلا زر ثانٍ؛ إن عجز، يقول النص: أعد الضغط. */
+          const done = () => {
+            try{
+              const u = window.OneSignal && OneSignal.User && OneSignal.User.PushSubscription;
+              if (!u) return false;
+              if (u.id && u.optedIn) return true;
+              if (!u.id && typeof u.subscribe === "function"){ Promise.resolve(u.subscribe()).catch(()=>{}); }
+              else if (u.id && !u.optedIn && typeof u.optIn === "function"){ Promise.resolve(u.optIn()).catch(()=>{}); }
+            }catch(e){}
+            return false;
+          };
+          for (let i = 0; i < 8 && !done(); i++){
+            await new Promise(r => setTimeout(r, 600));
+            paint();
+          }
+        }catch(e){ /* السماح قد يُرفض — paint() يعيد الحالة */ }
+        busy = false; btn.disabled = false;
         paint();
       };
       paint();
