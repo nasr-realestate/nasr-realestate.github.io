@@ -197,6 +197,20 @@ test("agent-log.jsonl: every line is valid JSON with required fields", () => {
   }
 });
 
+/* بيانات المكتب ديناميكية — عامل الموقع (sw.js) لا يخزّنها أبدًا.
+   شكوى المالك2026-12-06: «التنبيه وصل ولم أجد بطاقته في صفحة البطاقات» —
+   السبب: سياسة «قديم الأول» كانت تُظهر brief.json القديم على الأجهزة
+   التي يسيطر عليها sw.js (وoffer.html يجلبه لعرض البطاقة عند النقر). */
+test("sw.js never caches desk data — brief.json and reports always fresh", () => {
+  const sw = read("sw.js");
+  const m = sw.match(/const NEVER_CACHE_PREFIXES = \[[^\]]*\]/);
+  assert.ok(m, "NEVER_CACHE_PREFIXES missing");
+  assert.ok(m[0].includes("'/my-desk/brief.json'"),
+    "brief.json must be in NEVER_CACHE (stale list hides new cards)");
+  assert.ok(m[0].includes("'/my-desk/reports'"),
+    "reports/ must be in NEVER_CACHE (stale archive)");
+});
+
 // حارس الخصوصية المنشَّر (تقرير مانوس2026-12-04 — PR1): بيانات المكتب كلها
 // (brief + السجل + أرشيف التقارير) بلا هواتف بصيغها المنسّقة ولا معرّفات CRM.
 // المستودع عام: noindex وrobots وقفل الرمز لا يمنعان التنزيل المباشر.
@@ -427,6 +441,21 @@ test("PR5: Africa/Cairo is explicit for times, dates and day keys", () => {
     `const CAIRO_TZ = "Africa/Cairo"; ${js.match(/function fmtTime[\s\S]*?\n}/)[0]}; return fmtTime;`)();
   assert.match(fmtTime("2026-01-01T23:30:00Z"), /01:30/,
     "time must render Cairo (01:30) not UTC (23:30)");
+});
+
+/* قرار المالك2026-12-06: «اوقات الانتهاء غير صحيحه لكل بطاقه» — كانت الشارة
+   تعرض الساعة فقط (00:00 لكل بطاقة) بلا تاريخ؛ الآن تاريخ dd/MM بالقاهرة. */
+test("expiry badge shows the end DATE (dd/MM Cairo), never a bare clock time", () => {
+  const js = read("my-desk/desk.js");
+  assert.match(js, /ينتهي \$\{fmtDay\(c\.expires\)\}/,
+    "expiry badge must render fmtDay — fmtTime on expires is forbidden");
+  const fmtDay = new Function(
+    `const CAIRO_TZ = "Africa/Cairo"; ${js.match(/function fmtDay[\s\S]*?\n}/)[0]}; return fmtDay;`)();
+  /* ar-EG يحقن علامة اتجاه RTL (U+200F) مرئية — نزّلها قبل المطابقة */
+  const v = fmtDay("2026-12-08T00:00:00Z").replace(/[\u200E\u200F\u202A-\u202E]/g, "");
+  assert.match(v, /^\d{2}\/\d{2}$/,
+    "expiry must render dd/MM in Cairo (08/12) — not00:00");
+  assert.ok(!v.includes(":"), "expiry must never be a bare clock time");
 });
 
 test("PR5: local action state — pure toggle, persisted, never deletes, clearly labeled", () => {

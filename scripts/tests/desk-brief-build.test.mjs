@@ -95,14 +95,18 @@ test("metrics count only organized data", () => {
   assert.equal(m.owner_decisions_today, 0, "due tomorrow is not today's decision");
 });
 
-test("now-ordering: due first (soonest), then priority, then recency — stable", () => {
+/* قرار المالك2026-12-06: «الاحدث اولا دائما» — تاريخ النشر يسبق كل شيء
+   (كان: due أولًا ثم الأولوية — وبقيت الأقدم فوق الأحدث في الصفحة). */
+test("now-ordering: newest publish date first (owner), then priority, then due — stable", () => {
   const cards = [
     { id: "x", priority: "normal", at: "2026-12-04", text: "بلا استحقاق" },
     { id: "y", priority: "normal", at: "2026-12-04", due: "2026-12-06T10:00:00+02:00", text: "استحقاق بعيد" },
     { id: "z", priority: "urgent", at: "2026-12-03", text: "عاجلة بلا استحقاق" },
     { id: "w", priority: "high", at: "2026-12-04", due: "2026-12-05T10:00:00+02:00", text: "استحقاق أقرب" },
   ];
-  assert.deepEqual(sortNow(cards).map(c => c.id), ["w", "y", "z", "x"]);
+  /* at DESC: كلا x,y,w في04/12 (الأقدم z في03/12 يسقط للأسفل مهما عُجِّل)؛
+     داخل04/12: w=high أولًا، ثم y (له استحقاق) قبل x (بلا). */
+  assert.deepEqual(sortNow(cards).map(c => c.id), ["w", "y", "x", "z"]);
   const tie = [{ id: "a", priority: "normal", at: "2026-12-04", text: "أ" },
                { id: "b", priority: "normal", at: "2026-12-04", text: "ب" }];
   assert.deepEqual(sortNow(tie).map(c => c.id), ["a", "b"], "ties keep insertion order");

@@ -54,7 +54,10 @@ const PRECACHE_URLS = [
 ];
 
 // مسارات/امتدادات لا تُخزَّن أبدًا (بيانات مستخدم، رفع صور، API، وسائط ثقيلة)
-const NEVER_CACHE_PREFIXES = ['/upload-images', '/api'];
+// بيانات المكتب ديناميكية (2026-12-06: شكوى «التنبيه وصل وبطاقته غير موجودة») —
+// سياسة «قديم أولًا» كانت تُظهر القائمة القديمة على الأجهزة التي يسيطر عليها
+// هذا العامل؛ brief.json و reports/ تُجلب من الشبكة دائمًا وبلا تخزين.
+const NEVER_CACHE_PREFIXES = ['/upload-images', '/api', '/my-desk/brief.json', '/my-desk/reports'];
 const NEVER_CACHE_EXTENSION = /\.(mp3|mp4|webm|wav|ogg|oga|m4a|aac|flac|zip|vcf|pdf)$/i;
 
 /** مقارنة بحدود المسار: /api و/api/... فقط، لا /apiary. */

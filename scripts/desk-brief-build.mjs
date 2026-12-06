@@ -97,15 +97,18 @@ export function metricsFor(cards, deals, day, nowMs) {
 export function sortNow(cards) {
   return cards.map((c, i) => ({ c, i }))
     .sort((a, b) => {
-      const ad = a.c.due ? Date.parse(a.c.due) : Infinity;
-      const bd = b.c.due ? Date.parse(b.c.due) : Infinity;
-      if (ad !== bd) return ad - bd;
-      const ap = PRANK[a.c.priority] ?? 3;
-      const bp = PRANK[b.c.priority] ?? 3;
-      if (ap !== bp) return ap - bp;
+      /* الأحدث أولًا دائمًا (قرار المالك2026-12-06: «الاحدث اولا دائما») —
+         تاريخ النشر يسبق الاستحقاق والأولوية؛ وداخل اليوم نفسه: الأولوية
+         ثم الأقرب استحقاقًا ثم ترتيب الإدراج (الثبات). */
       const at = Date.parse(a.c.at || 0);
       const bt = Date.parse(b.c.at || 0);
       if (at !== bt) return bt - at;
+      const ap = PRANK[a.c.priority] ?? 3;
+      const bp = PRANK[b.c.priority] ?? 3;
+      if (ap !== bp) return ap - bp;
+      const ad = a.c.due ? Date.parse(a.c.due) : Infinity;
+      const bd = b.c.due ? Date.parse(b.c.due) : Infinity;
+      if (ad !== bd) return ad - bd;
       return a.i - b.i;
     })
     .map(o => o.c);
