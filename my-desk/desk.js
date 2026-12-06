@@ -268,18 +268,25 @@ function toggleAction(map, key){
   if (out[key]) delete out[key]; else out[key] = "done";
   return out;
 }
+/* شرائح التصنيف (طلب المالك2026-12-06 — «شرائح تصنيف فقط»): الحالة من
+   الشريحة المفعَّلة في #chipRow — لا صندوق بحث ولا قوائم اختيار. filterCards
+   تبقى دالة نقية كاملة الخيارات (q/cat/pri/stat/day) مُختبرة كما كانت. */
 function readFilters(){
-  const g = id => { const el = document.getElementById(id); return el ? el.value : ""; };
-  return { q:(g("q") || "").trim(), cat:g("fCat"), pri:g("fPri"), stat:g("fStat"), day:g("fDay") };
+  const on = document.querySelector("#chipRow .fchip.on");
+  const v = on ? String(on.getAttribute("data-f") || "") : "";
+  if (v.indexOf("cat:") === 0) return { q:"", cat:v.slice(4), pri:"", stat:"", day:"" };
+  if (v.indexOf("stat:") === 0) return { q:"", cat:"", pri:"", stat:v.slice(5), day:"" };
+  return { q:"", cat:"", pri:"", stat:"", day:"" };
 }
 function filtersActive(f){
   return !!(f && (f.q || f.cat || f.pri || f.stat || f.day));
 }
 function clearFilters(){
-  ["q","fCat","fPri","fStat","fDay"].forEach(id => {
-    const el = document.getElementById(id); if (el) el.value = "";
-  });
-  const b = document.getElementById("clearF"); if (b) b.hidden = true;
+  const row = document.getElementById("chipRow");
+  if (row){
+    const chips = row.querySelectorAll(".fchip");
+    chips.forEach((c, i) => c.classList.toggle("on", i === 0)); /* «الكل» */
+  }
 }
 /* فلترة نقية — مقسّمة لوحدات صغيرة تبقى كلها تحت سقف التعقيد */
 function normAr(s){
@@ -432,21 +439,12 @@ function dealsHtml(deals){
           ${dealNextHtml(d)}${dealHistHtml(d)}</div></div>`;
     }).join("")}</div>`;
 }
-/* خيارات «الفئة» من البيانات الحالية — مع الحفاظ على الاختيار الحالي */
-function syncCatOptions(base){
-  const catSel = document.getElementById("fCat");
-  if (!catSel) return;
-  const cats = Array.from(new Set(base.map(c => String(c.cat || "").trim()).filter(Boolean)));
-  const cur = catSel.value;
-  catSel.innerHTML = `<option value="">الفئة: الكل</option>` +
-    cats.map(c => `<option value="${escapeHtml(c)}"${c === cur ? " selected" : ""}>${escapeHtml(c)}</option>`).join("");
-  if (cur && !cats.includes(cur)) catSel.value = "";
-}
+/* خيارات الفئة كانت قائمة اختيار — حُذفت لصالح الشرائح (لا دالة تُستدعى) */
 /* حالة فارغة مفيدة: مفلترة ← مخرج؛ لا شيء أصلًا ← رسالة عامة */
 function emptyStateHtml(f){
   if (filtersActive(f)){
-    return `<div class="empty">لا نتائج مطابقة للبحث أو الفلاتر 🔎<br>
-      <span style="font-size:12.5px">جرّب كلمة أقصر أو امسح الفلاتر</span><br>
+    return `<div class="empty">لا نتائج مطابقة للتصنيف المختار 🔎<br>
+      <span style="font-size:12.5px">جرّب تصنيفًا آخر أو امسح الفلاتر</span><br>
       <button type="button" id="emptyReset">مسح الفلاتر</button></div>`;
   }
   return `<div class="empty">لا توجد تحديثات سارية الآن ✨<br>
@@ -478,8 +476,6 @@ function render(){
   const base = ARCHIVE
     ? (ARCHIVE.cards || [])            /* الأرشيف: كل بطاقات اليوم كما كانت */
     : (BRIEF.cards || []).filter(c => visible(c, now));
-  /* خيارات الفئة تُبنى من البيانات الحالية مع الحفاظ على الاختيار */
-  syncCatOptions(base);
   const f = readFilters();
   const cards = filterCards(base, f, now, actions);
   const box = document.getElementById("cards");
@@ -636,16 +632,14 @@ document.getElementById("cards").addEventListener("click", (e) => {
       `<button type="button" class="chip chip-x" data-close>✕</button>`;
   }
 });
-/* ── PR5: البحث والفلاتر (إعادة رسم لحظية) ── */
-["q","fCat","fPri","fStat","fDay"].forEach(id => {
-  const el = document.getElementById(id);
-  if (el) el.addEventListener("input", () => {
-    const b = document.getElementById("clearF");
-    if (b) b.hidden = !filtersActive(readFilters());
-    render();
-  });
+/* ── شرائح التصنيف: نقرة واحدة تُعيد الرسم لحظيًا ── */
+const chipRow = document.getElementById("chipRow");
+if (chipRow) chipRow.addEventListener("click", (e) => {
+  const b = e.target.closest("button[data-f]");
+  if (!b) return;
+  chipRow.querySelectorAll(".fchip").forEach(c => c.classList.toggle("on", c === b));
+  render();
 });
-document.getElementById("clearF").addEventListener("click", () => { clearFilters(); render(); });
 /* تغيّر الوجهة (لصق رابط/تعديل) — يُوجَّه إذا كانت البيانات حاضرة */
 window.addEventListener("hashchange", () => { if (BRIEF) routeFromHash(); });
 
