@@ -197,6 +197,20 @@ test("agent-log.jsonl: every line is valid JSON with required fields", () => {
   }
 });
 
+/* بيانات المكتب ديناميكية — عامل الموقع (sw.js) لا يخزّنها أبدًا.
+   شكوى المالك2026-12-06: «التنبيه وصل ولم أجد بطاقته في صفحة البطاقات» —
+   السبب: سياسة «قديم الأول» كانت تُظهر brief.json القديم على الأجهزة
+   التي يسيطر عليها sw.js (وoffer.html يجلبه لعرض البطاقة عند النقر). */
+test("sw.js never caches desk data — brief.json and reports always fresh", () => {
+  const sw = read("sw.js");
+  const m = sw.match(/const NEVER_CACHE_PREFIXES = \[[^\]]*\]/);
+  assert.ok(m, "NEVER_CACHE_PREFIXES missing");
+  assert.ok(m[0].includes("'/my-desk/brief.json'"),
+    "brief.json must be in NEVER_CACHE (stale list hides new cards)");
+  assert.ok(m[0].includes("'/my-desk/reports'"),
+    "reports/ must be in NEVER_CACHE (stale archive)");
+});
+
 // حارس الخصوصية المنشَّر (تقرير مانوس2026-12-04 — PR1): بيانات المكتب كلها
 // (brief + السجل + أرشيف التقارير) بلا هواتف بصيغها المنسّقة ولا معرّفات CRM.
 // المستودع عام: noindex وrobots وقفل الرمز لا يمنعان التنزيل المباشر.
