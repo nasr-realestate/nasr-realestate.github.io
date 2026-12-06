@@ -36,6 +36,15 @@ test("page exists, is noindex, and reads only its own brief.json", () => {
   // إشعارات المكتبة: صف الزر + معرّف التطبيق + ملف الـSW على الجذر
   assert.match(js, /const ONESIGNAL_APP_ID/, "ONESIGNAL_APP_ID constant missing");
   assert.match(html, /id="notifBtn"/, "notification enable button missing");
+  /* نقرة واحدة فقط — طلب المالك2026-12-06: «لم اعد اريد ابدا اكمل التسجيل
+     هذه نقره واحده فقط كما كانت»: لا زر «أكمل» ثانٍ، والزر يعيد المحاولة
+     داخل النقرة نفسها حتى يكتمل الاشتراك. */
+  assert.ok(!js.includes("أكمل تفعيل الاشتراك"),
+    "the second-step «أكمل تفعيل الاشتراك» button must stay removed (owner: one click)");
+  assert.match(js, /btnLabel:"فعّل إشعارات المكتبة"/,
+    "the single enable-button label must stay unchanged in every state");
+  assert.match(js, /for \(let i = 0; i < 8 && !done\(\); i\+\+\)/,
+    "one-click handler must retry subscribe/optIn until complete");
   assert.ok(existsSync("OneSignalSDKWorker.js"), "OneSignal service worker file missing");
   /* رجوع بسيط كما كانت تعمل — قرار المالك2026-12-06: تسجيل افتراضي بلا
      serviceWorkerPath/ServiceWorkerParam، وعامل my-desk المخصص مُزيل
