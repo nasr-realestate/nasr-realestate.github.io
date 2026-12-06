@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
-<meta name="color-scheme" content="dark">
+<meta name="color-scheme" content="light">
 <title>مكتبي — ملخص اليوم</title>
 <!-- أيقونة iOS: إشعار الويب على آيفون يعرض أيقونة الشاشة الرئيسية لا أيقونة الرسالة -->
 <link rel="apple-touch-icon" href="../assets/img/team/tareq-256.png">
@@ -13,7 +13,7 @@
 <link rel="stylesheet" href="../assets/css/cairo.css">
 <!-- العنوان الرسمي من معالج OneSignal (v16) — كان نسخنا الأول404 فظهر «فشل الاتصال» -->
 <script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
-<link rel="stylesheet" href="desk.css?v=4cc802d5">
+<link rel="stylesheet" href="desk.css?v=52abdb60">
 </head>
 <body>
 
@@ -71,27 +71,13 @@
     <button type="button" id="archBack">عودة لليوم</button>
   </div>
   <div class="tools" id="tools">
-    <input type="search" id="q" placeholder="🔍 ابحث في نص البطاقات…" autocomplete="off" aria-label="بحث في البطاقات">
-    <div class="filters">
-      <select id="fCat" aria-label="فلتر الفئة"><option value="">الفئة: الكل</option></select>
-      <select id="fPri" aria-label="فلتر الأولوية">
-        <option value="">الأولوية: الكل</option>
-        <option value="urgent">عاجل</option>
-        <option value="high">مرتفع</option>
-        <option value="normal">عادي</option>
-      </select>
-      <select id="fStat" aria-label="فلتر الحالة">
-        <option value="">الحالة: الكل</option>
-        <option value="active">جارٍ</option>
-        <option value="done">تم محليًا ✓</option>
-      </select>
-      <select id="fDay" aria-label="فلتر اليوم">
-        <option value="">اليوم: الكل</option>
-        <option value="today">اليوم</option>
-        <option value="week">هذا الأسبوع</option>
-        <option value="none">بلا موعد</option>
-      </select>
-      <button type="button" id="clearF" hidden>مسح الفلاتر</button>
+    <!-- شرائح تصنيف فقط (طلب المالك2026-12-06: «شرائح تصنيف فقط» — لا صندوق
+         بحث ولا لوحة فلاتر): قرار بنقرة واحدة وسريعة. -->
+    <div class="chip-row" id="chipRow" role="group" aria-label="تصنيف العرض">
+      <button type="button" class="fchip on" data-f="">الكل</button>
+      <button type="button" class="fchip" data-f="cat:طلب">طلبات 🎯</button>
+      <button type="button" class="fchip" data-f="cat:عرض">عروض 🏠</button>
+      <button type="button" class="fchip" data-f="stat:active">سارية ⏱️</button>
     </div>
     <div class="local-note">حالة «✓ إجراء» تُحفظ على هذا الجهاز فقط — غير متزامنة بين الزملاء</div>
   </div>

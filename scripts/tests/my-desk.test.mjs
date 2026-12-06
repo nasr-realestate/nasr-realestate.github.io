@@ -430,11 +430,18 @@ test("PR5: local action state — pure toggle, persisted, never deletes, clearly
   assert.ok(!/method:\s*"(POST|PUT|DELETE|PATCH)"/.test(js), "no write HTTP methods");
 });
 
-test("PR5: search, filters, NOW hierarchy and structured deals", () => {
+test("PR5: category chips (owner: chips only — no search box, no filter panel), NOW hierarchy and structured deals", () => {
   const js = read("my-desk/desk.js");
   const html = read("my-desk/index.html");
-  for (const id of ["q","fCat","fPri","fStat","fDay","clearF"])
-    assert.ok(html.includes(`id="${id}"`), `#${id} toolbar control missing`);
+  /* عقد2026-12-06 بطلب المالك «شرائح تصنيف فقط»: صف شرائح واحد — لا صندوق
+     بحث ولا قوائم اختيار. filterCards تبقى دالة نقية كاملة (أدناه). */
+  assert.match(html, /id="chipRow"/, "category chips row missing");
+  assert.ok((html.match(/class="fchip/g) || []).length >= 4,
+    "expected at least4 filter chips (الكل · طلبات · عروض · سارية)");
+  assert.ok(!html.includes('id="q"'), "search box must stay gone (owner: chips only)");
+  assert.ok(!html.includes('id="fCat"'), "category select must stay gone (owner: chips only)");
+  assert.ok(!/<select/.test(html), "filter selects must stay gone (owner: chips only)");
+  assert.match(js, /chipRow/, "chip click wiring missing");
   const pick = re => { const m = js.match(re); assert.ok(m, `extract failed: ${re}`); return m[0]; };
   const filterCards = new Function(
     `const CAIRO_TZ = "Africa/Cairo";` +
