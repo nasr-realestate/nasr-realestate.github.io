@@ -789,6 +789,12 @@ function initNotif(){
   window.OneSignalDeferred.push(async function(OneSignal){
     try{
       await OneSignal.init({ appId: ONESIGNAL_APP_ID, notifyButton:{ enable:false },
+        /* صراع النطاق2026-12-06 (توثيق OneSignal: نطاق العامل يجب أن يختلف):
+           sw.js يملك "/" لكل صفحات الموقع، وكان عامل OneSignal الجذري "/"
+           يستبدله عند كل زيارة هنا — فينكسر إشعار النظام الآخر على نفس الجهاز.
+           عامل مكتبي داخل my-desk/ بنطاق /my-desk/ فقط = لا تداخل. */
+        serviceWorkerPath: "/my-desk/OneSignalSDKWorker.js",
+        serviceWorkerParam: { scope: "/my-desk/" },
         /* كتم إشعارات الترحيب الإنجليزية التلقائية («Thanks for subscribing!» بلا أيقونة)
            — ظهرت مرتين عند الاشتراك2026-12-01 وربكت المالك */
         welcomeNotification:{ disable:true } });
