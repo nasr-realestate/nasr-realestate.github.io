@@ -234,6 +234,14 @@ function fmtTime(iso){
       { hour:"2-digit", minute:"2-digit", timeZone: CAIRO_TZ });
   }catch(e){ return ""; }
 }
+/* شارة الانتهاء تعرض التاريخ لا الساعة (قرار المالك2026-12-06: «اوقات
+   الانتهاء غير صحيحه لكل بطاقه» — كان يظهر «00:00» بلا تاريخ لكل بطاقة). */
+function fmtDay(iso){
+  try{
+    return new Date(iso).toLocaleDateString("ar-EG-u-nu-latn",
+      { day:"2-digit", month:"2-digit", timeZone: CAIRO_TZ });
+  }catch(e){ return ""; }
+}
 function fmtDate(d){
   try{
     return d.toLocaleDateString("ar-EG-u-nu-latn",
@@ -352,7 +360,7 @@ function metaHtml(c, done){
   if (c.owner && OWNER_LABELS[c.owner])
     meta.push(`<span class="own">مسؤول: ${OWNER_LABELS[c.owner]}</span>`);
   if (c.due) meta.push(`<span class="badge">⏰ من ${fmtTime(c.due)}</span>`);
-  if (c.expires && !ARCHIVE) meta.push(`<span class="badge">ينتهي ${fmtTime(c.expires)}</span>`);
+  if (c.expires && !ARCHIVE) meta.push(`<span class="badge">ينتهي ${fmtDay(c.expires)}</span>`);
   if (c.source === "agent") meta.push(`<span class="badge">من الوكيل</span>`);
   else if (c.source === "repo") meta.push(`<span class="badge">من المستودع</span>`);
   else if (c.source === "crm") meta.push(`<span class="badge">من القاعدة</span>`);
