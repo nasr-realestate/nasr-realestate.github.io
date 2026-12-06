@@ -225,6 +225,16 @@ jobs:
           if [[ "$card_id" =~ ^[a-z0-9][a-z0-9-]{0,62}$ ]] && ! [[ "$card_id" =~ [0-9]{7,} ]]; then
             url="${base_url}?c=${card_id}"
           fi
+          # النقر يجب أن يؤدي إلى بطاقة دائمًا (طلب المالك2026-12-06): رسالة
+          # تنبيه/اختبار بلا هدف متغيّر (target=no_change) كانت تصل بلا ?c= فيفتح
+          # النقر الصفحة بلا بطاقة. حلّ واحد: اربط آخر بطاقة في الملخص بنفس
+          # الحراسة ([a-z0-9-] وبلا سلسلة7+ أرقام) — وبقية النقر يبقى كما هو.
+          if [[ "$url" != *"?c="* ]]; then
+            fallback=$(jq -r '.cards[0].id // empty' my-desk/brief.json)
+            if [[ "$fallback" =~ ^[a-z0-9][a-z0-9-]{0,62}$ ]] && ! [[ "$fallback" =~ [0-9]{7,} ]]; then
+              url="${base_url}?c=${fallback}"
+            fi
+          fi
           resp=$(jq -n --arg app_id "$app_id" --arg title "$title" --arg body "$body" \
                --arg url "$url" \
                --arg img "https://nasr-realestate.github.io/assets/img/team/tareq-256.png" \

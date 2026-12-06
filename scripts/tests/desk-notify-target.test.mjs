@@ -125,8 +125,16 @@ test("workflow: target script wired end-to-end; honest results; gate kept", () =
     "payload must be built by the target script from old vs new brief");
   assert.match(wf, /--classify-create/, "response must pass through the classifier");
   assert.match(wf, /cp my-desk\/brief\.json \/tmp\/brief-old\.json/, "old brief must be captured before rebuild");
-  assert.ok(!wf.includes("jq -r '.cards[0].id // empty'"),
-    "cards[0] must no longer choose the deep-link target");
+  /* تحديث بقرار المالك2026-12-06 («النقر يؤدي إلى البطاقة… أنا موافق»):
+     قرار #373 يبقى: التغيير الآلي يرتبط بالبطاقة المتغيّرة وحدها (target script).
+     ما أُضيف: رسالة التنبيه/الاختبار اليدوية بلا هدف (url بلا ?c=) ترتبط بآخر
+     بطاقة عبر حارس واحد — النقر لا يسقط أبدًا على صفحة بلا بطاقة. */
+  assert.ok(!/target=\$\(jq[^\n]*cards\[0\]/.test(wf),
+    "cards[0] must still never choose the auto-change target (PR373)");
+  assert.ok(wf.includes('if [[ "$url" != *"?c="* ]]; then'),
+    "card fallback must run only when no validated deep-link is set");
+  assert.match(wf, /cards\[0\]\.id \/\/ empty/,
+    "manual notify/test sends must fall back to the latest card (owner: tap → card)");
   assert.match(wf, /web_url:\$url, data:\{url:\$url\}/, "web_url and data.url must share the validated url");
   assert.match(wf, /\?c=\$\{card_id\}/, "offer-page deep-link suffix must stay validated in bash");
   assert.match(wf, /base_url="https:\/\/nasr-realestate\.github\.io\/offer\.html"/,
