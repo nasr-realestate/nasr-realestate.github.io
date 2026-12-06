@@ -219,6 +219,28 @@ self.addEventListener('notificationclick', (event) => {
   );
 });
 
+/* ── ترحيب الاشتراك — إشعار واحد موجَّه (2026-12-06) ──
+   بطلب المالك: عند السماح بالإشعارات كان يصل ترحيب OneSignal الإنجليزي
+   «Thanks for subscribing!» مرتين بشارة رمادية بلا هوية — اعترض عليه.
+   الآن: صفحة مكتبي ترسل { type: "desk-welcome" } هنا بعد إنشاء اشتراك
+   جديد فعليًا فقط (بلا شرط استقبال في other systems) — هوية واضحة بصورة
+   المالك وكلمات معبرة/عربية ورابط يفتح المكتبة. رسالة واحدة لكل اشتراك. */
+self.addEventListener('message', (event) => {
+  const d = (event && event.data) || {};
+  if (d.type !== 'desk-welcome') return;
+  event.waitUntil(self.registration.showNotification(
+    'تم تفعيل إشعارات المكتبة ✓',
+    {
+      body: 'ستصلك أخبار المكتب وعروضه وطلباته فور نشرها — اضغط لفتح المكتبة.',
+      icon: '/assets/img/team/tareq-256.png',
+      badge: '/assets/img/icon-192.png',
+      lang: 'ar',
+      dir: 'rtl',
+      data: { url: 'https://nasr-realestate.github.io/my-desk/' },
+    }
+  ));
+});
+
 // ═══════════════════════════════════════════════════════════════
 //  الجلب — Network-First للصفحات، Stale-While-Revalidate للأصول
 // ═══════════════════════════════════════════════════════════════

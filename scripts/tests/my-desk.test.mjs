@@ -45,6 +45,16 @@ test("page exists, is noindex, and reads only its own brief.json", () => {
     "OneSignal must register the my-desk-scoped worker file");
   assert.match(js, /serviceWorkerParam:\s*\{\s*scope:\s*"\/my-desk\/"\s*\}/,
     "OneSignal worker scope must be /my-desk/ — never / (collides with sw.js)");
+  /* ترحيب واحد موجَّه (2026-12-06 بطلب المالك): كان ترحيب OneSignal الإنجليزي
+     «Thanks for subscribing!» يصل مرتين بلا هوية — الآن رسالة واحدة من sw.js
+     بهوية الموقع وصورة المالك، تُطلق فقط عند إنشاء اشتراك جديد فعليًا. */
+  const sw = read("sw.js");
+  assert.match(sw, /addEventListener\('message'/, "sw.js must handle a message event for the welcome");
+  assert.match(sw, /desk-welcome/, "sw.js must recognize the desk-welcome message type");
+  assert.match(sw, /تم تفعيل إشعارات المكتبة/, "welcome notification must have a clear Arabic identity");
+  assert.match(sw, /tareq-256\.png/, "welcome notification must show the owner-approved icon");
+  assert.match(js, /desk-welcome/, "desk.js must send the welcome message after a new subscription");
+  assert.match(js, /wasSub/, "welcome must be gated on a real transition to a new subscription");
   // باب الرمز: مفتاح SHA-256 بطول64 على الأقل.
   const m = js.match(/PIN_HASH\s*=\s*"([0-9a-f]{64,})"/);
   assert.ok(m, "PIN_HASH (64-hex) missing — page must stay gated");

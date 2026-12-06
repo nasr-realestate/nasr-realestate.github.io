@@ -804,7 +804,10 @@ function initNotif(){
       ready = true;
       btn.onclick = async () => {
         btn.disabled = true;
+        let wasSub = false;
         try{
+          const pre = window.OneSignal && OneSignal.User && OneSignal.User.PushSubscription;
+          wasSub = !!(pre && pre.id);
           if (window.OneSignal && OneSignal.Notifications && OneSignal.Notifications.requestPermission)
             await OneSignal.Notifications.requestPermission();
           else if (typeof Notification !== "undefined" && Notification.requestPermission)
@@ -815,6 +818,17 @@ function initNotif(){
             const u = window.OneSignal && OneSignal.User && OneSignal.User.PushSubscription;
             if (u && !u.id && typeof u.subscribe === "function") await u.subscribe();
           }catch(e){ /* في أغلب المتصفحات يُنشأ الاشتراك تلقائيًا مع السماح */ }
+          /* ترحيب واحد موجَّه (2026-12-06 بطلب المالك): فقط عند انتقال فعلي
+             من «بلا اشتراك» إلى اشتراك جديد — يُعرض عبر sw.js بهوية الموقع
+             وصورة المالك وكلمات عربية، بدل ترحيب OneSignal الإنجليزي الفارغ
+             الذي اعترض عليه (كان يصل مرتين). رسالة واحدة لكل اشتراك جديد. */
+          try{
+            const post = window.OneSignal && OneSignal.User && OneSignal.User.PushSubscription;
+            if (!wasSub && post && post.id){
+              const reg = await navigator.serviceWorker.getRegistration("/");
+              if (reg && reg.active) reg.active.postMessage({ type: "desk-welcome" });
+            }
+          }catch(e){ /* الترحيب اختياري — لا يكسر التفعيل */ }
         }catch(e){ /* السماح قد يُرفض — الحالة تُعاد رسمها من paint() بعد الانتظار */ }
         btn.disabled = false;
         paint();
