@@ -182,6 +182,15 @@ test("agent-log.jsonl: every line is valid JSON with required fields", () => {
     catch (err) { assert.fail(`line ${i + 1}: ${err.message}`); }
     assert.match(String(e.at), /^\d{4}-\d{2}-\d{2}$/, `line ${i + 1}: bad at`);
     assert.ok(String(e.text || "").trim().length > 0, `line ${i + 1}: empty text`);
+    /* حدّ المُنتِج: ما فوق400 يُبتلع صامتًا في desk-digest — البطاقة لا تظهر
+       ولا يُرسل تنبيهاها أبدًا (عقد حيّ من نموذج المالك: «أريد إشعارًا =
+       ارفع بطاقة» — البطاقة يجب أن تصل). الصفقات (stage) مستثناة كالمُنتِج. */
+    if (e.stage === undefined)
+      assert.ok(String(e.text || "").trim().length <= 400,
+        `line ${i + 1}: text over400 chars would be silently dropped`);
+    if (e.stage === undefined)
+      assert.ok(["info","good","warn","urgent"].includes(e.tone),
+        `line ${i + 1}: unknown tone silently coerced`);
     // لا هواتف ولا مفاتيح في السجل (الصفحة على نطاق عام).
     assert.ok(!/\d{10,}/.test(e.text), `line ${i + 1}: phone-like digits in text`);
     assert.ok(!/(ghp_|AKIA|Bearer\s)/i.test(e.text), `line ${i + 1}: secret-like text`);
