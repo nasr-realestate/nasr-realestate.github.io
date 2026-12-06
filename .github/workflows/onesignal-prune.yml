@@ -11,9 +11,11 @@
 #   5. لا يطبع أي معرّف جهاز أو لاعب أو سر — أعداد ورموز حالة فقط.
 #   6. السر من أسرار المستودع فقط (ONESIGNAL_REST_KEY) — لا يظهر في المحادثة.
 #
-# العقد (مانوس6 + قياس2026-12-04): المسار onesignal.com/api/v1 +
-# Authorization: Basic <REST key> — GET /players?app_id= للجرد،
-# DELETE /players/{id} للحذف (app_id في الجرد فقط).
+# العقد (مانوس6 + قياس2026-12-04 + توثيق «Delete player record» 2026-12-06):
+#   المسار.onesignal.com/api/v1 + Authorization: Basic <REST key>
+#   GET  /players?app_id=            للجرد (app_id مطلوب)
+#   DELETE /players/{id}?app_id=     للحذف (app_id مطلوب إلزاميًا — بدونه11/11
+#                                    فشلت في محاولة سابقة — موثّق في الملف)
 name: OneSignal prune invalid subscribers
 on:
   workflow_dispatch:
@@ -95,13 +97,21 @@ jobs:
           fi
 
           # ── التنفيذ: حذف الميتة فقط — أعداد ورموز حالة، بلا أي معرّف ──
+          # عقد الدالة (توثيق OneSignal «Delete player record» — قياس2026-12-06):
+          #   DELETE /api/v1/players/{player_id}?app_id={app_id}
+          #   + Authorization: Basic <REST key> + Content-Type: application/json
+          # app_id مطلوب إلزاميًا — بدونه تفشل كل المحاولات (فشل11/11 سابقًا لغيابه).
+          # فشل كل المحاولات = إيقاف مُعلن بلا ادعاء حذف.
+          codes=$(mktemp)
           deleted=0
           failed=0
           while IFS= read -r pid; do
             [ -n "$pid" ] || continue
             dcode=$(curl -sS --retry 1 --max-time 15 -o /dev/null -w '%{http_code}' -X DELETE \
               -H "Authorization: Basic $ONESIGNAL_REST_KEY" \
-              "https://onesignal.com/api/v1/players/$pid" || true)
+              -H "Content-Type: application/json" \
+              "https://onesignal.com/api/v1/players/$pid?app_id=$app_id" || true)
+            printf '%s\n' "${dcode:-000}" >> "$codes"
             if [ "$dcode" = "200" ] || [ "$dcode" = "204" ]; then
               deleted=$((deleted + 1))
             else
@@ -110,5 +120,13 @@ jobs:
           done < <(jq -r '.players[] | select(.invalid_identifier == true) | .id' "$pf")
           rm -f "$pf"
 
-          echo "::notice::prune deleted=$deleted failed=$failed kept_valid=$valid"
-          echo "::notice::result=pruned deleted=$deleted failed=$failed kept_valid=$valid"
+          # هستوغرام أكواد الحالة (أكواد فقط — بلا أي معرّف) للتشخيص
+          hist=$(sort "$codes" | uniq -c | tr -s ' ' | tr '\n' ' ' | sed 's/^ //;s/ $//')
+          rm -f "$codes"
+          echo "::notice::prune deleted=$deleted failed=$failed kept_valid=$valid codes=[${hist:-none}]"
+
+          if [ "$deleted" -eq 0 ] && [ "$failed" -gt 0 ]; then
+            echo "::error::حذف متعذّر بالكامل (codes=[${hist:-none}]) — لا ادعاء حذف"
+            exit 1
+          fi
+          echo "::notice::result=pruned deleted=$deleted failed=$failed kept_valid=$valid codes=[${hist:-none}]"
