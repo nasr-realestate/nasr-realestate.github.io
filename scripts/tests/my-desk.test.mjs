@@ -37,18 +37,15 @@ test("page exists, is noindex, and reads only its own brief.json", () => {
   assert.match(js, /const ONESIGNAL_APP_ID/, "ONESIGNAL_APP_ID constant missing");
   assert.match(html, /id="notifBtn"/, "notification enable button missing");
   assert.ok(existsSync("OneSignalSDKWorker.js"), "OneSignal service worker file missing");
-  /* صراع النطاق2026-12-06: عامل مكتبي بنطاق /my-desk/ فقط — لا يُسجَّل أبدًا
-     على "/" حيث يملكها sw.js لكل صفحات الموقع (توثيق OneSignal: النطاق يجب
-     أن يختلف). أي إزالة لهذه الإعدادات تكسر إشعارات النظامين على جهاز واحد. */
-  assert.ok(existsSync("my-desk/OneSignalSDKWorker.js"), "my-desk scoped OneSignal worker missing");
-  /* تحقق2026-12-06 (رسالة404 حية من هاتف المالك): مسار نسبي للصفحة —
-     المطلق كان يُركَّب من الـSDK مزدوجًا (my-desk/my-desk/…) →404 وتعطّل. */
-  assert.match(js, /serviceWorkerPath:\s*"OneSignalSDKWorker\.js"/,
-    "OneSignal must register the page-relative my-desk worker file");
-  assert.match(js, /serviceWorkerParam:\s*\{\s*scope:\s*"\/my-desk\/"\s*\}/,
-    "worker scope must stay /my-desk/ (root sw.js must not be taken over)");
-  assert.match(js, /serviceWorkerParam:\s*\{\s*scope:\s*"\/my-desk\/"\s*\}/,
-    "OneSignal worker scope must be /my-desk/ — never / (collides with sw.js)");
+  /* رجوع بسيط كما كانت تعمل — قرار المالك2026-12-06: تسجيل افتراضي بلا
+     serviceWorkerPath/ServiceWorkerParam، وعامل my-desk المخصص مُزيل
+     (كل تعقيد النطاق فشل على هاتفه ولم يعد مطلوبًا — الجذر يكفي كما كان). */
+  assert.ok(!/serviceWorkerPath\s*:/.test(js),
+    "custom serviceWorkerPath config must stay gone (owner: simple default registration)");
+  assert.ok(!/serviceWorkerParam\s*:/.test(js),
+    "custom serviceWorkerParam config must stay gone (owner: simple default registration)");
+  assert.ok(!existsSync("my-desk/OneSignalSDKWorker.js"),
+    "scoped worker file must stay removed (owner: simple default)");
   // باب الرمز: مفتاح SHA-256 بطول64 على الأقل.
   const m = js.match(/PIN_HASH\s*=\s*"([0-9a-f]{64,})"/);
   assert.ok(m, "PIN_HASH (64-hex) missing — page must stay gated");
