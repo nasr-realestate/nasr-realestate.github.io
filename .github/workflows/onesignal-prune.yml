@@ -1,0 +1,114 @@
+# OneSignal prune — حذف الاشتراكات الميتة (invalid_identifier=true) من اللائحة.
+#
+# طلب المالك2026-12-06 («نعم نفذ البديل»): لائحة16 سجلًا فيها11 ميتة تُربك
+# عدّ الأجهزة — نُنظّفها فتبقى السجلات الحيّة فقط (هاتف + حاسوب…).
+#
+# الأمان (قواعد الدمج + OneSignal standing):
+#   1. dry-run افتراضي: confirm فارغ = جرد وعرض فقط، بلا حذف إطلاقًا.
+#   2. التنفيذ الفعلي فقط بحقل confirm=DELETE_INVALID (كتابة يدوية صريحة).
+#   3. الحذف حصريًا لسجلات invalid_identifier=true — أي جهاز سليم يبقى.
+#   4. سقف أمان50: تجاوزه = إيقاف (حماية من خطأ فلترة يمسح اللائحة).
+#   5. لا يطبع أي معرّف جهاز أو لاعب أو سر — أعداد ورموز حالة فقط.
+#   6. السر من أسرار المستودع فقط (ONESIGNAL_REST_KEY) — لا يظهر في المحادثة.
+#
+# العقد (مانوس6 + قياس2026-12-04): المسار onesignal.com/api/v1 +
+# Authorization: Basic <REST key> — GET /players?app_id= للجرد،
+# DELETE /players/{id} للحذف (app_id في الجرد فقط).
+name: OneSignal prune invalid subscribers
+on:
+  workflow_dispatch:
+    inputs:
+      confirm:
+        description: 'فارغ = عرض فقط (dry-run) · اكتب DELETE_INVALID للحذف الفعلي'
+        required: false
+        type: string
+        default: ''
+
+concurrency:
+  group: onesignal-prune
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  prune:
+    if: github.repository == 'nasr-realestate/nasr-realestate.github.io' && (github.ref == 'refs/heads/master' || startsWith(github.ref, 'refs/heads/arena/'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: جرد + حذف الاشتراكات الميتة (أعداد فقط — بلا معرّفات)
+        shell: bash
+        env:
+          ONESIGNAL_REST_KEY: ${{ secrets.ONESIGNAL_REST_KEY }}
+          CONFIRM: ${{ inputs.confirm }}
+        run: |
+          set -euo pipefail
+          umask 077
+
+          if [ -z "${ONESIGNAL_REST_KEY:-}" ]; then
+            echo "::notice::result=skipped_missing_secret — ONESIGNAL_REST_KEY secret is not set"
+            exit 0
+          fi
+
+          app_id=$(sed -n 's/.*const ONESIGNAL_APP_ID = "\([^"]*\)".*/\1/p' my-desk/desk.js | head -1)
+          if [ -z "$app_id" ]; then
+            echo "::notice::result=skipped_no_app_id — ONESIGNAL_APP_ID empty in my-desk/desk.js"
+            exit 0
+          fi
+
+          # ── الجرد (limit=100 يغطي أي لائحة معقولة في مرحلتنا) ──
+          pf=$(mktemp)
+          code=$(curl -sS --retry 2 --retry-delay 3 --max-time 20 -o "$pf" -w '%{http_code}' \
+            -H "Authorization: Basic $ONESIGNAL_REST_KEY" \
+            "https://onesignal.com/api/v1/players?app_id=$app_id&limit=100" || true)
+          if [ "$code" != "200" ]; then
+            echo "::notice::result=list_failed http=${code:-000}"
+            rm -f "$pf"
+            exit 0
+          fi
+
+          total=$(jq '.players | length' "$pf")
+          invalid=$(jq '[.players[] | select(.invalid_identifier == true)] | length' "$pf")
+          valid=$((total - invalid))
+          echo "::notice::inventory total=$total invalid=$invalid valid=$valid"
+
+          # ── سقوف أمان ──
+          if [ "$total" -eq 0 ] || [ "$invalid" -eq 0 ]; then
+            echo "::notice::result=nothing_to_prune"
+            rm -f "$pf"
+            exit 0
+          fi
+          if [ "$invalid" -gt 50 ]; then
+            echo "::error::invalid=$invalid exceeds safety cap50 — aborting without any delete"
+            rm -f "$pf"
+            exit 1
+          fi
+
+          # ── dry-run افتراضي: عرض الخطّة فقط ──
+          if [ "$CONFIRM" != "DELETE_INVALID" ]; then
+            echo "::notice::result=dry_run would_delete=$invalid keep=$valid — أعد التشغيل من نفس الفرع بحقل confirm=DELETE_INVALID للتنفيذ"
+            rm -f "$pf"
+            exit 0
+          fi
+
+          # ── التنفيذ: حذف الميتة فقط — أعداد ورموز حالة، بلا أي معرّف ──
+          deleted=0
+          failed=0
+          while IFS= read -r pid; do
+            [ -n "$pid" ] || continue
+            dcode=$(curl -sS --retry 1 --max-time 15 -o /dev/null -w '%{http_code}' -X DELETE \
+              -H "Authorization: Basic $ONESIGNAL_REST_KEY" \
+              "https://onesignal.com/api/v1/players/$pid" || true)
+            if [ "$dcode" = "200" ] || [ "$dcode" = "204" ]; then
+              deleted=$((deleted + 1))
+            else
+              failed=$((failed + 1))
+            fi
+          done < <(jq -r '.players[] | select(.invalid_identifier == true) | .id' "$pf")
+          rm -f "$pf"
+
+          echo "::notice::prune deleted=$deleted failed=$failed kept_valid=$valid"
+          echo "::notice::result=pruned deleted=$deleted failed=$failed kept_valid=$valid"
