@@ -787,7 +787,11 @@ function initNotif(){
            sw.js يملك "/" لكل صفحات الموقع، وكان عامل OneSignal الجذري "/"
            يستبدله عند كل زيارة هنا — فينكسر إشعار النظام الآخر على نفس الجهاز.
            عامل مكتبي داخل my-desk/ بنطاق /my-desk/ فقط = لا تداخل. */
-        serviceWorkerPath: "/my-desk/OneSignalSDKWorker.js",
+        /* مسار نسبي للصفحة (تحقق2026-12-06 من رسالة404 الحية):
+           عامل الـSDK v16 يُركَّب من مسار الصفحة + المسار المعطى — فالمطلق
+           "/my-desk/…" صار "my-desk/my-desk/…" مزدوجًا و404 وتعطّل كامل.
+           "OneSignalSDKWorker.js" نسبي = يُحلّ إلى /my-desk/ الصحيح. */
+        serviceWorkerPath: "OneSignalSDKWorker.js",
         serviceWorkerParam: { scope: "/my-desk/" },
         /* كتم إشعارات الترحيب الإنجليزية التلقائية («Thanks for subscribing!» بلا أيقونة)
            — ظهرت مرتين عند الاشتراك2026-12-01 وربكت المالك */
