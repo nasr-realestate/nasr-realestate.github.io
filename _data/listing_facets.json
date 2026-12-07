@@ -2,17 +2,18 @@
   "_comment": "مولّد آليًا — لا تعدّله يدويًا. node scripts/build-listing-facets.mjs",
   "min_listings_for_index": 6,
   "totals": {
-    "all": 130,
-    "in_area": 118,
+    "all": 131,
+    "in_area": 119,
     "out_of_area": 12,
-    "in_area_sale": 96,
+    "in_area_sale": 97,
     "in_area_rent": 22
   },
   "catalog": {
     "per_page": 24,
     "total_pages": 5,
-    "version": "b5887079c4ff",
+    "version": "7c9ca6eb0600",
     "order": [
+      "apartment-sale-tbk-hassan-maamoun-98m",
       "apartment-sale-abdullah-tahir-180m",
       "shop-sale-ramses-extension-75m",
       "shop-sale-ramo-nasr-city-136m",
@@ -149,12 +150,12 @@
   ],
   "segments": {
     "apartments-for-sale": {
-      "count": 82,
+      "count": 83,
       "indexable": true,
-      "sale": 82,
+      "sale": 83,
       "rent": 0,
       "by_type": {
-        "apartment": 79,
+        "apartment": 80,
         "villa": 3
       },
       "sale_price": {
@@ -766,9 +767,9 @@
         "apartments-for-sale"
       ],
       "related": [
+        "apartment-sale-tbk-hassan-maamoun-98m",
         "apartment-sale-abdullah-tahir-180m",
-        "apartment-sale-safarat-100m",
-        "apartment-sale-moez-eldawla-92m"
+        "apartment-sale-safarat-100m"
       ]
     },
     "shop-abbas-elakkad-60m-jan26": {
@@ -1121,8 +1122,8 @@
       ],
       "related": [
         "mustafa-elnahas-160m",
-        "apartment-sale-moez-eldawla-92m",
-        "rabaa-eladawya-120m"
+        "apartment-sale-tbk-hassan-maamoun-98m",
+        "apartment-sale-moez-eldawla-92m"
       ]
     },
     "apartment-sale-international-park-nasr-city-215m": {
@@ -1614,9 +1615,9 @@
         "apartments-for-sale"
       ],
       "related": [
+        "apartment-sale-tbk-hassan-maamoun-98m",
         "apartment-sale-abdullah-tahir-180m",
-        "apartment-sale-safarat-100m",
-        "apartment-sale-moez-eldawla-92m"
+        "apartment-sale-safarat-100m"
       ]
     },
     "apartment-sale-moussa-el-kazem-nasr-city-280m": {
@@ -2187,6 +2188,29 @@
         "apartment-sale-bashar-ibn-burd-makram-ebeid-190m",
         "makram-ebid-177m",
         "ali-amer-240m"
+      ]
+    },
+    "apartment-sale-tbk-hassan-maamoun-98m": {
+      "id": "tbk-hassan-maamoun-98m",
+      "in_area": true,
+      "out_of_area_reasons": [],
+      "deal": "sale",
+      "type": "apartment",
+      "furnished": null,
+      "price": 2700000,
+      "area": 98,
+      "rooms": null,
+      "baths": null,
+      "date": "2026-12-07",
+      "card_image": "/assets/img/properties/cards/tbk-hassan-maamoun-98m.webp",
+      "image": "/assets/img/properties/tbk-hassan-maamoun-98m.webp",
+      "segments": [
+        "apartments-for-sale"
+      ],
+      "related": [
+        "apartment-sale-moez-eldawla-92m",
+        "truegate-compound-waha-108m",
+        "mustafa-elnahas-160m"
       ]
     },
     "admin-hq-enppi": {
@@ -2945,8 +2969,8 @@
       ],
       "related": [
         "hay-sabe-115m",
-        "apartment-sale-moez-eldawla-92m",
-        "int-park-140m-furnished"
+        "apartment-sale-tbk-hassan-maamoun-98m",
+        "apartment-sale-moez-eldawla-92m"
       ]
     },
     "rabaa-investment-160m": {

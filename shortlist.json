@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "generated_at": "2026-12-07T14:19:29.986Z",
+  "generated_at": "2026-12-07T16:42:49.370Z",
   "purpose": "فهرس مطابقة خفيف: صف لكل وحدة داخل مدينة نصر فقط، بلا وصف. للتفاصيل اقرأ api/properties/<id>.json أو api/properties/<id>.md.",
   "full_catalog": "https://nasr-realestate.github.io/api/properties.json",
   "detail_url_template": "https://nasr-realestate.github.io/api/properties/{id}.json",
@@ -24,7 +24,7 @@
     "تاريخ النشر ليس تأكيدًا للتوافر.",
     "الاستشهاد: «سمسار طلبك» + رابط الوحدة. السياسة: https://nasr-realestate.github.io/intellectual-property.html"
   ],
-  "total_count": 118,
+  "total_count": 119,
   "withheld_out_of_scope": 12,
   "properties": [
     {
@@ -35,6 +35,16 @@
       "z": "مكرم عبيد",
       "p": 5500000,
       "a": 180,
+      "d": "2026-12-07"
+    },
+    {
+      "id": "apartment-sale-tbk-hassan-maamoun-98m",
+      "u": "https://nasr-realestate.github.io/properties/apartment-sale-tbk-hassan-maamoun-98m/",
+      "tx": "sale",
+      "pt": "apartment",
+      "z": "مدينة نصر",
+      "p": 2700000,
+      "a": 98,
       "d": "2026-12-07"
     },
     {

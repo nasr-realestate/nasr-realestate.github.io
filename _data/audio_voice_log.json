@@ -44,16 +44,16 @@
   "measuredAt": "2026-12-07",
   "measurementTool": "scripts/audio/measure_voice_identity.py",
   "totals": {
-    "audioFiles": 146,
-    "linkedToPublishedPages": 142,
+    "audioFiles": 147,
+    "linkedToPublishedPages": 143,
     "retiredOrphans": 4,
     "ownerChosenReference": 1,
-    "producedUnderSpec": 142,
+    "producedUnderSpec": 143,
     "legacyGrandfathered": 1,
     "byClassification": {
       "reference": 1,
       "clear-difference": 27,
-      "compatible-with-reference": 112,
+      "compatible-with-reference": 113,
       "possible-deviation-review": 6
     }
   },
@@ -5589,6 +5589,41 @@
       "replacesPublishedFile": true,
       "originalSha256BeforeReplacement": "02b6c1fab26104739e65efd91672830f32f9866f9c0f87b4ae459eae6e511a07",
       "note": "not a clone of the owner voice — GE2E cosine is relative; owner-ordered regeneration for pronunciation (mَكْرَم open meem, عِبيد kasra) after hearing the first published cut."
+    },
+    {
+      "slug": "apartment-sale-tbk-hassan-maamoun-98m",
+      "audioFile": "assets/audio/properties/apartment-sale-tbk-hassan-maamoun-98m.mp3",
+      "propertySource": "_properties/2026-12-07-apartment-sale-tbk-hassan-maamoun-98m.md",
+      "origin": "produced-under-spec",
+      "productionSession": "unified-pipeline (2026-12-07)",
+      "producedAt": "2026-12-07",
+      "engine": "Arena built-in TTS",
+      "voiceId": "voice-03",
+      "voiceIdScope": "session-local",
+      "voiceIdPersistent": false,
+      "auditionRounds": 1,
+      "auditionLanguage": "ar-EG",
+      "auditionTextSource": "assets/audio/properties/apartment-sale-helmy-abdel-aaty-seraj-mall-230m.mp3",
+      "speakerCosineToReference": 0.9479,
+      "sameVoiceBandMin": 0.9116,
+      "sameVoiceBandP5": 0.9351,
+      "classification": "compatible-with-reference",
+      "approval": "measured-pass",
+      "approvalReason": null,
+      "ownerOverride": false,
+      "ownerOverrideReason": null,
+      "ownerOverrideApprovedBy": null,
+      "identityLimit": null,
+      "durationSeconds": 27.336,
+      "durationLabel": "28 ثانية",
+      "bytes": 111586,
+      "sha256": "61555b951f3ec1776301d08e939e25237b345526da1b00d0b51afe70d81f1a7e",
+      "script": "بتفكر في شقة تسعة وتسعين متر في مدينة نصر؟ في امتداد حسن مأمون، مشروع تي بي كي. الدور الثاني مع أسانسير. غرفتين نوم، ماستر بحمام، وحمام تاني، ومطبخ وراكب شتر. السعر مليونين وسبعمية ألف جنيه. المطبخ والسخان بيتباعوا معاها بنفس السعر، ومسجّلة في الشهر العقاري. لو عجبك، كلمني دلوقتي على واتساب سمسار طلبك ونحدد معاينة.",
+      "words": 55,
+      "linkedToPublishedPage": true,
+      "replacesPublishedFile": false,
+      "originalSha256BeforeReplacement": null,
+      "note": "إعلان جديد شقة TBK 98م حسن مأمون — قياس0.9479 ≥ حد الهوية0.9351 نشر تلقائي — voice-03 توليد أول هذا الجلسة"
     }
   ]
 }
