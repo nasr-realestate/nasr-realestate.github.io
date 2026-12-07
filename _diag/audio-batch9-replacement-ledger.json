@@ -620,6 +620,19 @@
       "originalSpeakerCosineToReference": 0.9552,
       "originalClassification": "compatible-with-reference",
       "originalProductionSession": "ahmed-fakhry-rent-listing (owner selected voice-00)"
+    },
+    {
+      "slug": "apartment-sale-abdullah-tahir-180m",
+      "audioFile": "assets/audio/properties/apartment-sale-abdullah-tahir-180m.mp3",
+      "propertySource": "_properties/2026-12-07-apartment-sale-abdullah-tahir-180m.md",
+      "originalSha256": "02b6c1fab26104739e65efd91672830f32f9866f9c0f87b4ae459eae6e511a07",
+      "originalBytes": 99306,
+      "originalDurationSeconds": 24.288,
+      "originalId3Version": "2.3",
+      "originalCommDescription": "نص الإعلان",
+      "originalSpeakerCosineToReference": 0.9337,
+      "originalClassification": "possible-deviation-review",
+      "originalProductionSession": "unified-pipeline (2026-12-07)"
     }
   ],
   "replacementChains": {

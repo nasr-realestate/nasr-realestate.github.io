@@ -91,6 +91,9 @@ test('الإعلان الصوتي: نص مطابق للمواصفة، ومقيد
   assert.match(data.audio_script, /السعر خمسة مليون وخمسمية ألف جنيه/);
   assert.match(data.audio_script, /الشقة متاحة من المالكة/);
   assert.match(data.audio_script, /واتساب سمسار طلبك/);
+  // عقد نطق المالك2026-12-07: مَكْرَم (الميم مفتوحة لا مُكرَم) · عِبيد (العين مكسورة لا عُبِيد)
+  assert.match(data.audio_script, /مَكْرَم عِبيد/);
+  assert.doesNotMatch(data.audio_script, /عُبِيد|مُكْرَم|مُكرَم/);
   const check = verifyFile(path.join(ROOT, audio), data.audio_script);
   assert.deepEqual(check.problems, []);
   assert.ok(check.durationSeconds >= 18 && check.durationSeconds < 29);
@@ -99,13 +102,18 @@ test('الإعلان الصوتي: نص مطابق للمواصفة، ومقيد
   assert.equal(entry.audioFile, audio);
   assert.equal(entry.sha256, check.sha256);
   assert.equal(entry.script, data.audio_script);
-  assert.equal(entry.approval, 'owner-in-session');
-  assert.match(entry.approvalReason, /وافق المالك صراحةً في جلسة 2026-12-07/);
+  /* إعادة التوليد بأمر المالك بعد سماعه خطأ النطق (2026-12-07):
+     «لا تضم الميم هي مفتوحة» (مَكْرَم) و«العين في عبيد مكسورة وليس مضمومة» (عِبيد). */
+  assert.equal(entry.replacesPublishedFile, true);
+  assert.equal(entry.originalSha256BeforeReplacement,
+    '02b6c1fab26104739e65efd91672830f32f9866f9c0f87b4ae459eae6e511a07');
+  assert.match(entry.approvalReason, /أمر المالك صراحةً في جلسة 2026-12-07/);
+  assert.match(entry.approvalReason, /العين في عبيد مكسورة وليس مضمومة/);
   assert.equal(entry.ownerOverride, false);
-  // cos=0.9337 — نطاق حرج تحت حد «نفس الصوت» (0.9351) وفوق حد الرفض (0.9116)
-  assert.equal(entry.classification, 'possible-deviation-review');
-  assert.ok(entry.speakerCosineToReference >= SPEC.identityBand.thresholds.borderlineNeedsOwnerApproval);
-  assert.ok(entry.speakerCosineToReference < SPEC.identityBand.thresholds.identicalVoice);
+  // cos=0.9507 ≥ حد «نفس الصوت»0.9351 — نشر تلقائي بلا استثناء
+  assert.equal(entry.classification, 'compatible-with-reference');
+  assert.equal(entry.approval, 'measured-pass');
+  assert.ok(entry.speakerCosineToReference >= SPEC.identityBand.thresholds.identicalVoice);
   assert.match(entry.note, /not a clone of the owner voice/);
 });
 
