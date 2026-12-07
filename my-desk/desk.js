@@ -712,7 +712,8 @@ function routeFromHash(){
 /* ── الجلب ── */
 async function load(){
   try{
-    const r = await fetch("brief.json", { cache:"no-store" });
+    /* cb= يكسر كاش عامل الموقع القديم — مع no-store لا يُخزَّن عندنا أصلًا */
+    const r = await fetch("brief.json?cb=" + Date.now(), { cache:"no-store" });
     if (!r.ok) throw new Error(r.status);
     BRIEF = await r.json();
     render();

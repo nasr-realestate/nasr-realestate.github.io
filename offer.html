@@ -149,7 +149,9 @@
   function boot(){
     var want = "";
     try { want = new URLSearchParams(location.search).get("c") || ""; } catch(e){}
-    fetch("my-desk/brief.json", { cache: "no-cache" })
+    /* cb= يكسر كاش عامل الموقع القديم: رسالة إشعار تُفتح قبل تفعّل عامل جديد
+       فتُقرأ النسخة المخزَّنة (شكوى2026-12-07: البطاقة ظهرت الأخرى). */
+    fetch("my-desk/brief.json?cb=" + Date.now(), { cache: "no-cache" })
       .then(function(r){ return r.json(); })
       .then(function(b){
         var cards = (b && Array.isArray(b.cards)) ? b.cards : [];
