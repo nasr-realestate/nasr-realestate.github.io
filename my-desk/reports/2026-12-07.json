@@ -1,14 +1,14 @@
 {
   "schema": 1,
-  "generated_at": "2026-12-07T15:56:09.133Z",
+  "generated_at": "2026-12-07T17:00:19.897Z",
   "day": "2026-12-07",
   "stats": {
     "clients": 102,
-    "properties": 130,
+    "properties": 131,
     "conversations_today": 0,
     "messages_today": 0
   },
-  "headline": "لا محادثات بعد اليوم — الصفحة تُحدَّث وحدها",
+  "headline": "وصلت 1 عقار جديد اليوم — راجعها وقت ما تشاء",
   "cards": [
     {
       "id": "a-2026-12-07-ab363698",
@@ -19,6 +19,15 @@
       "expires": "2026-12-08T22:00:00.000Z",
       "priority": "urgent",
       "cat": "طلب"
+    },
+    {
+      "id": "r-props-new",
+      "tone": "info",
+      "source": "repo",
+      "at": "2026-12-07",
+      "text": "وصلت 1 عقار جديد اليوم إلى المستودع",
+      "expires": "2026-12-08T22:00:00.000Z",
+      "priority": "normal"
     },
     {
       "id": "a-2026-12-07-c3d8e2b4",
