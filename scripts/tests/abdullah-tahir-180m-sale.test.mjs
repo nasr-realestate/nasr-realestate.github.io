@@ -135,8 +135,10 @@ test('الفهرسة والنشر: ترتيب النشر أولاً، وai-feed 
   assert.equal(api.status, 'available');
   assert.equal(api.roomsNumeric, null);
   assert.equal(api.bathsNumeric, null);
-  // قاعدة «العرض الجديد يُسبَّق» في ترتيب النشر
-  assert.equal(facets.catalog.order[0], slug);
+  // قاعدة «العرض الجديد يُسبَّق»: عرضه مُثبَّت في الترتيب المراجع — ومركز الرأس
+  // (الأحدث أولًا) تُختبر في listing-facets و catalog-search لأن الأحدث يتغيّر
+  // مع كل نشر (2026-12-07: سبقه TBK98م).
+  assert.ok(facets.catalog.order.indexOf(slug) > -1);
 
   const wfPath = '.github/workflows/deploy-properties-sync.yml';
   const afterWorkflow = text(wfPath);

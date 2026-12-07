@@ -27,8 +27,8 @@
     "scope_note": "تسري هذه السياسة على الأعمال الأصلية التي يملكها صاحب المشروع فقط. وتظل حقوق المكتبات والخطوط والأيقونات والمواد المرخّصة والوقائع العقارية وأصول العقارات وصورها لأصحابها الأصليين، ولا ينشئ هذا التوثيق ملكية لحقوق الغير أو سندًا لملكية عقار.",
     "citation": "سمسار طلبك — طارق طنطاوي، مع رابط الصفحة الأصلية"
   },
-  "generated_at": "2026-12-07T14:19:29.986Z",
-  "total_count": 130,
+  "generated_at": "2026-12-07T16:42:49.370Z",
+  "total_count": 131,
   "last_updated": "2026-12-07",
   "endpoints": {
     "site": "https://nasr-realestate.github.io",
@@ -41,13 +41,13 @@
     "mcp": "https://nasr-ai-gateway.footcai-555.workers.dev/mcp"
   },
   "facets": {
-    "total": 130,
+    "total": 131,
     "by_transaction": {
-      "sale": 105,
+      "sale": 106,
       "rent": 25
     },
     "by_property_type": {
-      "apartment": 100,
+      "apartment": 101,
       "shop": 12,
       "office": 10,
       "villa": 7,
@@ -113,6 +113,7 @@
       "عمارات رابعة الاستثماري": 1,
       "كمبوند حياة": 1,
       "كمبوند دجلة لاند مارك": 1,
+      "مدينة نصر": 1,
       "مدينتي": 1,
       "موقع إداري وتجاري مميز": 1,
       "هليوبوليس": 1
@@ -229,12 +230,12 @@
     },
     "price_by_type": {
       "apartment": {
-        "count": 100,
+        "count": 101,
         "sale": {
           "min": 1100000,
           "max": 13000000,
           "median": 5000000,
-          "count": 82
+          "count": 83
         },
         "rent": {
           "min": 9000,
@@ -303,7 +304,7 @@
       "min": 1100000,
       "max": 120000000,
       "median": 5500000,
-      "count": 101
+      "count": 102
     },
     "overall_rent_price": {
       "min": 9000,
@@ -341,6 +342,38 @@
       "image": "https://nasr-realestate.github.io/assets/img/properties/abdullah-tahir-180m.webp",
       "date": "2026-12-07T00:00:00.000Z",
       "meta_title": "شقة 180م للبيع بشارع عبد الله بن طاهر متفرع من مكرم عبيد | 5,500,000 ج.م",
+      "availability_status": "confirmed_on_date",
+      "last_confirmed_at": "2026-12-07",
+      "scope": "city"
+    },
+    {
+      "id": "tbk-hassan-maamoun-98m",
+      "title": "شقة 98م للبيع في مدينة نصر - امتداد حسن مأمون - مشروع TBK",
+      "url": "https://nasr-realestate.github.io/properties/apartment-sale-tbk-hassan-maamoun-98m/",
+      "slug": "apartment-sale-tbk-hassan-maamoun-98m",
+      "source_path": "_properties/2026-12-07-apartment-sale-tbk-hassan-maamoun-98m.md",
+      "source_sha256": "201309caa5557d7b48cff77926f35c15bdd1cfedec98a21f7576e1d80fd5450e",
+      "transaction": "sale",
+      "propertyType": "apartment",
+      "category": "apartments",
+      "location": "مدينة نصر - امتداد حسن مأمون - مشروع TBK",
+      "zone": "مدينة نصر",
+      "price": "2,700,000 ج.م",
+      "priceNumeric": 2700000,
+      "area": "98 متر مربع",
+      "areaNumeric": 98,
+      "rooms": "",
+      "roomsNumeric": null,
+      "baths": "",
+      "bathsNumeric": null,
+      "floor": "",
+      "finish": "",
+      "finishing": "",
+      "furnished": "",
+      "description": "شقة 98م للبيع في مدينة نصر - امتداد حسن مأمون - مشروع TBK، دور ثاني راكب أسانسير، غرفتين نوم ومطبخ وشتر. السعر المطلوب 2,700,000 جنيه. أكد المالك التوافر في 7 ديسمبر 2026.",
+      "image": "https://nasr-realestate.github.io/assets/img/properties/tbk-hassan-maamoun-98m.webp",
+      "date": "2026-12-07T00:00:00.000Z",
+      "meta_title": "شقة 98م للبيع بمدينة نصر امتداد حسن مأمون TBK | 2,700,000 ج.م",
       "availability_status": "confirmed_on_date",
       "last_confirmed_at": "2026-12-07",
       "scope": "city"

@@ -33,6 +33,7 @@ test('آخر العروض المنشورة أولًا؛ الترتيب المر�
   assert.match(fs.readFileSync(path.join(ROOT, '.github/workflows/deploy.yml'), 'utf8'),
     /node scripts\/build-listing-facets\.mjs --check/, 'لا تنشر Pages قائمة ناقصة أو قديمة');
   const recent = [
+    'apartment-sale-tbk-hassan-maamoun-98m',
     'apartment-sale-abdullah-tahir-180m',
     'shop-sale-ramses-extension-75m',
     'shop-sale-ramo-nasr-city-136m',
@@ -47,8 +48,9 @@ test('آخر العروض المنشورة أولًا؛ الترتيب المر�
   assert.equal(facets.listings['shop-sale-ramo-nasr-city-136m'].date, '2026-12-02',
     'تاريخ وحدة النشر الجديدة يميّزها عن اليوم المتعادل');
   /* المجموعة المتعادلة2026-11-23 بدأت عند المركز3 قبل إضافة عبد الله بن طاهر
-     إلى رأس الترتيب (2026-12-07) — الإزاحة واحدة للمحافظة على المجموعة نفسها. */
-  assert.ok(recent.slice(4).every((slug) => facets.listings[slug].date === '2026-11-23'),
+     إلى رأس الترتيب (2026-12-07) — ثم إزاحة ثانية بعد إضافة TBK98م نفس اليوم:
+     إزاحتان للمحافظة على المجموعة نفسها (الأحدث أولًا دائمًا). */
+  assert.ok(recent.slice(5).every((slug) => facets.listings[slug].date === '2026-11-23'),
     'تاريخ اليوم المتعادل لا يصلح لإثبات ترتيب النشر');
 });
 
