@@ -41,20 +41,20 @@
       "scope": "script.cta.requestCanonicalVariants"
     }
   ],
-  "measuredAt": "2026-12-04",
+  "measuredAt": "2026-12-07",
   "measurementTool": "scripts/audio/measure_voice_identity.py",
   "totals": {
-    "audioFiles": 145,
-    "linkedToPublishedPages": 141,
+    "audioFiles": 146,
+    "linkedToPublishedPages": 142,
     "retiredOrphans": 4,
     "ownerChosenReference": 1,
-    "producedUnderSpec": 141,
+    "producedUnderSpec": 142,
     "legacyGrandfathered": 1,
     "byClassification": {
       "reference": 1,
       "clear-difference": 27,
       "compatible-with-reference": 111,
-      "possible-deviation-review": 6
+      "possible-deviation-review": 7
     }
   },
   "entries": [
@@ -5554,6 +5554,41 @@
       "replacesPublishedFile": false,
       "originalSha256BeforeReplacement": null,
       "note": null
+    },
+    {
+      "slug": "apartment-sale-abdullah-tahir-180m",
+      "audioFile": "assets/audio/properties/apartment-sale-abdullah-tahir-180m.mp3",
+      "propertySource": "_properties/2026-12-07-apartment-sale-abdullah-tahir-180m.md",
+      "origin": "produced-under-spec",
+      "productionSession": "unified-pipeline (2026-12-07)",
+      "producedAt": "2026-12-07",
+      "engine": "Arena built-in TTS",
+      "voiceId": "voice-03",
+      "voiceIdScope": "session-local",
+      "voiceIdPersistent": false,
+      "auditionRounds": 1,
+      "auditionLanguage": "ar-EG",
+      "auditionTextSource": "assets/audio/properties/apartment-sale-helmy-abdel-aaty-seraj-mall-230m.mp3",
+      "speakerCosineToReference": 0.9337,
+      "sameVoiceBandMin": 0.9116,
+      "sameVoiceBandP5": 0.9351,
+      "classification": "possible-deviation-review",
+      "approval": "owner-in-session",
+      "approvalReason": "وافق المالك صراحةً في جلسة 2026-12-07 على إنتاج ونشر إعلان شقة عبد الله بن طاهر بالصوت المرفق، بعد اختياره الصوت voice-03 بمعاينة add_voice وإبلاغه بنتيجة القياس 0.9337 (نطاق حرج تحت حد0.9351 بفارق0.0014).",
+      "ownerOverride": false,
+      "ownerOverrideReason": null,
+      "ownerOverrideApprovedBy": null,
+      "identityLimit": null,
+      "durationSeconds": 24.288,
+      "durationLabel": "25 ثانية",
+      "bytes": 99306,
+      "sha256": "02b6c1fab26104739e65efd91672830f32f9866f9c0f87b4ae459eae6e511a07",
+      "script": "بتفكر في شقة مية وتمانين متر في مكرم عبيد؟ في شارع عبد الله بن طاهر، المتفرع من مكرم عبيد. العمارة سنة ألفين، والشقة متاحة من المالكة. السعر خمسة مليون وخمسمية ألف جنيه. كل خدمات ومطاعم مكرم عبيد على بُعد خطوات. لو عجبك، كلمني دلوقتي على واتساب سمسار طلبك ونحدد معاينة.",
+      "words": 50,
+      "linkedToPublishedPage": true,
+      "replacesPublishedFile": false,
+      "originalSha256BeforeReplacement": null,
+      "note": "not a clone of the owner voice — GE2E cosine is relative; owner selected voice-03 by add_voice audition in session 2026-12-07 and was informed of cos=0.9337 before publication."
     }
   ]
 }

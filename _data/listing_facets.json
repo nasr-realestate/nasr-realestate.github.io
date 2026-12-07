@@ -2,17 +2,18 @@
   "_comment": "مولّد آليًا — لا تعدّله يدويًا. node scripts/build-listing-facets.mjs",
   "min_listings_for_index": 6,
   "totals": {
-    "all": 129,
-    "in_area": 117,
+    "all": 130,
+    "in_area": 118,
     "out_of_area": 12,
-    "in_area_sale": 95,
+    "in_area_sale": 96,
     "in_area_rent": 22
   },
   "catalog": {
     "per_page": 24,
     "total_pages": 5,
-    "version": "71166d107122",
+    "version": "cfc3ee8b95fc",
     "order": [
+      "apartment-sale-abdullah-tahir-180m",
       "shop-sale-ramses-extension-75m",
       "shop-sale-ramo-nasr-city-136m",
       "ahmed-fakhry-120m-rent",
@@ -148,12 +149,12 @@
   ],
   "segments": {
     "apartments-for-sale": {
-      "count": 81,
+      "count": 82,
       "indexable": true,
-      "sale": 81,
+      "sale": 82,
       "rent": 0,
       "by_type": {
-        "apartment": 78,
+        "apartment": 79,
         "villa": 3
       },
       "sale_price": {
@@ -208,12 +209,12 @@
       }
     },
     "makram-ebeid": {
-      "count": 12,
+      "count": 13,
       "indexable": true,
-      "sale": 10,
+      "sale": 11,
       "rent": 2,
       "by_type": {
-        "apartment": 9,
+        "apartment": 10,
         "office": 1,
         "shop": 2
       },
@@ -716,9 +717,9 @@
         "apartments-for-sale"
       ],
       "related": [
+        "apartment-sale-abdullah-tahir-180m",
         "apartment-sale-attiya-salwahi-180m",
-        "apartment-sale-ibn-bard-dar-al-arqam-180m",
-        "apartment-sale-abdul-halim-abdullah-195m"
+        "apartment-sale-ibn-bard-dar-al-arqam-180m"
       ]
     },
     "abbas-elakkad-220m-2026": {
@@ -765,9 +766,9 @@
         "apartments-for-sale"
       ],
       "related": [
+        "apartment-sale-abdullah-tahir-180m",
         "apartment-sale-safarat-100m",
-        "apartment-sale-moez-eldawla-92m",
-        "ibrahim-nawar-180m-furnished"
+        "apartment-sale-moez-eldawla-92m"
       ]
     },
     "shop-abbas-elakkad-60m-jan26": {
@@ -1496,8 +1497,8 @@
       ],
       "related": [
         "apartment-sale-bashar-ibn-burd-makram-ebeid-190m",
-        "apartment-sale-attiya-salwahi-180m",
-        "apartment-sale-ibn-bard-dar-al-arqam-180m"
+        "apartment-sale-abdullah-tahir-180m",
+        "apartment-sale-attiya-salwahi-180m"
       ]
     },
     "administrative-unit-rent-nasr-city-41m": {
@@ -1590,9 +1591,9 @@
         "makram-ebeid"
       ],
       "related": [
+        "apartment-sale-abdullah-tahir-180m",
         "makram-ebid-177m",
-        "seraj-mall-apartment-170m",
-        "ali-amer-240m"
+        "seraj-mall-apartment-170m"
       ]
     },
     "apartment-sale-ismail-wahby-9th-district-145m": {
@@ -1613,9 +1614,9 @@
         "apartments-for-sale"
       ],
       "related": [
+        "apartment-sale-abdullah-tahir-180m",
         "apartment-sale-safarat-100m",
-        "apartment-sale-moez-eldawla-92m",
-        "ibrahim-nawar-180m-furnished"
+        "apartment-sale-moez-eldawla-92m"
       ]
     },
     "apartment-sale-moussa-el-kazem-nasr-city-280m": {
@@ -1843,9 +1844,9 @@
         "apartments-for-sale"
       ],
       "related": [
+        "apartment-sale-abdullah-tahir-180m",
         "apartment-sale-ibn-bard-dar-al-arqam-180m",
-        "apartment-sale-abdul-halim-abdullah-195m",
-        "golden-square-garden-156m"
+        "apartment-sale-abdul-halim-abdullah-195m"
       ]
     },
     "apartment-sale-ibn-bard-dar-al-arqam-180m": {
@@ -1866,9 +1867,9 @@
         "apartments-for-sale"
       ],
       "related": [
+        "apartment-sale-abdullah-tahir-180m",
         "apartment-sale-attiya-salwahi-180m",
-        "apartment-sale-abdul-halim-abdullah-195m",
-        "golden-square-garden-156m"
+        "apartment-sale-abdul-halim-abdullah-195m"
       ]
     },
     "apartment-sale-lusaka-6th-district-160m": {
@@ -2162,6 +2163,30 @@
         "pharmacy-sale-10th-district-32m",
         "shop-sale-ramo-nasr-city-136m",
         "shop-sale-abbas-akkad-invest"
+      ]
+    },
+    "apartment-sale-abdullah-tahir-180m": {
+      "id": "abdullah-tahir-180m",
+      "in_area": true,
+      "out_of_area_reasons": [],
+      "deal": "sale",
+      "type": "apartment",
+      "furnished": null,
+      "price": 5500000,
+      "area": 180,
+      "rooms": null,
+      "baths": null,
+      "date": "2026-12-07",
+      "card_image": "/assets/img/properties/cards/abdullah-tahir-180m.webp",
+      "image": "/assets/img/properties/abdullah-tahir-180m.webp",
+      "segments": [
+        "apartments-for-sale",
+        "makram-ebeid"
+      ],
+      "related": [
+        "apartment-sale-bashar-ibn-burd-makram-ebeid-190m",
+        "makram-ebid-177m",
+        "ali-amer-240m"
       ]
     },
     "admin-hq-enppi": {
@@ -2677,9 +2702,9 @@
         "makram-ebeid"
       ],
       "related": [
+        "apartment-sale-abdullah-tahir-180m",
         "apartment-sale-bashar-ibn-burd-makram-ebeid-190m",
-        "ali-amer-240m",
-        "kabul-st-makram-ebeid-260m"
+        "ali-amer-240m"
       ]
     },
     "makram-ebid-main-250m": {
