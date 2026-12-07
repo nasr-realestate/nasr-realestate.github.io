@@ -144,6 +144,20 @@ function buildPayload(oldBrief, newBrief){
     snippet: buildSnippet(card.text), url: deepLink(id) };
 }
 
+/* اختيار بطاقة بمعرّفها صراحة — «إرسال الإشعار من البطاقة نفسها» بعد
+   استقرارها على الصفحة (طلب المالك2026-12-07: الإشعار لا يسبق بطاقته). */
+function pickCardById(brief, id){
+  const cards = Array.isArray(brief && brief.cards) ? brief.cards : [];
+  return cards.find(c => c && String(c.id) === String(id)) || null;
+}
+function buildPayloadForCard(brief, id){
+  const card = pickCardById(brief, id);
+  if (!card) return null;
+  const cid = String(card.id);
+  return { result: "target", id: cid, title: notifyTitle(card),
+    snippet: buildSnippet(card.text), url: deepLink(cid) };
+}
+
 /* ── CLI ── */
 import { pathToFileURL } from "node:url";
 import { resolve as resolvePath } from "node:path";
@@ -157,6 +171,14 @@ if (isMain && process.argv[2] === "--classify-create"){
     const r = parseCreateResponse(obj);
     process.stdout.write([r.result, r.id, (r.errors || []).join(","), (r.warnings || []).join(",")].join("\t"));
   });
+} else if (isMain && process.argv[2] === "--card"){
+  const fs = await import("node:fs");
+  const readJson = p => { try { return JSON.parse(fs.readFileSync(p, "utf8")); } catch (e) { return null; } };
+  const brief = readJson(process.argv[4]);
+  if (!brief){ console.error("brief unreadable: " + process.argv[4]); process.exit(1); }
+  const payload = buildPayloadForCard(brief, process.argv[3]);
+  if (!payload){ console.error("card not found: " + process.argv[3]); process.exit(1); }
+  process.stdout.write(JSON.stringify(payload) + "\n");
 } else if (isMain){
   const fs = await import("node:fs");
   const readJson = p => { try { return JSON.parse(fs.readFileSync(p, "utf8")); } catch (e) { return null; } };
@@ -169,4 +191,5 @@ if (isMain && process.argv[2] === "--classify-create"){
 }
 
 export { DESK_BASE, GENERAL_URL, maskPrivate, buildSnippet, notifyTitle, deepLink,
-  pickTargetCard, cardChanged, parseCreateResponse, buildPayload };
+  pickTargetCard, cardChanged, parseCreateResponse, buildPayload,
+  pickCardById, buildPayloadForCard };
