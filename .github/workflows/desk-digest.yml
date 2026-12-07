@@ -289,18 +289,73 @@ jobs:
               url="${base_url}?c=${fallback}"
             fi
           fi
-          resp=$(jq -n --arg app_id "$app_id" --arg title "$title" --arg body "$body" \
+          # ── حارس PII قبل الكتابة (الخصوصية = قاعدة المالك2026-12-06):
+          # maskPrivate يغطي المقتطف، لكن مدخل notify المخصص يمرّ خامًّا — أي
+          # هاتف (10+ أرقام أو مصري01x) أو بريد في العنوان/النص يُوقف الإرسال
+          # برسالة واضحة قبل لمس OneSignal.
+          if printf '%s\n%s\n' "$title" "$body" | grep -Eq '([0-9]{11,})|(01[0125][0-9]{8})|([A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,})'; then
+            echo "::error::PII guard: phone/email detected in notification title/body — aborted before send (privacy rule 2026-12-06)"
+            exit 1
+          fi
+          # ── idempotency: UUID ثابت RFC9562 (UUIDv5 = SHA-1 من commit+بطاقة) —
+          # نفس القيمة في كل إعادة محاولة (التوثيق: UUID صالح30 يومًا؛ SHA الخام
+          # لا يصلح كمفتاح). تكرار مقبول = 409 ويُعتبر نجاحًا لا خطأً.
+          idem=$(node -e 'const c=require("crypto");const ns="6ba7b810-9dad-11d1-80b4-00c04fd430c8";const name="desk-digest:"+process.argv[1]+":"+process.argv[2];const h=c.createHash("sha1").update(ns+name).digest();h[6]=(h[6]&0x0f)|0x50;h[8]=(h[8]&0x3f)|0x80;const hex=[...h.subarray(0,16)].map(b=>b.toString(16).padStart(2,"0"));console.log(hex.slice(0,4).join("")+"-"+hex.slice(4,6).join("")+"-"+hex.slice(6,8).join("")+"-"+hex.slice(8,10).join("")+"-"+hex.slice(10,16).join(""));' "$GITHUB_SHA" "${CARD_ID:-manual}")
+          jq -n --arg app_id "$app_id" --arg title "$title" --arg body "$body" \
                --arg url "$url" \
                --arg img "https://nasr-realestate.github.io/assets/img/team/tareq-256.png" \
+               --arg idem "$idem" \
                '{app_id:$app_id, included_segments:["All"],
                  headings:{ar:$title, en:$title}, contents:{ar:$body, en:$body},
                  web_url:$url, data:{url:$url},
+                 idempotency_key:$idem,
+                 web_push_topic:"desk",
                  icon:$img, chrome_web_icon:$img, firefox_icon:$img, safari_web_icon:$img}' \
-            | curl -fsS --retry 2 --retry-delay 5 --max-time 20 \
+            > /tmp/os-body.json
+          # ── سياسة إعادة محاولة موثّقة (ردّ مساعد OneSignal2026-12-07):
+          # 429 يحترم Retry-After (≤60ث) · 5xx/timeout يعيد بالمفتاح نفسه ·
+          # 400 لا يُعاد أبدًا · 409 = تكرار مقبول = نجاح. (حدودنا كل بضع
+          # دقائق — بعيدة جدًّا عن150/دقيقة.) ≤3 محاولات.
+          http=000
+          for attempt in 1 2 3; do
+            http=$(curl -sS -o /tmp/os-res.json -D /tmp/os-hdr -w '%{http_code}' \
                   -H "Content-Type: application/json" \
                   -H "Authorization: Basic $ONESIGNAL_REST_KEY" \
-                  --data-binary @- \
-                  https://onesignal.com/api/v1/notifications)
+                  --data-binary @/tmp/os-body.json \
+                  --max-time 25 \
+                  https://onesignal.com/api/v1/notifications || echo 000)
+            case "$http" in
+              200|201) break ;;
+              409)
+                echo "::notice::idempotency: duplicate (409) — treated as success (same key)"
+                ndup=$(curl -sS --max-time 15 -H "Authorization: Basic $ONESIGNAL_REST_KEY" \
+                  "https://onesignal.com/api/v1/notifications?app_id=${app_id}&limit=1" \
+                  | jq -r '.notifications[0].id // empty' || true)
+                resp=$(jq -n --arg id "${ndup:-idempotent-duplicate}" '{id:$id, idempotent_duplicate:true}')
+                printf '%s' "$resp" > /tmp/os-res.json
+                http=201
+                break ;;
+              429)
+                ra=$(grep -i '^retry-after:' /tmp/os-hdr 2>/dev/null | tr -d '\r' | awk '{print $2}' | head -1 || true)
+                ra=$(printf '%s' "$ra" | tr -cd '0-9')
+                [ -n "$ra" ] || ra=10
+                [ "$ra" -le 60 ] || ra=60
+                echo "::notice::rate-limited (429) — sleeping ${ra}s (attempt $attempt)"
+                sleep "$ra" ;;
+              5*)
+                echo "::notice::server error ($http) — retrying with SAME idempotency_key (attempt $attempt)"
+                sleep $((10 * attempt)) ;;
+              *) break ;; # 400 وما عداها: لا إعادة (التوثيق)
+            esac
+          done
+          resp=$(cat /tmp/os-res.json 2>/dev/null || true)
+          case "$http" in
+            200|201|202) : ;;
+            409) : ;; # نادر:409 بعد محاولة أخيرة بلا استبدال — ما زال تكرارًا مقبولًا
+            *)
+              echo "::error::OneSignal HTTP ${http} after retry policy — ${resp:-empty response}"
+              exit 1 ;;
+          esac
           # عقد الـAPI (مانوس6): المسار الحالي onesignal.com/api/v1 + Authorization:
           # Basic موثّق ومُثبََت فعليًا بردود created اليوم — يبقى كما هو. الهجرة إلى
           # api.onesignal.com + Authorization: Key تتطلب مفتاحًا جديدًا = تغيير

@@ -162,6 +162,20 @@ test("workflow: small owner icon kept, no big image, contract documented", () =>
   assert.match(wf, /Authorization: Basic \$ONESIGNAL_REST_KEY/, "Basic auth must stay with the documented path");
 });
 
+test("OneSignal AI reply (2026-12-07, «ادمج كل شيء»): idempotency, topic, PII guard, retry policy", () => {
+  assert.match(wf, /idempotency_key:\$idem/, "payload must carry the deterministic idempotency_key");
+  assert.match(wf, /uuid|RFC9562|UUIDv5/i, "idempotency key derivation must be documented as RFC9562 UUID");
+  assert.match(wf, /409.*treated as success/s, "idempotent duplicate (409) must count as success, not error");
+  assert.match(wf, /Retry-After/, "429 must honour the Retry-After header");
+  assert.match(wf, /web_push_topic/, "desk notifications must share one topic (newest replaces older)");
+  assert.match(wf, /PII guard/, "pre-send phone/email guard must abort before touching OneSignal");
+  const statsWf = read(".github/workflows/onesignal-stats.yml");
+  assert.match(statsWf, /sleep 3600/, "stats job must wait an hour (delivery numbers are registration-based)");
+  assert.match(statsWf, /onesignal\.com\/api\/v1\/notifications/, "stats job must read via the OneSignal API");
+  assert.match(statsWf, /_diag\/onesignal/, "mature stats must land in _diag/onesignal/");
+  assert.match(statsWf, /workflow_run/, "stats job must be triggered by a completed desk-digest run");
+});
+
 test("privacy: no secrets, phones, or subscription ids in notify code/fixtures", () => {
   const region = wf.slice(wf.indexOf("OneSignal push"), wf.indexOf("List OneSignal devices"));
   assert.ok(region.length > 500, "notify region must exist");
