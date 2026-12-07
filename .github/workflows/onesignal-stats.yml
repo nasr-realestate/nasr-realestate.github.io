@@ -1,0 +1,63 @@
+# إشعارات — إحصاءات التسليم الناضجة (ردّ مساعد OneSignal2026-12-07):
+# مهمة مستقلة تنطلق بعد اكتمال desk-digest بنجاح → تنتظر ساعة (التسليم لا يُحسب
+# لحظيًّا — «registration-based») → تسحب أحدث إشعار مع أرقامه الناضجة
+# (successful/failed/converted + platform_delivery_stats) → تكتبها JSON في
+# _diag/onesignal/<id>.json → commit. بديل Event Streams التي تحتاج خادمًا
+# دائمًا يستقبل webhooks (GitHub Actions لا يستقبل — قرار: polling بالـAPI).
+name: OneSignal delivery stats
+
+on:
+  workflow_run:
+    workflows: [desk-digest.yml]
+    types: [completed]
+
+permissions:
+  contents: write
+
+jobs:
+  record:
+    # نسجّل بعد كل اكتمال ناجح — حتى «لا تغيير» يستفيد: أرقام آخر إشعار
+    # تُقرأ بعد ساعة فأكثر من آخر إرسال فعلي فتستقرّ.
+    if: ${{ github.event.workflow_run.conclusion == 'success' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      ONESIGNAL_REST_KEY: ${{ secrets.ONESIGNAL_REST_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: master
+      - name: Wait, then record mature delivery stats
+        run: |
+          set -euo pipefail
+          if [ -z "${ONESIGNAL_REST_KEY:-}" ]; then
+            echo "::notice::result=skipped_missing_secret — ONESIGNAL_REST_KEY not set"
+            exit 0
+          fi
+          sleep 3600
+          app_id=$(sed -n 's/.*const ONESIGNAL_APP_ID = "\([^"]*\)".*/\1/p' my-desk/desk.js | head -1)
+          json=$(curl -fsS --max-time 20 -H "Authorization: Basic $ONESIGNAL_REST_KEY" \
+            "https://onesignal.com/api/v1/notifications?app_id=${app_id}&limit=1" || true)
+          id=$(printf '%s' "$json" | jq -r '.notifications[0].id // empty' 2>/dev/null || true)
+          if [ -z "$id" ]; then
+            echo "::notice::no notifications yet — nothing to record"
+            exit 0
+          fi
+          mkdir -p _diag/onesignal
+          printf '%s' "$json" | jq '.notifications[0] | {
+            id, heading: (.headings.en // .headings.ar // ""),
+            successful, failed, converted, received, errored, remaining,
+            platform_delivery_stats, completed_at,
+            url: (.data.url // .web_url // "")
+          }' > "_diag/onesignal/${id}.json"
+          echo "::notice::recorded delivery stats for notification ${id:0:8} → _diag/onesignal/"
+          git config user.name "nasr-desk-bot"
+          git config user.email "71152794+nasr-realestate-bot@users.noreply.github.com"
+          git add "_diag/onesignal/${id}.json"
+          if git diff --cached --quiet; then
+            echo "stats unchanged — no commit"
+          else
+            git commit -m "chore(diag): OneSignal delivery stats ${id:0:8}"
+            git pull --rebase origin master || true
+            git push origin master
+          fi
