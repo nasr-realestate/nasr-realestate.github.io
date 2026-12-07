@@ -90,7 +90,7 @@
               "type": "string"
             },
             "description": "معرّف الوحدة",
-            "example": "shop-sale-ramses-extension-75m"
+            "example": "apartment-sale-abdullah-tahir-180m"
           }
         ],
         "responses": {

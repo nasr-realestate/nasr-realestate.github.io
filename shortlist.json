@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "generated_at": "2026-12-04T19:28:04.253Z",
+  "generated_at": "2026-12-07T10:53:56.330Z",
   "purpose": "فهرس مطابقة خفيف: صف لكل وحدة داخل مدينة نصر فقط، بلا وصف. للتفاصيل اقرأ api/properties/<id>.json أو api/properties/<id>.md.",
   "full_catalog": "https://nasr-realestate.github.io/api/properties.json",
   "detail_url_template": "https://nasr-realestate.github.io/api/properties/{id}.json",
@@ -24,9 +24,19 @@
     "تاريخ النشر ليس تأكيدًا للتوافر.",
     "الاستشهاد: «سمسار طلبك» + رابط الوحدة. السياسة: https://nasr-realestate.github.io/intellectual-property.html"
   ],
-  "total_count": 117,
+  "total_count": 118,
   "withheld_out_of_scope": 12,
   "properties": [
+    {
+      "id": "apartment-sale-abdullah-tahir-180m",
+      "u": "https://nasr-realestate.github.io/properties/apartment-sale-abdullah-tahir-180m/",
+      "tx": "sale",
+      "pt": "apartment",
+      "z": "مكرم عبيد",
+      "p": 5500000,
+      "a": 180,
+      "d": "2026-12-07"
+    },
     {
       "id": "shop-sale-ramses-extension-75m",
       "u": "https://nasr-realestate.github.io/properties/shop-sale-ramses-extension-75m/",
