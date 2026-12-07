@@ -1,254 +1,254 @@
 === Properties Sync Worker — deploy + verify ===
 ref:      master
-commit:   97b5cf7dc62937a836111f0706f1e350dfb7d48a
-run:      47419941993
-when:     2026-12-04T20:34:42Z
+commit:   a3ce811bbaad5842aa31e05ca268f85afa32a38c
+run:      47808053788
+when:     2026-12-07T11:14:36Z
 credential: MISSING (CLOUDFLARE_API_TOKEN)
 
 TAP version 13
-# (node:2422) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/runner/work/nasr-realestate.github.io/nasr-realestate.github.io/_worker/properties-sync-worker.js is not specified and it doesn't parse as CommonJS.
+# (node:2439) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/runner/work/nasr-realestate.github.io/nasr-realestate.github.io/_worker/properties-sync-worker.js is not specified and it doesn't parse as CommonJS.
 # Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
 # To eliminate this warning, add "type": "module" to /home/runner/work/nasr-realestate.github.io/nasr-realestate.github.io/_worker/package.json.
 # (Use `node --trace-warnings ...` to show where the warning was created)
 # Subtest: parseFrontMatter: يقرأ الـfront matter المسطّح ويتجاهل التعليقات
 ok 1 - parseFrontMatter: يقرأ الـfront matter المسطّح ويتجاهل التعليقات
   ---
-  duration_ms: 2.07486
+  duration_ms: 1.9974
   ...
 # Subtest: toNumber: أرقام عربية/فواصل/نصوص
 ok 2 - toNumber: أرقام عربية/فواصل/نصوص
   ---
-  duration_ms: 0.336264
+  duration_ms: 0.352834
   ...
 # Subtest: تصنيف نوع المعاملة: إشارات صريحة ثم الافتراضي sale موثّق
 ok 3 - تصنيف نوع المعاملة: إشارات صريحة ثم الافتراضي sale موثّق
   ---
-  duration_ms: 3.193777
+  duration_ms: 3.220793
   ...
 # Subtest: تصنيف نوع العقار من category
 ok 4 - تصنيف نوع العقار من category
   ---
-  duration_ms: 0.178927
+  duration_ms: 0.177735
   ...
 # Subtest: مطابقة المنطقة: الأطول يفوز، والمجهول ⇒ لا area_id (لا fallback لمدينة نصر)
 ok 5 - مطابقة المنطقة: الأطول يفوز، والمجهول ⇒ لا area_id (لا fallback لمدينة نصر)
   ---
-  duration_ms: 0.868787
+  duration_ms: 0.878153
   ...
 # Subtest: الملفات الحقيقية في _properties: valid / out-of-scope / invalid — بلا أي تصنيف صامت
 ok 6 - الملفات الحقيقية في _properties: valid / out-of-scope / invalid — بلا أي تصنيف صامت
   ---
-  duration_ms: 224.866253
+  duration_ms: 220.700063
   ...
 # Subtest: التشغيل الأول يُدخل، والثاني لا يغيّر شيئًا (idempotent، صفر duplicates)
 ok 7 - التشغيل الأول يُدخل، والثاني لا يغيّر شيئًا (idempotent، صفر duplicates)
   ---
-  duration_ms: 52.616964
+  duration_ms: 52.65152
   ...
 # Subtest: feed بلا source_sha256: الميزانية تتقدّم عبر تشغيلات متتالية بلا تجويع ملفات
 ok 8 - feed بلا source_sha256: الميزانية تتقدّم عبر تشغيلات متتالية بلا تجويع ملفات
   ---
-  duration_ms: 40.662872
+  duration_ms: 45.638367
   ...
 # Subtest: تعديل ملف موجود ⇒ UPDATE لنفس السطر (بدون إدخال جديد)
 ok 9 - تعديل ملف موجود ⇒ UPDATE لنفس السطر (بدون إدخال جديد)
   ---
-  duration_ms: 14.59958
+  duration_ms: 11.629942
   ...
 # Subtest: ملف غير صالح (بدون مساحة/سعر) لا يُكتب ولا يفسد السجلات الصالحة
 ok 10 - ملف غير صالح (بدون مساحة/سعر) لا يُكتب ولا يفسد السجلات الصالحة
   ---
-  duration_ms: 11.415387
+  duration_ms: 8.285165
   ...
 # Subtest: ملفان بنفس external_id ⇒ الثاني يُرفض كـduplicate ولا يُنشئ سطرًا ثانيًا
 ok 11 - ملفان بنفس external_id ⇒ الثاني يُرفض كـduplicate ولا يُنشئ سطرًا ثانيًا
   ---
-  duration_ms: 7.349256
+  duration_ms: 8.326068
   ...
 # Subtest: لا يلمس سجلات مصدر آخر ولا price_snapshots ولا ينفذ أي DELETE
 ok 12 - لا يلمس سجلات مصدر آخر ولا price_snapshots ولا ينفذ أي DELETE
   ---
-  duration_ms: 4.377056
+  duration_ms: 3.778889
   ...
 # Subtest: ملف اختفى من GitHub ⇒ لا حذف، فقط missing_from_github
 ok 13 - ملف اختفى من GitHub ⇒ لا حذف، فقط missing_from_github
   ---
-  duration_ms: 6.33172
+  duration_ms: 9.67079
   ...
 # Subtest: schema ناقص (مفيش عمود السعر) ⇒ صفر كتابة + schema_mismatch
 ok 14 - schema ناقص (مفيش عمود السعر) ⇒ صفر كتابة + schema_mismatch
   ---
-  duration_ms: 1.20995
+  duration_ms: 1.211613
   ...
 # Subtest: schema بأسماء أعمدة مختلفة: الخريطة تتكيّف (area_sqm / asking_price / ref_id)
 ok 15 - schema بأسماء أعمدة مختلفة: الخريطة تتكيّف (area_sqm / asking_price / ref_id)
   ---
-  duration_ms: 7.243454
+  duration_ms: 5.561471
   ...
 # Subtest: GET /sync افتراضيًا dry run: لا يكتب أي شيء
 ok 16 - GET /sync افتراضيًا dry run: لا يكتب أي شيء
   ---
-  duration_ms: 5.255131
+  duration_ms: 3.646208
   ...
 # Subtest: SYNC_TOKEN: يحمي التشغيل اليدوي
 ok 17 - SYNC_TOKEN: يحمي التشغيل اليدوي
   ---
-  duration_ms: 6.10217
+  duration_ms: 3.850301
   ...
 # Subtest: SYNC_TOKEN غائب ⇒ /sync مغلق 503 (لا كتابة إنتاج بلا سر)
 ok 18 - SYNC_TOKEN غائب ⇒ /sync مغلق 503 (لا كتابة إنتاج بلا سر)
   ---
-  duration_ms: 0.741447
+  duration_ms: 1.027943
   ...
 # Subtest: SYNC_TOKEN غائب ⇒ /verify يبقى متاحًا لأنه قراءة فقط
 ok 19 - SYNC_TOKEN غائب ⇒ /verify يبقى متاحًا لأنه قراءة فقط
   ---
-  duration_ms: 2.068197
+  duration_ms: 2.83881
   ...
 # Subtest: budget: لا يتجاوز حد قراءة الملفات في التشغيل الواحد
 ok 20 - budget: لا يتجاوز حد قراءة الملفات في التشغيل الواحد
   ---
-  duration_ms: 19.842715
+  duration_ms: 20.10696
   ...
 # Subtest: scheduled: يشغّل المزامنة عبر ctx.waitUntil
 ok 21 - scheduled: يشغّل المزامنة عبر ctx.waitUntil
   ---
-  duration_ms: 2.35127
+  duration_ms: 2.830866
   ...
 # Subtest: GET / و GET /schema: معلومات الخدمة والـschema بدون أي كتابة
 ok 22 - GET / و GET /schema: معلومات الخدمة والـschema بدون أي كتابة
   ---
-  duration_ms: 1.047364
+  duration_ms: 1.627328
   ...
 # Subtest: wrangler.sync.toml: اسم الـWorker + D1 binding + Cron Trigger
 ok 23 - wrangler.sync.toml: اسم الـWorker + D1 binding + Cron Trigger
   ---
-  duration_ms: 0.27608
+  duration_ms: 0.244839
   ...
 # Subtest: الـWorker لا يكتب إلا في listings / ingestion_runs / جدول الحالة — وبدون DELETE
 ok 24 - الـWorker لا يكتب إلا في listings / ingestion_runs / جدول الحالة — وبدون DELETE
   ---
-  duration_ms: 0.983052
+  duration_ms: 1.001716
   ...
 # Subtest: budget: التشغيل الجزئي يعلّم complete=false ولا يبلّغ عن ملفات مختفية بالخطأ
 ok 25 - budget: التشغيل الجزئي يعلّم complete=false ولا يبلّغ عن ملفات مختفية بالخطأ
   ---
-  duration_ms: 8.688307
+  duration_ms: 9.288423
   ...
 # Subtest: تكرارات موجودة مسبقًا في D1 لمصدر 9: تُبلَّغ ولا تُلمس
 ok 26 - تكرارات موجودة مسبقًا في D1 لمصدر 9: تُبلَّغ ولا تُلمس
   ---
-  duration_ms: 2.371307
+  duration_ms: 3.115235
   ...
 # Subtest: throttle: التشغيل اليدوي المتكرر فورًا يُرفض 429 (والـcron مستثنى)
 ok 27 - throttle: التشغيل اليدوي المتكرر فورًا يُرفض 429 (والـcron مستثنى)
   ---
-  duration_ms: 3.529109
+  duration_ms: 4.107445
   ...
 # Subtest: فشل كتابة سطر واحد لا يوقف بقية الملفات ولا يكتب حالة الملف الفاشل
 ok 28 - فشل كتابة سطر واحد لا يوقف بقية الملفات ولا يكتب حالة الملف الفاشل
   ---
-  duration_ms: 5.745144
+  duration_ms: 5.994758
   ...
 # Subtest: إحداثيات: تُكتب فقط لو موجودة في الملف (بدون أي تخمين)
 ok 29 - إحداثيات: تُكتب فقط لو موجودة في الملف (بدون أي تخمين)
   ---
-  duration_ms: 0.826737
+  duration_ms: 0.839365
   ...
 # Subtest: تكامل: كل ملفات _properties الحقيقية → insert بلا duplicates، ثم تشغيل ثانٍ بلا أي كتابة
 ok 30 - تكامل: كل ملفات _properties الحقيقية → insert بلا duplicates، ثم تشغيل ثانٍ بلا أي كتابة
   ---
-  duration_ms: 296.095243
+  duration_ms: 306.091419
   ...
 # Subtest: R1: العقاران بالحي الأول/الثاني خارج مدينة نصر لا يأخذان area_id من مناطق مدينة نصر
 ok 31 - R1: العقاران بالحي الأول/الثاني خارج مدينة نصر لا يأخذان area_id من مناطق مدينة نصر
   ---
-  duration_ms: 2.828198
+  duration_ms: 2.879423
   ...
 # Subtest: R2: أي ملف خارج النطاق لا يُكتب أبدًا — تُسجَّل أسماؤه وأسبابه فقط
 ok 32 - R2: أي ملف خارج النطاق لا يُكتب أبدًا — تُسجَّل أسماؤه وأسبابه فقط
   ---
-  duration_ms: 4.832966
+  duration_ms: 4.802962
   ...
 # Subtest: R2: ملف في D1 لقائمة خارج النطاق لا يُحذف ولا يُعدَّل ولا يُبلَّغ كـ«مختفي»
 ok 33 - R2: ملف في D1 لقائمة خارج النطاق لا يُحذف ولا يُعدَّل ولا يُبلَّغ كـ«مختفي»
   ---
-  duration_ms: 2.833309
+  duration_ms: 2.507075
   ...
 # Subtest: scope: مؤشرات خارج النطاق آمنة — بلا إيجابيات خاطئة في نصوص مدينة نصر
 ok 34 - scope: مؤشرات خارج النطاق آمنة — بلا إيجابيات خاطئة في نصوص مدينة نصر
   ---
-  duration_ms: 4.959203
+  duration_ms: 4.883637
   ...
 # Subtest: R3: المنطقة الفرعية تتغلب على «مدينة نصر» (الواحة وغيرها)
 ok 35 - R3: المنطقة الفرعية تتغلب على «مدينة نصر» (الواحة وغيرها)
   ---
-  duration_ms: 1.839887
+  duration_ms: 1.755678
   ...
 # Subtest: R3: aliases الممرات — «شارع مكرم عبيد» / «عباس العقاد» تُطابق مناطق D1
 ok 36 - R3: aliases الممرات — «شارع مكرم عبيد» / «عباس العقاد» تُطابق مناطق D1
   ---
-  duration_ms: 3.383865
+  duration_ms: 3.378839
   ...
 # Subtest: R3: aliases مشتقة من اسم المنطقة نفسه فقط (بدون تخمين)
 ok 37 - R3: aliases مشتقة من اسم المنطقة نفسه فقط (بدون تخمين)
   ---
-  duration_ms: 0.142278
+  duration_ms: 0.146963
   ...
 # Subtest: R2+R3: لا يبقى أي ملف خارج النطاق بمنطقة من مناطق مدينة نصر (فحص كل ملفات _properties)
 ok 38 - R2+R3: لا يبقى أي ملف خارج النطاق بمنطقة من مناطق مدينة نصر (فحص كل ملفات _properties)
   ---
-  duration_ms: 206.495882
+  duration_ms: 208.12549
   ...
 # Subtest: containsToken: الكلمة الكاملة مع الحروف الملتصقة
 ok 39 - containsToken: الكلمة الكاملة مع الحروف الملتصقة
   ---
-  duration_ms: 0.201119
+  duration_ms: 0.205038
   ...
 # Subtest: GET /verify: تقرير قراءة فقط (counts/duplicates/integrity) بدون أي كتابة
 ok 40 - GET /verify: تقرير قراءة فقط (counts/duplicates/integrity) بدون أي كتابة
   ---
-  duration_ms: 7.742338
+  duration_ms: 8.370389
   ...
 # Subtest: R1: area_id افتراضي قديم يُصفَّر إلى NULL لملف داخل النطاق بلا مطابقة منطقة
 ok 41 - R1: area_id افتراضي قديم يُصفَّر إلى NULL لملف داخل النطاق بلا مطابقة منطقة
   ---
-  duration_ms: 4.499367
+  duration_ms: 4.5289
   ...
 # Subtest: نسخة جديدة من الـWorker تُبطل المسار السريع مرة واحدة وتُعيد تطبيق R1 على الصفوف القديمة
 ok 42 - نسخة جديدة من الـWorker تُبطل المسار السريع مرة واحدة وتُعيد تطبيق R1 على الصفوف القديمة
   ---
-  duration_ms: 3.328371
+  duration_ms: 3.107251
   ...
 # Subtest: budget: إعادة المعالجة تستمر عبر التشغيلات الجزئية لحد ما تخلص كل الملفات
 ok 43 - budget: إعادة المعالجة تستمر عبر التشغيلات الجزئية لحد ما تخلص كل الملفات
   ---
-  duration_ms: 10.856054
+  duration_ms: 10.679319
   ...
 # Subtest: قائمة الملفات تُقرأ من ai-feed.json في طلب واحد ولا تلمس Tree API
 ok 44 - قائمة الملفات تُقرأ من ai-feed.json في طلب واحد ولا تلمس Tree API
   ---
-  duration_ms: 3.436575
+  duration_ms: 3.508582
   ...
 # Subtest: فشل مؤقت في الـfeed يُعاد المحاولة مع احترام Retry-After ويُبلَّغ عنه
 ok 45 - فشل مؤقت في الـfeed يُعاد المحاولة مع احترام Retry-After ويُبلَّغ عنه
   ---
-  duration_ms: 1504.354994
+  duration_ms: 1504.865195
   ...
 # Subtest: feed بلا source_path يُرفض بوضوح — لا تخمين لأسماء الملفات
 ok 46 - feed بلا source_path يُرفض بوضوح — لا تخمين لأسماء الملفات
   ---
-  duration_ms: 0.888804
+  duration_ms: 0.947434
   ...
 # Subtest: feed بمسار مصدر مكرر يُرفض بدل كتابة صفوف مكررة
 ok 47 - feed بمسار مصدر مكرر يُرفض بدل كتابة صفوف مكررة
   ---
-  duration_ms: 0.749432
+  duration_ms: 0.755305
   ...
 # Subtest: GET /verify: خطأ الـfeed يظهر نشطًا في run_health ويُمسح بعد نجاح لاحق
 ok 48 - GET /verify: خطأ الـfeed يظهر نشطًا في run_health ويُمسح بعد نجاح لاحق
   ---
-  duration_ms: 3509.325357
+  duration_ms: 3508.419362
   ...
 1..48
 # tests 48
@@ -258,4 +258,4 @@ ok 48 - GET /verify: خطأ الـfeed يظهر نشطًا في run_health وي�
 # cancelled 0
 # skipped 0
 # todo 0
-# duration_ms 6075.378356
+# duration_ms 6083.6363
