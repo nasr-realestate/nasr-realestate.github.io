@@ -5,7 +5,8 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync, existsSync } from "node:fs";
 import { pickTargetCard, buildSnippet, notifyTitle, deepLink, maskPrivate,
-  parseCreateResponse, buildPayload, GENERAL_URL } from "../desk-notify-target.mjs";
+  parseCreateResponse, buildPayload, GENERAL_URL,
+  pickCardById, buildPayloadForCard } from "../desk-notify-target.mjs";
 
 const read = p => readFileSync(p, "utf8");
 const wf = read(".github/workflows/desk-digest.yml");
@@ -247,4 +248,43 @@ test("deep-link: hash routing runs only after unlock+load; id validated; desk ro
   assert.equal(deepLink("01133548289"), GENERAL_URL, "phone-like id must fall back to offer root");
   // مسار المكتب نفسه يحمل المعالج (parseCardHash في desk.js)
   assert.ok(js.includes("CARD_HASH_RE"), "desk must parse #card- hashes itself");
+});
+
+/* ── إرسال من البطاقة نفسها — بعد استقرارها (طلب المالك2026-12-07) ── */
+test("card mode: payload built from the named card — never a neighbour", () => {
+  const a = card("a-2026-12-07-ab363698",
+    { text: "طلب عاجل: شقة تصلح مكتب إداري أول عباس العقاد", cat: "طلب", priority: "urgent" });
+  const b = card("a-2026-12-07-other");
+  const brief = { cards: [b, a] };
+  const p = buildPayloadForCard(brief, "a-2026-12-07-ab363698");
+  assert.equal(p.result, "target");
+  assert.equal(p.id, "a-2026-12-07-ab363698");
+  assert.ok(p.snippet.startsWith("طلب عاجل"), "snippet must come from the NAMED card");
+  assert.equal(p.title, notifyTitle(a), "title must come from the NAMED card");
+  assert.equal(p.url, "https://nasr-realestate.github.io/offer.html?c=a-2026-12-07-ab363698");
+  assert.equal(pickCardById(brief, "a-2026-12-07-other").id, "a-2026-12-07-other");
+});
+
+test("card mode: unknown id refuses — no fallback to a random card", () => {
+  const brief = { cards: [card("a-2026-12-07-real")] };
+  assert.equal(buildPayloadForCard(brief, "missing-id"), null);
+  assert.equal(pickCardById(brief, "missing-id"), null);
+  assert.equal(buildPayloadForCard({ cards: [] }, "a-2026-12-07-x"), null);
+});
+
+test("workflow: notify waits for the live page (owner rule 2026-12-07) and can target one card", () => {
+  // دفع الـbot لا يُطلق deploy.yml (قاعدة GITHUB_TOKEN) — نشر صريح بعد الـcommit
+  assert.match(wf, /gh workflow run deploy\.yml/,
+    "bot brief commit must dispatch a deploy itself");
+  assert.match(wf, /steps\.commit\.outputs\.committed == '1'/,
+    "deploy dispatch must run only after the bot actually pushed");
+  // بوابة الاستقرار قبل OneSignal — «الإشعار يظهر قبل إنشاء البطاقة» ممنوع
+  assert.match(wf, /live=settled after/,
+    "must wait until the live brief carries the same content");
+  assert.match(wf, /الإشعار مُلغى حتى لا يسبق بطاقته/,
+    "timeout must cancel the send — never send before the card settles");
+  // إرسال موجّه من البطاقة نفسها عبر card_id
+  assert.match(wf, /card_id:/, "card_id dispatch input missing");
+  assert.match(wf, /desk-notify-target\.mjs --card "\$CARD_ID" my-desk\/brief\.json/,
+    "card_id must build the payload from the named card");
 });
