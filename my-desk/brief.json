@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "generated_at": "2026-12-07T17:00:19.897Z",
+  "generated_at": "2026-12-07T17:07:57.559Z",
   "day": "2026-12-07",
   "stats": {
     "clients": 102,
@@ -8,7 +8,7 @@
     "conversations_today": 0,
     "messages_today": 0
   },
-  "headline": "وصلت 1 عقار جديد اليوم — راجعها وقت ما تشاء",
+  "headline": "لا محادثات بعد اليوم — الصفحة تُحدَّث وحدها",
   "cards": [
     {
       "id": "a-2026-12-07-ab363698",
@@ -21,15 +21,6 @@
       "cat": "طلب"
     },
     {
-      "id": "r-props-new",
-      "tone": "info",
-      "source": "repo",
-      "at": "2026-12-07",
-      "text": "وصلت 1 عقار جديد اليوم إلى المستودع",
-      "expires": "2026-12-08T22:00:00.000Z",
-      "priority": "normal"
-    },
-    {
       "id": "a-2026-12-07-c3d8e2b4",
       "tone": "info",
       "text": "شقة للبيع — عبد الله بن طاهر (متفرع من مكرم عبيد) — 180م — مبانى سنة 2000 — 5.5 مليون — متاحة من المالكة ✓ — الصفحة منشورة: صور + إعلان صوتي — المعاينة بضغطة واحدة.",
@@ -38,6 +29,17 @@
       "expires": "2026-12-08T22:00:00.000Z",
       "priority": "normal",
       "link": "https://nasr-realestate.github.io/properties/apartment-sale-abdullah-tahir-180m/",
+      "cat": "عرض"
+    },
+    {
+      "id": "a-2026-12-07-d64827ac",
+      "tone": "info",
+      "text": "شقة للبيع — مدينة نصر (امتداد حسن مأمون — مشروع TBK) — 98م — دور ثاني راكب أسانسير — غرفتين: ماستر بحمام + غرفة بحمام مقابلها — مطبخ وشتر — 2.7 مليون — المطبخ والسخان مع الشقة بنفس السعر — مسجّلة بالشهر العقاري — الصفحة منشورة بالصور والصوت.",
+      "source": "agent",
+      "at": "2026-12-07",
+      "expires": "2026-12-08T22:00:00.000Z",
+      "priority": "normal",
+      "link": "https://nasr-realestate.github.io/properties/apartment-sale-tbk-hassan-maamoun-98m/",
       "cat": "عرض"
     },
     {
@@ -72,7 +74,7 @@
     }
   ],
   "metrics": {
-    "offers_today": 1,
+    "offers_today": 2,
     "requests_today": 1,
     "followups_due_week": 0,
     "deals_open": 0,
