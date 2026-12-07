@@ -27,7 +27,7 @@
     "scope_note": "تسري هذه السياسة على الأعمال الأصلية التي يملكها صاحب المشروع فقط. وتظل حقوق المكتبات والخطوط والأيقونات والمواد المرخّصة والوقائع العقارية وأصول العقارات وصورها لأصحابها الأصليين، ولا ينشئ هذا التوثيق ملكية لحقوق الغير أو سندًا لملكية عقار.",
     "citation": "سمسار طلبك — طارق طنطاوي، مع رابط الصفحة الأصلية"
   },
-  "generated_at": "2026-12-07T10:53:56.330Z",
+  "generated_at": "2026-12-07T14:19:29.986Z",
   "total_count": 130,
   "last_updated": "2026-12-07",
   "endpoints": {
@@ -319,7 +319,7 @@
       "url": "https://nasr-realestate.github.io/properties/apartment-sale-abdullah-tahir-180m/",
       "slug": "apartment-sale-abdullah-tahir-180m",
       "source_path": "_properties/2026-12-07-apartment-sale-abdullah-tahir-180m.md",
-      "source_sha256": "0e18558a2edec12ed32f9c0398000ec6495d790ad2bf89fe1581fc8ca7bbb326",
+      "source_sha256": "44ef69bdc28266f22bf8023ebc857b45b423e050c63f65a261914eca8ebd2fcf",
       "transaction": "sale",
       "propertyType": "apartment",
       "category": "apartments",
