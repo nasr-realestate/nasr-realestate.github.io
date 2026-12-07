@@ -8,7 +8,9 @@ name: OneSignal delivery stats
 
 on:
   workflow_run:
-    workflows: [desk-digest.yml]
+    # يُطابق بـ«اسم» الـworkflow (name:) لا اسم الملف — اكتُشف بعد إطلاق1:
+    # المحرّك لا ي firing أصلًا بمطابقة desk-digest.yml.
+    workflows: [my-desk daily digest]
     types: [completed]
 
 permissions:
