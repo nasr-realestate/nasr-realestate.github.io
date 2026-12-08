@@ -1,0 +1,22 @@
+{
+  "id": "4644e167-289c-4120-8b9b-26af3894ce51",
+  "heading": "المكتبة — اختبار الإشعارات",
+  "successful": 5,
+  "failed": 0,
+  "converted": 1,
+  "received": 0,
+  "errored": 0,
+  "remaining": 0,
+  "platform_delivery_stats": {
+    "chrome_web_push": {
+      "successful": 5,
+      "failed": 0,
+      "errored": 0,
+      "suppressed": 0,
+      "converted": 1,
+      "received": 0
+    }
+  },
+  "completed_at": 1796735366,
+  "url": "https://nasr-realestate.github.io/offer.html?c=a-2026-12-07-ab363698"
+}
