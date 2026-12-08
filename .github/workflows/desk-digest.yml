@@ -244,6 +244,15 @@ jobs:
           else
             target=$(node scripts/desk-notify-target.mjs "$old_brief" my-desk/brief.json)
           fi
+          # ── بوابة الإحصاءات (طلب المالك2026-12-08 «قلّل الإشعارات المملة»):
+          # لا إشعار عند تغيّر الأرقام أو الطوابع الإدارية أو العناوين وحدها —
+          # الإرسال التلقائي لبطقة جديدة أو تغيّر محتواها فقط. المدخلات اليدوية
+          # (test/notify/card_id) تتجاوز البوابة كما هي.
+          target_result=$(printf '%s' "$target" | jq -r '.result // empty')
+          if [ "$target_result" != "target" ] && [ "${{ inputs.test }}" != "true" ] && [ -z "${NOTIFY:-}" ] && [ -z "${CARD_ID:-}" ]; then
+            echo "::notice::result=skipped_no_card_change — stats/admin-only update (no new or changed card) — no notification"
+            exit 0
+          fi
           echo "notify target: $(printf '%s' "$target" | jq -c '{result,id,title}')"
           title=$(printf '%s' "$target" | jq -r '.title // empty')
           body=$(printf '%s' "$target" | jq -r '.snippet // empty')

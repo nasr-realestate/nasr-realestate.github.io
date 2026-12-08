@@ -4,165 +4,259 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#2563eb">
-<!-- صفحة أداة (رسالة لضغطة إشعار) — خارج الفهرسة وsitemap: نفس مسار crm.html. -->
+<!-- صفحة رسالة شخصية لضغطة إشعار المكتبة — خارج الفهرسة وsitemap (نفس مسار crm.html).
+     إعادة تصميم2026-12-08 — بانتظار موافقة المالك على المعاينة قبل الدمج:
+     · رسالة من طارق (صورته + اسمه وعلامته) لا واجهة نظام — بلا عبارات عامة تصف المكتب.
+     · بطاقة واحدة حول الفرصة: عنوان اختياري + حقيقة/حقيقةان/ثلاث (اختياري) +
+       سبب «الآن» فقط عند وجود due موثوق + صلاحية بهدوء.
+     · بلا تقسيم النص عند الشرطات إطلاقًا (حقل title اختياري للبيانات المنظمة).
+     · افتتاحيات متنوعة ثابتة لكل بطاقة — بلا ادّعاء اختيار يدوي.
+     · الخطوة الأولى = رابط المحتوى؛ واتساب ثانوي برسالة تحمل هوية البطاقة ورابطها.
+     · معرّف تالف أو بطاقة منتهية = رسالة صريحة + خيار أحدث البطاقات (لا عرض بديل بصمت). -->
 <meta name="robots" content="noindex, nofollow, noarchive">
-<title>رسالة من مكتبك</title>
+<title>رسالة لك</title>
 <style>
-  /* صفحة هبوط شخصية لضغطة الإشعار — طلب المالك2026-12-06:
-     «رسالة من صديق بصورتي» · ألوان زاهية وعصري · بطاقة خفيفة تشرح
-     المزيد · أزرار بنص داخلها · بلا أدوات تصفية ولا صناديق استعلام. */
   *{box-sizing:border-box;margin:0;padding:0}
   body{
     font-family:-apple-system,"Segoe UI","Noto Kufi Arabic",Tahoma,sans-serif;
     min-height:100vh;direction:rtl;text-align:right;
-    background:linear-gradient(150deg,#e0f2fe 0%,#f0fdf4 45%,#fff7ed 100%);
-    color:#0f172a;padding:20px 16px 40px;
+    background:linear-gradient(160deg,#e0f2fe 0%,#f0fdf4 48%,#fff7ed 100%);
+    background-attachment:fixed;
+    color:#0f172a;font-size:16px;line-height:1.8;
+    padding:26px 16px 46px;
   }
-  .wrap{max-width:560px;margin:0 auto}
-  /* ── الهوية: صورته + كلمة دافئة كأنها رسالة شخص ── */
-  .from{display:flex;align-items:center;gap:12px;margin-bottom:18px}
-  .from img{width:56px;height:56px;border-radius:50%;object-fit:cover;
-    border:3px solid #fff;box-shadow:0 4px 14px rgba(37,99,235,.25)}
-  .from .t1{font-size:18px;font-weight:800;color:#1e3a8a}
-  .from .t2{font-size:13px;color:#475569;margin-top:2px}
-  /* ── البطاقة العصرية الخفيفة ── */
-  .card{background:#fff;border-radius:26px;padding:22px 20px;
-    box-shadow:0 10px 34px rgba(15,23,42,.10);border:1px solid #e2e8f0}
+  .wrap{max-width:540px;margin:0 auto}
+  /* ── الهوية: صورته + اسمه وعلامته — بلا وصف نظام ── */
+  .from{display:flex;align-items:center;gap:13px;margin-bottom:20px}
+  .from img{width:60px;height:60px;border-radius:50%;object-fit:cover;
+    border:3px solid #fff;box-shadow:0 6px 16px rgba(37,99,235,.22)}
+  .from .t1{font-size:17.5px;font-weight:800;color:#0f172a}
+  .from .t2{font-size:13px;color:#64748b;margin-top:1px}
+  /* ── البطاقة: خفيفة، مريحة للهاتف، مساحات واسعة ── */
+  .card{background:#fff;border-radius:24px;padding:24px 20px 20px;
+    box-shadow:0 12px 36px rgba(15,23,42,.10);border:1px solid #e8eef5}
   .chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
-  .chip{font-size:13px;font-weight:700;padding:5px 12px;border-radius:999px}
+  .chip{font-size:12.5px;font-weight:700;padding:4px 12px;border-radius:999px}
   .chip.cat{background:#dbeafe;color:#1d4ed8}
   .chip.hot{background:#fee2e2;color:#b91c1c}
-  .chip.time{background:#dcfce7;color:#15803d}
-  .head{font-size:21px;font-weight:800;line-height:1.55;color:#0f172a;margin-bottom:12px}
-  .bullets{list-style:none;display:grid;gap:9px;margin-bottom:6px}
-  .bullets li{font-size:15.5px;line-height:1.7;color:#334155;
-    padding-right:22px;position:relative}
-  .bullets li::before{content:"◆";position:absolute;right:0;top:0;color:#2563eb;font-size:12px}
-  .full{display:none;font-size:15.5px;line-height:1.9;color:#334155;
-    background:#f8fafc;border-radius:16px;padding:14px;margin-top:12px;
-    border:1px dashed #cbd5e1}
-  .full.on{display:block}
-  /* ── الأزرار: نص مكتوب داخل الزر — لا أيقونات مربكة ── */
+  .opening{font-size:15px;color:#64748b;margin-bottom:6px}
+  .title{font-size:20.5px;font-weight:800;line-height:1.65;color:#0f172a;margin-bottom:4px}
+  .facts{display:grid;gap:8px;margin:12px 0 2px}
+  .fact{display:flex;justify-content:space-between;gap:10px;align-items:center;
+    background:#f8fafc;border:1px solid #eef2f7;border-radius:14px;padding:9px 14px}
+  .fact .fl{font-size:13.5px;color:#64748b}
+  .fact .fv{font-size:15px;font-weight:800;color:#0f172a}
+  .why{font-size:14.5px;color:#92400e;background:#fffbeb;
+    border:1px solid #fde68a;border-radius:14px;padding:10px 14px;margin:12px 0 0}
+  .body{font-size:15.5px;line-height:1.95;color:#334155;margin-top:14px}
+  .exp{font-size:12.5px;color:#94a3b8;margin-top:14px}
+  /* ── الأزرار: زر رئيسي واحد للمحتوى + واتساب ثانوي برسالة مرتبطة ── */
   .acts{display:flex;flex-direction:column;gap:10px;margin-top:18px}
   .btn{display:flex;align-items:center;justify-content:center;gap:8px;
-    width:100%;padding:15px 18px;border-radius:18px;border:0;cursor:pointer;
-    font-size:17px;font-weight:800;text-decoration:none;text-align:center}
-  .wa{background:#22c55e;color:#fff;box-shadow:0 6px 18px rgba(34,197,94,.35)}
+    width:100%;padding:15px 18px;border-radius:16px;border:0;cursor:pointer;
+    font-size:16.5px;font-weight:800;text-decoration:none;text-align:center}
+  .primary{background:#2563eb;color:#fff;box-shadow:0 8px 20px rgba(37,99,235,.30)}
+  .primary:active{transform:scale(.98)}
+  .wa{background:#f0fdf4;color:#15803d;border:1.5px solid #bbf7d0;font-size:15.5px}
   .wa:active{transform:scale(.98)}
-  .more{background:#eff6ff;color:#1d4ed8;border:2px solid #bfdbfe}
-  .all{background:#fff;color:#475569;border:2px solid #e2e8f0;font-size:15px;padding:12px}
-  .empty{text-align:center;padding:38px 12px}
-  .empty .big{font-size:44px;margin-bottom:10px}
-  .empty p{color:#64748b;margin-bottom:16px;line-height:1.8}
-  footer{margin-top:22px;text-align:center;font-size:12.5px;color:#94a3b8}
+  .lib{display:block;text-align:center;margin-top:16px;font-size:14px;
+    color:#64748b;text-decoration:none;padding:6px}
+  .lib:hover{text-decoration:underline}
+  /* ── حالات واضحة: انتهى / لا رسائل / تعذّر الفتح ── */
+  .state{background:#fff;border-radius:24px;padding:34px 22px;text-align:center;
+    box-shadow:0 12px 36px rgba(15,23,42,.08);border:1px solid #e8eef5}
+  .state .msg{font-size:17px;font-weight:800;color:#0f172a;line-height:1.7}
+  .state .sub{font-size:14.5px;color:#64748b;margin-top:8px;line-height:1.8}
+  .state .acts{margin-top:20px}
   .loading{text-align:center;color:#64748b;padding:46px 0;font-size:15px}
+  @media (max-width:380px){
+    body{padding:20px 12px 36px}
+    .card{padding:20px 16px 16px}
+    .title{font-size:19px}
+  }
 </style>
 </head>
 <body>
 <div class="wrap">
 
   <div class="from">
-    <img src="assets/img/team/tareq-256.png" alt="صورة المكتب">
+    <img src="assets/img/team/tareq-256.png" alt="طارق طنطاوي">
     <div>
-      <div class="t1">رسالة من مكتبك</div>
-      <div class="t2">مكتب مدينة نصر — فرص وطلبات حقيقية</div>
+      <div class="t1">طارق طنطاوي</div>
+      <div class="t2">سمسار طلبك · مدينة نصر</div>
     </div>
   </div>
 
   <div id="app" class="loading">…جارٍ فتح الرسالة</div>
 
-  <footer>تصلك فقط الفرص التي تهمّك — بلا فلاتر ولا بحث</footer>
 </div>
 
 <script>
 (function(){
   "use strict";
-  var WA = "201133548289";            /* رقم واتساب المكتب — مسموح بصراحة */
+  var WA = "201133548289";        /* رقم واتساب المكتب — مسموح بصراحة (PUBLIC_NUMBERS) */
   var ID_RE = /^[a-z0-9][a-z0-9-]{0,62}$/;
   var app = document.getElementById("app");
+
+  /* افتتاحيات قصيرة متنوعة — قوالب عامة بلا ادّعاء اختيار يدوي ولا تخصيص غير
+     موجود في المصدر. الاختيار ثابت لكل بطاقة (تجزئة معرّفها): تتغيّر بين
+     البطاقات ولا تتكرر مع إعادة الفتح. */
+  var OPENINGS = [
+    "جايتك بتحديث يستاهل وقتك.",
+    "حابب أشاركك التفاصيل دي.",
+    "ملخص سريع ليك.",
+    "وصلنا تحديث جديد، التفاصيل تحت.",
+    "خلي التفاصيل دي قدامك."
+  ];
 
   function esc(s){
     return String(s == null ? "" : s)
       .replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")
       .replace(/"/g,"&quot;");
   }
-  function emoji(cat, pri){
-    if (pri === "urgent") return "🚨";
-    var m = { "طلب":"🎯", "عرض":"🏠", "تنبيه":"⚠️", "فرصة":"✨" };
-    return m[String(cat||"").trim()] || "✨";
+  /* حجب بيانات خاصة قبل العرض: أي تسلسل10+ رقمًا (هاتف) أو بريد — نفس قاعدة الإشعار */
+  function mask(s){
+    return String(s == null ? "" : s)
+      .replace(/\d{10,}/g, "…")
+      .replace(/[^@\s]{1,64}@[^@\s]{1,253}\.[A-Za-z]{2,10}/g, "…");
   }
-  function when(iso){
+  function openingFor(id){
+    var s = String(id || ""), h = 0;
+    for (var i = 0; i < s.length; i++){ h = (h * 31 + s.charCodeAt(i)) >>> 0; }
+    return OPENINGS[h % OPENINGS.length];
+  }
+  function fmtDate(iso){
     try{
       var d = new Date(iso);
       if (!isFinite(d)) return "";
-      return "ساري حتى " + d.toLocaleDateString("ar-EG", { day:"numeric", month:"long" });
+      return d.toLocaleDateString("ar-EG", { day:"numeric", month:"long" });
     }catch(e){ return ""; }
   }
-  /* تقسيم نص البطاقة: أول مقطع = العنوان، والباقي تفاصيل بنقاط */
-  function splitText(t){
-    var parts = String(t||"").replace(/\s+/g," ").trim()
-      .split(/\s+[—–-]\s+/);
-    return { head: parts[0] || "", rest: parts.slice(1) };
+  /* سبب «الآن» — فقط عند وجود موعد موثوق (due) في بيانات البطاقة؛ لا اختراع. */
+  function whyNow(due){
+    var t = Date.parse(String(due || ""));
+    if (!isFinite(t)) return "";
+    var ds = fmtDate(due);
+    if (!ds) return "";
+    var d = new Date(t), now = new Date();
+    var day = function(x){ return new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime(); };
+    var diff = Math.round((day(d) - day(now)) / 86400000);
+    var rel = diff < 0 ? "فات" : diff === 0 ? "النهارده" : diff === 1 ? "بكرة"
+      : diff === 2 ? "بعد يومين" : diff <= 10 ? "بعد " + diff + " أيام" : "بعد " + diff + " يوم";
+    return diff < 0 ? "الموعد كان " + ds : "الموعد " + ds + " · " + rel;
+  }
+  function ctaLabel(cat){
+    cat = String(cat || "").trim();
+    if (cat === "عرض") return "شوف العرض كاملًا";
+    if (cat === "طلب") return "افتح تفاصيل الطلب";
+    return "افتح الصفحة";
+  }
+  function isExpired(c){
+    var t = Date.parse(String((c && c.expires) || ""));
+    return isFinite(t) && t <= Date.now();
   }
 
-  function render(card){
-    if (!card){
-      app.className = "empty";
-      app.innerHTML =
-        '<div class="big">📦</div>' +
-        "<p>لا توجد رسالة جديدة الآن.<br>كل شيء مهمّك موجود في المكتبة.</p>" +
-        '<a class="btn all" href="my-desk/">🗂️ دخول المكتبة</a>';
-      return;
-    }
-    var txt = splitText(card.text);
+  function renderCard(card){
     var cat = String(card.cat || "فرصة");
     var pri = String(card.priority || card.tone || "");
-    var chips = '<span class="chip cat">' + emoji(cat, pri) + " " + esc(cat) + "</span>";
-    if (pri === "urgent") chips += '<span class="chip hot">عاجل الآن</span>';
-    var w = when(card.expires);
-    if (w) chips += '<span class="chip time">⏱️ ' + esc(w) + "</span>";
-    /* بناء الرسالة: عنوان قصير + نقاط تفاصيل + نص كامل عند الطلب */
-    var bullets = txt.rest.map(function(s){ return "<li>" + esc(s) + "</li>"; }).join("");
-    var waText = "مرحبًا جدًا بخصوص " + esc(txt.head || cat);
+    var title = mask(card.title || "");
+    var opening = openingFor(card.id);
+    var chips = '<span class="chip cat">' + esc(cat) + "</span>";
+    if (pri === "urgent") chips += '<span class="chip hot">عاجل</span>';
+    /* حقائق منظمة اختيارية — حتى ثلاث يظهرن؛ ما غاب لا يُخمَّن ولا يُقتطع من نص حر */
+    var facts = "";
+    if (Array.isArray(card.facts)){
+      var rows = card.facts.filter(function(f){
+        return f && String(f.label || "").trim() && String(f.value || "").trim();
+      }).slice(0, 3);
+      if (rows.length){
+        facts = '<div class="facts">' + rows.map(function(f){
+          return '<div class="fact"><span class="fl">' + esc(mask(f.label)) +
+            '</span><span class="fv">' + esc(mask(f.value)) + "</span></div>";
+        }).join("") + "</div>";
+      }
+    }
+    var why = whyNow(card.due);
+    var whyHtml = why ? '<div class="why">' + esc(why) + "</div>" : "";
+    var exp = fmtDate(card.expires);
+    var expHtml = exp ? '<div class="exp">ساري حتى ' + esc(exp) + "</div>" : "";
+    var link = (typeof card.link === "string" && /^https:\/\//.test(card.link)) ? card.link : "";
+    /* رسالة الواتساب تحمل هوية البطقة ورابطها — لا زر عام مكرّر */
+    var waText = "مرحبًا، بخصوص: " + (title || cat) + " — " + location.href;
+    var wa = "https://wa.me/" + WA + "?text=" + encodeURIComponent(waText);
+    /* الخطوة التالية واحدة: رابط المحتوى أولًا؛ وبلا رابط يصبح التواصل بخصوص
+       هذه البطاقة هو الخطوة المناسبة للمحتوى. */
+    var acts = link
+      ? '<a class="btn primary" href="' + esc(link) + '">' + esc(ctaLabel(cat)) + "</a>" +
+        '<a class="btn wa" href="' + esc(wa) + '" target="_blank" rel="noopener">تواصل على واتساب</a>'
+      : '<a class="btn primary" href="' + esc(wa) + '" target="_blank" rel="noopener">راسل بخصوص البطاقة</a>';
     app.className = "";
     app.innerHTML =
       '<div class="card">' +
         '<div class="chips">' + chips + "</div>" +
-        '<div class="head">' + emoji(cat, pri) + " " + esc(txt.head || cat) + "</div>" +
-        (bullets ? '<ul class="bullets">' + bullets + "</ul>" : "") +
-        '<div class="full" id="full">' + esc(card.text) + "</div>" +
-        '<div class="acts">' +
-          '<a class="btn wa" href="https://wa.me/' + WA + "?text=" + encodeURIComponent(waText) + '">' +
-            "💬 تواصل عبر واتساب</a>" +
-          '<button class="btn more" id="moreBtn" type="button">📄 عرض التفاصيل كاملة</button>' +
-          '<a class="btn all" href="my-desk/">🗂️ كل البطاقات في المكتبة</a>' +
-        "</div>" +
+        '<div class="opening">' + esc(opening) + "</div>" +
+        (title ? '<div class="title">' + esc(title) + "</div>" : "") +
+        facts + whyHtml +
+        '<p class="body">' + esc(mask(card.text)) + "</p>" +
+        expHtml +
+        '<div class="acts">' + acts + "</div>" +
+        '<a class="lib" href="my-desk/">كل البطاقات في المكتبة</a>' +
       "</div>";
-    var btn = document.getElementById("moreBtn");
-    btn.addEventListener("click", function(){
-      var f = document.getElementById("full");
-      var on = f.classList.toggle("on");
-      btn.textContent = on ? "📄 إخفاء التفاصيل" : "📄 عرض التفاصيل كاملة";
-    });
+  }
+
+  /* انتهاء أو مفقود: رسالة صريحة + خيار أحدث البطاقات — لا عرض بديل بصمت */
+  function renderEnded(){
+    app.className = "";
+    app.innerHTML =
+      '<div class="state">' +
+        '<div class="msg">انتهت هذه البطاقة أو لم تعد متاحة.</div>' +
+        '<div class="sub">يمكن تكون صلاحيتها خلصت أو اتشالت من الملخص.</div>' +
+        '<div class="acts"><a class="btn primary" href="offer.html">افتح أحدث البطاقة</a></div>' +
+        '<a class="lib" href="my-desk/">كل البطاقات في المكتبة</a>' +
+      "</div>";
+  }
+  function renderEmpty(){
+    app.className = "";
+    app.innerHTML =
+      '<div class="state">' +
+        '<div class="msg">لا توجد رسالة جديدة الآن.</div>' +
+        '<div class="sub">لو فيه تحديث مهم هيوصلك إشعاره في وقته.</div>' +
+        '<div class="acts"><a class="btn primary" href="my-desk/">دخول المكتبة</a></div>' +
+      "</div>";
+  }
+  function renderRetry(){
+    app.className = "";
+    app.innerHTML =
+      '<div class="state">' +
+        '<div class="msg">مش قادرين نفتح الرسالة دلوقتي.</div>' +
+        '<div class="sub">جرّب تاني بعد شوية.</div>' +
+        '<div class="acts"><a class="btn primary" href="offer.html">إعادة المحاولة</a></div>' +
+        '<a class="lib" href="my-desk/">كل البطاقات في المكتبة</a>' +
+      "</div>";
   }
 
   function boot(){
-    var want = "";
-    try { want = new URLSearchParams(location.search).get("c") || ""; } catch(e){}
+    var raw = null;
+    try { raw = new URLSearchParams(location.search).get("c"); } catch(e){}
+    var hasParam = raw !== null && String(raw) !== "";
+    var want = (hasParam && ID_RE.test(String(raw))) ? String(raw) : "";
     /* cb= يكسر كاش عامل الموقع القديم: رسالة إشعار تُفتح قبل تفعّل عامل جديد
        فتُقرأ النسخة المخزَّنة (شكوى2026-12-07: البطاقة ظهرت الأخرى). */
     fetch("my-desk/brief.json?cb=" + Date.now(), { cache: "no-cache" })
       .then(function(r){ return r.json(); })
       .then(function(b){
         var cards = (b && Array.isArray(b.cards)) ? b.cards : [];
-        var card = null;
-        if (want && ID_RE.test(want)) {
-          card = cards.filter(function(c){ return c && c.id === want; })[0] || null;
+        if (!hasParam){ /* بلا معامل = أحدث رسالة (وجهة الإشعار العام) */
+          if (cards.length) renderCard(cards[0]);
+          else renderEmpty();
+          return;
         }
-        if (!card) card = cards[0] || null;   /* بلا معرّف أو مفقود = آخر رسالة */
-        render(card);
+        if (!want){ renderEnded(); return; } /* معرّف تالف */
+        var card = cards.filter(function(c){ return c && c.id === want; })[0] || null;
+        if (!card || isExpired(card)){ renderEnded(); return; }
+        renderCard(card);
       })
-      .catch(function(){ render(null); });
+      .catch(function(){ renderRetry(); });
   }
   boot();
 })();

@@ -62,6 +62,24 @@ test("target: admin-stamp-only change yields general destination, never a random
   assert.equal(r.card, null);
 });
 
+/* ──2ب. الإحصاءات وحدها = بلا إشعار (طلب المالك2026-12-08 «قلّل الإشعارات المملة») ── */
+test("stats-only change yields no notification target; workflow gates on it", () => {
+  const a = card("a-2026-12-08-stats");
+  const oldB = { cards: [a], stats: { contacts: 4 }, metrics: { offers_today: 1 } };
+  const newB = {
+    cards: [a], stats: { contacts: 99 }, metrics: { offers_today: 7 },
+    headline: "الأرقام هي اللي اتغيرت", generated_at: "2026-12-08T17:00:00.000Z",
+  };
+  const p = buildPayload(oldB, newB);
+  assert.equal(p.result, "no_change",
+    "stats/metrics/headline churn must not produce a notification target");
+  /* والمشغّل يوقف الإرسال حين لا هدف — حتى لا يمرّ إشعار عام بلا بطاقة */
+  assert.match(wf, /skipped_no_card_change/,
+    "workflow must skip the push when no card is new or changed");
+  assert.match(wf, /target_result/,
+    "workflow must gate on the picked target result before sending");
+});
+
 /* ──3. المقتطف: قصير، صادق من البطاقة، آمن لشاشة القفل ── */
 test("snippet: short, word-boundary, strictly a prefix of the selected card", () => {
   const long = "كلمة ".repeat(60) + "النهاية";

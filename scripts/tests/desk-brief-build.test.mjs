@@ -124,3 +124,26 @@ test("buildBrief output satisfies the schema contract; deterministic for same in
 test("end-of-tomorrow lands at Cairo midnight (22:00 UTC of same date)", () => {
   assert.equal(endOfTomorrowCairo("2026-12-04"), "2026-12-05T22:00:00.000Z");
 });
+
+test("optional title/facts pass source → card; absent or broken stays absent", () => {
+  const full = entry({
+    cat: "عرض", title: "عنوان قصير",
+    facts: [{ label: "المنطقة", value: "مدينة نصر" }, { label: "السعر", value: "2.7 مليون" }],
+  });
+  const withExtras = buildBrief({ entries: [full], ...BASE, nowISO: NOW });
+  assert.equal(withExtras.cards[0].title, "عنوان قصير", "title must pass through");
+  assert.deepEqual(withExtras.cards[0].facts,
+    [{ label: "المنطقة", value: "مدينة نصر" }, { label: "السعر", value: "2.7 مليون" }],
+    "facts must pass through");
+  assert.deepEqual(validateBrief(withExtras), []);
+  /* بلا حقول → بلا حقول (البيانات القديمة كما هي) */
+  const plain = buildBrief({ entries: [entry({ cat: "عرض" })], ...BASE, nowISO: NOW });
+  assert.equal(plain.cards[0].title, undefined, "legacy card must stay title-less");
+  assert.equal(plain.cards[0].facts, undefined, "legacy card must stay fact-less");
+  /* حقائق ناقصة تُفلتر ولا تُمرَّر ناقصة */
+  const broken = buildBrief({
+    entries: [entry({ facts: [{ label: "ناقصة القيمة" }, { value: "بلا عنوان" }] })],
+    ...BASE, nowISO: NOW,
+  });
+  assert.equal(broken.cards[0].facts, undefined, "incomplete facts must be dropped, not passed");
+});

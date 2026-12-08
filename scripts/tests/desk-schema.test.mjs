@@ -55,3 +55,19 @@ test("validators are pure (no filesystem or network side effects)", () => {
   assert.ok(validateDeal({ id: "x", stage: "closed" }).length > 0, "closed without result must fail");
   assert.deepEqual(validateCard({ id: "c1", tone: "info", text: "مثال" }), [], "minimal valid card");
 });
+
+test("optional title and facts: well-formed accepted, broken rejected", () => {
+  const base = { id: "t-1", text: "نص البطاقة", title: "عنوان قصير",
+    facts: [{ label: "السعر", value: "2.7 مليون" }] };
+  assert.deepEqual(validateCard(base), [], "optional fields must not break the contract");
+  assert.ok(validateCard({ ...base, title: 7 }).some(e => e.includes("title")),
+    "non-string title must be rejected");
+  assert.ok(validateCard({ ...base, title: "ط".repeat(141) }).some(e => e.includes("title")),
+    "over-long title must be rejected");
+  assert.ok(validateCard({ ...base, facts: "ليست مصفوفة" }).some(e => e.includes("facts")),
+    "facts must be an array");
+  assert.ok(validateCard({ ...base, facts: [{ label: "x" }] }).some(e => e.includes("value")),
+    "fact without value must be rejected");
+  /* والبيانات القديمة بلا title/facts تبقى صالحة كما هي */
+  assert.deepEqual(validateCard({ id: "old", text: "قديم" }), [], "legacy card stays valid");
+});

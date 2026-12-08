@@ -48,6 +48,21 @@ function optNum(obj, key, path, errs) {
   if (obj[key] !== undefined && !isNum(obj[key])) errs.push(`${path}: ${key} رقم`);
 }
 
+/* حقول بطاقة اختيارية جديدة (إعادة تصميم offer2026-12-08): عنوان قصير +
+   حقائق منظمة — اختيارية تمامًا والبيانات القديمة تبقى صالحة كما هي. */
+function validateFacts(card, path, errs) {
+  if (card.facts === undefined) return;
+  if (!Array.isArray(card.facts)) { errs.push(`${path}: facts مصفوفة`); return; }
+  card.facts.forEach((f, i) => {
+    const p = `${path}.facts[${i}]`;
+    if (!isObj(f)) { errs.push(`${p}: كائن`); return; }
+    needStr(f, "label", p, errs);
+    needStr(f, "value", p, errs);
+    if (typeof f.label === "string" && f.label.length > 80) errs.push(`${p}: label أطول من 80`);
+    if (typeof f.value === "string" && f.value.length > 160) errs.push(`${p}: value أطول من 160`);
+  });
+}
+
 /** بطاقة واحدة → مصفوفة أخطاء (فارغة = صالحة). */
 export function validateCard(card, path = "card") {
   if (!isObj(card)) return [`${path}: ليست كائنًا`];
@@ -62,6 +77,11 @@ export function validateCard(card, path = "card") {
   optOneOf(card, "status", STATUSES, path, errs);
   optOneOf(card, "owner", OWNERS, path, errs);
   optStr(card, "cat", path, errs);
+  optStr(card, "title", path, errs);
+  if (card.title !== undefined && typeof card.title === "string" && card.title.length > 140) {
+    errs.push(`${path}: title أطول من 140`);
+  }
+  validateFacts(card, path, errs);
   if (card.link !== undefined && !HTTPS_RE.test(String(card.link))) {
     errs.push(`${path}: link يجب أن يكون https://`);
   }
