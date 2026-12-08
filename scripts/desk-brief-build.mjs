@@ -34,6 +34,25 @@ export function priorityOf(entry, nowMs) {
   return "normal";
 }
 
+/* حقول اختيارية للصفحة الشخصية (إعادة تصميم offer2026-12-08): عنوان قصير +
+   حقائق منظمة — تمرير فقط مع تنظيف، والبيانات القديمة بلا عنوان تبقى كما هي.
+   مُفصولة في دالة مستقلة تجنبًا لتجاوز سقف التعقيد المعرفي (SonarJS). */
+function passExtras(entry, card) {
+  const title = String(entry.title == null ? "" : entry.title).trim();
+  if (title) card.title = title.slice(0, 140);
+  if (!Array.isArray(entry.facts)) return;
+  const facts = entry.facts
+    .filter(f => f && typeof f === "object" &&
+      String(f.label == null ? "" : f.label).trim() &&
+      String(f.value == null ? "" : f.value).trim())
+    .slice(0, 6)
+    .map(f => ({
+      label: String(f.label).trim().slice(0, 80),
+      value: String(f.value).trim().slice(0, 160),
+    }));
+  if (facts.length) card.facts = facts;
+}
+
 function buildCard(entry, nowMs, seen) {
   const tone = TONES.has(entry.tone) ? entry.tone : "info";
   const expires = entry.expires ? String(entry.expires) : endOfTomorrowCairo(entry.at);
@@ -56,6 +75,7 @@ function buildCard(entry, nowMs, seen) {
   if (entry.link && /^https?:\/\//.test(String(entry.link))) card.link = String(entry.link);
   const cat = String(entry.cat || "").trim();
   if (cat && cat.toLowerCase() !== "private") card.cat = cat.slice(0, 40);
+  passExtras(entry, card);
   return card;
 }
 
