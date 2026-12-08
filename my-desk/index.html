@@ -6,14 +6,14 @@
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
 <meta name="color-scheme" content="light">
-<title>مكتبي — ملخص اليوم</title>
+<title>مكتبي</title>
 <!-- أيقونة iOS: إشعار الويب على آيفون يعرض أيقونة الشاشة الرئيسية لا أيقونة الرسالة -->
 <link rel="apple-touch-icon" href="../assets/img/team/tareq-256.png">
 <!-- خط Cairo الرسمي للموقع — محلي بلا أي طلب خارجي -->
 <link rel="stylesheet" href="../assets/css/cairo.css">
 <!-- العنوان الرسمي من معالج OneSignal (v16) — كان نسخنا الأول404 فظهر «فشل الاتصال» -->
 <script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
-<link rel="stylesheet" href="desk.css?v=52abdb60">
+<link rel="stylesheet" href="desk.css?v=7a273363">
 </head>
 <body>
 
@@ -47,40 +47,22 @@
 </div>
 
 <main id="app" hidden>
+  <!-- رأس بسيط: صورته واسمه فقط — بلا عدّادات ولا عنوان يومي آلي
+       (إعادة تصميم2026-12-08: موجز شخصي هادئ لا لوحة تحكم) -->
   <header>
-    <div class="brand">
-      <img class="brand-mark" src="/assets/img/logo.webp" alt="سمسار طلبك">
-      <span class="brand-name">مكتبي</span>
-      <span class="team-tag">مساحة الفريق</span>
-    </div>
-    <div class="head-end">
-      <div class="date" id="date"></div>
-      <span class="logo-sm"><img src="/assets/img/team/tareq-160.webp" alt="طارق طنطاوي"></span>
+    <img class="me" src="/assets/img/team/tareq-160.webp" alt="طارق طنطاوي">
+    <div class="who">
+      <b>طارق طنطاوي</b>
+      <span>مكتبي</span>
     </div>
   </header>
 
-  <section class="stats" id="stats"></section>
-  <div class="headline" id="headline" hidden></div>
-  <section class="reports" id="reports" hidden>
-    <span class="rp-label">📂 التقارير:</span>
-    <span id="rpChips" style="display:contents"></span>
-  </section>
   <div class="arch-banner" id="archBanner" hidden>
     <span id="archTitle"></span>
     <span class="arch-note">السجل كما نُشر — انتهاء الوقت إخفاء لا حذف · علاماتك المحلية لا تُرحَّل</span>
     <button type="button" id="archBack">عودة لليوم</button>
   </div>
-  <div class="tools" id="tools">
-    <!-- شرائح تصنيف فقط (طلب المالك2026-12-06: «شرائح تصنيف فقط» — لا صندوق
-         بحث ولا لوحة فلاتر): قرار بنقرة واحدة وسريعة. -->
-    <div class="chip-row" id="chipRow" role="group" aria-label="تصنيف العرض">
-      <button type="button" class="fchip on" data-f="">الكل</button>
-      <button type="button" class="fchip" data-f="cat:طلب">طلبات 🎯</button>
-      <button type="button" class="fchip" data-f="cat:عرض">عروض 🏠</button>
-      <button type="button" class="fchip" data-f="stat:active">سارية ⏱️</button>
-    </div>
-    <div class="local-note">حالة «✓ إجراء» تُحفظ على هذا الجهاز فقط — غير متزامنة بين الزملاء</div>
-  </div>
+
   <button type="button" id="addBtn" class="add-bar">➕ أدخل عرضًا أو طلبًا إلى المكتب</button>
   <section class="cards" id="cards"></section>
 
@@ -90,9 +72,15 @@
   </div>
 
   <div id="toast" hidden></div>
-  <footer id="foot"></footer>
+  <footer id="foot">
+    <!-- الوصول للبطاقات السابقة: رابط نصي هادئ أسفل الصفحة — لا شرائح تواريخ -->
+    <button type="button" id="rpToggle" class="foot-link" aria-expanded="false">التقارير السابقة</button>
+    <div id="rpList" class="rp-list" hidden></div>
+    <div class="foot-note">علامة «خلصت منها» محفوظة على هذا الجهاز فقط — غير متزامنة مع الفريق.</div>
+    <div id="footLive"></div>
+  </footer>
 </main>
 
-<script src="desk.js?v=e2c6fd2"></script>
+<script src="desk.js?v=040ada9e"></script>
 </body>
 </html>

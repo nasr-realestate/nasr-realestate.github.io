@@ -253,7 +253,7 @@ test("deep-link: plan covers archive / filters / scroll decisions", () => {
   assert.equal(f({ inBrief: true, visibleNow: true, elFound: false, filtersOn: true }), "clear_filters");
   assert.equal(f({ inBrief: true, visibleNow: true, elFound: false, filtersOn: false }), "hidden");
   // واجهة الأرشيف: رسالة موجّهة + لا يتجاوز القفل (load() بعد الفتح فقط — مغطى في my-desk.test)
-  assert.ok(js.includes("تصفّح السجل من شريط التقارير"), "archive path must explain where to go");
+  assert.ok(js.includes("تصفّح التقارير السابقة أسفل الصفحة"), "archive path must explain where to go");
   assert.ok(js.indexOf("routeFromHash();", js.indexOf("BRIEF = await r.json()")) > 0,
     "routing stays strictly after data arrival post-unlock");
 });

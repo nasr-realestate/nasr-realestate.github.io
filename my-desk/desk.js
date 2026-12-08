@@ -1,41 +1,12 @@
 "use strict";
-/* مكتبي — ملخص اليوم. البيانات من brief.json (يولّده المشغّل يوميًا).
-   «✓ إجراء» = وسم محلي على هذا الجهاز (لا يُشارك ولا يحذف البطاقة)؛
-   التعاون مع الفريق عبر «📤 رسالة» (واتساب بقالب جاهز) و«➕ أدخل». */
+/* مكتبي — موجز شخصي هادئ (إعادة تصميم2026-12-08: ملخص لا لوحة تحكم).
+   «خلصت منها» = وسم محلي على هذا الجهاز فقط (لا يُشارك ولا يحذف البطاقة)؛
+   الخطوة التالية تظهر فقط حين تكون صريحة في بيانات البطاقة (رابطها). */
 const PIN_HASH = "de2f11b206c25f30eaff9309892f081b244a84e2fe65a9aa3b28436ebad57f00";
 const UNLOCK_KEY = "mydesk_v1";
 const TONES = { info:"#2563eb", good:"#16a34a", warn:"#d97706", urgent:"#dc2626" };
 const REFRESH_MS = 5 * 60 * 1000;   /* جلب جديد كل 5 دقائق */
 const TICK_MS = 30 * 1000;          /* فحص الظهور/الاختفاء كل 30 ثانية */
-/* الحالة المشتركة عبر واتساب («واتساب هو الأساس»): زر «✓ إجراء» ينبثق داخل
-   البطقة، ثم يفتح واتساب برسالة جاهزة — والمرسل تُعرف هويته من واتساب نفسه. */
-const WA_ACTIONS = ["تم الرد", "تم التواصل", "جاهز للإرسال", "ملغي"];
-/* قوالب واتساب حسب نوع البطاقة — جاهزة، احترافية، قصيرة، مباشرة.
-   {t} = نص البطاقة؛ يُضاف رابطها تلقائيًّا إن وُجد. */
-const CHIP_TEMPLATES = {
-  /* عرض (بيع/إيجار): من يرى العرض يطلب التفاصيل/المعاينة */
-  offer: [
-    ["📎 أرسل التفاصيل", "أرسل لي التفاصيل كاملة لـ«{t}» من فضلك."],
-    ["📅 أرتب معاينة", "أرغب في ترتيب معاينة لـ«{t}» — متى يناسبك؟"],
-    ["✅ مهتم", "مهتم بـ«{t}» — أرجو تأكيد التوافر والسعر."],
-  ],
-  /* طلب (طلب عميل/بحث): صاحب العرض يشارك أو يطلب التفاصيل */
-  request: [
-    ["🙋 لدي عرض مناسب", "لدي عرض مناسب بخصوص: {t}"],
-    ["📩 أرسل التفاصيل", "أرجو إرسال تفاصيل الطلب كاملًا: {t}"],
-    ["🔄 سأتابع", "سأتابع هذا الطلب وأبلغك بالتحديث: {t}"],
-  ],
-};
-const CAT_KIND = {
-  "عرض": "offer", "بيع": "offer", "إيجار": "offer",
-  "طلب": "request", "بحث": "request", "بحث عن شقة": "request",
-};
-/* بلا تصنيف → شرائح حالة الفريق الأربع (السلوك القديم) */
-function chipSetFor(cat){
-  const kind = CAT_KIND[String(cat || "").trim()];
-  if (kind) return CHIP_TEMPLATES[kind];
-  return WA_ACTIONS.map(a => [a, "✅ " + a + "\n{t}"]);
-}
 /* وجهة الإجراءات: رقم المكتب الثانوي — المخصّص لهذه الغاية وحدها (زوّدني
    به المالك2026-12-02). فتح مباشر للمحادثة بلا قائمة اختيار. */
 const WA_TARGET = "201133548289";
@@ -43,9 +14,7 @@ const WA_TARGET = "201133548289";
 /* ── PR5: توقيت صريح + حالة إجراء محلية (جهاز واحد — لا مشاركة) ── */
 const CAIRO_TZ = "Africa/Cairo";          /* كل التواريخ تُعرض بتوقيت القاهرة صراحة */
 const ACTIONS_KEY = "mydesk_actions_v1";  /* localStorage: معرّفات وُسمت محليًا (لا محتوى بطاقات) */
-const PRI_LABELS = { urgent:"عاجل", high:"مرتفع", normal:"عادي" };
 const OWNER_LABELS = { office:"المكتب", owner:"المالك", colleague:"زميل" };
-const STATUS_LABELS = { active:"جارٍ", done:"تم" };
 /* السجلات المُهيكلة فقط — لا استنتاج من نص حر أبدًا */
 const STAGE_ORDER = ["new", "interested", "viewing", "offer_negotiation", "closed"];
 const STAGE_LABELS = { new:"جديد", interested:"مهتم", viewing:"معاينة",
@@ -56,7 +25,7 @@ const IDENTITY_KEYS = ["phone", "client", "clientName", "client_name",
   "crmId", "crm_id", "whatsapp", "customer"];
 
 let BRIEF = null;
-let LAST_CARDS = [];        /* آخر قائمة معروضة — لربط شرائح الإجراء ببطاقتها */
+let LAST_CARDS = [];        /* آخر قائمة معروضة — لربط أزرار البطاقات ببياناتها */
 
 async function sha256Hex(text){
   const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
@@ -276,26 +245,16 @@ function toggleAction(map, key){
   if (out[key]) delete out[key]; else out[key] = "done";
   return out;
 }
-/* شرائح التصنيف (طلب المالك2026-12-06 — «شرائح تصنيف فقط»): الحالة من
-   الشريحة المفعَّلة في #chipRow — لا صندوق بحث ولا قوائم اختيار. filterCards
-   تبقى دالة نقية كاملة الخيارات (q/cat/pri/stat/day) مُختبرة كما كانت. */
+/* الفلاتر بلا واجهة بعد إزالة الشرائح (إعادة تصميم2026-12-08 — الوصول
+   للماضي رابط نصي في التذييل). السلسلة النقيّة تبقى كاملة الخيارات
+   (q/cat/pri/stat/day) كما كانت مُختبرة، وقراءتها ترجع فارغة دائمًا. */
 function readFilters(){
-  const on = document.querySelector("#chipRow .fchip.on");
-  const v = on ? String(on.getAttribute("data-f") || "") : "";
-  if (v.indexOf("cat:") === 0) return { q:"", cat:v.slice(4), pri:"", stat:"", day:"" };
-  if (v.indexOf("stat:") === 0) return { q:"", cat:"", pri:"", stat:v.slice(5), day:"" };
   return { q:"", cat:"", pri:"", stat:"", day:"" };
 }
 function filtersActive(f){
   return !!(f && (f.q || f.cat || f.pri || f.stat || f.day));
 }
-function clearFilters(){
-  const row = document.getElementById("chipRow");
-  if (row){
-    const chips = row.querySelectorAll(".fchip");
-    chips.forEach((c, i) => c.classList.toggle("on", i === 0)); /* «الكل» */
-  }
-}
+function clearFilters(){ /* بلا شرائح: لا شيء يُمسح */ }
 /* فلترة نقية — مقسّمة لوحدات صغيرة تبقى كلها تحت سقف التعقيد */
 function normAr(s){
   return String(s || "").replace(/[أإآ]/g, "ا").replace(/ة/g, "ه")
@@ -332,58 +291,51 @@ function filterCards(cards, f, now, actions){
   const todayK = dayKey(now), weekK = dayKey(new Date(now.getTime() + 7 * 86400000));
   return (cards || []).filter(c => cardMatches(c, f, nk, norm, todayK, weekK, actions || {}));
 }
-/* تسلسل الشاشة: «الآن» (مستحق اليوم أو متأخر أو عاجل) ← إجراءات اليوم */
-function sectionize(cards, now){
-  const todayK = dayKey(now);
-  const nowSec = [], laterSec = [];
-  for (const c of cards){
-    const dueK = c.due ? dayKey(new Date(c.due)) : null;
-    const urgent = c.priority === "urgent" || c.tone === "urgent";
-    if ((dueK && dueK <= todayK) || urgent) nowSec.push(c);
-    else laterSec.push(c);
-  }
-  return [
-    { key:"now", title:"الآن", cards:nowSec },
-    { key:"today", title:"إجراءات اليوم", cards:laterSec },
-  ];
-}
+
 
 /* ── العرض ── */
-/* شرائح الحالة أعلى البطاقة — من الحقول المُهيكلة وحدها */
+/* الموعد والانتهاء — يُعرضان فقط حين يكونان مهمَّين فعلاً (إعادة تصميم
+   2026-12-08): موعد نازل أو فات، وانتهاء في وشك. بلا «المصدر/المسؤول» ولا عدّادات. */
+function timeBadges(c){
+  const now = Date.now();
+  const out = [];
+  const due = Date.parse(c.due || "") || Infinity;
+  if (due <= now + 48 * 3600 * 1000){
+    out.push(`<span class="badge">${due < now ? "فات الموعد " : "الموعد "}${fmtDay(due)}</span>`);
+  }
+  const ex = Date.parse(c.expires || "");
+  if (!ARCHIVE && ex && ex > now && ex <= now + 48 * 3600 * 1000){
+    out.push(`<span class="badge">ينتهي ${fmtDay(c.expires)}</span>`);
+  }
+  return out;
+}
+/* شرائح الحالة: «عاجل» صريحة فقط + الموعد/الانتهاء حين يهمّان + الوسم المحلي */
 function metaHtml(c, done){
   const meta = [];
-  if (c.priority && PRI_LABELS[c.priority])
-    meta.push(`<span class="pri pri-${escapeHtml(String(c.priority))}">${PRI_LABELS[c.priority]}</span>`);
-  if (done) meta.push(`<span class="pri st-done">✓ تم محليًا</span>`);
-  else if (c.status && STATUS_LABELS[c.status])
-    meta.push(`<span class="pri st-active">${STATUS_LABELS[c.status]}</span>`);
-  if (c.owner && OWNER_LABELS[c.owner])
-    meta.push(`<span class="own">مسؤول: ${OWNER_LABELS[c.owner]}</span>`);
-  if (c.due) meta.push(`<span class="badge">⏰ من ${fmtTime(c.due)}</span>`);
-  if (c.expires && !ARCHIVE) meta.push(`<span class="badge">ينتهي ${fmtDay(c.expires)}</span>`);
-  if (c.source === "agent") meta.push(`<span class="badge">من الوكيل</span>`);
-  else if (c.source === "repo") meta.push(`<span class="badge">من المستودع</span>`);
-  else if (c.source === "crm") meta.push(`<span class="badge">من القاعدة</span>`);
-  if (c.at) meta.push(`<span class="badge">${escapeHtml(c.at)}</span>`);
+  if (done) meta.push(`<span class="pri st-done">مُنجز</span>`);
+  if (c.priority === "urgent") meta.push(`<span class="pri pri-urgent">عاجل</span>`);
+  meta.push(...timeBadges(c));
   return meta.length ? `<div class="meta">${meta.join("")}</div>` : "";
 }
+
 function cardHtml(c, i, actions){
   const tone = TONES[c.tone] || TONES.info;
   const done = !!actions[cardKey(c)];
-  /* تصرف البطاقة: الرابط ثانوي · «✓ إجراء» محلي · «📤 رسالة» تعاون واتساب */
+  /* الخطوة التالية: رابط البطاقة حين يوجد في بياناتها — وإلا الوسم المحلي فقط
+     (لا زرّ مفروض على بطاقة معلوماتية بلا رابط —2026-12-08). */
   const url = cardUrl(c);
   const row = [];
-  if (url) row.push(`<a href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer">فتح ↗</a>`);
-  row.push(`<button type="button" class="act-btn${done ? " is-done" : ""}" data-act="${i}" aria-pressed="${done}">${done ? "✓ تم محليًا" : "✓ إجراء"}</button>`);
-  row.push(`<button type="button" class="wa-btn" data-wa="${i}">📤 رسالة</button>`);
-  const pill = c.cat ? `<span class="cat-pill">${escapeHtml(c.cat)}</span>` : "";
+  if (url) row.push(`<a class="card-link" href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer">شوف التفاصيل</a>`);
+  row.push(`<button type="button" class="done-btn${done ? " is-done" : ""}" data-act="${i}" aria-pressed="${done}"
+    title="محفوظ على هذا الجهاز فقط — غير متزامن">${done ? "رجّعها للمتابعة" : "خلصت منها"}</button>`);
   return `<div class="card${done ? " done" : ""}" style="--tone:${tone}" data-key="${escapeHtml(cardKey(c))}">
     <span class="dot"></span>
-    <div class="txt">${pill}${escapeHtml(c.text)}
+    <div class="txt">${escapeHtml(c.text)}
       ${metaHtml(c, done)}
       <div class="actions">${row.join("")}</div>
     </div></div>`;
 }
+
 /* الصفقات: من السجلات المُهيكلة (deals[]) وحدها — لا مرحلة تُقرأ من نص حر */
 function isIsoLite(s){ return typeof s === "string" && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(s); }
 /* بوابة عرض تطابق قواعد desk-schema.validateDeal (دفاعًا في العرض أيضًا) —
@@ -436,7 +388,7 @@ function dealHistHtml(d){
 }
 function dealsHtml(deals){
   if (!deals.length) return "";
-  return `<div class="sec-head">🧭 الصفقات<span class="sec-count">${deals.length}</span></div>
+  return `<div class="sec-head">🧭 الصفقات</div>
     <div class="cards">${deals.map(d => {
       const res = d.result
         ? `<span class="deal-result">${RESULT_LABELS[d.result] || escapeHtml(String(d.result))}</span>` : "";
@@ -449,37 +401,14 @@ function dealsHtml(deals){
 }
 /* خيارات الفئة كانت قائمة اختيار — حُذفت لصالح الشرائح (لا دالة تُستدعى) */
 /* حالة فارغة مفيدة: مفلترة ← مخرج؛ لا شيء أصلًا ← رسالة عامة */
-function emptyStateHtml(f){
-  if (filtersActive(f)){
-    return `<div class="empty">لا نتائج مطابقة للتصنيف المختار 🔎<br>
-      <span style="font-size:12.5px">جرّب تصنيفًا آخر أو امسح الفلاتر</span><br>
-      <button type="button" id="emptyReset">مسح الفلاتر</button></div>`;
-  }
+function emptyStateHtml(){
   return `<div class="empty">لا توجد تحديثات سارية الآن ✨<br>
     <span style="font-size:12.5px">كل بطاقة تظهر في وقتها ثم تختفي وحدها</span></div>`;
 }
+
 function render(){
   const now = cairoNow();
-  document.getElementById("date").textContent = fmtDate(now);
   if (!BRIEF) return;
-
-  const s = BRIEF.stats || {};
-  const chips = [
-    { lbl:"عملاءك الآن", val:s.clients,           tone:TONES.info  },
-    { lbl:"عقاراتك",     val:s.properties,        tone:TONES.good  },
-    { lbl:"محادثات اليوم", val:s.conversations_today, tone:"#7c3aed" },
-    { lbl:"رسائل اليوم", val:s.messages_today,    tone:TONES.warn  },
-  ];
-  document.getElementById("stats").innerHTML = chips.map(c => `
-    <div class="stat" style="--tone:${c.tone}">
-      <div class="num">${(c.val === null || c.val === undefined) ? "—" : c.val}</div>
-      <div class="lbl">${c.lbl}</div>
-    </div>`).join("");
-
-  const h = document.getElementById("headline");
-  if (BRIEF.headline){ h.textContent = BRIEF.headline; h.hidden = false; }
-  else h.hidden = true;
-
   const actions = loadActions();
   const base = ARCHIVE
     ? (ARCHIVE.cards || [])            /* الأرشيف: كل بطاقات اليوم كما كانت */
@@ -490,24 +419,17 @@ function render(){
   const deals = (!ARCHIVE && Array.isArray(BRIEF.deals) && BRIEF.deals.length)
     ? BRIEF.deals.filter(dealOk) : [];   /* ما لا يجتاز التحقق لا يُعرض */
   if (!cards.length && !deals.length){
-    box.innerHTML = emptyStateHtml(f);
+    box.innerHTML = emptyStateHtml();
   } else {
-    const idxOf = new Map(cards.map((c, i) => [c, i]));
-    const secs = sectionize(cards, now).filter(x => x.cards.length);
-    box.innerHTML = secs.map(x => `
-      <div class="sec-head${x.key === "now" ? " now" : ""}">${x.key === "now" ? "⚡" : "📋"}
-        ${x.title}<span class="sec-count">${x.cards.length}</span></div>
-      <div class="cards">${x.cards.map(c => cardHtml(c, idxOf.get(c), actions)).join("")}</div>
-    `).join("") + dealsHtml(deals);
+    /* متتابعة من الأحدث إلى الأقدم (ترتيب brief) — بلا عناوين أقسام ولا أعداد */
+    box.innerHTML = cards.map((c, i) => cardHtml(c, i, actions)).join("") + dealsHtml(deals);
   }
-
   LAST_CARDS = cards;
   const gen = BRIEF.generated_at ? fmtTime(BRIEF.generated_at) : "—";
-  document.getElementById("foot").innerHTML =
-    `<span class="live"></span> يتجدد تلقائيًا · آخر تحديث ${gen}<br>
-     مساحة الفريق: عروض وطلبات ومحادثات سمسار طلبك — التفاصيل لمن يملك الرمز<br>
-     تُخفي البطاقة تلقائيًا بعد انتهاء وقتها · «✓ إجراء» وسم محلي على جهازك، و«📤 رسالة» تعاون الفريق`;
+  const live = document.getElementById("footLive");
+  if (live) live.innerHTML = `<span class="live"></span> يتجدد تلقائيًا · آخر تحديث ${gen}`;
 }
+
 function escapeHtml(s){
   return String(s).replace(/[&<>"']/g, m =>
     ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
@@ -516,17 +438,6 @@ function escapeHtml(s){
 /* ── مساحة الفريق: الحالة المشتركة (واتساب) + الروابط + أرشيف التقارير ── */
 let ARCHIVE = null;              /* null = اليوم (brief الحيّ)؛ كائن = تقرير مؤرشف */
 
-/* فتح واتساب برسالة الحالة جاهزة — والمرسل تُعرف هويته من واتساب نفسه،
-   فلا اسم يُكتب ولا حساب يُختار ولا جدول يُفتح. */
-function waSend(ci, template){
-  const c = LAST_CARDS[ci];
-  if (!c) return;
-  let msg = String(template || "").replace(/\{t\}/g, String(c.text || "").trim());
-  const url = cardUrl(c);
-  if (url) msg += "\n" + url;
-  window.open("https://wa.me/" + WA_TARGET + "?text=" + encodeURIComponent(msg), "_blank", "noopener");
-  toast("📤 فُتحت محادثة المكتب برسالة جاهزة — اضغط إرسال فقط.");
-}
 let toastTimer = null;
 function toast(msg){
   const el = document.getElementById("toast");
@@ -563,14 +474,16 @@ async function loadReportsIndex(){
     const data = await r.json();
     const todayK = dayKey(cairoNow());
     const days = (data.days || []).filter(ds => ds !== todayK).slice(0, 6);
-    const box = document.getElementById("rpChips");
-    const sec = document.getElementById("reports");
-    if (!days.length){ sec.hidden = true; return; }
-    sec.hidden = false;
+    const box = document.getElementById("rpList");
+    if (!box) return;
+    if (!days.length){ box.hidden = true; return; }
+    /* روابط نصية هادئة في التذييل — الوصول للماضي بلا شرائح تواريخ (2026-12-08) */
     box.innerHTML = days.map(ds =>
-      `<button type="button" class="rp-chip" data-day="${ds}">${fmtDayLabel(ds)}</button>`).join("");
-  }catch(e){ /* بلا فهرس: الصفحة تعمل بلا شريط التقارير */ }
+      `<a class="rp-link" href="reports/${ds}.json" data-day="${ds}">${fmtDayLabel(ds)}</a>`).join("");
+    box.hidden = false;
+  }catch(e){ /* بلا فهرس: الصفحة تعمل بلا روابط التقارير */ }
 }
+
 async function openReport(ds){
   try{
     const r = await fetch(`reports/${ds}.json`, { cache:"no-store" });
@@ -578,8 +491,7 @@ async function openReport(ds){
     ARCHIVE = await r.json();
     document.getElementById("archTitle").textContent = `📋 تقرير ${fmtDayLabel(ds)} — ${ds}`;
     document.getElementById("archBanner").hidden = false;
-    document.getElementById("headline").hidden = true;
-    document.querySelectorAll(".rp-chip").forEach(b => b.classList.toggle("on", b.dataset.day === ds));
+    document.querySelectorAll(".rp-link").forEach(b => b.classList.toggle("on", b.dataset.day === ds));
     render();
     document.getElementById("cards").scrollIntoView({ behavior:"smooth", block:"start" });
   }catch(e){ /* تقرير مفقود — تجاهله بهدوء */ }
@@ -587,15 +499,23 @@ async function openReport(ds){
 function backToToday(){
   ARCHIVE = null;
   document.getElementById("archBanner").hidden = true;
-  document.querySelectorAll(".rp-chip").forEach(b => b.classList.remove("on"));
-  if (BRIEF && BRIEF.headline) document.getElementById("headline").hidden = false;
+  document.querySelectorAll(".rp-link").forEach(b => b.classList.remove("on"));
   render();
 }
 document.getElementById("archBack").addEventListener("click", backToToday);
-document.getElementById("rpChips").addEventListener("click", (e) => {
-  const b = e.target.closest("button[data-day]");
-  if (b) openReport(b.getAttribute("data-day"));
+document.getElementById("rpList").addEventListener("click", (e) => {
+  const b = e.target.closest("a[data-day]");
+  if (b){ e.preventDefault(); openReport(b.getAttribute("data-day")); }
 });
+/* التقارير السابقة: رابط نصي هادئ في التذييل — يفتح ويشاهد بلا رقائق */
+document.getElementById("rpToggle").addEventListener("click", function(){
+  const list = document.getElementById("rpList");
+  if (!list) return;
+  if (!list.children.length) loadReportsIndex();
+  list.hidden = !list.hidden;
+  this.setAttribute("aria-expanded", String(!list.hidden));
+});
+
 /* تعاون الزملاء: زميل يملك عرضًا أو سمع بطلب عميل ← أرسله للمكتب بقالب جاهز */
 document.getElementById("addBtn").addEventListener("click", () => {
   window.open("https://wa.me/" + WA_TARGET + "?text=" + encodeURIComponent(
@@ -603,51 +523,21 @@ document.getElementById("addBtn").addEventListener("click", () => {
     "_blank", "noopener");
   toast("📤 فُتحت محادثة المكتب — اكتب عرضك أو طلبك وأرسل.");
 });
+/* الأفعال: وسم محلي صريح فقط — لا «إجراء» عامة ولا «رسالة» عامة (2026-12-08) */
 document.getElementById("cards").addEventListener("click", (e) => {
-  /* حالة فارغة مفلترة: زر مسح داخل اللوحة نفسها */
-  if (e.target.closest("#emptyReset")){ clearFilters(); render(); return; }
-  /* شرائح واتساب داخل البطقة (زر «📤 رسالة») — تبقى كما كانت */
-  const chip = e.target.closest("button[data-msg]");
-  if (chip){
-    waSend(+chip.dataset.ci, chip.getAttribute("data-msg"));
-    render(); /* يعيد صف البطاقة إلى أزرارها */
-    return;
-  }
-  if (e.target.closest("button[data-close]")){ render(); return; }
-  /* «✓ إجراء» = وسم محلي على هذا الجهاز — يُضاف ويُزال، البطاقة لا تُحذف أبدًا */
   const a = e.target.closest("button[data-act]");
-  if (a){
-    const c = LAST_CARDS[+a.dataset.act];
-    if (!c) return;
-    const key = cardKey(c);
-    const map = toggleAction(loadActions(), key);
-    saveActions(map);
-    toast(map[key]
-      ? "✓ حُفظ الوسم محليًا على هذا الجهاز — غير متزامن مع أجهزة أخرى."
-      : "أُزيل الوسم المحلي من هذا الجهاز.");
-    render();
-    return;
-  }
-  const w = e.target.closest("button[data-wa]");
-  if (w){
-    const first = LAST_CARDS[+w.dataset.wa];
-    if (!first) return;
-    /* انبثاق شرائح حسب نوع البطاقة — قوالب جاهزة قصيرة مباشرة (اطلب/شارك/تابع) */
-    const chips = chipSetFor(first.cat).map(([label, tpl]) =>
-      `<button type="button" class="chip" data-ci="${+w.dataset.wa}" data-msg="${escapeHtml(tpl)}">${escapeHtml(label)}</button>`
-    );
-    w.parentElement.innerHTML = chips.join("") +
-      `<button type="button" class="chip chip-x" data-close>✕</button>`;
-  }
-});
-/* ── شرائح التصنيف: نقرة واحدة تُعيد الرسم لحظيًا ── */
-const chipRow = document.getElementById("chipRow");
-if (chipRow) chipRow.addEventListener("click", (e) => {
-  const b = e.target.closest("button[data-f]");
-  if (!b) return;
-  chipRow.querySelectorAll(".fchip").forEach(c => c.classList.toggle("on", c === b));
+  if (!a) return;
+  const c = LAST_CARDS[+a.dataset.act];
+  if (!c) return;
+  const key = cardKey(c);
+  const map = toggleAction(loadActions(), key);
+  saveActions(map);
+  toast(map[key]
+    ? "حُفظ على هذا الجهاز فقط — غير متزامن."
+    : "أُزيل الوسم من هذا الجهاز.");
   render();
 });
+
 /* تغيّر الوجهة (لصق رابط/تعديل) — يُوجَّه إذا كانت البيانات حاضرة */
 window.addEventListener("hashchange", () => { if (BRIEF) routeFromHash(); });
 
@@ -679,14 +569,15 @@ function filtersCurrentlyOn(){
 /* مسار مفهوم إلى الأرشيف: حالة مُفسَّرة + توجيه إلى شريط السجل */
 function announceArchive(inBrief){
   toast(inBrief
-    ? "البطاقة المطلوبة ليست سارية الآن — تصفّح السجل من شريط التقارير."
-    : "لم نجد البطاقة المطلوبة — قد تكون انتهت أو تغيّرت. تصفّح السجل من شريط التقارير.");
+    ? "البطاقة المطلوبة ليست سارية الآن — تصفّح التقارير السابقة أسفل الصفحة."
+    : "لم نجد البطاقة المطلوبة — قد تكون انتهت أو تغيّرت. تصفّح التقارير السابقة أسفل الصفحة.");
   if (typeof document.getElementById === "function"){
-    const rep = document.getElementById("reports");
-    if (rep && !rep.hidden && typeof rep.scrollIntoView === "function")
-      rep.scrollIntoView({ behavior:"smooth", block:"start" });
+    const foot = document.getElementById("foot");
+    if (foot && typeof foot.scrollIntoView === "function")
+      foot.scrollIntoView({ behavior:"smooth", block:"start" });
   }
 }
+
 function routeFromHash(){
   const id = parseCardHash(location.hash);
   if (!id || !BRIEF) return false;
@@ -720,7 +611,8 @@ async function load(){
     routeFromHash();   /* بعد وصول البيانات — لا يتجاوز القفل أبدًا */
   }catch(e){
     console.debug("mydesk brief:", e); /* تفاصيل المطوّر في الكونسول فقط — رسالة التذييل تكفي المستخدم */
-    document.getElementById("foot").innerHTML =
+    const liveErr = document.getElementById("footLive");
+    if (liveErr) liveErr.innerHTML =
       `<span style="color:var(--urgent)">تعذّر جلب التحديث — أعد المحاولة</span>`;
   }
 }
