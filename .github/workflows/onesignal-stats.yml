@@ -22,7 +22,7 @@ jobs:
     # تُقرأ بعد ساعة فأكثر من آخر إرسال فعلي فتستقرّ.
     if: ${{ github.event.workflow_run.conclusion == 'success' }}
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 70
     env:
       ONESIGNAL_REST_KEY: ${{ secrets.ONESIGNAL_REST_KEY }}
     steps:
