@@ -147,9 +147,9 @@
   }
   function ctaLabel(cat){
     cat = String(cat || "").trim();
-    if (cat === "عرض") return "شوف العرض كاملًا";
-    if (cat === "طلب") return "افتح تفاصيل الطلب";
-    return "افتح الصفحة";
+    if (cat === "عرض") return "شوف تفاصيل العرض";
+    if (cat === "طلب") return "شوف تفاصيل الطلب";
+    return "شوف التفاصيل";
   }
   function isExpired(c){
     var t = Date.parse(String((c && c.expires) || ""));
@@ -181,15 +181,15 @@
     var exp = fmtDate(card.expires);
     var expHtml = exp ? '<div class="exp">ساري حتى ' + esc(exp) + "</div>" : "";
     var link = (typeof card.link === "string" && /^https:\/\//.test(card.link)) ? card.link : "";
-    /* رسالة الواتساب تحمل هوية البطقة ورابطها — لا زر عام مكرّر */
-    var waText = "مرحبًا، بخصوص: " + (title || cat) + " — " + location.href;
+    /* رسالة واتساب طبيعية تحمل هوية البطاقة ورابطها — الفتح لا يُرسل شيئًا */
+var waText = "عايز أعرف أكتر عن: " + (title || cat) + "\n" + location.href;
     var wa = "https://wa.me/" + WA + "?text=" + encodeURIComponent(waText);
     /* الخطوة التالية واحدة: رابط المحتوى أولًا؛ وبلا رابط يصبح التواصل بخصوص
        هذه البطاقة هو الخطوة المناسبة للمحتوى. */
     var acts = link
       ? '<a class="btn primary" href="' + esc(link) + '">' + esc(ctaLabel(cat)) + "</a>" +
-        '<a class="btn wa" href="' + esc(wa) + '" target="_blank" rel="noopener">تواصل على واتساب</a>'
-      : '<a class="btn primary" href="' + esc(wa) + '" target="_blank" rel="noopener">راسل بخصوص البطاقة</a>';
+        '<a class="btn wa" href="' + esc(wa) + '" target="_blank" rel="noopener">اسألني عنها</a>'
+      : '<a class="btn primary" href="' + esc(wa) + '" target="_blank" rel="noopener">اسألني عنها</a>';
     app.className = "";
     app.innerHTML =
       '<div class="card">' +

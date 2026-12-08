@@ -351,15 +351,12 @@ test("digest script runs locally and produces a valid brief", () => {
     assert.match(page, /WA_TARGET = "201133548289"/, "office WhatsApp number must stay pinned");
     assert.match(page, /wa\.me\/" \+ WA_TARGET \+ "\?text=/,
       "action must build the office WhatsApp URL");
-    assert.match(page, /WA_ACTIONS/, "inline action chips missing");
-    // قوالب حسب نوع البطاقة (عرض → طلب تفاصيل؛ طلب → عرض مناسب) + شارة التصنيف
-    assert.match(page, /CHIP_TEMPLATES/, "type-aware WhatsApp templates missing");
-    assert.match(page, /أرسل لي التفاصيل كاملة/, "offer template missing");
-    assert.match(page, /لدي عرض مناسب/, "request template missing");
-    assert.match(page, /cat-pill/, "category badge missing");
-    // عطل2026-12-02: الشرائح تحمل data-msg والمحدِّس بحث عن data-chip → نقر ميّت
-    assert.match(page, /closest\("button\[data-msg\]"\)/,
-      "chip click selector must match the chip attribute (data-msg)");
+    // إعادة تصميم2026-12-08 (موجز هادئ لا لوحة تحكم): لا قوالب شرائح ولا شارة تصنيف
+    assert.match(page, /شوف التفاصيل/, "explicit card details link label missing");
+    assert.match(page, /خلصت منها/, "honest local done-toggle label missing");
+    assert.match(page, /رجّعها للمتابعة/, "local undo-done label missing");
+    assert.doesNotMatch(page, /WA_ACTIONS|CHIP_TEMPLATES|data-wa=|data-msg|cat-pill/,
+      "removed loud chips/category badges must stay gone");
     // صورة المالك أعلى المكتب: شاشة القفل + الشريط (طلب2026-12-02)
     assert.match(page, /team\/tareq-160\.webp/, "owner photo must top the desk page");
     assert.ok(!/<div class="logo">🏠<\/div>/.test(html), "house emoji must be replaced by the owner photo");
@@ -479,18 +476,21 @@ test("PR5: local action state — pure toggle, persisted, never deletes, clearly
   assert.ok(!/method:\s*"(POST|PUT|DELETE|PATCH)"/.test(js), "no write HTTP methods");
 });
 
-test("PR5: category chips (owner: chips only — no search box, no filter panel), NOW hierarchy and structured deals", () => {
+test("PR5: quiet chronological stream (no filter chips, no search box, no section counts) and structured deals", () => {
   const js = read("my-desk/desk.js");
   const html = read("my-desk/index.html");
-  /* عقد2026-12-06 بطلب المالك «شرائح تصنيف فقط»: صف شرائح واحد — لا صندوق
-     بحث ولا قوائم اختيار. filterCards تبقى دالة نقية كاملة (أدناه). */
-  assert.match(html, /id="chipRow"/, "category chips row missing");
-  assert.ok((html.match(/class="fchip/g) || []).length >= 4,
-    "expected at least4 filter chips (الكل · طلبات · عروض · سارية)");
-  assert.ok(!html.includes('id="q"'), "search box must stay gone (owner: chips only)");
-  assert.ok(!html.includes('id="fCat"'), "category select must stay gone (owner: chips only)");
-  assert.ok(!/<select/.test(html), "filter selects must stay gone (owner: chips only)");
-  assert.match(js, /chipRow/, "chip click wiring missing");
+  /* إعادة تصميم2026-12-08: موجز شخصي هادئ — بلا شرائح فلاتر ولا عدّادات ولا
+     عنوان آلي؛ والوصول للتقارير السابقة رابط نصي هادئ أسفل الصفحة. */
+  assert.ok(!html.includes('id="chipRow"'), "category filter chips must stay gone");
+  assert.ok(!/class="fchip/.test(html), "filter chip markup must stay gone");
+  assert.ok(!html.includes('id="stats"'), "dashboard stats strip must stay gone");
+  assert.ok(!html.includes('id="headline"'), "generated daily headline banner must stay gone");
+  assert.ok(!html.includes('id="q"'), "search box must stay gone");
+  assert.ok(!html.includes('id="fCat"'), "category select must stay gone");
+  assert.ok(!/<select/.test(html), "filter selects must stay gone");
+  assert.match(html, /id="rpToggle"/, "quiet footer reports link missing");
+  assert.match(html, /التقارير السابقة/, "footer past-reports label missing");
+  assert.match(html, /id="rpList"/, "footer reports list container missing");
   const pick = re => { const m = js.match(re); assert.ok(m, `extract failed: ${re}`); return m[0]; };
   const filterCards = new Function(
     `const CAIRO_TZ = "Africa/Cairo";` +
@@ -516,24 +516,17 @@ test("PR5: category chips (owner: chips only — no search box, no filter panel)
   assert.equal(filterCards(cards, { day:"today" }, now, {}).length, 1, "due today per Cairo day");
   assert.equal(filterCards(cards, { day:"none" }, now, {}).length, 1, "cards without due date");
   assert.equal(filterCards(cards, { q:"غير موجود إطلاقًا" }, now, {}).length, 0, "no match → empty");
-  const sectionize = new Function(
-    `const CAIRO_TZ = "Africa/Cairo";` +
-    pick(/function dayKey[\s\S]*?\n}/) +
-    pick(/function sectionize[\s\S]*?\n}/) +
-    `return sectionize;`)();
-  const secs = sectionize(cards, now);
-  assert.equal(secs[0].title, "الآن", "first section must be NOW");
-  assert.ok(secs[0].cards.some(c => c.id === "c1"), "due-today/urgent card → NOW section");
-  assert.ok(secs[1].cards.some(c => c.id === "c2"), "remaining cards → second section");
-  /* حالات فارغة مفيدة */
-  assert.match(js, /لا نتائج مطابقة/, "filtered empty state missing");
-  assert.match(js, /مسح الفلاتر/, "reset affordance missing");
+  /* تدفّق مسطّح من الأحدث إلى الأقدم — بلا تقسيم أقسام ولا أعداد بجانب العناوين */
+  assert.ok(!/function sectionize/.test(js), "sectionize must stay removed (flat stream)");
+  assert.ok(!/sec-count/.test(js), "counts beside headings must stay removed");
+  assert.match(js, /لا توجد تحديثات سارية الآن/, "calm empty state missing");
+  assert.ok(!/مسح الفلاتر|لا نتائج مطابقة/.test(js), "filter-reset wording must stay removed");
   /* الصفقات من السجلات المُهيكلة فقط — لا استنتاج من نص حر */
   assert.match(js, /BRIEF\.deals/, "deals must come from structured records");
   assert.match(js, /const STAGE_LABELS/, "stage label map missing");
   assert.ok(!/stage\s*[:=][^;\n]*\.text/.test(js), "stage must never be parsed from free text");
-  /* شريط التعاون وزر الرسالة باقيان */
-  assert.match(js, /data-wa=/, "cooperation message button missing");
+  /* شريط التعاون باقٍ، وزر الرسالة العام محذوف */
+  assert.ok(!/data-wa=/.test(js), "generic per-card WhatsApp chip opener must stay removed");
   assert.match(html, /id="addBtn"/, "cooperation bar missing");
 });
 

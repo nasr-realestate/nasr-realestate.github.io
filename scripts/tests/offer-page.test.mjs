@@ -52,10 +52,11 @@ test("offer: free text is never split at dashes to guess title or details", () =
 test("offer: one content-suited primary step; WhatsApp secondary and card-linked", () => {
   assert.match(page, /201133548289/, "office WhatsApp number missing");
   assert.match(page, /wa\.me\//, "WhatsApp deep link missing");
-  assert.match(page, /مرحبًا، بخصوص/, "WhatsApp message must identify THIS card");
+  assert.match(page, /عايز أعرف أكتر عن/, "WhatsApp message must identify THIS card naturally");
   assert.match(page, /location\.href/, "the card link must ride along in the message");
-  assert.match(page, /شوف العرض كاملًا/, "content-suited primary label for offers missing");
-  assert.match(page, /افتح تفاصيل الطلب/, "content-suited primary label for requests missing");
+  assert.match(page, /شوف تفاصيل العرض/, "content-suited primary label for offers missing");
+  assert.match(page, /شوف تفاصيل الطلب/, "content-suited primary label for requests missing");
+  assert.match(page, /اسألني عنها/, "natural secondary WhatsApp ask label missing");
   assert.match(page, /كل البطاقات في المكتبة/, "library link missing");
   /* كل زر = نص واضح داخله — لا أيقونة مبهمة وحدها */
   assert.ok(!/<button[^>]*>\s*<\/button>/.test(page), "empty-label button found");

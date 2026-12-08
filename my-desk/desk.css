@@ -67,42 +67,23 @@
   @keyframes shake{25%{transform:translateX(6px)}75%{transform:translateX(-6px)}}
   /* ── الصفحة ── */
   #app{max-width:640px;margin:0 auto}
-  header{display:flex;align-items:center;justify-content:space-between;gap:10px;
+  header{display:flex;align-items:center;gap:12px;
     margin-bottom:14px;flex-wrap:wrap;
     background:rgba(255,255,255,.85);border:1px solid #e2e8f0;border-radius:20px;
     padding:10px 14px;box-shadow:0 8px 24px rgba(15,23,42,.07);backdrop-filter:blur(8px)}
-  .brand{font-size:22px;font-weight:800;display:flex;align-items:center;gap:9px;
-    min-width:0;flex:1 1 auto;overflow:hidden;color:#14532d}
+  .me{width:44px;height:44px;border-radius:50%;object-fit:cover;flex:none;
+    border:2px solid var(--green);
+    box-shadow:0 0 0 3px rgba(66,197,65,.20)}
+  .who{display:flex;flex-direction:column;min-width:0;line-height:1.35}
+  .who b{font-size:18px;font-weight:800;color:#14532d}
+  .who span{font-size:12px;color:var(--muted)}
   /* شاشات ضيقة: الرأس يتنكّر ولا ينكسر (لا تراكب ولا قصّ) */
   @media (max-width:410px){
-    .brand{font-size:19px;gap:7px}
-    .brand-mark{width:32px;height:32px}
-    .team-tag{font-size:10px;padding:2px 7px;margin-right:2px}
-    .date{font-size:12px;padding:5px 9px}
-    .logo-sm img{width:28px;height:28px}
-    .fchip{font-size:12.5px;padding:8px 11px}
+    .me{width:38px;height:38px}
+    .who b{font-size:16px}
+    .card .actions a,.card .actions button{font-size:12px;padding:7px 10px}
+    .rp-link{font-size:12.5px;padding:7px 11px}
   }
-  .brand-mark{width:38px;height:38px;border-radius:50%;object-fit:cover;flex:none;
-    border:1.5px solid rgba(66,197,65,.55);
-    box-shadow:0 0 0 3px rgba(66,197,65,.15)}
-  .brand-name{white-space:nowrap}
-  .head-end{display:flex;align-items:center;gap:8px;flex:none}
-  .logo-sm{font-size:26px}
-  .logo-sm img{width:32px;height:32px;border-radius:50%;object-fit:cover;
-    vertical-align:middle;border:2px solid var(--gold);
-    box-shadow:0 0 0 3px rgba(193,148,64,.22)}
-  .date{font-size:13px;color:var(--muted);background:var(--card);
-    border:1px solid #e2e8f0;padding:6px 11px;border-radius:999px;white-space:nowrap}
-  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:14px}
-  @media (max-width:420px){.stats{grid-template-columns:repeat(2,1fr)}}
-  .stat{background:var(--card);border:1px solid #e2e8f0;border-radius:16px;
-    padding:12px 6px;text-align:center;
-    box-shadow:0 8px 22px rgba(15,23,42,.08);border-top:3px solid var(--tone,var(--green))}
-  .stat .num{font-size:26px;font-weight:800;color:var(--tone,var(--green));line-height:1.1}
-  .stat .lbl{font-size:11.5px;color:var(--muted);margin-top:4px}
-  .headline{background:linear-gradient(135deg,var(--green),var(--green-action));color:#fff;
-    border-radius:16px;padding:14px 16px;font-size:16.5px;font-weight:800;margin-bottom:14px;
-    box-shadow:0 10px 28px rgba(66,197,65,.32)}
   .cards{display:flex;flex-direction:column;gap:10px}
   .card{background:var(--card);border:1px solid #e2e8f0;border-radius:18px;
     padding:13px 14px;display:flex;gap:11px;align-items:flex-start;
@@ -135,17 +116,18 @@
   .notif .notif-state{font-size:12.5px;color:var(--muted)}
   .notif.on{border-right-color:var(--good)}
   /* ── مساحة الفريق: التقارير + تصرف البطاقات ── */
-  .team-tag{font-size:11px;font-weight:800;color:var(--gold-soft);
-    background:rgba(193,148,64,.14);border:1px solid rgba(193,148,64,.45);
-    border-radius:999px;padding:3px 10px;margin-right:6px;vertical-align:middle;white-space:nowrap}
-  .reports{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
-  .reports .rp-label{font-size:13px;font-weight:700;color:var(--muted)}
-  .rp-chip{font-size:13px;font-weight:700;padding:8px 14px;border-radius:999px;
-    border:1.5px solid #e2e8f0;background:var(--card);color:var(--ink);cursor:pointer;
-    transition:.12s;box-shadow:0 4px 12px rgba(15,23,42,.07)}
-  .rp-chip:active{transform:scale(.96)}
-  .rp-chip.on{background:linear-gradient(135deg,var(--green),var(--green-action));color:#fff;
-    border-color:transparent;box-shadow:0 6px 16px rgba(66,197,65,.32);font-weight:800}
+  /* التذييل: رابط نصي هادئ للماضي + تنبيه الصيانة المحلية (إعادة تصميم2026-12-08) */
+  .foot-link{font-size:13px;font-weight:800;color:var(--green-action);
+    background:rgba(66,197,65,.10);border:1.5px dashed rgba(66,197,65,.55);
+    border-radius:10px;padding:8px 14px;min-height:40px;cursor:pointer;font-family:inherit}
+  .foot-link:active{transform:scale(.97)}
+  .rp-list{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:8px}
+  .rp-link{font-size:13px;font-weight:700;padding:8px 13px;border-radius:999px;
+    border:1.5px solid #e2e8f0;background:var(--card);color:var(--ink);
+    text-decoration:none;box-shadow:0 4px 12px rgba(15,23,42,.07)}
+  .rp-link.on{background:linear-gradient(135deg,var(--green),var(--green-action));
+    color:#fff;border-color:transparent}
+  .foot-note{font-size:11.5px;color:var(--muted);margin-top:8px;line-height:1.6}
   .arch-banner{display:flex;align-items:center;justify-content:space-between;gap:10px;
     background:linear-gradient(135deg,#14532d,#166534);color:#fff;
     border:1px solid rgba(193,148,64,.5);border-radius:16px;padding:11px 14px;
@@ -160,20 +142,11 @@
     border-radius:10px;border:0;cursor:pointer;text-decoration:none;transition:.12s}
   .card .actions a{background:linear-gradient(135deg,var(--green),var(--green-action));color:#fff;
     box-shadow:0 4px 12px rgba(66,197,65,.30)}
-  .card .actions .act-btn{background:rgba(66,197,65,.12);color:var(--green-action);
+  .card .actions .done-btn{background:rgba(66,197,65,.12);color:var(--green-action);
     border:1.5px solid rgba(66,197,65,.5)}
-  .card .actions a:active,.card .actions .act-btn:active{transform:scale(.96)}
-  /* شارة تصنيف البطاقة (عرض/طلب/بيع/إيجار…) — تُفهم من أول نظرة */
-  .cat-pill{display:block;width:max-content;background:rgba(37,99,235,.10);
-    color:#1d4ed8;border:1.5px solid rgba(37,99,235,.30);
-    border-radius:999px;padding:3px 12px;font-size:11.5px;font-weight:800;margin-bottom:7px}
-  /* شرائح الإجراء — تنبثق داخل البطقة نفسها (بلا تنقّل لحسابات أو جداول) */
-  .card .chip{background:linear-gradient(135deg,var(--green),var(--green-action));color:#fff;
-    border:none;font-size:12.5px;font-weight:800;padding:7px 12px;border-radius:999px;cursor:pointer;
-    box-shadow:0 3px 10px rgba(66,197,65,.30)}
-  .card .chip:active{transform:scale(.96)}
-  .card .chip.chip-x{background:var(--raised);color:var(--muted);box-shadow:none;
-    border:1.5px solid #e2e8f0}
+  .card .actions .done-btn.is-done{background:var(--green);color:#fff;
+    border:1.5px solid var(--green-action)}
+  .card .actions a:active,.card .actions .done-btn:active{transform:scale(.96)}
   /* تعاون الزملاء: مدخل دائم لإدخال عرض/طلب — يفتح واتساب المكتب بقالب جاهز */
   .add-bar{display:block;width:100%;margin:14px 0 4px;padding:12px 14px;border:none;
     border-radius:14px;background:linear-gradient(135deg,var(--green),var(--green-action));
@@ -186,24 +159,9 @@
   padding:11px 16px;border-radius:12px;box-shadow:0 10px 30px rgba(15,23,42,.35);
   z-index:60;max-width:92vw;text-align:center;line-height:1.5}
 /* ── شرائح التصنيف (طلب المالك2026-12-06: «شرائح تصنيف فقط») ── */
-.tools{background:var(--card);border:1px solid #e2e8f0;border-radius:16px;
-  padding:10px 12px;margin-bottom:14px;box-shadow:0 8px 22px rgba(15,23,42,.08);
-  border-right:4px solid var(--green)}
-.chip-row{display:flex;gap:8px;flex-wrap:wrap}
-.fchip{font-size:13.5px;font-weight:800;padding:9px 15px;border-radius:999px;
-  border:1.5px solid #e2e8f0;background:#f8fafc;color:#334155;cursor:pointer;
-  font-family:inherit;transition:.12s;min-height:40px;
-  box-shadow:0 3px 10px rgba(15,23,42,.06)}
-.fchip:active{transform:scale(.96)}
-.fchip.on{background:linear-gradient(135deg,var(--green),var(--green-action));color:#fff;
-  border-color:transparent;box-shadow:0 5px 14px rgba(66,197,65,.32)}
-.local-note{font-size:11.5px;color:var(--muted);margin-top:8px;line-height:1.5}
-/* تسلسل الشاشة: «الآن» ثم إجراءات اليوم ثم الصفقات */
 .sec-head{display:flex;align-items:center;gap:8px;font-size:14.5px;font-weight:800;color:#14532d;
   margin:16px 2px 8px}
 .sec-head.now{color:#b91c1c}
-.sec-head .sec-count{font-size:11.5px;font-weight:700;color:var(--muted);background:var(--raised);
-  border:1px solid #e2e8f0;border-radius:999px;padding:2px 9px}
 /* شرائح الحالة: أولوية/حالة/مسؤول — من الحقول المُهيكلة فقط */
 .pri{display:inline-block;border-radius:999px;padding:2px 9px;font-size:11px;font-weight:800}
 .pri-urgent{background:#fef2f2;color:#b91c1c;border:1px solid #fecaca}
@@ -212,11 +170,9 @@
 .st-done{background:#f0fdf4;color:#15803d;border:1px solid #bbf7d0}
 .st-active{background:#eff6ff;color:#1d4ed8;border:1px solid #bfdbfe}
 .own{background:#fffbeb;color:#a16207;border:1px solid #fde68a}
-/* ✓ إجراء = وسم محلي على الجهاز (يظهر ولا يُخفي البطاقة أبدًا) */
+/* «خلصت منها» = وسم محلي على الجهاز (يظهر ولا يُخفي البطاقة أبدًا) */
 .card.done .txt{opacity:.72}
 .card.done{border-right-color:var(--good);background:#f0fdf4}
-.act-btn.is-done{background:var(--green);color:#fff;border:1.5px solid var(--green-action)}
-.wa-btn{background:#f0fdf4;color:#15803d;border:1.5px solid #86efac}
 /* صفقات — تُقرأ من السجلات المُهيكلة (deals[]) فقط وتجتاز dealOk قبل العرض */
 .deal-steps{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:7px}
 .deal-step{font-size:10px;font-weight:800;padding:3px 7px;border-radius:999px;
@@ -231,10 +187,6 @@
   padding:2px 10px;font-size:11px;font-weight:800;margin-bottom:4px}
 .deal-next{font-size:12px;color:var(--muted);margin-top:5px}
 .deal-hist{font-size:11.5px;color:var(--muted);margin-top:3px}
-/* حالة فارغة مفلترة + مخرج لمس */
-.empty button{display:inline-block;margin-top:10px;font-size:13px;font-weight:800;
-  color:var(--green-action);background:rgba(66,197,65,.10);border:1.5px dashed rgba(66,197,65,.55);
-  border-radius:10px;padding:10px 18px;min-height:44px;cursor:pointer;font-family:inherit}
 /* ومضان الرابط العميق — البطاقة المقصودة من الإشعار */
 .card.flash{animation:flashring .7s ease 3}
 @keyframes flashring{
