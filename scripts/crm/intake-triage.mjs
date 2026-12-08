@@ -58,8 +58,10 @@ const OFFICE_SENDER_NAMES = new Set([
 ]);
 
 const NASR_CITY_TERMS = [
-  'مدينة نصر', 'مدينه نصر', 'مكرم عبيد', 'عباس العقاد', 'مصطفى النحاس', 'مصطفي النحاس',
-  'حسن مأمون', 'حسن مامون', 'الطيران', 'النزهة', 'زهراء مدينة نصر', 'امتداد رمسيس',
+  'مدينة نصر', 'مدينه نصر', 'مكرم عبيد', 'شارع مكرم', 'او مكرم', 'أو مكرم',
+  'عباس العقاد', 'مصطفى النحاس', 'مصطفي النحاس',
+  'حسن مأمون', 'حسن مامون', 'حسن المأمون', 'حسن المامون',
+  'الطيران', 'النزهة', 'زهراء مدينة نصر', 'امتداد رمسيس',
   'رابعة', 'السفارات', 'الوفاء والأمل', 'التوفيق', 'قريش', 'حسين هيكل', 'البطراوي',
   'خضر التوني', 'يوسف عباس', 'ذاكر حسين', 'أبو داود الظاهري', 'ابو داود',
   'عبد الله بن طاهر', 'عبدالله بن طاهر', 'النادي الأهلي',
@@ -90,6 +92,7 @@ const STRONG_OFFER_CUES = [
 const DEAL_OFFER_WORDS = ['للبيع', 'للإيجار', 'للايجار'];
 
 const RENT_CUES = ['إيجار', 'ايجار', 'شهري', 'شهريا', 'شهريًّا', 'مفروش', 'قانون جديد'];
+const SALE_CUES = ['للبيع', 'تمليك', 'شراء', 'للشراء', 'كاش', 'تقسيط', 'تسهيلات', 'مليون'];
 
 const FINISH_TERMS = [
   'تشطيب', 'سوبر لوكس', 'الترا لوكس', 'لوكس', 'نصف تشطيب',
@@ -436,6 +439,7 @@ export function matchAgainstLatestPhonebook(extracted, {
 }
 
 function maskTokenIfSecret(token) {
+  if (token.startsWith('@') && token.length > 2) return '[معرف محجوب]';
   if (token.includes('@') && token.includes('.')) return '[بريد محجوب]';
   const digits = token.replaceAll(/\D/g, '');
   if (digits.length >= 10 && digits.length <= 15) return '[رقم محجوب]';
@@ -491,11 +495,16 @@ function collectSignals(rawText, hasPhotos) {
   const offCue = strongOff || (!isRequest && includesAny(text, DEAL_OFFER_WORDS));
   const isOffer = offCue || (!isRequest && Boolean(propertyType && hasPrice));
   const isRent = includesAny(text, RENT_CUES);
+  const isSale = includesAny(text, SALE_CUES);
+  let dealMode = null;
+  if (isRent) dealMode = 'إيجار';
+  else if (isSale || isOffer) dealMode = 'بيع';
   return {
     inNasrCity,
     outOfScopeOnly: mentionsOut && !inNasrCity,
     kind: resolveIntakeKind(isRequest, isOffer),
-    dealMode: isRent ? 'إيجار' : 'بيع',
+    dealMode,
+    hasExplicitDealMode: isRent || isSale,
     propertyType,
     hasArea: AREA_RE.test(ascii),
     hasPrice,
@@ -524,7 +533,8 @@ function missingRequestFields(sig) {
   const checks = [
     [!sig.propertyType, 'property_type'],
     [!sig.inNasrCity, 'location_nasr_city'],
-    [!sig.hasArea && !sig.hasPrice, 'area_or_budget'],
+    [!sig.hasExplicitDealMode, 'deal_mode'],
+    [!sig.hasPrice, 'budget'],
   ];
   return checks.filter(([cond]) => cond).map(([, field]) => field);
 }

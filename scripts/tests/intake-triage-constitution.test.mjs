@@ -188,3 +188,13 @@ test('استخلاص العملاء ومضاهاتهم بآخر دفتر هات�
     fs.rmSync(tmpDir, { recursive: true, force: true });
   }
 });
+
+test('طلب بصيغة دارجة (حسن المامون او مكرم) بلا نوع تعاقد وميزانية → بطاقة فقط + حجب @handle', () => {
+  const raw = '[٨/١٢، ٤:٥٢ م] @sample_peer_handle: محتاج شقة لمكتب هندسى لحد ١٠٠ متر حسن المامون او مكرم تشطيب كويس';
+  const res = qualifyIntake(raw, { at: '2026-12-09' });
+  assert.equal(res.signals.inNasrCity, true);
+  assert.equal(res.kind, 'request');
+  assert.equal(res.track, 'desk_card_only');
+  assert.deepEqual(res.missingForSite, ['deal_mode', 'budget']);
+  assert.ok(!res.draftCard.text.includes('@sample_peer_handle'), 'يجب حجب معرف @handle من مسودة البطاقة');
+});
