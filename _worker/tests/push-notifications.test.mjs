@@ -465,26 +465,28 @@ test("chat routing is untouched: GET / stays 405 and /push/* never reaches chat 
   assert.equal(unknown.status, 404);
 });
 
-test("sw.js keeps its cache strategy and only opens same-origin notification links", () => {
+test("sw.js keeps its cache strategy; push/notificationclick retired to the unified OneSignal worker (2026-12-08)", () => {
   const sw = readFileSync(new URL("../../sw.js", import.meta.url), "utf8");
   assert.match(sw, /caches\.open\(CACHE_NAME\)/, "cache logic must remain");
   assert.match(sw, /Network-First/, "the documented strategy must remain");
-  assert.match(sw, /self\.addEventListener\('push'/);
-  assert.match(sw, /self\.addEventListener\('notificationclick'/);
-  assert.match(sw, /safeNotificationUrl/);
-  assert.match(sw, /u\.origin === PUSH_SITE_ORIGIN/, "click targets are restricted to the site origin");
+  // معالجتا الدفع والنقر حُذفتا (مسار VAPID مُتقاعد) — أحداث الإشعار ملك OneSignal
+  assert.ok(!/self\.addEventListener\('push'/.test(sw), "no push handler in sw.js — OneSignal's imported worker owns it");
+  assert.ok(!/self\.addEventListener\('notificationclick'/.test(sw), "no notificationclick handler in sw.js — OneSignal owns it");
+  const os = readFileSync(new URL("../../OneSignalSDKWorker.js", import.meta.url), "utf8");
+  assert.match(os, /OneSignalSDK\.sw\.js/, "unified worker imports the official OneSignal worker");
+  assert.match(os, /importScripts\("\/sw\.js"\)|importScripts\('\/sw\.js'\)/, "unified worker imports the PWA cache script");
   // لا تسجيل Service Worker آخر في الكود
   const site = readFileSync(new URL("../../_includes/pwa.html", import.meta.url), "utf8");
   const registers = site.match(/\.register\(/g) || [];
-  assert.equal(registers.length, 1, "only /sw.js may be registered");
+  assert.equal(registers.length, 1, "only /sw.js may be registered in pwa.html");
 });
 
 test("the client script never requests notification permission outside a user click", () => {
   const js = readFileSync(new URL("../../assets/js/push-notifications.js", import.meta.url), "utf8");
   assert.match(js, /function enablePush\(\)/);
-  const requests = js.match(/Notification\.requestPermission/g) || [];
-  assert.equal(requests.length, 1, "exactly one requestPermission call, inside enablePush");
-  const idx = js.indexOf("Notification.requestPermission");
+  const requests = js.match(/requestPermission/g) || [];
+  assert.equal(requests.length, 1, "exactly one requestPermission call, inside enablePush (OneSignal.Notifications)");
+  const idx = js.indexOf("requestPermission");
   const enableIdx = js.indexOf("function enablePush");
   const disableIdx = js.indexOf("function disablePush");
   assert.ok(idx > enableIdx && idx < disableIdx, "requestPermission must live inside enablePush only");

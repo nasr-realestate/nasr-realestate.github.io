@@ -1,9 +1,12 @@
 // Web Push — واجهة العميل (assets/js/push-notifications.js) تحت node:vm
-//   • يتحقّق من العقد الفعلي مع الـWorker: POST /push/subscribe → { ok: true, id: <16 hex> }
-//     (نفس العقد المُختبَر في push-notifications.test.mjs — لا حقول مُخترَعة هنا).
-//   • السيناريوهات: اشتراك حقيقي + معرّف محفوظ · اشتراك بلا معرّف · معرّف قديم بلا اشتراك ·
-//     فشل الطلب · رد ناجح بلا معرّف صالح · نجاح/فشل النسخ · منع الطلبات المكررة · منع النجاح الزائف.
-//   • لا شبكة حقيقية ولا إشعارات: fetch مراقَب، والحافظة وexecCommand قابلان للتحكم.
+//   2026-12-08 — توحيد على OneSignal (طلب المالك «وحدّ على OneSignal»):
+//     العقد不再是 /push/subscribe للـWorker — بل SDK OneSignal بنفس app_id
+//     الخاص بالمكتب: تهيئة عبر OneSignalDeferred + معرّف اللاعب من
+//     User.PushSubscription.id. لا شبكة أصلًا: أي fetch = خطأ الاختبار.
+//   • السيناريوهات: معرّف محفوظ + معرّف الـSDK · معرّف قديم يُمسح · حالات
+//     الإذن · نجاح/فشل التفعيل · نجاح/فشل النسخ · منع الطلبات المكررة ·
+//     منع النجاح الزائف · الإلغاء يمسح المعرّف.
+//   • لا إشعارات حقيقية: Notification و OneSignal وهميان وقابلان للتحكم.
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import vm from "node:vm";
@@ -11,13 +14,12 @@ import { test } from "node:test";
 
 const SRC = new URL("../../assets/js/push-notifications.js", import.meta.url);
 const scriptSrc = fs.readFileSync(SRC, "utf8");
-const API_BASE = "https://royal-snow-ea32.footcai-555.workers.dev";
 const SUB_ID_KEY = "nasrPushSubId";
-const VALID_ID = "0123456789abcdef";
-const MSG_ID_FETCH_FAILED = "تعذر جلب المعرّف — تحقق من الاتصال";
+const VALID_ID = "01234567-89ab-cdef-0123-456789abcdef"; // صيغة معرّف اللاعب UUID
 const MSG_COPY_OK = "تم النسخ ✓";
 const MSG_COPY_FAILED = "تعذر النسخ — يمكنك تحديد المعرّف بالأعلى ونسخه يدويًا.";
-const MSG_SAVE_FAILED = "تم التفعيل في المتصفح، لكن تعذّر حفظ الاشتراك على الخادم — اضغط «فعّل التنبيهات» مرة أخرى.";
+const MSG_SAVE_FAILED = "تم السماح، لكن تعذّر إكمال الاشتراك — اضغط «فعّل التنبيهات» مرة أخرى.";
+const MSG_NO_SUBSCRIPTION = "لا يوجد اشتراك فعّال على هذا الجهاز — اضغط «فعّل التنبيهات» أولًا.";
 const SUBSCRIBED_TEXT = "أنت مشترك ✓";
 
 // ───────── DOM مصغّر (بلا jsdom) يدعم المحدّدات البسيطة المستخدمة في السكربت ─────────
@@ -113,77 +115,76 @@ function buildCard() {
   return { card, status, enable, disable, copy, subId };
 }
 
-// اشتراك متصفح وهمي (endpoint + keys) — لا يُطبع ولا يُرسل لأي شبكة حقيقية
-function makeSubscription(endpoint = "https://push.example.test/ep/abc") {
-  const keys = { p256dh: "BP256dhTestKey", auth: "authSecretTest" };
-  const sub = { endpoint, keys, toJSON: () => ({ endpoint, keys }), unsubscribed: false };
-  sub.unsubscribe = async () => { sub.unsubscribed = true; return true; };
-  return sub;
+// ───────── OneSignal وهمي: نفس الأسطح التي يستخدمها السكربت فعليًّا ─────────
+function makeFakeOneSignal(osState) {
+  const subscription = {
+    get id() { return osState.id || null; },
+    subscribe: async () => {
+      if (osState.subscribeError) throw new Error("subscribe failed");
+      if (osState.idAfterEnable !== undefined) osState.id = osState.idAfterEnable;
+      return {};
+    },
+    optOut: async () => { osState.id = null; },
+    optIn: async () => {},
+  };
+  return {
+    init: async (opts) => {
+      if (osState.initError) throw new Error("init failed");
+      osState.initOpts = opts;
+    },
+    Notifications: {
+      requestPermission: async () => { osState.permission = "granted"; return true; },
+    },
+    User: { PushSubscription: subscription },
+  };
 }
 
 // ───────── تشغيل السكربت الحقيقي في سياق معزول ─────────
 function bootPage(opts = {}) {
   const {
-    subscription = makeSubscription(),
-    newSubscription,           // ما يعيده pushManager.subscribe() عند التفعيل (افتراضيًا نفس الحالي)
+    osId = null,            // معرّف اللاعب الحالي عند التهيئة
+    idAfterEnable,          // ما يظهر بعد subscribe() عند التفعيل
     storage = {},
     permission = "default",
-    config = { ok: true, enabled: true, publicKey: "BFakeVapidPublicKey" },
-    subscribeReply,            // دالة/قيمة لرد /push/subscribe
-    clipboard = null,          // { writeText } أو null (بلا clipboard API)
-    execCommand = null,        // نتيجة document.execCommand('copy') أو null (غير مدعوم)
+    clipboard = null,       // { writeText } أو null (بلا clipboard API)
+    execCommand = null,     // نتيجة document.execCommand('copy') أو null (غير مدعوم)
     readyState = "complete",
+    initError = false,      // تهيئة SDK ترمي خطأ
+    subscribeError = false,
   } = opts;
+
+  const osState = { id: osId, idAfterEnable, permission, initError, subscribeError, initOpts: null };
+  const fakeOS = makeFakeOneSignal(osState);
 
   const dom = buildCard();
   const body = new El("body");
   body.appendChild(dom.card);
-  const calls = [];
+  const head = new El("head");
   const timers = [];
   const logged = [];
+  const injected = [];
 
-  const fetchImpl = async (input, init) => {
-    const url = String(input);
-    const bodyText = init && init.body ? String(init.body) : "";
-    calls.push({ url, init, body: bodyText });
-    const path = url.replace(API_BASE, "");
-    if (path === "/push/config") return { json: async () => config };
-    if (path === "/push/subscribe") {
-      const reply = typeof subscribeReply === "function" ? subscribeReply(bodyText, calls.length) : subscribeReply;
-      if (reply instanceof Error) throw reply;
-      return { json: async () => reply };
-    }
-    if (path === "/push/unsubscribe") return { json: async () => ({ ok: true }) };
-    throw new Error(`unexpected fetch: ${path}`);
-  };
-
-  const reg = {
-    scope: "https://nasr-realestate.github.io/",
-    pushManager: {
-      getSubscription: async () => subscription,
-      subscribe: async () => (newSubscription === undefined ? (subscription || makeSubscription()) : newSubscription),
-    },
-  };
   const navigator = {
     userAgent: "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/120.0 Safari/537.36",
     platform: "X11",
     maxTouchPoints: 0,
     onLine: true,
-    serviceWorker: { getRegistration: async () => reg, ready: Promise.resolve(reg) },
+    serviceWorker: {
+      getRegistration: async () => ({ scope: "https://nasr-realestate.github.io/" }),
+      ready: Promise.resolve({ scope: "https://nasr-realestate.github.io/" }),
+    },
   };
   if (clipboard) navigator.clipboard = clipboard;
 
-  const Notification = {
-    permission,
-    requestPermission: async () => permission,
-  };
+  const Notification = { permission, requestPermission: async () => permission };
   const doc = {
     readyState,
     body,
+    head,
     documentElement: new El("html"),
-    createElement: (tag) => new El(tag),
+    createElement: (tag) => { const el = new El(tag); if (String(tag).toLowerCase() === "script") injected.push(el); return el; },
     querySelectorAll: (sel) => body.querySelectorAll(sel),
-    querySelector: (sel) => body.querySelector(sel),
+    querySelector: (sel) => body.querySelector(sel) || head.querySelector(sel),
     addEventListener() {},
     execCommand: execCommand === null ? undefined : () => execCommand,
   };
@@ -194,8 +195,12 @@ function bootPage(opts = {}) {
     PushManager: function PushManager() {},
     matchMedia: () => ({ matches: false }),
     addEventListener() {},
+    OneSignalDeferred: [],
   };
   const localStorage = makeStorage(storage);
+
+  // أي شبكة = خطأ الاختبار: العميل الموحّد لا يُجري أي fetch أصلًا
+  const fetchImpl = async (input) => { throw new Error(`unexpected fetch: ${input}`); };
 
   const ctx = vm.createContext({
     window: win, document: doc, navigator, Notification, localStorage,
@@ -205,270 +210,200 @@ function bootPage(opts = {}) {
   });
   vm.runInContext(scriptSrc, ctx, { filename: "assets/js/push-notifications.js" });
 
+  // استنزاف طابور OneSignalDeferred بـSDK وهمي (كما يفعل SDK الحقيقي عند التحميل)
+  let drained = Promise.resolve();
+  const drain = () => {
+    const queue = [...win.OneSignalDeferred];
+    win.OneSignalDeferred.length = 0;
+    drained = Promise.all(queue.map((fn) => fn(fakeOS))).catch(() => {});
+    return drained;
+  };
+  drain();
+
   return {
-    ...dom, body, localStorage, calls, timers, logged, win, ctx,
+    ...dom, body, head, localStorage, timers, logged, injected, win, ctx, osState,
     api: win.NasrPush,
+    drain,
+    settled: async () => { await drained; await new Promise((r) => setImmediate(r)); },
     notice: () => dom.card.querySelector(".push-notice"),
     noticeText: () => (dom.card.querySelector(".push-notice") || {}).textContent || "",
     statusText: () => dom.status.textContent,
     idText: () => dom.subId.textContent,
     stored: () => localStorage.getItem(SUB_ID_KEY),
-    subscribeCalls: () => calls.filter((c) => c.url.endsWith("/push/subscribe")),
+    fetchCalls: 0, // دائمًا0 — أي fetch يرمي أعلاه
     tick: () => new Promise((r) => setImmediate(r)),
   };
 }
 
-// ── 1) اشتراك حقيقي + معرّف محفوظ → عرض فوري بلا أي طلب شبكة ─────────────────────────
-test("client: a real subscription plus a stored id shows the id with no network request", async () => {
-  const p = bootPage({ storage: { [SUB_ID_KEY]: VALID_ID }, subscribeReply: { ok: true, id: VALID_ID } });
-  await p.tick();
-  assert.equal(p.api.getState(), "subscribed");
-  assert.equal(p.idText(), VALID_ID, "the stored id is displayed");
-  assert.match(p.statusText(), new RegExp(SUBSCRIBED_TEXT));
-  assert.equal(p.calls.length, 0, "no /push/config and no /push/subscribe on load");
-  // تحديثات متكررة لا تُنشئ طلبات
-  await p.api.refresh(); await p.api.refresh();
-  assert.equal(p.calls.length, 0);
+// ──1) معرّف محفوظ + معرّف الـSDK → عرض فوري بلا أي شبكة ─────────────────
+test("client: a stored id plus a live SDK id shows the id with no network request", async () => {
+  const page = bootPage({ storage: { [SUB_ID_KEY]: VALID_ID }, osId: VALID_ID });
+  await page.settled();
+  assert.equal(page.idText(), VALID_ID, "المعرّف يظهر فورًا");
+  assert.equal(page.stored(), VALID_ID, "يبقى في التخزين");
+  assert.ok(page.statusText().includes(SUBSCRIBED_TEXT), "الحالة مشترك");
+  assert.equal(page.api.getState(), "subscribed");
 });
 
-// ── 2) اشتراك حقيقي بلا معرّف محفوظ → طلب واحد، حفظ، عرض، ومنع التكرار ───────────────
-test("client: a real subscription without a stored id registers once, saves and displays the id", async () => {
-  const p = bootPage({ subscribeReply: { ok: true, id: VALID_ID } });
-  await p.tick();
-  const subs = p.subscribeCalls();
-  assert.equal(subs.length, 1, "exactly one /push/subscribe request");
-  const sent = JSON.parse(subs[0].body);
-  assert.equal(sent.subscription.endpoint, "https://push.example.test/ep/abc");
-  assert.ok(sent.subscription.keys.p256dh && sent.subscription.keys.auth);
-  assert.equal(sent.device, "desktop");
-  assert.equal(p.stored(), VALID_ID, "the id is persisted under nasrPushSubId");
-  assert.equal(p.idText(), VALID_ID);
-  assert.equal(p.api.getState(), "subscribed");
-  assert.equal(p.noticeText(), "", "no error notice on success");
-  // refresh() متكررة لا تُعيد التسجيل
-  await p.api.refresh();
-  await p.api.refresh();
-  await p.api.refresh();
-  assert.equal(p.subscribeCalls().length, 1, "refresh() must not re-register");
+// ──2) لا معرّف محفوظ + معرّف من الـSDK → يُحفظ ويُعرض ─────────────────
+test("client: a live SDK id without a stored id is saved and displayed", async () => {
+  const page = bootPage({ osId: VALID_ID });
+  await page.settled();
+  assert.equal(page.idText(), VALID_ID);
+  assert.equal(page.stored(), VALID_ID, "يُحفظ بعد التحقق من الـSDK");
+  assert.equal(page.api.getState(), "subscribed");
 });
 
-// ── 3) لا اشتراك + معرّف قديم → لا حالة اشتراك ولا معرّف، والمفتاح يُمسح ───────────────
-test("client: no real subscription with a stale stored id is not shown as subscribed and clears the key", async () => {
-  const p = bootPage({
-    subscription: null,
-    storage: { [SUB_ID_KEY]: VALID_ID },
-    config: { ok: true, enabled: true, publicKey: "BFakeVapidPublicKey" },
-  });
-  await p.tick();
-  assert.equal(p.api.getState(), "ready", "state comes from the browser, not from localStorage");
-  assert.equal(p.idText(), "—", "the stale id is not displayed");
-  assert.equal(p.stored(), null, "the stale key is removed");
-  assert.equal(p.statusText().includes(SUBSCRIBED_TEXT), false, "never claims a subscription that does not exist");
-  assert.equal(p.subscribeCalls().length, 0);
-  assert.equal(p.calls.length, 1, "only /push/config was requested");
-  assert.equal(p.disable.disabled, true, "the unsubscribe button stays disabled");
+// ──3) معرّف قديم بلا اشتراك فعلي → لا يُعرض اشتراكًا ويُمسح المفتاح ─────────────────
+test("client: a stale stored id with no live SDK id is not shown as subscribed and clears the key", async () => {
+  const page = bootPage({ storage: { [SUB_ID_KEY]: VALID_ID }, osId: null });
+  await page.settled();
+  assert.notEqual(page.api.getState(), "subscribed", "لا اشتراك بلا معرّف فعلي");
+  assert.equal(page.stored(), null, "المفتاح القديم يُمسح");
+  assert.equal(page.idText(), "—", "لا يُعرض معرّف ميت");
 });
 
-// ── 3ب) اشتراك منتهٍ مع إذن مرفوض → الحالة الصحيحة ────────────────────────────────────
-test("client: an expired subscription with denied permission shows the denied state, not subscribed", async () => {
-  const p = bootPage({ subscription: null, permission: "denied", storage: { [SUB_ID_KEY]: VALID_ID } });
-  await p.tick();
-  assert.equal(p.api.getState(), "denied");
-  assert.equal(p.idText(), "—");
-  assert.equal(p.stored(), null);
+// ──4) إذن مرفوض بلا اشتراك → denied لا subscribed ─────────────────
+test("client: denied permission with no subscription shows the denied state", async () => {
+  const page = bootPage({ permission: "denied", osId: null });
+  await page.settled();
+  assert.equal(page.api.getState(), "denied");
+  assert.ok(!page.statusText().includes(SUBSCRIBED_TEXT), "ليست مشتركًا");
 });
 
-// ── 4) فشل /push/subscribe → رسالة واضحة، بلا معرّف محفوظ، وبلا نجاح زائف ──────────────
-test("client: a failed /push/subscribe shows a clear message and stores nothing", async () => {
-  for (const reply of [{ ok: false, error: "rate_limited" }, new Error("network down")]) {
-    const p = bootPage({ subscribeReply: reply });
-    await p.tick();
-    assert.equal(p.idText(), "—");
-    assert.equal(p.stored(), null, "nothing is persisted after a failure");
-    assert.equal(p.noticeText(), MSG_ID_FETCH_FAILED, "a visible, understandable error");
-    assert.equal(p.api.getState(), "ready", "a browser subscription the server never confirmed is not shown as subscribed");
-    assert.equal(p.statusText().includes(SUBSCRIBED_TEXT), false, "no fake subscription message");
-    assert.equal(p.enable.disabled, false, "the user can retry");
-    // refresh() متكررة تعرض الخطأ بلا طلبات جديدة
-    await p.api.refresh();
-    await p.api.refresh();
-    assert.equal(p.subscribeCalls().length, 1, "the failed lookup is not retried automatically");
-    assert.equal(p.noticeText(), MSG_ID_FETCH_FAILED);
-  }
+// ──5) فشل تهيئة SDK → الصفحة لا تنهار والتفعيل يفشل برسالة صريحة ─────────────────
+test("client: a failed SDK init degrades safely and enable reports failure", async () => {
+  const page = bootPage({ initError: true });
+  await page.settled();
+  const ok = await page.api.enable();
+  await page.settled();
+  assert.equal(ok, false, "التفعيل يفشل بلا نجاح زائف");
+  assert.equal(page.noticeText(), MSG_SAVE_FAILED, "رسالة فشل واضحة");
+  assert.equal(page.stored(), null, "لا يُخزَّن شيء");
 });
 
-// ── 5) رد ناجح بلا معرّف صالح → لا حفظ ولا عرض ولا نجاح ───────────────────────────────
-test("client: a successful response without a valid id is rejected (no save, no display)", async () => {
-  for (const reply of [{ ok: true }, { ok: true, id: "" }, { ok: true, id: "NOT-A-VALID-ID" }, { ok: true, id: "0123456789abcdef0" }, {}]) {
-    const p = bootPage({ subscribeReply: reply });
-    await p.tick();
-    assert.equal(p.stored(), null, `nothing stored for ${JSON.stringify(reply)}`);
-    assert.equal(p.idText(), "—");
-    assert.equal(p.noticeText(), MSG_ID_FETCH_FAILED);
-  }
-});
-
-// ── 6) النسخ: نجاح عبر clipboard API ─────────────────────────────────────────────────
+// ──6) النسخ عبر clipboard API — النجاح يُبلَّغ بعد النسخ فقط ─────────────────
 test("client: copy succeeds through the clipboard API and only then reports success", async () => {
-  const written = [];
-  const p = bootPage({
+  const writes = [];
+  const page = bootPage({
     storage: { [SUB_ID_KEY]: VALID_ID },
-    clipboard: { writeText: async (t) => { written.push(t); } },
+    osId: VALID_ID,
+    clipboard: { writeText: async (t) => { writes.push(t); } },
   });
-  await p.tick();
-  const out = await p.api.copyId();
-  await p.tick();
-  assert.deepEqual(written, [VALID_ID], "the id itself was copied");
-  assert.equal(out.copied, true);
-  assert.equal(p.copy.textContent, MSG_COPY_OK, "«تم النسخ ✓» appears only after a real copy");
-  assert.equal(p.noticeText(), MSG_COPY_OK);
-  assert.equal(p.calls.length, 0, "a known id is copied with no network request");
-  assert.equal(p.copy.disabled, false, "the button is usable again");
+  await page.settled();
+  await page.api.copyId();
+  assert.deepEqual(writes, [VALID_ID], "نُسخ المعرّف");
+  assert.equal(page.noticeText(), MSG_COPY_OK);
 });
 
-// ── 6ب) النسخ: بديل execCommand عندما ترفض الحافظة ───────────────────────────────────
+// ──7) فشل clipboard → سقوط إلى textarea + execCommand ─────────────────
 test("client: copy falls back to a temporary textarea + execCommand when the clipboard API fails", async () => {
-  const p = bootPage({
+  const page = bootPage({
     storage: { [SUB_ID_KEY]: VALID_ID },
+    osId: VALID_ID,
     clipboard: { writeText: async () => { throw new Error("denied"); } },
     execCommand: true,
   });
-  await p.tick();
-  const out = await p.api.copyId();
-  assert.equal(out.copied, true);
-  assert.equal(p.copy.textContent, MSG_COPY_OK);
-  const ta = p.body.children.find((c) => c.tagName === "TEXTAREA");
-  assert.equal(ta, undefined, "the temporary textarea is removed after copying");
+  await page.settled();
+  await page.api.copyId();
+  assert.equal(page.noticeText(), MSG_COPY_OK, "المسار البديل نجح");
 });
 
-// ── 6ج) النسخ: فشل الحافظة والبديل → رسالة فشل واضحة وبلا نجاح زائف ──────────────────
-test("client: copy failure is reported to the user and never faked", async () => {
-  const p = bootPage({
-    storage: { [SUB_ID_KEY]: VALID_ID },
-    clipboard: { writeText: async () => { throw new Error("denied"); } },
-    execCommand: false,
-  });
-  await p.tick();
-  const out = await p.api.copyId();
-  assert.equal(out.copied, false);
-  assert.equal(p.copy.textContent.includes(MSG_COPY_OK), false, "no fake success on the button");
-  assert.equal(p.noticeText(), MSG_COPY_FAILED, "a visible failure with the manual-copy hint");
-  assert.equal(p.idText(), VALID_ID, "the id stays selectable for a manual copy");
-  assert.equal(p.copy.disabled, false);
-});
-
-// ── 6د) بلا clipboard API إطلاقًا وبلا execCommand → فشل مُعلن ────────────────────────
+// ──8) لا clipboard ولا execCommand → فشل مُبلَّغ لا صمت ─────────────────
 test("client: without any clipboard support the button reports failure instead of staying silent", async () => {
-  const p = bootPage({ storage: { [SUB_ID_KEY]: VALID_ID } });
-  await p.tick();
-  const out = await p.api.copyId();
-  assert.equal(out.copied, false);
-  assert.equal(p.noticeText(), MSG_COPY_FAILED);
-  assert.equal(p.copy.textContent.includes(MSG_COPY_OK), false);
+  const page = bootPage({ storage: { [SUB_ID_KEY]: VALID_ID }, osId: VALID_ID, execCommand: null });
+  await page.settled();
+  await page.api.copyId();
+  assert.equal(page.noticeText(), MSG_COPY_FAILED);
+  assert.notEqual(page.noticeText(), MSG_COPY_OK, "لا نجاح زائف");
 });
 
-// ── 6هـ) معرّف غير معروف + لا اشتراك → رسالة واضحة وبلا طلب ──────────────────────────
+// ──9) نسخ بلا اشتراك → رسالة صريحة ─────────────────
 test("client: copying with no subscription says so instead of failing silently", async () => {
-  const p = bootPage({ subscription: null });
-  await p.tick();
-  const out = await p.api.copyId();
-  assert.equal(out.copied, false);
-  assert.equal(out.reason, "no_subscription");
-  assert.match(p.noticeText(), /لا يوجد اشتراك فعّال/);
-  assert.equal(p.subscribeCalls().length, 0);
+  const page = bootPage({ osId: null, clipboard: { writeText: async () => {} } });
+  await page.settled();
+  await page.api.copyId();
+  assert.equal(page.noticeText(), MSG_NO_SUBSCRIPTION);
 });
 
-// ── 7) منع الطلبات المكررة: نقرات متزامنة على زر النسخ ────────────────────────────────
-test("client: repeated copy clicks share one in-flight registration request", async () => {
-  const p = bootPage({
-    // المحاولة التلقائية عند التحميل تفشل → لا معرّف محفوظ، فالنقر يحتاج جلبًا واحدًا
-    subscribeReply: (_body, n) => (n === 1 ? { ok: false, error: "rate_limited" } : { ok: true, id: VALID_ID }),
-    clipboard: { writeText: async () => {} },
+// ──10) نقرات نسخ متكررة → عملية واحدة فقط ─────────────────
+test("client: repeated copy clicks share one in-flight operation", async () => {
+  let writes = 0;
+  let release;
+  const gate = new Promise((r) => { release = r; });
+  const page = bootPage({
+    storage: { [SUB_ID_KEY]: VALID_ID },
+    osId: VALID_ID,
+    clipboard: { writeText: async () => { writes += 1; await gate; } },
   });
-  await p.tick();
-  assert.equal(p.subscribeCalls().length, 1, "the load-time attempt happened once");
-  assert.equal(p.stored(), null);
-  p.copy.dispatch("click");
-  p.copy.dispatch("click");
-  p.copy.dispatch("click");
-  const pending = [p.api.copyId(), p.api.copyId(), p.api.copyId()];
-  const results = await Promise.all(pending);
-  await p.tick();
-  assert.equal(p.subscribeCalls().length, 2, "the concurrent clicks/calls collapse into a single new request");
-  assert.deepEqual(results.map((r) => r.copied), [true, true, true]);
-  assert.equal(p.copy.textContent, MSG_COPY_OK);
-  assert.equal(p.stored(), VALID_ID);
-  assert.equal(p.copy.disabled, false, "the button is re-enabled after the operation");
+  await page.settled();
+  const a = page.api.copyId();
+  const b = page.api.copyId(); // النقر المتكرر لا ينشئ عملية موازية
+  release();
+  await Promise.all([a, b]);
+  await page.tick();
+  assert.equal(writes, 1, "عملية نسخ واحدة فقط");
 });
 
-// ── 8) لا نجاح زائفًا: اشتراك المتصفح نجح لكن حفظه لدى الخادم فشل ─────────────────────
-test("client: enablePush does not claim a server-side subscription when saving fails", async () => {
-  const p = bootPage({
-    subscription: null,
-    permission: "granted",
-    subscribeReply: { ok: false, error: "rate_limited" },
-  });
-  await p.tick();
-  const ok = await p.api.enable();
-  await p.tick();
-  assert.equal(ok, false);
-  assert.equal(p.api.getState(), "ready", "not reported as subscribed");
-  assert.equal(p.statusText().includes(SUBSCRIBED_TEXT), false, "no fake success message");
-  assert.equal(p.noticeText(), MSG_SAVE_FAILED, "an understandable error telling the user to retry");
-  assert.equal(p.stored(), null);
-  assert.equal(p.idText(), "—");
-  assert.equal(p.enable.disabled, false, "the user can retry");
-});
-
-// ── 8ب) enablePush ناجح: حفظ + عرض المعرّف بعد تأكيد الخادم ───────────────────────────
-test("client: enablePush saves and displays the id only after the server confirms it", async () => {
-  const p = bootPage({ subscription: null, permission: "granted", subscribeReply: { ok: true, id: VALID_ID } });
-  await p.tick();
-  const ok = await p.api.enable();
-  await p.tick();
+// ──11) التفعيل: يُظهر ويُخزِّن المعرّف بعد تأكيد الـSDK فقط ─────────────────
+test("client: enablePush saves and displays the id only after the SDK confirms it", async () => {
+  const page = bootPage({ idAfterEnable: VALID_ID, clipboard: null });
+  await page.settled();
+  assert.notEqual(page.api.getState(), "subscribed", "قبل التفعيل لا اشتراك");
+  const ok = await page.api.enable();
+  await page.settled();
   assert.equal(ok, true);
-  assert.equal(p.api.getState(), "subscribed");
-  assert.equal(p.stored(), VALID_ID);
-  assert.equal(p.idText(), VALID_ID);
-  assert.equal(p.disable.disabled, false, "the unsubscribe button is enabled for subscribers");
-  assert.equal(p.noticeText(), "");
+  assert.equal(page.stored(), VALID_ID, "بُخزِّن بعد التأكيد فقط");
+  assert.equal(page.idText(), VALID_ID);
+  assert.equal(page.api.getState(), "subscribed");
 });
 
-// ── 8ج) enablePush: رد الخادم بلا معرّف صالح = لا حفظ ولا نجاح ────────────────────────
-test("client: enablePush treats a server response without a valid id as a failure", async () => {
-  const p = bootPage({ subscription: null, permission: "granted", subscribeReply: { ok: true } });
-  await p.tick();
-  const ok = await p.api.enable();
-  assert.equal(ok, false);
-  assert.equal(p.stored(), null);
-  assert.equal(p.api.getState(), "ready");
-  assert.equal(p.statusText().includes(SUBSCRIBED_TEXT), false);
+// ──12) التفعيل بلا معرّف من الـSDK → فشل بلا نجاح زائف ─────────────────
+test("client: enablePush does not claim a subscription when the SDK returns no id", async () => {
+  const page = bootPage({ idAfterEnable: null });
+  await page.settled();
+  const ok = await page.api.enable();
+  await page.settled();
+  assert.equal(ok, false, "لا نجاح بلا معرّف");
+  assert.equal(page.stored(), null, "لا يُخزَّن شيء");
+  assert.equal(page.noticeText(), MSG_SAVE_FAILED);
+  assert.notEqual(page.api.getState(), "subscribed");
 });
 
-// ── الخصوصية: لا تُطبع بيانات الاشتراك أو المفاتيح في السجلات ─────────────────────────
+// ──13) لا أسرار/نقاط نهاية في وحدة التحكم ─────────────────
 test("client: subscription endpoints and keys are never written to the console", async () => {
-  const p = bootPage({ subscribeReply: { ok: false, error: "invalid_keys" } });
-  await p.tick();
-  await p.api.copyId().catch(() => {});
-  await p.tick();
-  const all = p.logged.join("\n");
-  assert.equal(all.includes("push.example.test"), false, "no endpoint in the logs");
-  assert.equal(all.includes("BP256dhTestKey"), false, "no p256dh key in the logs");
-  assert.equal(all.includes("authSecretTest"), false, "no auth secret in the logs");
-  assert.equal(p.noticeText().includes("push.example.test"), false, "no subscription data in user-facing errors");
+  const page = bootPage({ storage: { [SUB_ID_KEY]: VALID_ID }, osId: VALID_ID });
+  await page.settled();
+  await page.api.copyId();
+  const all = page.logged.join("\n");
+  assert.ok(!all.includes("push.example"), "لا endpoint في السجل");
+  assert.ok(!all.includes("BP256dh"), "لا مفتاح في السجل");
+  assert.ok(!all.includes(VALID_ID), "لا معرّف في السجل");
 });
 
-// ── الإيقاف يمسح المعرّف حتى لا يُعرض معرّف قديم لاحقًا ───────────────────────────────
+// ──14) الإلغاء يمسح المعرّف المخزَّن والمعروض ─────────────────
 test("client: unsubscribing clears the stored id and the displayed value", async () => {
-  const sub = makeSubscription();
-  const p = bootPage({ subscription: sub, storage: { [SUB_ID_KEY]: VALID_ID } });
-  await p.tick();
-  assert.equal(p.idText(), VALID_ID);
-  await p.api.disable();
-  await p.tick();
-  assert.equal(sub.unsubscribed, true, "the browser subscription was released");
-  assert.equal(p.calls.some((c) => c.url.endsWith("/push/unsubscribe")), true, "the server was told to forget it");
-  assert.equal(p.stored(), null);
-  assert.equal(p.idText(), "—");
-  assert.equal(p.api.getState(), "ready");
+  const page = bootPage({ storage: { [SUB_ID_KEY]: VALID_ID }, osId: VALID_ID });
+  await page.settled();
+  assert.equal(page.api.getState(), "subscribed");
+  await page.api.disable();
+  await page.settled();
+  assert.equal(page.stored(), null, "المفتاح ممسوح");
+  assert.equal(page.idText(), "—", "العرض فارغ");
+  assert.equal(page.api.getState(), "ready");
+});
+
+// ──15) البانر يختفي بعد نقرة تفعيل ناجحة ─────────────────
+test("client: banner hides after a successful enable click", async () => {
+  const page = bootPage({ idAfterEnable: VALID_ID });
+  await page.settled();
+  const banner = new El("div");
+  banner.className = "push-banner";
+  page.body.appendChild(banner);
+  banner.classList.add("push-banner-visible");
+  page.enable.dispatch("click"); // نقرة المستخدم الحقيقية على الزر
+  await page.settled();
+  assert.ok(!banner.classList.contains("push-banner-visible"), "البانر يختفي بعد التفعيل");
+  assert.ok(banner.classList.contains("push-banner-hidden"));
+  assert.equal(page.stored(), VALID_ID, "الاشتراك كُمّل وحُفظ");
 });

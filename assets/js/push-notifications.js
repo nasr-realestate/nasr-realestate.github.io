@@ -1,7 +1,10 @@
 /* ═══════════════════════════════════════════════════════════════
-   تنبيهات «سمسار طلبك» — Web Push عبر Cloudflare Worker (VAPID)
+   تنبيهات «سمسار طلبك» — Web Push عبر OneSignal (المسار الموحّد)
    ─────────────────────────────────────────────────────────────
-   2026-10-10 · مستقل تمامًا عن Firebase ومنطق المحادثة.
+   2026-10-10 · VAPID/Cloudflare Worker — 2026-12-08: توحيد على OneSignal
+   (طلب المالك «وحدّ على OneSignal»): نفس app_id الخاص بصفحة المكتب، فجهاز
+   واحد يشترك في الإشعارات كلها من هذا الملف أو من my-desk — وعامل الخدمة
+   الموحّد OneSignalSDKWorker.js يستورد سياسة كاش PWA (sw.js).
 
    ⚠️ القواعد المطبقة هنا:
    • لا يُطلب إذن المتصفح أبدًا تلقائيًا — فقط بعد ضغط المستخدم
@@ -9,33 +12,31 @@
    • زر «أوقف التنبيهات» متاح دائمًا للمشتركين.
    • عند عدم الدعم (أو iPhone غير مثبَّت كتطبيق) يُعرض بديل واضح:
      واتساب + إرشادات التثبيت على الشاشة الرئيسية.
-   • المفتاح العام VAPID يُجلب من الـWorker (/push/config) —
-     لا أسرار في هذا الملف إطلاقًا.
+   • لا سرّ ولا مفتاح في هذا الملف — app_id عام (يظهر في كود الصفحة).
+   • الآلة محمية: تُشغَّل داخل vm في الاختبارات بلا navigator — كل استدعاء
+     داخل الدوال وبعد التحميل فقط.
    ═══════════════════════════════════════════════════════════════ */
 (function () {
   'use strict';
 
-  var API_BASE = 'https://royal-snow-ea32.footcai-555.workers.dev';
+  var ONESIGNAL_APP_ID = '4aa3aed6-b64b-4687-ac67-30232f113da6'; /* عام — من معالج OneSignal */
   var WA_LINK = 'https://wa.me/201147758857';
   var PROMPT_DISMISS_KEY = 'nasrPushPrompt';
-  // معرّف الاشتراك: الـWorker يعيد { ok: true, id: hash.slice(0,16) } — أي 16 حرفًا hex
-  // (بصمة SHA-256 للـendpoint). لا يُحفظ ولا يُعرض أي معرّف خارج هذا الشكل.
+  // معرّف الاشتراك: معرّف OneSignal اللاعب بصيغة UUID — يُخزَّن محليًّا لعرضه
+  // دون طلب جديد. القيم القديمة (16 hex من نظام VAPID) لا تطابق النمط فتُمسح.
   var SUB_ID_KEY = 'nasrPushSubId';
-  var SUB_ID_RE = /^[0-9a-f]{16}$/;
+  var SUB_ID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
   var ID_EMPTY = '—';
-  var MSG_ID_FETCH_FAILED = 'تعذر جلب المعرّف — تحقق من الاتصال';
   var MSG_COPY_OK = 'تم النسخ ✓';
   var MSG_COPY_FAILED = 'تعذر النسخ — يمكنك تحديد المعرّف بالأعلى ونسخه يدويًا.';
-  var MSG_SAVE_FAILED = 'تم التفعيل في المتصفح، لكن تعذّر حفظ الاشتراك على الخادم — اضغط «فعّل التنبيهات» مرة أخرى.';
+  var MSG_SAVE_FAILED = 'تم السماح، لكن تعذّر إكمال الاشتراك — اضغط «فعّل التنبيهات» مرة أخرى.';
   var MSG_NO_SUBSCRIPTION = 'لا يوجد اشتراك فعّال على هذا الجهاز — اضغط «فعّل التنبيهات» أولًا.';
   var COPY_LABEL = 'نسخ معرّف الاشتراك';
   var state = 'loading'; // loading | ready | subscribed | unsupported | ios-guide | denied | unavailable
-  var subId = '';            // آخر معرّف معروف (من التخزين المحلي أو من الخادم)
-  var pendingRegister = null; // طلب /push/subscribe الجاري — يمنع الطلبات المكررة المتزامنة
-  var idRequested = false;    // refresh() جرّبت جلب المعرّف مرة واحدة في هذه الجلسة فقط
-  var idFetchFailed = false;  // آخر محاولة تلقائية لجلب المعرّف فشلت (تُعرض الرسالة بلا طلب جديد)
-  var pendingCopy = null;     // عملية نسخ جارية — النقر المتكرر لا ينشئ عمليات موازية
+  var subId = '';            // آخر معرّف معروف (من التخزين المحلي أو من OneSignal)
+  var pendingCopy = null;    // عملية نسخ جارية — النقر المتكرر لا ينشئ عمليات موازية
   var copyTimer = null;
+  var onesignalBoot = null;  // وعد تهيئة OneSignal — واحد لكل صفحة
 
   function $(sel, root) { return (root || document).querySelector(sel); }
   function $all(sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); }
@@ -69,25 +70,6 @@
       'PushManager' in window &&
       'Notification' in window &&
       typeof navigator.serviceWorker.getRegistration === 'function';
-  }
-
-  function urlBase64ToUint8Array(base64String) {
-    var padding = '='.repeat((4 - base64String.length % 4) % 4);
-    var base64 = (base64String + padding).replace(/-/g, '+').replace(/_/g, '/');
-    var raw = atob(base64);
-    var output = new Uint8Array(raw.length);
-    for (var i = 0; i < raw.length; i += 1) output[i] = raw.charCodeAt(i);
-    return output;
-  }
-
-  function api(path, body) {
-    return fetch(API_BASE + path, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(body || {})
-    }).then(function (res) {
-      return res.json().catch(function () { return { ok: false, error: 'bad_response' }; });
-    });
   }
 
   function setText(sel, text) {
@@ -146,31 +128,47 @@
     el.style.color = isError ? '#8c1d18' : '';
   }
 
-  // طلب واحد فقط لحفظ الاشتراك واسترجاع المعرّف — المتزامنات تشترك في نفس الوعد
-  function registerSubscription(subscription) {
-    if (!subscription || typeof subscription.toJSON !== 'function') {
-      return Promise.resolve({ ok: false, error: 'no_subscription' });
-    }
-    if (pendingRegister) return pendingRegister;
-    pendingRegister = api('/push/subscribe', {
-      subscription: subscription.toJSON(),
-      device: deviceClass()
-    }).then(function (result) {
-      // العقد الفعلي: { ok: true, id: <16 hex> } — أي رد آخر = فشل (لا نجاح زائفًا)
-      if (result && result.ok === true && isValidSubId(result.id)) {
-        subId = result.id;
-        writeStoredId(subId);
-        return { ok: true, id: subId };
+  // ── تهيئة OneSignal: حقن SDK + تهيئة واحدة — وعود متزامنة ──────────────
+  function loadOneSignal() {
+    if (onesignalBoot) return onesignalBoot;
+    onesignalBoot = new Promise(function (resolve) {
+      try {
+        window.OneSignalDeferred = window.OneSignalDeferred || [];
+        window.OneSignalDeferred.push(async function (OneSignal) {
+          try {
+            await OneSignal.init({
+              appId: ONESIGNAL_APP_ID,
+              notifyButton: { enable: false },
+              autoRegister: false,
+              welcomeNotification: { disable: true }
+            });
+            resolve(OneSignal);
+          } catch (e) {
+            resolve(null); // OneSignal اختياري — الصفحة تعمل كاملة بدونه
+          }
+        });
+        if (!document.querySelector('script[data-onesignal-sdk]')) {
+          var s = document.createElement('script');
+          s.src = 'https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js';
+          s.defer = true;
+          s.setAttribute('data-onesignal-sdk', '1');
+          document.head.appendChild(s);
+        }
+      } catch (e) {
+        resolve(null);
       }
-      if (result && result.ok === true) return { ok: false, error: 'invalid_id' };
-      return { ok: false, error: (result && result.error) || 'subscribe_failed' };
-    }).catch(function () {
-      return { ok: false, error: 'network' }; // لا يُطبع أي جزء من بيانات الاشتراك
-    }).then(function (out) {
-      pendingRegister = null;
-      return out;
     });
-    return pendingRegister;
+    return onesignalBoot;
+  }
+
+  // معرّف اللاعب الحالي — من SDK بعد التهيئة (بلا أي خادم وسيط)
+  function getSubscriptionId() {
+    return loadOneSignal().then(function (OneSignal) {
+      try {
+        var u = OneSignal && OneSignal.User && OneSignal.User.PushSubscription;
+        return (u && u.id) ? String(u.id) : '';
+      } catch (e) { return ''; }
+    });
   }
 
   // ── الحافظة: API حديث ثم بديل execCommand — والنجاح يُبلَّغ فقط بعد التحقق ──
@@ -246,12 +244,6 @@
     renderSubId();
   }
 
-  function getExistingSubscription() {
-    return navigator.serviceWorker.getRegistration()
-      .then(function (reg) { return reg ? reg.pushManager.getSubscription() : null; })
-      .catch(function () { return null; });
-  }
-
   function refresh() {
     if (!supportsWebPush()) {
       if (isIosSafari()) {
@@ -269,139 +261,106 @@
       render();
       return Promise.resolve();
     }
-    return getExistingSubscription().then(function (sub) {
-      if (sub) {
-        // الاشتراك الحقيقي في المتصفح هو مصدر الحقيقة — لا قيمة localStorage وحدها
-        if (isValidSubId(subId)) { state = 'subscribed'; return null; } // معرّف مؤكَّد سابقًا — بلا طلب شبكة
-        if (idRequested) {
-          // محاولة سابقة في هذه الجلسة: لا نكرر الطلب، ونعيد عرض نتيجتها
-          return idFetchFailed ? { ok: false, error: 'already_attempted' } : null;
-        }
-        state = 'subscribed';                      // مؤقتًا حتى يؤكد الخادم حفظ الاشتراك
-        idRequested = true;
-        return registerSubscription(sub);          // طلب واحد فقط لاسترجاع/تسجيل المعرّف
-      }
-      // لا اشتراك حقيقي في المتصفح → لا نعرض اشتراكًا ولا معرّفًا قديمًا
-      if (subId) { subId = ''; clearStoredId(); }
-      idFetchFailed = false;
-      showNotice('', false);
-      if (Notification.permission === 'denied') {
-        state = 'denied';
-        return null;
-      }
-      return fetch(API_BASE + '/push/config')
-        .then(function (res) { return res.json(); })
-        .then(function (cfg) {
-          state = (cfg && cfg.enabled) ? 'ready' : 'unavailable';
-          return null;
-        })
-        .catch(function () { state = 'unavailable'; return null; });
-    }).then(function (result) {
-      if (result && result.ok === false) {
-        idFetchFailed = true;
-        // الخادم لم يؤكد الاشتراك → لا ندّعي «مشترك»، ونترك زر التفعيل متاحًا لإعادة المحاولة
-        state = 'ready';
-        showNotice(MSG_ID_FETCH_FAILED, true);
-      } else if (result && result.ok === true) {
-        idFetchFailed = false;
+    return getSubscriptionId().then(function (id) {
+      if (id) {
+        subId = id;
+        writeStoredId(subId);
         state = 'subscribed';
-        showNotice('', false);
+      } else {
+        if (subId) { subId = ''; clearStoredId(); }
+        state = (typeof Notification !== 'undefined' && Notification.permission === 'denied')
+          ? 'denied' : 'ready';
       }
       render();
-    }, function () { state = 'unavailable'; render(); });
+    }, function () {
+      state = 'unavailable';
+      render();
+    });
   }
 
   function enablePush() {
     if (!supportsWebPush()) { refresh(); return Promise.resolve(false); }
-    return Notification.requestPermission().then(function (permission) {
-      if (permission !== 'granted') {
-        state = permission === 'denied' ? 'denied' : 'ready';
+    return loadOneSignal().then(function (OneSignal) {
+      if (!OneSignal) {
+        state = 'unavailable';
+        showNotice(MSG_SAVE_FAILED, true);
         render();
         return false;
       }
-      return fetch(API_BASE + '/push/config')
-        .then(function (res) { return res.json(); })
-        .then(function (cfg) {
-          if (!cfg || !cfg.enabled || !cfg.publicKey) {
-            state = 'unavailable';
-            render();
-            return false;
-          }
-          return navigator.serviceWorker.ready.then(function (reg) {
-            return reg.pushManager.subscribe({
-              userVisibleOnly: true,
-              applicationServerKey: urlBase64ToUint8Array(cfg.publicKey)
-            });
-          }).then(function (subscription) {
-            // الاشتراك في المتصفح وحده لا يكفي: يجب تأكيد حفظه لدى الـWorker
-            return registerSubscription(subscription);
-          }).then(function (result) {
-            if (result && result.ok === true) {
-              idRequested = true;   // لا حاجة لطلب آخر عند refresh()
-              idFetchFailed = false;
-              state = 'subscribed';
-              showNotice('', false);
-              render();
-              return true;
-            }
-            // المتصفح مشترك لكن الخادم لم يحفظ الاشتراك → لا نعرض نجاحًا زائفًا
-            state = 'ready';
-            showNotice(MSG_SAVE_FAILED, true);
-            render();
-            return false;
-          });
-        })
-        .catch(function () {
-          state = 'unavailable';
+      return Promise.resolve(OneSignal.Notifications.requestPermission()).then(function () {
+        return getSubscriptionId();
+      }).then(function (id) {
+        if (!id) {
+          // الإذن منح لكن الاشتراك لم يكتمل — محاولة صريحة واحدة
+          try {
+            var u = OneSignal.User && OneSignal.User.PushSubscription;
+            if (u && typeof u.subscribe === 'function') return Promise.resolve(u.subscribe()).then(function () { return getSubscriptionId(); });
+          } catch (e) { /* fallthrough */ }
+          return '';
+        }
+        return id;
+      }).then(function (id) {
+        if (id) {
+          subId = id;
+          writeStoredId(subId);
+          state = 'subscribed';
+          showNotice('', false);
           render();
-          return false;
-        });
+          return true;
+        }
+        state = 'ready';
+        showNotice(MSG_SAVE_FAILED, true);
+        render();
+        return false;
+      });
+    }).catch(function () {
+      state = 'unavailable';
+      render();
+      return false;
     });
   }
 
   function disablePush() {
-    return getExistingSubscription().then(function (sub) {
+    return loadOneSignal().then(function (OneSignal) {
       subId = '';
       clearStoredId();
-      if (!sub) { state = 'ready'; showNotice('', false); render(); return true; }
-      var endpoint = sub.endpoint;
-      return api('/push/unsubscribe', { endpoint: endpoint })
-        .catch(function () { return { ok: true }; })
-        .then(function () { return sub.unsubscribe().catch(function () { return true; }); })
-        .then(function () {
-          state = 'ready';
-          showNotice('', false);
-          render();
-          return true;
-        });
+      try {
+        var u = OneSignal && OneSignal.User && OneSignal.User.PushSubscription;
+        if (u && typeof u.optOut === 'function') return Promise.resolve(u.optOut());
+      } catch (e) { /* ignore */ }
+      return null;
+    }).then(function () {
+      state = 'ready';
+      showNotice('', false);
+      render();
+      return true;
+    }, function () {
+      state = 'ready';
+      render();
+      return false;
     });
   }
 
   function performCopy() {
     var known = isValidSubId(subId) ? subId : readStoredId();
     if (known) {
-      // المعرّف معروف محليًا → نسخ مباشر داخل تفاعل المستخدم (بلا طلب شبكة)
+      // المعرّف معروف محليًا → نسخ مباشر داخل تفاعل المستخدم (بلا طلب جديد)
       subId = known;
       renderSubId();
       return copyToClipboard(known).then(function (ok) { return finishCopy(ok); });
     }
-    return getExistingSubscription().then(function (sub) {
-      if (!sub) {
+    return getSubscriptionId().then(function (id) {
+      if (!id) {
         showNotice(MSG_NO_SUBSCRIPTION, true);
         render();
         return { copied: false, reason: 'no_subscription' };
       }
-      return registerSubscription(sub).then(function (result) {
-        if (result && result.ok === true) {
-          render();
-          return copyToClipboard(result.id).then(function (ok) { return finishCopy(ok); });
-        }
-        showNotice(MSG_ID_FETCH_FAILED, true);
-        render();
-        return { copied: false, reason: 'fetch_failed' };
-      });
+      subId = id;
+      writeStoredId(subId);
+      render();
+      return copyToClipboard(id).then(function (ok) { return finishCopy(ok); });
     }).catch(function () {
-      showNotice(MSG_ID_FETCH_FAILED, true);
+      showNotice(MSG_COPY_FAILED, true);
       render();
       return { copied: false, reason: 'error' };
     });
@@ -422,7 +381,7 @@
     }, function () {
       pendingCopy = null;
       setCopyBusy(false);
-      showNotice(MSG_ID_FETCH_FAILED, true);
+      showNotice(MSG_COPY_FAILED, true);
       return { copied: false, reason: 'error' };
     });
     return pendingCopy;
@@ -452,7 +411,7 @@
 
   function init() {
     placeHomeBanner(); // انقل البطاقة وهي مخفية، قبل أي عرض أو طلب شبكة.
-    subId = readStoredId();   // معرّف محفوظ سابقًا يظهر فورًا (بلا طلب شبكة)
+    subId = readStoredId();   // معرّف محفوظ سابقًا يظهر فورًا (بلا طلب جديد)
     $all('[data-push-enable]').forEach(function (btn) {
       btn.addEventListener('click', function (e) {
         e.preventDefault();

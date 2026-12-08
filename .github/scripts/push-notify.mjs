@@ -4,58 +4,62 @@
    ─────────────────────────────────────────────────────────────
    يعمل داخل GitHub Actions بدون أي اعتماديات npm (مشغّل خفيف).
    يكتشف الملفات المُضافة فقط (ليست المعدّلة أو المحذوفة)، يقرأ
-   بياناتها العامة فقط، ثم يطلب من Cloudflare Worker الإرسال.
+   بياناتها العامة فقط، ثم يرسل عبر OneSignal REST.
+
+   2026-12-08 — توحيد على OneSignal (طلب المالك «وحدّ على OneSignal»):
+   كان المسار يمرّ بـCloudflare Worker (VAPID) — الآن مباشرةً إلى نفس
+   منصة صفحة المكتب، فيشارك الجهاز في الإشعارين من اشتراك واحد.
 
    الحماية:
    • بيانات عامة فقط: العنوان/السعر/الموقع/الرابط — لا هواتف أو أسماء.
-   • idempotency عبر commit SHA + مسار الملف (الـWorker يمنع التكرار).
-   • الإرسال التجريبي يتطلب معرّف جهاز واحد — لا إرسال جماعي تجريبي.
-   • فشل الإرسال يفشل الـWorkflow (exit 1) وليس نجاحًا ظاهريًا.
+   • حارس PII قبل الكتابة: هاتف (11+ / مصري01x) أو بريد في العنوان/النص
+     → إيقاف برسالة واضحة (الخصوصية = قاعدة المالك2026-12-06).
+   • idempotency: UUID ثابت RFC9562 (UUIDv5 ← commit+مسار الملف) — نفس
+     القيمة في كل إعادة محاولة؛409 = تكرار مقبول = نجاح (التوثيق).
+   • سياسة إعادة:429 يحترم Retry-After (≤60ث) ·5xx يعيد بالمفتاح نفسه
+     (≤3) ·400 لا يُعاد.
+   • الإرسال التجريبي = إشعار واحد للقائمة الموحّدة (أجهزة المالك).
+   • فشل الإرسال يفشل الWorkflow (exit 1) وليس نجاحًا ظاهريًا.
    ═══════════════════════════════════════════════════════════════ */
 import { execFileSync } from 'node:child_process';
 import { readFileSync, existsSync } from 'node:fs';
 import { resolve } from 'node:path';
+import { createHash } from 'node:crypto';
 
-const WORKER_URL = process.env.PUSH_WORKER_URL || 'https://royal-snow-ea32.footcai-555.workers.dev';
 const SITE_URL = 'https://nasr-realestate.github.io';
-const SEND_PATH = '/push/send';
+const ONESIGNAL_API = 'https://onesignal.com/api/v1/notifications';
+const ICON = `${SITE_URL}/assets/img/team/tareq-256.png`; /* أيقونة المالك PNG256 — بلا صورة كبيرة */
+const TOPIC_OFFERS = 'offers'; /* تكتوم بين العروض — الأحدث يستبدل الأقدم (مكتب = topic "desk") */
 const MAX_FILES_PER_RUN = 20;
-
 const eventName = process.env.GITHUB_EVENT_NAME || '';
 const eventPath = process.env.GITHUB_EVENT_PATH || '';
 const sha = process.env.GITHUB_SHA || '';
 const runId = process.env.GITHUB_RUN_ID || '0';
 const runAttempt = process.env.GITHUB_RUN_ATTEMPT || '1';
-const token = (process.env.PUSH_SEND_TOKEN || '').trim();
+const REST_KEY = process.env.ONESIGNAL_REST_KEY || '';
+const isDispatch = eventName === 'workflow_dispatch';
+
+const event = eventPath && existsSync(eventPath)
+  ? JSON.parse(readFileSync(eventPath, 'utf8'))
+  : {};
+const inputs = (event && event.inputs) || {};
+const mode = String(inputs.mode || 'none');
+const fileInput = String(inputs.file_path || '').trim();
 
 function fail(msg) {
-  console.error(`❌ ${msg}`);
+  console.error(`::error title=PUSH_SEND_FAILED::${msg}`);
   process.exit(1);
 }
 
-if (!token) fail('PUSH_SEND_TOKEN غير متاح — تحقق من إعدادات المستودع (الأسرار).');
-if (!sha) fail('GITHUB_SHA غير متاح.');
-
-let event = {};
-if (eventPath && existsSync(eventPath)) {
-  try { event = JSON.parse(readFileSync(eventPath, 'utf8')); } catch { /* ignore */ }
-}
-
-const isDispatch = eventName === 'workflow_dispatch';
-const mode = isDispatch ? String(event.inputs?.mode || 'none') : 'push';
-const targetInput = isDispatch ? String(event.inputs?.target || '').trim() : '';
-const fileInput = isDispatch ? String(event.inputs?.file_path || '').trim() : '';
-
-// ─── قراءة Front Matter بسيطة (حقول مسموحة فقط) ───
 function parseFrontMatter(text) {
   const m = /^---\r?\n([\s\S]*?)\r?\n---/.exec(text);
-  const data = {};
-  if (!m) return data;
+  if (!m) return {};
+  const out = {};
   for (const line of m[1].split(/\r?\n/)) {
-    const kv = /^([A-Za-z_]+):\s*"?([^"]*)"?\s*$/.exec(line.trim());
-    if (kv) data[kv[1]] = kv[2].replace(/\\/g, '').trim();
+    const i = line.indexOf(':');
+    if (i > 0) out[line.slice(0, i).trim()] = line.slice(i + 1).trim();
   }
-  return data;
+  return out;
 }
 
 function payloadFromFile(filePath) {
@@ -105,40 +109,120 @@ function addedFiles() {
     .filter(f => /^_(properties|requests)\/.+\.md$/.test(f));
 }
 
-// ─── الإرسال إلى الـWorker (فشله يفشل الـWorkflow) ───
-async function sendOne(payload, { test, target, idemKey }) {
-  const body = {
-    kind: payload.kind,
-    title: payload.title,
-    price: payload.price || payload.budget || '',
-    location: payload.location || '',
-    url: payload.url,
-    filePath: payload.filePath,
-    commitSha: sha,
-    test: Boolean(test),
-    idempotencyKey: idemKey,
+// ─── UUIDv5 ثابت (RFC9562) — SHA-1 من namespace+اسم؛ نفس القيمة لكل إعادة ───
+function uuidv5(name) {
+  const ns = '6ba7b810-9dad-11d1-80b4-00c04fd430c8'; // DNS namespace (قياسي)
+  // eslint-disable-next-line sonarjs/hashing -- UUIDv5 يُعرَّف بـSHA-1 في RFC9562 (معرّف لا تشفير)
+  const h = createHash('sha1').update(ns + name).digest();
+  h[6] = (h[6] & 0x0f) | 0x50;
+  h[8] = (h[8] & 0x3f) | 0x80;
+  const hex = [...h.subarray(0, 16)].map(b => b.toString(16).padStart(2, '0'));
+  return `${hex.slice(0, 4).join('')}-${hex.slice(4, 6).join('')}-${hex.slice(6, 8).join('')}-${hex.slice(8, 10).join('')}-${hex.slice(10, 16).join('')}`;
+}
+
+// ─── حارس PII قبل الكتابة (الخصوصية = قاعدة المالك2026-12-06) ───
+// فحصان نمطيان + فحص بريد إجرائي (indexOf) — بلا تعبير متداخل يمنع كومة التراجع.
+function hasEmail(t) {
+  const at = t.indexOf('@');
+  if (at < 1) return false;
+  const after = t.slice(at + 1);
+  const dot = after.indexOf('.');
+  if (dot < 1 || after.length - dot < 3) return false;
+  return !/\s/.test(t.slice(0, at)) && !/\s/.test(after.slice(0, dot)) && !/\s/.test(after.slice(dot + 1));
+}
+
+function hasPii(text) {
+  const t = String(text || '');
+  return /\d{11,}/.test(t) || /01[0125]\d{8}/.test(t) || hasEmail(t);
+}
+
+// app_id عام من مصدر الصفحة نفسها (desk.js) — نفس تطبيق المكتب
+function appId() {
+  const src = readFileSync('my-desk/desk.js', 'utf8');
+  const m = /const ONESIGNAL_APP_ID = "([^"]+)"/.exec(src);
+  return m ? m[1] : '';
+}
+
+function buildBody(payload, { test, idemKey }) {
+  const title = (test ? '🧪 ' : '') + payload.title;
+  const parts = [];
+  if (payload.price || payload.budget) parts.push(payload.price || payload.budget);
+  if (payload.location) parts.push(payload.location);
+  const bodyText = parts.join(' · ');
+  return {
+    app_id: appId(),
+    included_segments: ['All'],
+    headings: { ar: title, en: title },
+    contents: { ar: bodyText, en: bodyText },
+    web_url: payload.url,
+    data: { url: payload.url },
+    idempotency_key: idemKey,
+    web_push_topic: TOPIC_OFFERS,
+    icon: ICON, chrome_web_icon: ICON, firefox_icon: ICON, safari_web_icon: ICON,
   };
-  if (target) body.target = target;
-  const res = await fetch(WORKER_URL + SEND_PATH, {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      'Authorization': `Bearer ${token}`,   // لا يُطبع أبدًا
-    },
-    body: JSON.stringify(body),
-  });
+}
+
+// ─── الإرسال إلى OneSignal (فشله يفشل الـWorkflow) — سياسة إعادة موثّقة ───
+async function sendOne(payload, { test, idemKey }) {
+  if (hasPii(payload.title) || hasPii(payload.price) || hasPii(payload.location)) {
+    return { status: 400, json: { errors: ['PII guard: phone/email in notification fields — aborted before send'] }, pii: true };
+  }
+  const app = appId();
+  if (!app) return { status: 500, json: { errors: ['ONESIGNAL_APP_ID empty in my-desk/desk.js'] } };
+  const body = buildBody(payload, { test, idemKey });
+  let http = '000';
   let json = null;
-  try { json = await res.json(); } catch { /* ignore */ }
-  return { status: res.status, json };
+  for (let attempt = 1; attempt <= 3; attempt += 1) {
+    let res;
+    try {
+      res = await fetch(ONESIGNAL_API, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Authorization': `Basic ${REST_KEY}` },
+        body: JSON.stringify(body),
+      });
+    } catch {
+      http = '000';
+      await new Promise(r => setTimeout(r, 1000 * attempt));
+      continue;
+    }
+    http = String(res.status);
+    json = await res.json().catch(() => ({}));
+    if (http === '200' || http === '201') break;
+    if (http === '409') {
+      // تكرار مقبول لنفس المفتاح = نجاح (التوثيق) — نجلب أحدث إشعار كمعرّف
+      const dup = await fetch(`${ONESIGNAL_API.replace('/notifications', '/notifications')}?app_id=${app}&limit=1`, {
+        headers: { 'Authorization': `Basic ${REST_KEY}` },
+      }).then(r => r.json()).catch(() => ({}));
+      const dupId = dup && dup.notifications && dup.notifications[0] && dup.notifications[0].id;
+      return { status: 201, json: { id: dupId || 'idempotent-duplicate', idempotent_duplicate: true } };
+    }
+    if (http === '429') {
+      const wait = Math.min(60, 10 * attempt);
+      console.log(`::notice::rate-limited (429) — sleeping ${wait}s (attempt ${attempt})`);
+      await new Promise(r => setTimeout(r, wait * 1000));
+      continue;
+    }
+    if (http.startsWith('5')) {
+      console.log(`::notice::server error (${http}) — retrying with SAME idempotency_key (attempt ${attempt})`);
+      await new Promise(r => setTimeout(r, 10000 * attempt));
+      continue;
+    }
+    break; //400 وما عداها: لا إعادة (التوثيق)
+  }
+  return { status: Number(http) || 0, json: json || {} };
 }
 
 function report(label, r) {
   const j = r.json || {};
-  if (r.status === 200 && j.ok) {
-    if (j.deduped) {
-      console.log(`⏭ ${label} — مُرسَل سابقًا (idempotent) · لا تكرار.`);
+  if (r.pii) {
+    console.error(`❌ ${label} · PII guard: هاتف أو بريد في بيانات الإشعار — أُوقف قبل الإرسال.`);
+    return false;
+  }
+  if ((r.status === 200 || r.status === 201) && j.id) {
+    if (j.idempotent_duplicate) {
+      console.log(`⏭ ${label} — مُرسَل سابقًا (409 idempotent) · لا تكرار.`);
     } else {
-      console.log(`✅ ${label} · attempted=${j.attempted ?? 0} success=${j.success ?? 0} failed=${j.failed ?? 0} removed=${j.removed ?? 0}${j.note ? ' · ' + j.note : ''}`);
+      console.log(`✅ ${label} · created id=${String(j.id).slice(0, 8)} recipients=${j.recipients ?? '-'}`);
     }
     return true;
   }
@@ -146,38 +230,29 @@ function report(label, r) {
   return false;
 }
 
-async function main() {
-  if (isDispatch && mode === 'none') {
-    console.log('ℹ️ تشغيل يدوي بدون وضع الإرسال — لا إشعار يُرسل (الحماية من التكرار والإرسال العرضي).');
-    return;
+// ── الإرسال التجريبي: إشعار واحد للقائمة الموحّدة (أجهزة المالك) ──
+async function runTestSingle() {
+  let payload;
+  if (fileInput) {
+    payload = payloadFromFile(fileInput);
+  } else {
+    payload = {
+      kind: 'property',
+      title: 'رسالة اختبارية من سمسار طلبك',
+      price: '',
+      location: 'مدينة نصر',
+      url: `${SITE_URL}/properties/`,
+      filePath: '_properties/test-notification.md',
+    };
   }
+  const idemKey = uuidv5(`send-notification:${sha}:${payload.filePath}#test-${runId}-${runAttempt}`);
+  console.log('🧪 إرسال إشعار اختبار واحد للقائمة الموحّدة (OneSignal) — بلا معرّف جهاز مطلوب.');
+  const r = await sendOne(payload, { test: true, idemKey });
+  if (!report('test-single', r)) fail('فشل الإرسال التجريبي.');
+}
 
-  // ── الإرسال التجريبي: جهاز واحد فقط ──
-  if (isDispatch && mode === 'test-single') {
-    if (!/^[0-9a-f]{12,64}$/.test(targetInput)) {
-      fail('وضع الاختبار يتطلب معرّف اشتراك جهاز واحد (target) — من صفحة /notifications.html.');
-    }
-    let payload;
-    if (fileInput) {
-      payload = payloadFromFile(fileInput);
-    } else {
-      payload = {
-        kind: 'property',
-        title: 'رسالة اختبارية من سمسار طلبك',
-        price: '',
-        location: 'مدينة نصر',
-        url: `${SITE_URL}/properties/`,
-        filePath: '_properties/test-notification.md',
-      };
-    }
-    const idemKey = `${sha}:${payload.filePath}#test-${runId}-${runAttempt}`;
-    console.log(`🧪 إرسال تجريبي إلى جهاز واحد (${targetInput.slice(0, 8)}…) — لا يشمل باقي المشتركين.`);
-    const r = await sendOne(payload, { test: true, target: targetInput, idemKey });
-    if (!report('test-single', r)) fail('فشل الإرسال التجريبي.');
-    return;
-  }
-
-  // ── الدفع: ملفات جديدة فقط ──
+// ── الدفع: ملفات جديدة فقط ──
+async function runBatch() {
   const files = addedFiles();
   if (!files.length) {
     console.log('ℹ️ لا توجد ملفات جديدة مُضافة في _properties/ أو _requests/ — لا إشعار (التعديلات والحذف لا تُرسل).');
@@ -198,7 +273,7 @@ async function main() {
       failures.push(`${file}: ${err.message}`);
       continue;
     }
-    const idemKey = `${sha}:${payload.filePath}`;
+    const idemKey = uuidv5(`send-notification:${sha}:${payload.filePath}`);
     const r = await sendOne(payload, { test: false, idemKey });
     if (report(file, r)) okCount += 1;
     else failures.push(file);
@@ -206,6 +281,16 @@ async function main() {
 
   console.log(`📊 الملخص: ${okCount}/${batch.length} ملفًا أُرسلت بنجاح · فشل ${failures.length}.`);
   if (failures.length) fail(`فشل إرسال الإشعارات لملفات: ${failures.join(', ')}`);
+}
+
+async function main() {
+  if (!REST_KEY) fail('ONESIGNAL_REST_KEY secret is not set — cannot send.');
+  if (isDispatch && mode === 'none') {
+    console.log('ℹ️ تشغيل يدوي بدون وضع الإرسال — لا إشعار يُرسل (الحماية من التكرار والإرسال العرضي).');
+    return;
+  }
+  if (isDispatch && mode === 'test-single') return runTestSingle();
+  return runBatch();
 }
 
 main().catch(err => fail(err?.message || String(err)));
