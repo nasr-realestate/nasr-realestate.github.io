@@ -99,6 +99,8 @@ test('robots.txt يصرّح بمسارات الخرائط الجديدة قبل 
     assert.ok(allowIdx > 0 && allowIdx < disallowIdx, `${allowLine} يجب أن يسبق أول Disallow`);
   }
   for (const sitemapLine of [
+    'Sitemap: https://nasr-ai-gateway.footcai-555.workers.dev/sitemap.xml',
+    'Sitemap: https://nasr-ai-gateway.footcai-555.workers.dev/sitemap-index.xml',
     `Sitemap: ${SITEMAP_SITE}/sitemap-index.xml`,
     `Sitemap: ${SITEMAP_SITE}/sitemap.txt`,
     `Sitemap: ${SITEMAP_SITE}/sitemaps/rss.xml`,
@@ -106,4 +108,11 @@ test('robots.txt يصرّح بمسارات الخرائط الجديدة قبل 
   ]) {
     assert.ok(lines.includes(sitemapLine), `robots.txt ينقصه ${sitemapLine}`);
   }
+
+  const gscHtml = fs.readFileSync(path.join(ROOT, 'google1201055475d84276.html'), 'utf8').trim();
+  const mcpWorker = fs.readFileSync(path.join(ROOT, '_worker', 'mcp-worker.js'), 'utf8');
+  assert.ok(
+    mcpWorker.includes(gscHtml),
+    'يجب أن تتطابق بصمة التحقق لـ Google Search Console حرفيًّا بين google1201055475d84276.html وبوابة Cloudflare',
+  );
 });
