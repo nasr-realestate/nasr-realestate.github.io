@@ -19,6 +19,11 @@
  *    GET  /api/properties/:slug  وحدة واحدة
  *    GET  /api/stats             ملخص السوق
  *    GET  /api/zones             المناطق وعدد الوحدات
+ *    GET  /sitemap.xml           خريطة الموقع الموحّدة (Cross-Domain Sitemap Hosting لـ GSC)
+ *    GET  /sitemap-index.xml     فهرس الخرائط الفرعية عبر حافة Cloudflare
+ *    GET  /sitemap.txt           خريطة الموقع النصية المبسّطة
+ *    GET  /sitemaps/*.xml        الخرائط المقسّمة وخلاصة RSS
+ *    GET  /google1201055475d84276.html  توثيق ملكية Google Search Console التلقائي
  *    OPTIONS *          CORS preflight
  *
  *  مبادئ التصميم (متوافقة مع قواعد بقية العوامل في هذا المستودع):
@@ -36,7 +41,7 @@
 
 "use strict";
 
-export const RELEASE = "v1.0.1";
+export const RELEASE = "v1.0.2";
 export const SCHEMA_VERSION = "3.0";
 
 const SITE = "https://nasr-realestate.github.io";
@@ -887,7 +892,7 @@ export async function handleRpc(msg, deps = {}) {
 
 const CORS_HEADERS = {
   "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
+  "Access-Control-Allow-Methods": "GET, HEAD, POST, OPTIONS",
   "Access-Control-Allow-Headers": "Content-Type, Accept, Mcp-Session-Id, MCP-Protocol-Version, Authorization",
   "Access-Control-Expose-Headers": "Mcp-Session-Id, MCP-Protocol-Version",
   "Access-Control-Max-Age": "86400",
@@ -948,6 +953,226 @@ function queryToFilter(url) {
   const furnished = q.get("furnished");
   if (furnished === "true" || furnished === "1") f.furnished = true;
   return f;
+}
+
+/* ═════════ استضافة خرائط الموقع العابرة للنطاقات (Cross-Domain Sitemap) ═════════
+ *
+ *  لماذا تُخدَم خرائط الموقع من هذا العامل المستقل على Cloudflare؟
+ *    خدمة جلب خرائط المواقع في Google Search Console تخنق/تحجب نطاق الاستضافة
+ *    المشترك `*.github.io` فتردّ «تعذّر جلب الملف» (النوع: غير معروف · تاريخ آخر
+ *    قراءة: فارغ) على جميع المسارات والصيغ المستضافة مباشرةً على `github.io`.
+ *    وثائق Google Search Central الرسمية تعتمد استضافة الخريطة على نطاق مستقل
+ *    موثّق في نفس حساب Search Console مع الإعلان عنه عبر `Sitemap:` في `robots.txt`.
+ */
+
+const GSC_VERIFICATION_PATH = "/google1201055475d84276.html";
+const GSC_VERIFICATION_BODY = "google-site-verification: google1201055475d84276.html";
+const SITEMAP_PER_PAGE = 24;
+
+const SITEMAP_ZONE_ROUTES = [
+  "/properties/abbas-el-akkad/",
+  "/properties/apartments-for-rent/",
+  "/properties/apartments-for-sale/",
+  "/properties/commercial/",
+  "/properties/el-tayaran/",
+  "/properties/makram-ebeid/",
+  "/properties/mostafa-el-nahas/",
+  "/properties/seventh-district/",
+  "/properties/sixth-district/",
+];
+
+const SITEMAP_STATIC_ROUTES = [
+  "/about-us.html",
+  "/add-your-property.html",
+  "/agent.html",
+  "/contact-us.html",
+  "/intellectual-property.html",
+  "/luxury-gallery.html",
+  "/notifications.html",
+  "/privacy-policy.html",
+  "/property-images.html",
+  "/requests/",
+  "/tools/valuation.html",
+  "/video-preview.html",
+];
+
+const SITEMAP_ROUTES = new Set([
+  "/sitemap.xml",
+  "/sitemap.txt",
+  "/sitemap-index.xml",
+  "/sitemaps/pages.xml",
+  "/sitemaps/properties.xml",
+  "/sitemaps/rss.xml",
+]);
+
+function escapeXml(raw) {
+  return String(raw ?? "")
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;")
+    .replaceAll("'", "&apos;");
+}
+
+function extractIsoDate(raw, fallback) {
+  const s = String(raw ?? "").trim();
+  if (/^\d{4}-\d{2}-\d{2}/.test(s)) return s.slice(0, 10);
+  return fallback;
+}
+
+function propertyLastmod(item, fallback) {
+  const candidates = [item.last_confirmed_at, item.dateModified, item.date, item.datePosted];
+  for (const c of candidates) {
+    const d = extractIsoDate(c, "");
+    if (d) return d;
+  }
+  return fallback;
+}
+
+export function buildGatewaySitemapModel(feed) {
+  const lastmod = extractIsoDate(feed?.last_updated || feed?.generated_at, "2026-12-07");
+  const inScope = sortByDateDesc(scopeList(feed?.properties ?? [])).filter((p) => Boolean(p.url));
+  const totalPages = Math.max(1, Math.ceil(inScope.length / SITEMAP_PER_PAGE));
+
+  const pageRoutes = ["/", "/properties/"];
+  for (let page = 2; page <= totalPages; page += 1) {
+    pageRoutes.push(`/properties/page/${page}/`);
+  }
+  pageRoutes.push(...SITEMAP_ZONE_ROUTES, ...SITEMAP_STATIC_ROUTES);
+
+  const pages = pageRoutes.map((route) => ({
+    loc: `${SITE}${route}`,
+    lastmod,
+    title: `${CONTACT.brand} — ${route}`,
+    description: `${CONTACT.brand} — عقارات مدينة نصر`,
+  }));
+
+  const properties = inScope.map((item) => ({
+    loc: String(item.url),
+    lastmod: propertyLastmod(item, lastmod),
+    title: String(item.title || item.slug || "وحدة عقارية في مدينة نصر"),
+    description: String(item.description || item.title || ""),
+  }));
+
+  return { lastmod, pages, properties, all: [...pages, ...properties] };
+}
+
+function renderUrlsetXml(entries) {
+  const lines = [
+    '<?xml version="1.0" encoding="UTF-8"?>',
+    '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
+  ];
+  for (const entry of entries) {
+    lines.push(
+      "  <url>",
+      `    <loc>${escapeXml(entry.loc)}</loc>`,
+      `    <lastmod>${escapeXml(entry.lastmod)}</lastmod>`,
+      "  </url>",
+    );
+  }
+  lines.push("</urlset>", "");
+  return lines.join("\n");
+}
+
+function renderSitemapIndexXml(origin, lastmod) {
+  const safeLastmod = escapeXml(lastmod);
+  const childPaths = ["/sitemaps/pages.xml", "/sitemaps/properties.xml"];
+  const lines = [
+    '<?xml version="1.0" encoding="UTF-8"?>',
+    '<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
+  ];
+  for (const child of childPaths) {
+    const childUrl = escapeXml(origin + child);
+    lines.push(
+      "  <sitemap>",
+      `    <loc>${childUrl}</loc>`,
+      `    <lastmod>${safeLastmod}</lastmod>`,
+      "  </sitemap>",
+    );
+  }
+  lines.push("</sitemapindex>", "");
+  return lines.join("\n");
+}
+
+function renderRssSitemapXml(entries, lastmod) {
+  const pubDate = new Date(`${lastmod}T00:00:00Z`).toUTCString();
+  const channelTitle = escapeXml(CONTACT.brand + " — عقارات مدينة نصر");
+  const channelLink = escapeXml(SITE + "/");
+  const lines = [
+    '<?xml version="1.0" encoding="UTF-8"?>',
+    '<rss version="2.0">',
+    "  <channel>",
+    `    <title>${channelTitle}</title>`,
+    `    <link>${channelLink}</link>`,
+    `    <description>${escapeXml("خريطة روابط الموقع والعقارات المفهرسة في مدينة نصر")}</description>`,
+    "    <language>ar-eg</language>",
+    `    <lastBuildDate>${escapeXml(pubDate)}</lastBuildDate>`,
+  ];
+  for (const entry of entries) {
+    const itemPub = new Date(`${entry.lastmod}T00:00:00Z`).toUTCString();
+    lines.push(
+      "    <item>",
+      `      <title>${escapeXml(entry.title)}</title>`,
+      `      <link>${escapeXml(entry.loc)}</link>`,
+      `      <guid isPermaLink="true">${escapeXml(entry.loc)}</guid>`,
+      `      <pubDate>${escapeXml(itemPub)}</pubDate>`,
+      `      <description>${escapeXml(entry.description)}</description>`,
+      "    </item>",
+    );
+  }
+  lines.push("  </channel>", "</rss>", "");
+  return lines.join("\n");
+}
+
+function gscReply(body, method, contentType, status = 200, extra = {}) {
+  const cacheControl = status === 200 ? "public, max-age=300" : "no-store";
+  const payload = method === "HEAD" ? null : body;
+  return text(payload, status, contentType, {
+    "Cache-Control": cacheControl,
+    "X-Robots-Tag": "noindex",
+    ...extra,
+  });
+}
+
+async function serveGatewaySitemap(path, method, url) {
+  const feed = await loadFeed();
+  if (!feed?.properties?.length) {
+    return gscReply("Upstream feed temporarily unavailable\n", method, "text/plain; charset=utf-8", 503, { "Retry-After": "60" });
+  }
+  const model = buildGatewaySitemapModel(feed);
+  if (path === "/sitemap.txt") {
+    const txt = `${model.all.map((e) => e.loc).join("\n")}\n`;
+    return gscReply(txt, method, "text/plain; charset=utf-8");
+  }
+  if (path === "/sitemap-index.xml") {
+    return gscReply(renderSitemapIndexXml(url.origin, model.lastmod), method, "application/xml; charset=utf-8");
+  }
+  if (path === "/sitemaps/pages.xml") {
+    return gscReply(renderUrlsetXml(model.pages), method, "application/xml; charset=utf-8");
+  }
+  if (path === "/sitemaps/properties.xml") {
+    return gscReply(renderUrlsetXml(model.properties), method, "application/xml; charset=utf-8");
+  }
+  if (path === "/sitemaps/rss.xml") {
+    return gscReply(renderRssSitemapXml(model.properties, model.lastmod), method, "application/rss+xml; charset=utf-8");
+  }
+  return gscReply(renderUrlsetXml(model.all), method, "application/xml; charset=utf-8");
+}
+
+async function handleGscAndRobots(path, method, url) {
+  const isKnown = path === GSC_VERIFICATION_PATH || path === "/robots.txt" || SITEMAP_ROUTES.has(path);
+  if (!isKnown) return null;
+  if (method !== "GET" && method !== "HEAD") {
+    return json({ error: "Method Not Allowed" }, 405, { Allow: "GET, HEAD, OPTIONS" });
+  }
+  if (path === GSC_VERIFICATION_PATH) {
+    return gscReply(GSC_VERIFICATION_BODY, method, "text/html; charset=utf-8");
+  }
+  if (path === "/robots.txt") {
+    const robotsBody = `User-agent: *\nAllow: /\n\nSitemap: ${url.origin}/sitemap.xml\nSitemap: ${url.origin}/sitemap-index.xml\n`;
+    return gscReply(robotsBody, method, "text/plain; charset=utf-8");
+  }
+  return serveGatewaySitemap(path, method, url);
 }
 
 /* ═══════════════════════════ المُوجِّه ═══════════════════════════ */
@@ -1063,14 +1288,13 @@ export default {
       return json({ total_zones: Object.keys(zones).length, total_properties: list.length, zones });
     }
 
-    if (path === "/robots.txt") {
-      return text("User-agent: *\nAllow: /\n", 200, "text/plain; charset=utf-8");
-    }
+    const gscResponse = await handleGscAndRobots(path, method, url);
+    if (gscResponse) return gscResponse;
 
     return json({
       error: "Not Found",
       service: SERVER_NAME,
-      hint: `المسارات المتاحة: / · /health · /mcp (POST) · /api/properties · /api/properties/{slug} · /api/stats · /api/zones`,
+      hint: `المسارات المتاحة: / · /health · /mcp (POST) · /api/properties · /api/properties/{slug} · /api/stats · /api/zones · /sitemap.xml`,
       website: SITE,
     }, 404);
   },
@@ -1079,6 +1303,7 @@ export default {
 /** واجهة اختبار — لا تُستخدم في التنفيذ */
 export const __test = {
   buildStats,
+  buildGatewaySitemapModel,
   canonicalType,
   filterProperties,
   compactProperty,

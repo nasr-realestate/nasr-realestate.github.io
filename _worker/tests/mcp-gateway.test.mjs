@@ -528,3 +528,79 @@ test("out-of-scope units vanish from search/market/zones but stay documentable b
   assert.equal(hit.structuredContent.in_scope, false);
   assert.match(hit.content[0].text, /خارج النطاق المُعلن/, "the out-of-scope note must be visible to the model");
 });
+
+/* ═══ استضافة خرائط الموقع العابرة للنطاقات (Cross-Domain Sitemap Hosting لـ GSC) ═══ */
+
+test("gateway serves Google Search Console verification file and robots.txt with X-Robots-Tag: noindex", async () => {
+  const expectedVerification = fs.readFileSync(path.join(REPO_ROOT, "google1201055475d84276.html"), "utf8").trim();
+  const getVer = await worker.fetch(new Request("https://nasr-ai-gateway.example/google1201055475d84276.html"), {}, {});
+  assert.equal(getVer.status, 200);
+  assert.match(getVer.headers.get("content-type"), /^text\/html/);
+  assert.equal(getVer.headers.get("x-robots-tag"), "noindex");
+  assert.equal((await getVer.text()).trim(), expectedVerification);
+
+  const headVer = await worker.fetch(new Request("https://nasr-ai-gateway.example/google1201055475d84276.html", { method: "HEAD" }), {}, {});
+  assert.equal(headVer.status, 200);
+  assert.equal(await headVer.text(), "");
+
+  const robots = await worker.fetch(new Request("https://nasr-ai-gateway.example/robots.txt"), {}, {});
+  assert.equal(robots.status, 200);
+  const robotsBody = await robots.text();
+  assert.match(robotsBody, /Allow: \//);
+  assert.match(robotsBody, /Sitemap: https:\/\/nasr-ai-gateway\.example\/sitemap\.xml/);
+});
+
+test("gateway cross-domain sitemaps match the canonical repository URL set 1:1 and return 503 if upstream is down", async () => {
+  const liveFeed = JSON.parse(fs.readFileSync(path.join(REPO_ROOT, "ai-feed.json"), "utf8"));
+  const repoTxtUrls = fs.readFileSync(path.join(REPO_ROOT, "sitemap.txt"), "utf8").trim().split("\n");
+  const repoPageUrls = [...fs.readFileSync(path.join(REPO_ROOT, "sitemaps", "pages.xml"), "utf8").matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
+  const repoPropUrls = [...fs.readFileSync(path.join(REPO_ROOT, "sitemaps", "properties.xml"), "utf8").matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
+
+  prime(liveFeed);
+
+  const xmlRes = await worker.fetch(new Request("https://nasr-ai-gateway.example/sitemap.xml"), {}, {});
+  assert.equal(xmlRes.status, 200);
+  assert.match(xmlRes.headers.get("content-type"), /^application\/xml/);
+  assert.equal(xmlRes.headers.get("x-robots-tag"), "noindex");
+  const xmlUrls = [...(await xmlRes.text()).matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
+  assert.equal(xmlUrls.length, repoTxtUrls.length);
+  assert.deepEqual(new Set(xmlUrls), new Set(repoTxtUrls), "gateway /sitemap.xml must publish the exact canonical URL set");
+
+  const txtRes = await worker.fetch(new Request("https://nasr-ai-gateway.example/sitemap.txt"), {}, {});
+  assert.equal(txtRes.status, 200);
+  assert.deepEqual(new Set((await txtRes.text()).trim().split("\n")), new Set(repoTxtUrls));
+
+  const idxRes = await worker.fetch(new Request("https://nasr-ai-gateway.example/sitemap-index.xml"), {}, {});
+  assert.equal(idxRes.status, 200);
+  const idxBody = await idxRes.text();
+  assert.match(idxBody, /https:\/\/nasr-ai-gateway\.example\/sitemaps\/pages\.xml/);
+  assert.match(idxBody, /https:\/\/nasr-ai-gateway\.example\/sitemaps\/properties\.xml/);
+  assert.doesNotMatch(idxBody, /nasr-realestate\.github\.io\/sitemaps\//, "child sitemaps must stay on the Cloudflare host so Google never falls back to github.io");
+
+  const pagesRes = await worker.fetch(new Request("https://nasr-ai-gateway.example/sitemaps/pages.xml"), {}, {});
+  const pageUrls = [...(await pagesRes.text()).matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
+  assert.deepEqual(pageUrls, repoPageUrls);
+
+  const propsRes = await worker.fetch(new Request("https://nasr-ai-gateway.example/sitemaps/properties.xml"), {}, {});
+  const propUrls = [...(await propsRes.text()).matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
+  assert.deepEqual(new Set(propUrls), new Set(repoPropUrls));
+
+  const rssRes = await worker.fetch(new Request("https://nasr-ai-gateway.example/sitemaps/rss.xml"), {}, {});
+  assert.equal(rssRes.status, 200);
+  assert.match(rssRes.headers.get("content-type"), /^application\/rss\+xml/);
+  const rssItems = [...(await rssRes.text()).matchAll(/<item>/g)];
+  assert.equal(rssItems.length, repoPropUrls.length);
+
+  const headXml = await worker.fetch(new Request("https://nasr-ai-gateway.example/sitemap.xml", { method: "HEAD" }), {}, {});
+  assert.equal(headXml.status, 200);
+  assert.equal(await headXml.text(), "");
+
+  const postXml = await worker.fetch(new Request("https://nasr-ai-gateway.example/sitemap.xml", { method: "POST" }), {}, {});
+  assert.equal(postXml.status, 405);
+
+  __test.resetCache();
+  const downRes = await worker.fetch(new Request("https://nasr-ai-gateway.example/sitemap.xml"), {}, {});
+  assert.equal(downRes.status, 503, "never serve an incomplete sitemap when upstream feed is unavailable");
+  assert.equal(downRes.headers.get("retry-after"), "60");
+});
+

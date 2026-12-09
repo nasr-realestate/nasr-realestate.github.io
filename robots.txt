@@ -210,6 +210,8 @@ Allow: /
 # ═══ Sitemap ═══
 # ═══════════════════════════════════════════════════════
 
+Sitemap: https://nasr-ai-gateway.footcai-555.workers.dev/sitemap.xml
+Sitemap: https://nasr-ai-gateway.footcai-555.workers.dev/sitemap-index.xml
 Sitemap: https://nasr-realestate.github.io/sitemap-index.xml
 Sitemap: https://nasr-realestate.github.io/sitemap.txt
 Sitemap: https://nasr-realestate.github.io/sitemaps/rss.xml
