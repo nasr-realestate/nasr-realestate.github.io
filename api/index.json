@@ -28,7 +28,7 @@
     "citation": "سمسار طلبك — طارق طنطاوي، مع رابط الصفحة الأصلية"
   },
   "description": "واجهة قراءة فقط بلا مصادقة للوحدات المنشورة على موقع سمسار طلبك. النطاق المعلن للخدمة هو مدينة نصر: كل وحدة تحمل scope=\"city\" (داخل المدينة، قابلة للترشيح) أو scope=\"archive\" (خارج المدينة — مصر الجديدة/القاهرة الجديدة/الرحاب/التجمع — أرشفة ورابط مباشر فقط، ولا يجوز ترشيحها كبديل لطلب داخل مدينة نصر؛ وللتوافق يبقى in_nasr_city=false). كل الاستجابات JSON ثابتة وقابلة للتخزين المؤقت.",
-  "generated_at": "2026-12-07T16:42:49.370Z",
+  "generated_at": "2026-12-09T18:47:29.454Z",
   "total_count": 131,
   "scope": {
     "name": "مدينة نصر",
@@ -123,7 +123,25 @@
       "path": "/sitemap.xml",
       "method": "GET",
       "format": "application/xml",
-      "description": "خريطة الموقع"
+      "description": "خريطة الموقع (jekyll-sitemap)"
+    },
+    {
+      "path": "/sitemap-index.xml",
+      "method": "GET",
+      "format": "application/xml",
+      "description": "فهرس خرائط الموقع المقسّمة (صفحات + عروض مدينة نصر)"
+    },
+    {
+      "path": "/sitemap.txt",
+      "method": "GET",
+      "format": "text/plain",
+      "description": "خريطة الموقع النصية المباشرة لجميع الروابط المفهرسة"
+    },
+    {
+      "path": "/sitemaps/rss.xml",
+      "method": "GET",
+      "format": "application/rss+xml",
+      "description": "خلاصة RSS 2.0 لجميع عروض عقارات مدينة نصر المفهرسة"
     },
     {
       "path": "/feed.xml",

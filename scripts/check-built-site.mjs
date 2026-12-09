@@ -123,6 +123,27 @@ const nf = path.join(SITE, '404.html');
 if (fs.existsSync(nf) && !/noindex/.test(robotsOf(pageHtml.get(nf)))) fail('404.html بلا noindex');
 if (locs.some((l) => /\/404(\.html)?$/.test(l))) fail('404 في sitemap');
 
+// ─── 3ب) منظومة الخرائط متعددة القنوات (sitemap.txt · sitemap-index.xml · sitemaps/*) ───
+for (const reqFile of ['sitemap.txt', 'sitemap-index.xml', 'sitemaps/pages.xml', 'sitemaps/properties.xml', 'sitemaps/rss.xml']) {
+  if (!fs.existsSync(path.join(SITE, reqFile))) fail(`ملف خريطة مفقود من البناء: ${reqFile}`);
+}
+if (fs.existsSync(path.join(SITE, 'sitemap.txt')) &&
+    fs.existsSync(path.join(SITE, 'sitemaps/pages.xml')) &&
+    fs.existsSync(path.join(SITE, 'sitemaps/properties.xml'))) {
+  const txtUrls = fs.readFileSync(path.join(SITE, 'sitemap.txt'), 'utf8').trim().split('\n').filter(Boolean);
+  const subXml = fs.readFileSync(path.join(SITE, 'sitemaps/pages.xml'), 'utf8') +
+    '\n' + fs.readFileSync(path.join(SITE, 'sitemaps/properties.xml'), 'utf8');
+  const subLocs = [...subXml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
+  if (txtUrls.join('\n') !== subLocs.join('\n')) fail('sitemap.txt لا يطابق مجموع sitemaps/pages.xml + sitemaps/properties.xml');
+  const builtSet = new Set(locs);
+  for (const u of txtUrls) {
+    if (!builtSet.has(u)) fail(`رابط في sitemap.txt خارج خريطة البناء القياسية: ${u}`);
+  }
+  for (const u of locs) {
+    if (!txtUrls.includes(u)) fail(`رابط مفهرس في sitemap.xml غائب عن sitemap.txt: ${u}`);
+  }
+}
+
 // ─── 5) JSON-LD ──────────────────────────────────────────
 let ldCount = 0;
 for (const [f, raw] of pageHtml) {

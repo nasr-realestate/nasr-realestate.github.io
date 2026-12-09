@@ -276,6 +276,9 @@ test("build-ai-artifacts writes the full artifact set and every JSON is parseabl
       "ai.txt", "mcp.json",
       // كتالوج ARD (Lighthouse «ard-schema»): نقطة قياسية + مرآة جذرية
       ".well-known/ai-catalog.json", "ai-catalog.json",
+      // منظومة خرائط المواقع متعددة القنوات (تجاوز علّة XML على *.github.io في GSC + RSS العقارات)
+      "sitemap.txt", "sitemap-index.xml",
+      "sitemaps/pages.xml", "sitemaps/properties.xml", "sitemaps/rss.xml",
     ];
     for (const rel of expected) assert.ok(fs.existsSync(path.join(tmp, rel)), `missing ${rel}`);
 
