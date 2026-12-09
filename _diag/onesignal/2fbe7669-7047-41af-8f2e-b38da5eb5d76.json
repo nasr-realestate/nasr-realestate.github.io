@@ -1,0 +1,22 @@
+{
+  "id": "2fbe7669-7047-41af-8f2e-b38da5eb5d76",
+  "heading": "🎯 طلب",
+  "successful": 5,
+  "failed": 0,
+  "converted": 1,
+  "received": 0,
+  "errored": 0,
+  "remaining": 0,
+  "platform_delivery_stats": {
+    "chrome_web_push": {
+      "successful": 5,
+      "failed": 0,
+      "errored": 0,
+      "suppressed": 0,
+      "converted": 1,
+      "received": 0
+    }
+  },
+  "completed_at": 1796769642,
+  "url": "https://nasr-realestate.github.io/offer.html?c=req-eng-office-maamoun-makram-100m"
+}
