@@ -3,17 +3,18 @@
   "بيانات هوية العلامة المقيسة — مصدرها قياس فعلي على الملفات لا أرقام مُدخلة.",
   "يقرأها scripts/tests/brand-assets.test.mjs لمنع تراجع الإصلاحات.",
   "القيم الملوّنة مستخرجة من assets/img/logo.webp بالبكسل.",
-  "تاريخ القياس: 2026-11-20."
+  "تاريخ القياس: 2026-12-09."
  ],
  "colors": {
   "black": "#080808",
-  "green": "#41C641"
+  "green": "#41C641",
+  "gold": "#D5AE3A"
  },
  "maskable": {
   "file": "assets/img/icon-maskable-512.png",
   "size": 512,
-  "marginPx": 102.5,
-  "marginPercent": 20.02,
+  "marginPx": 105,
+  "marginPercent": 20.51,
   "_rule": "مواصفة Google: المحتوى داخل 80% المركزية ⇒ هامش ≥20%. كان 10.9%."
  },
  "requiredFiles": [
