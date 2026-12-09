@@ -73,7 +73,7 @@ jobs:
       #    جُرّبت قائمة قصيرة بلا `CLOUDFLARE_D1_TOKEN` — وهو أحد الأسماء
       #    الفعلية في هذا المستودع — فحُلّ المتغيّر فارغًا وتخطّى النشر نفسه،
       #    رغم أن توكن Cloudflare موجود ويُنشر به عامل المزامنة بنجاح.
-      CLOUDFLARE_API_TOKEN: ${{ secrets.ARENA_CLOUDFLARE || secrets.ARENA_CLOUDFLARE_TOKEN || secrets.CLOUDFLARE_API_TOKEN || secrets.CF_API_TOKEN || secrets.CLOUDFLARE_TOKEN || secrets.CF_TOKEN || secrets.CLOUDFLARE_D1_TOKEN }}
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_DEPLOY_TOKEN || secrets.ARENA_CLOUDFLARE || secrets.ARENA_CLOUDFLARE_TOKEN || secrets.CLOUDFLARE_API_TOKEN || secrets.CF_API_TOKEN || secrets.CLOUDFLARE_TOKEN || secrets.CF_TOKEN || secrets.CLOUDFLARE_D1_TOKEN }}
       CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID || secrets.CF_ACCOUNT_ID }}
       WORKER_NAME: nasr-ai-gateway
     steps:
@@ -98,7 +98,7 @@ jobs:
       - name: Diagnose credential availability (booleans only — no values are printed)
         run: |
           set -euo pipefail
-          REPORT="ARENA_CLOUDFLARE=${{ secrets.ARENA_CLOUDFLARE && 'yes' || 'no' }} · ARENA_CLOUDFLARE_TOKEN=${{ secrets.ARENA_CLOUDFLARE_TOKEN && 'yes' || 'no' }} · CLOUDFLARE_API_TOKEN=${{ secrets.CLOUDFLARE_API_TOKEN && 'yes' || 'no' }} · CF_API_TOKEN=${{ secrets.CF_API_TOKEN && 'yes' || 'no' }} · CLOUDFLARE_TOKEN=${{ secrets.CLOUDFLARE_TOKEN && 'yes' || 'no' }} · CF_TOKEN=${{ secrets.CF_TOKEN && 'yes' || 'no' }} · CLOUDFLARE_D1_TOKEN=${{ secrets.CLOUDFLARE_D1_TOKEN && 'yes' || 'no' }}"
+          REPORT="CLOUDFLARE_DEPLOY_TOKEN=${{ secrets.CLOUDFLARE_DEPLOY_TOKEN && 'yes' || 'no' }} · ARENA_CLOUDFLARE=${{ secrets.ARENA_CLOUDFLARE && 'yes' || 'no' }} · ARENA_CLOUDFLARE_TOKEN=${{ secrets.ARENA_CLOUDFLARE_TOKEN && 'yes' || 'no' }} · CLOUDFLARE_API_TOKEN=${{ secrets.CLOUDFLARE_API_TOKEN && 'yes' || 'no' }} · CF_API_TOKEN=${{ secrets.CF_API_TOKEN && 'yes' || 'no' }} · CLOUDFLARE_TOKEN=${{ secrets.CLOUDFLARE_TOKEN && 'yes' || 'no' }} · CF_TOKEN=${{ secrets.CF_TOKEN && 'yes' || 'no' }} · CLOUDFLARE_D1_TOKEN=${{ secrets.CLOUDFLARE_D1_TOKEN && 'yes' || 'no' }}"
           echo "$REPORT"
           {
             echo "### Credential diagnostic (presence only — no values)"
@@ -174,10 +174,19 @@ jobs:
             const c = require('/tmp/card.json');
             if (c.service !== 'semsar-talabk') { console.error('unexpected service', c.service); process.exit(1); }
             if (!c.read_only) { console.error('gateway must be read-only'); process.exit(1); }
-            console.log('tools:', c.tools.map(t => t.name).join(', '));
+            console.log('release:', c.release, 'tools:', c.tools.map(t => t.name).join(', '));
           "
+          GSC_CODE=$(curl -sS --connect-timeout 10 --max-time 20 -o /tmp/gsc.html -w '%{http_code}' "$BASE/google1201055475d84276.html")
+          [ "$GSC_CODE" = "200" ] || { echo "::error title=MCP Gateway::GET /google1201055475d84276.html returned $GSC_CODE"; exit 1; }
+          SM_CODE=$(curl -sS --connect-timeout 10 --max-time 20 -o /tmp/sitemap.xml -w '%{http_code}' "$BASE/sitemap.xml")
+          [ "$SM_CODE" = "200" ] || { echo "::error title=MCP Gateway::GET /sitemap.xml returned $SM_CODE"; exit 1; }
+          LOC_COUNT=$(grep -c '<loc>' /tmp/sitemap.xml || true)
+          echo "live /sitemap.xml <loc> count: $LOC_COUNT"
+          [ "$LOC_COUNT" -ge 100 ] || { echo "::error title=MCP Gateway::unexpected /sitemap.xml loc count $LOC_COUNT"; exit 1; }
           {
-            echo "### Live MCP Gateway"
+            echo "### Live MCP Gateway + GSC Cross-Domain Sitemap"
+            echo "- \`GET /google1201055475d84276.html\` → HTTP $GSC_CODE"
+            echo "- \`GET /sitemap.xml\` → HTTP $SM_CODE (\`$LOC_COUNT\` canonical URLs)"
             echo '```json'
             head -c 400 /tmp/card.json
             echo '```'
