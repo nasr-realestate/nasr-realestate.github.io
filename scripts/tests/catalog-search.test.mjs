@@ -276,3 +276,68 @@ test('إمكانية الوصول في المعرض: تسميات، أزرار �
   for (const c of chips) assert.match(c, /aria-pressed="(true|false)"/);
   assert.match(body, /type="submit"/, 'زر إرسال: Enter يعمل حتى مع عدة حقول');
 });
+
+// ═══ كلام العملاء الفعلي في السوق (2026-11-30): لهجة الطلبات، المعالم، وFAQPage ═══
+test('لهجة السوق الحقيقية: «رينج»، «قانون جديد»، «مكتب هندسي»، «شقتين مفتوحين»، وتهجئة الشوارع', () => {
+  const r1 = S.parseQuery('مهتمة أشتري شقة في عمارات التوفيق رينج 3 مليون');
+  assert.equal(r1.deal, 'sale');
+  assert.deepEqual(plain(r1.types), ['apartment']);
+  assert.equal(r1.price.approx, 3000000);
+  assert.ok(!r1.text.includes('رينج'), 'رينج أداة تقريب وليست كلمة إلزامية في العنوان');
+
+  const r2 = S.parseQuery('عاوز شقة قانون جديد 3 غرف المنطقة السادسة');
+  assert.equal(r2.deal, 'rent');
+  assert.deepEqual(plain(r2.rooms), { min: 3, max: null });
+  assert.ok(run('عاوز شقة قانون جديد المنطقة السادسة').every((it) => it.d === 'rent'));
+
+  const r3 = run('مكتب هندسي كابول');
+  assert.ok(r3.length > 0, '«مكتب هندسي كابول» يجد المقرات الإدارية في كابول');
+  for (const it of r3) assert.ok(it.y === 'office' || S.normalize(it.t).includes('اداري'));
+
+  const r4 = S.parseQuery('شقتين مفتوحين على بعض للبيع');
+  assert.equal(r4.deal, 'sale');
+  assert.deepEqual(plain(r4.types), ['apartment', 'villa']);
+
+  // توحيد تهجئات شوارع مدينة نصر الدارجة
+  assert.deepEqual(run('أبو داوود الظاهري').map((x) => x.u), run('أبو داود الظاهري').map((x) => x.u));
+  assert.ok(run('أبو داوود الظاهري').length > 0);
+  assert.deepEqual(run('إبراهيم نوارة').map((x) => x.u), run('إبراهيم نوار').map((x) => x.u));
+  assert.ok(run('إبراهيم نوارة').length > 0);
+});
+
+test('المعالم والكمبوندات الدارجة تربط العميل بنطاقها وتقدّم التطابق المباشر أولًا', () => {
+  // حديقة الطفل: العروض التي تذكر حديقة الطفل حرفيًا في الصدارة ثم نطاق مكرم عبيد / المنطقة السادسة
+  const childPark = run('شقة بجوار حديقة الطفل');
+  assert.ok(childPark.length >= 3);
+  assert.match(S.normalize(childPark[0].t + ' ' + childPark[0].l), /حديقه الطفل/);
+
+  // معالم كانت ترجع صفرًا في السابق وتملك عروضًا حقيقية في نفس المربع
+  for (const q of ['مصر للتعمير', 'شقة قرب سيتي ستارز', 'أبراج الفرسان', 'كمبوند الفردوس', 'دار الدفاع الجوي', 'شركة إنبي', 'السلاب']) {
+    const res = run(q);
+    assert.ok(res.length > 0, `المعلم الدارج «${q}» يجب أن يرجع عروض نطاقه في مدينة نصر`);
+  }
+});
+
+test('FAQPage المهيكلة وإجابات llms.txt المباشرة صالحة ومتسقة مع سياسة 1.5%', () => {
+  for (const page of ['add-your-property.html', 'properties.html']) {
+    const src = read(page);
+    const blocks = [...src.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map((m) => m[1]);
+    const faqRaw = blocks.find((b) => b.includes('"@type": "FAQPage"'));
+    assert.ok(faqRaw, `${page}: يجب أن يتضمن FAQPage JSON-LD`);
+    const cleaned = faqRaw
+      .replace(/\{\{\s*site\.url\s*\}\}/g, 'https://nasr-realestate.github.io')
+      .replace(/\{%-?[\s\S]*?-?%\}/g, '');
+    const parsed = JSON.parse(cleaned);
+    assert.equal(parsed['@type'], 'FAQPage');
+    assert.ok(Array.isArray(parsed.mainEntity) && parsed.mainEntity.length >= 4, `${page}: أسئلة كافية`);
+    for (const q of parsed.mainEntity) {
+      assert.equal(q['@type'], 'Question');
+      assert.ok(q.name && q.acceptedAnswer && q.acceptedAnswer.text.length > 30);
+    }
+  }
+  const llms = read('llms.txt');
+  assert.match(llms, /عندي شقة أو محل أو مقر إداري في مدينة نصر/);
+  assert.match(llms, /هل يسوّق سمسار طلبك المقرات الإدارية/);
+  assert.match(llms, /عمولة البيع 1\.5%/);
+  assert.doesNotMatch(llms, /2\.5%/);
+});

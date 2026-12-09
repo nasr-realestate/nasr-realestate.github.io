@@ -74,9 +74,9 @@
 
   // ─── المفردات (بعد التطبيع) ───────────────────────────────────
   var DEAL_WORDS = [
-    // Conjunction/article forms count too («والإيجار»)، so a mixed request becomes a conflict.
-    [/^(?:و)?(?:لل|ال|ل)?(?:بيع|تمليك|شراء)$|^(?:buy|buying|sale|purchase)$/, 'sale'],
-    [/^(?:و)?(?:لل|ال|ل)?(?:ايجار|ايجارات|ايجاري|ايجارا|اجار)$|^(?:rent|rental|renting|lease)$/, 'rent'],
+    // Conjunction/article forms and everyday Egyptian purchase/rent verbs («أشتري/بتشتري/تأجير»).
+    [/^(?:و)?(?:(?:لل|ال|ل)?(?:بيع|تمليك|شراء)|(?:ب)?(?:ا|ت|ي|ن|ه)?شتري)$|^(?:buy|buying|sale|purchase)$/, 'sale'],
+    [/^(?:و)?(?:(?:لل|ال|ل)?(?:ايجار|ايجارات|ايجاري|ايجارا|اجار|تاجير)|(?:ا|ت|ن)?ستاجر)$|^(?:rent|rental|renting|lease)$/, 'rent'],
   ];
   var TYPE_WORDS = [
     [/^(ال)?(شقه|شقق|شقتين)$|^(?:apartment|apartments|flat|flats)$/, ['apartment'], 'شقة'],
@@ -90,10 +90,45 @@
   ];
   var STOPWORDS = new Set(('في ب من الي عن او و ال علي مع عايز عاوز اريد ابحث محتاج نفسي ' +
     'مدينه نصر بمدينه شارع بشارع شقه_dummy جنيه ج جم egp متر م فقط حوالي تقريبا ' +
-    // Request fillers and English glue words are not words a listing title must contain.
+    // Request fillers, spatial prepositions and English glue words are not mandatory title tokens.
     'بميزانيه ميزانيه ميزانيتي معايا بل لكن معا اريدها عايزها عاوزها بدور لو سمحت ' +
+    'بجوار جنب بجانب خلف وراء ورا امام قدام قرب قريب بالقرب متفرع متفرعه موازي موازيه تقاطع عند ناحيه ' +
+    'مطلوب رينج رنج تكون يكون تصلح يصلح مهتم مهتمه مهتمين ' +
     'i want to a an the in of for with at near looking need please nasr city sqm le').split(' '));
   STOPWORDS.delete('شقه_dummy');
+
+  // مرادفات التهجئة والمصطلحات المفردة الدارجة في كلام العملاء (بعد التطبيع).
+  var TOKEN_SYNONYMS = {
+    'داوود': ['داود'],
+    'داود': ['داوود'],
+    'نواره': ['نوار'],
+    'نوار': ['نواره'],
+    'المقريفي': ['المقريف'],
+    'المقريف': ['المقريفي'],
+    'وهبه': ['وهبي'],
+    'وهبي': ['وهبه'],
+    'اسانسير': ['مصعد'],
+    'مصعد': ['اسانسير'],
+    'جاردن': ['حديقه'],
+    'باكيه': ['جراج']
+  };
+
+  // معالم وكمبوندات مدينة نصر الدارجة في محادثات العملاء ← تطابق ذكر المعلم نفسه أولًا ثم شوارع مربعه المباشر.
+  var LANDMARK_RULES = [
+    { re: /\s((?:قرب\s+|بجوار\s+|خلف\s+|امام\s+)?حديقه\s+الطفل)(?=\s)/g, label: 'نطاق حديقة الطفل', direct: 'حديقه الطفل', alts: ['مكرم عبيد', 'المنطقه السادسه', 'ابراهيم نوار', 'ابراهيم نواره', 'احمد فخري', 'البطراوي'] },
+    { re: /\s((?:ابراج\s+الفرسان(?:\s+\d+)?(?:\s+بجوار\s+سيتي\s+ستارز)?|سيتي\s+ستارز))(?=\s)/g, label: 'نطاق سيتي ستارز', direct: 'سيتي ستارز', alts: ['الفرسان', 'المنطقه الاولي', 'النزهه', 'رابعه الاستثماري', 'ارض الجولف', 'ابراهيم نوار'] },
+    { re: /\s(جنينه\s+مول)(?=\s)/g, label: 'نطاق جنينة مول', direct: 'جنينه مول', alts: ['البطراوي', 'عباس العقاد', 'المنطقه الاولي'] },
+    { re: /\s((?:ال)?سراج\s+مول)(?=\s)/g, label: 'نطاق السراج مول', direct: 'السراج', alts: ['عطيه الصوالحي', 'حلمي عبد العاطي', 'شريف سامي', 'مكرم عبيد', 'المنطقه الثامنه'] },
+    { re: /\s((?:عمارات\s+)?مصر\s+للتعمير)(?=\s)/g, label: 'مصر للتعمير (حي السفارات)', direct: 'مصر للتعمير', alts: ['حي السفارات'] },
+    { re: /\s((?:كمبوند\s+|عمارات\s+)?الفردوس|مساكن\s+الشروق)(?=\s)/g, label: 'نطاق النادي الأهلي', direct: 'الفردوس', alts: ['مساكن الشروق', 'النادي الاهلي', 'حسن المامون', 'حسن مامون', 'جمال الدين عفيفي'] },
+    { re: /\s(النادي\s+الاهلي)(?=\s)/g, label: 'نطاق النادي الأهلي', direct: 'النادي الاهلي', alts: ['حسن المامون', 'حسن مامون', 'جمال الدين عفيفي'] },
+    { re: /\s((?:شركه\s+)?انبي(?:\s+للبترول)?)(?=\s)/g, label: 'نطاق شركة إنبي', direct: 'انبي', alts: ['احمد الزمر', 'جمال الدين دويدار', 'عباس العقاد', 'المنطقه الثامنه'] },
+    { re: /\s(دار\s+الدفاع\s+الجوي)(?=\s)/g, label: 'نطاق دار الدفاع الجوي', direct: 'الدفاع الجوي', alts: ['رابعه الاستثماري', 'النزهه'] },
+    { re: /\s(استاد\s+القاهره(?:\s+الدوليه?)?|الاستاد)(?=\s)/g, label: 'نطاق استاد القاهرة', direct: 'استاد', alts: ['خضر التوني', 'امتداد رمسيس', 'يوسف عباس', 'الطيران'] },
+    { re: /\s((?:مصطفي\s+|طارق\s+)?السلاب)(?=\s)/g, label: 'نطاق السلاب', direct: 'السلاب', alts: ['كابول', 'مكرم عبيد', 'مصطفي النحاس'] },
+    { re: /\s((?:مسجد\s+)?دار\s+(?:ابن\s+)?الارقم)(?=\s)/g, label: 'نطاق دار الأرقم', direct: 'الارقم', alts: ['بشار بن برد', 'ابن برد', 'مكرم عبيد'] },
+    { re: /\s(الحديقه\s+الدوليه)(?=\s)/g, label: 'نطاق الحديقة الدولية', direct: 'الحديقه الدوليه', alts: ['عباس العقاد', 'امتداد رمسيس', 'المنطقه السابعه'] }
+  ];
 
   var WORD_NUM = { 'واحد': 1, 'واحده': 1, 'اتنين': 2, 'اثنين': 2, 'ثلاث': 3, 'ثلاثه': 3, 'تلات': 3, 'تلاته': 3,
     'اربع': 4, 'اربعه': 4, 'خمس': 5, 'خمسه': 5, 'ست': 6, 'سته': 6 };
@@ -111,7 +146,7 @@
   var INC_MIN = '(?:لا\\s+يقل\\s+عن|علي\\s+الاقل|من\\s+اول|min|minimum|at\\s+least)';
   var MAX_W = '(?:' + EXC_MAX + '|' + INC_MAX + ')';
   var MIN_W = '(?:' + EXC_MIN + '|' + INC_MIN + ')';
-  var AROUND_W = '(?:في\\s+حدود|حدود|حوالي|تقريبا|بحوالي|about|around|approximately|approx)';
+  var AROUND_W = '(?:في\\s+حدود|بحدود|حدود|رينج|رنج|حوالي|تقريبا|بحوالي|about|around|approximately|approx|range)';
   // «بالضبط» تعني مساواة تامة، و«شهريًا» وحدة سعر لا كلمة بحث نصية.
   var EXACT_W = '(?:بالضبط|بالظبط|تماما|exactly)';
   var MONTHLY_W = '(?:شهريا|شهري|بالشهر|كل\\s+شهر|في\\s+الشهر|ل\\s*\\/\\s*شهر|\\/\\s*شهر|monthly)';
@@ -315,6 +350,38 @@
       return o ? ' ' + w + ' ' + o + ' ' : m0;
     });
 
+    // ── العبارات المركّبة الدارجة في محادثات العملاء (قانون جديد، مكتب هندسي/مقر شركة، شقتين مفتوحين)
+    take(/\s((?:ايجار\s+)?قانون\s+جديد|ايجار\s+جديد)(?=\s)/g, function (raw, phrase) {
+      if (out.deal && out.deal !== 'rent') out.conflicts.push('اختر البيع أو الإيجار؛ الطلب يتضمن المعاملتين.');
+      if (!out.deal) {
+        out.deal = 'rent';
+        out.understood.push({ kind: 'deal', label: 'للإيجار (قانون جديد)', src: phrase.trim() });
+      }
+    });
+    take(/\s(مكتب\s+هندسي|مقر\s+شركه|مقر\s+اداري|مكتب\s+اداري|دور\s+اداري)(?=\s)/g, function (raw, phrase) {
+      if (!out.types) {
+        out.types = ['office'];
+        out.understood.push({ kind: 'type', label: 'مكتب/إداري', src: phrase.trim() });
+      }
+    });
+    take(/\s(شقتين\s+مفتوحين(?:\s+علي\s+بعض)?)(?=\s)/g, function (raw, phrase) {
+      if (!out.types) {
+        out.types = ['apartment', 'villa'];
+        out.understood.push({ kind: 'type', label: 'شقتين/دوبلكس', src: phrase.trim() });
+      }
+    });
+
+    // ── معالم وكمبوندات مدينة نصر الدارجة (تربط المعلم بنطاق شوارعه مع أولوية التطابق الحرفي)
+    for (var lr = 0; lr < LANDMARK_RULES.length; lr++) {
+      (function (rule) {
+        take(rule.re, function (raw, phrase) {
+          if (!out.landmarks) out.landmarks = [];
+          out.landmarks.push({ direct: rule.direct, alts: rule.alts });
+          out.understood.push({ kind: 'landmark', label: rule.label, src: phrase.trim() });
+        });
+      })(LANDMARK_RULES[lr]);
+    }
+
     // ── الكلمات: معاملة/نوع/نص
     var words = s.split(/\s+/).filter(Boolean);
     for (var i = 0; i < words.length; i++) {
@@ -357,8 +424,29 @@
   function tokenMatches(hay, tok) {
     if (hay.indexOf(tok) !== -1) return true;
     var m = tok.match(/^(?:وال|بال|لل|ال|و|ب|ل)(.{3,})$/);
-    if (m && hay.indexOf(m[1]) !== -1) return true;
+    var stem = m ? m[1] : tok;
+    if (m && hay.indexOf(stem) !== -1) return true;
+    var syns = TOKEN_SYNONYMS[tok] || TOKEN_SYNONYMS[stem];
+    if (syns) {
+      for (var i = 0; i < syns.length; i++) if (hay.indexOf(syns[i]) !== -1) return true;
+    }
     return false;
+  }
+
+  function landmarkRank(hay, landmarks) {
+    if (!landmarks || !landmarks.length) return 2;
+    var allDirect = true;
+    for (var i = 0; i < landmarks.length; i++) {
+      var lm = landmarks[i];
+      if (hay.indexOf(lm.direct) !== -1) continue;
+      allDirect = false;
+      var hitAlt = false;
+      for (var j = 0; j < lm.alts.length; j++) {
+        if (hay.indexOf(lm.alts[j]) !== -1) { hitAlt = true; break; }
+      }
+      if (!hitAlt) return 0;
+    }
+    return allDirect ? 2 : 1;
   }
 
   function inRange(v, r) {
@@ -370,6 +458,14 @@
     return true;
   }
 
+  function typeMatches(item, types) {
+    if (!types) return true;
+    if (types.indexOf(item.y) !== -1) return true;
+    // الوحدات المزدوجة المعلنة صراحةً في عنوانها كـ «تجاري وإداري» تطابق الباحث عن مقر/مكتب إداري.
+    if (item.y === 'shop' && types.indexOf('office') !== -1 && /(?:^|\s)(?:و)?اداري(?:\s|$)/.test(normalize(item.t))) return true;
+    return false;
+  }
+
   /**
    * criteria: { text[], deal, types[], rooms, baths, area, price } — اتحاد ما فُهم من النص
    * وما اختاره المستخدم في الفلاتر (منطق AND).
@@ -378,7 +474,7 @@
     if (c.outOfScope || (c.conflicts && c.conflicts.length) || item.in_nasr_city === false || item.in_area === false) return false;
     if (!item._hay) prepare(item);
     if (c.deal && item.d !== c.deal) return false;
-    if (c.types && c.types.indexOf(item.y) === -1) return false;
+    if (!typeMatches(item, c.types)) return false;
     if (!inRange(item.pn, c.price)) return false;
     // «شهريًا» تعني إيجارًا: سعر شهري لا يطابق وحدة بيع أبدًا (C11a/C11b).
     if (c.price && c.price.monthly && item.d !== 'rent') return false;
@@ -389,6 +485,7 @@
     if (!inRange(item.an, c.area)) return false;
     if (!inRange(item.rn, c.rooms)) return false;
     if (c.baths && !inRange(item.bn, c.baths)) return false;
+    if (c.landmarks && c.landmarks.length && landmarkRank(item._hay, c.landmarks) === 0) return false;
     var text = c.text || [];
     for (var i = 0; i < text.length; i++) if (!tokenMatches(item._hay, text[i])) return false;
     return true;
@@ -439,7 +536,7 @@
     if (ui.types && ui.types.length) {
       types = types ? types.filter(function (t) { return ui.types.indexOf(t) !== -1; }) : ui.types.slice();
     }
-    return {
+    var out = {
       text: parsed.text || [],
       outOfScope: parsed.outOfScope,
       conflicts: (parsed.conflicts || []).concat(ui.deal && parsed.deal && ui.deal !== parsed.deal ? ['تعارض بين معاملة النص والفلتر اليدوي.'] : []),
@@ -450,10 +547,23 @@
       rooms: both(parsed.rooms, ui.rooms),
       baths: parsed.baths || null,
     };
+    if (parsed.landmarks && parsed.landmarks.length) out.landmarks = parsed.landmarks.slice();
+    return out;
   }
 
   function search(items, criteria, sort) {
-    return sortItems(items.filter(function (it) { return matches(it, criteria); }), sort || 'newest');
+    var mode = sort || 'newest';
+    var filtered = items.filter(function (it) { return matches(it, criteria); });
+    var sorted = sortItems(filtered, mode);
+    if (mode === 'newest' && criteria && criteria.landmarks && criteria.landmarks.length) {
+      var direct = [], nearby = [];
+      for (var i = 0; i < sorted.length; i++) {
+        if (landmarkRank(sorted[i]._hay, criteria.landmarks) === 2) direct.push(sorted[i]);
+        else nearby.push(sorted[i]);
+      }
+      return direct.concat(nearby);
+    }
+    return sorted;
   }
 
   var api = {

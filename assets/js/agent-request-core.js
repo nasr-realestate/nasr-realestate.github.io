@@ -17,15 +17,29 @@
   'use strict';
   var S = root.NasrSearch;
 
-  // Areas inside Nasr City (most specific first; the city itself is last).
-  var LOCATIONS = ['عباس العقاد', 'مكرم عبيد', 'مصطفى النحاس', 'حسن المأمون', 'حسنين هيكل', 'حلمي عبد العاطي',
-    'السراج مول', 'كابول', 'النزهة', 'شارع الطيران', 'الطيران', 'حي السفارات', 'زهراء مدينة نصر', 'رابعة العدوية',
+  // Areas, streets and landmarks inside Nasr City (most specific first; the city itself is last).
+  var LOCATIONS = [
+    'عمارات رابعة الاستثماري', 'رابعة الاستثماري', 'عمارات التوفيق', 'أبراج الفرسان', 'كمبوند الفردوس', 'مساكن الشروق',
+    'كمبوند حياة', 'مصر للتعمير', 'الهيئة العربية للتصنيع', 'حديقة الطفل', 'الحديقة الدولية', 'جنينة مول', 'السراج مول',
+    'سيتي ستارز', 'النادي الأهلي', 'دار الدفاع الجوي', 'استاد القاهرة', 'شركة إنبي', 'دار الأرقم', 'المربع الذهبي', 'أرض الجولف',
+    'أبو داود الظاهري', 'عبد الرازق السنهوري', 'السنهوري', 'محمد المقريفي', 'المقريفي', 'أحمد فخري', 'أحمد الزمر',
+    'خضر التوني', 'معز الدولة', 'إبراهيم نوار', 'عزت سلامة', 'حلمي حسن علي', 'حلمي عبد العاطي', 'أنور المفتي',
+    'عطية الصوالحي', 'البطراوي', 'جمال الدين عفيفي', 'محمود البدري', 'امتداد رمسيس', 'يوسف عباس', 'ذاكر حسين', 'الميثاق',
+    'عباس العقاد', 'مكرم عبيد', 'مصطفى النحاس', 'حسن المأمون', 'حسنين هيكل',
+    'كابول', 'النزهة', 'شارع الطيران', 'الطيران', 'حي السفارات', 'حي الواحة', 'الواحة', 'زهراء مدينة نصر', 'رابعة العدوية',
     'المنطقة الأولى', 'المنطقة الثانية', 'المنطقة الثالثة', 'المنطقة الرابعة', 'المنطقة الخامسة', 'المنطقة السادسة',
-    'المنطقة السابعة', 'المنطقة الثامنة', 'المنطقة التاسعة', 'المنطقة العاشرة', 'الحي الأول', 'الحي الثاني',
-    'الحي الثالث', 'الحي الرابع', 'الحي الخامس', 'الحي السادس', 'الحي السابع', 'الحي الثامن', 'الحي التاسع',
+    'المنطقة السابعة', 'المنطقة الثامنة', 'المنطقة التاسعة', 'المنطقة العاشرة', 'المنطقة الحادية عشر',
+    'الحي الأول', 'الحي الثاني', 'الحي الثالث', 'الحي الرابع', 'الحي الخامس', 'الحي السادس', 'الحي السابع', 'الحي الثامن', 'الحي التاسع',
     'الحي العاشر', 'مدينة نصر'];
+  var LOCATION_ALIASES = [
+    ['ابو داوود الظاهري', 'أبو داود الظاهري'],
+    ['ابراهيم نواره', 'إبراهيم نوار'],
+    ['سراج مول', 'السراج مول'],
+    ['انبي', 'شركة إنبي'],
+    ['السلاب', 'السلاب']
+  ];
   var EN_LOCATIONS = [['abbas el akkad', 'عباس العقاد'], ['abbas al akkad', 'عباس العقاد'], ['makram ebeid', 'مكرم عبيد'],
-    ['mostafa el nahas', 'مصطفى النحاس'], ['hassan el maamoun', 'حسن المأمون'], ['nasr city', 'مدينة نصر']];
+    ['mostafa el nahas', 'مصطفى النحاس'], ['hassan el maamoun', 'حسن المأمون'], ['city stars', 'سيتي ستارز'], ['nasr city', 'مدينة نصر']];
   var ZONE_ORD = ['', 'الأولى', 'الثانية', 'الثالثة', 'الرابعة', 'الخامسة', 'السادسة', 'السابعة', 'الثامنة', 'التاسعة', 'العاشرة'];
   var DISTRICT_ORD = ['', 'الأول', 'الثاني', 'الثالث', 'الرابع', 'الخامس', 'السادس', 'السابع', 'الثامن', 'التاسع', 'العاشر'];
   var TYPE_NAME = { apartment: 'شقة', villa: 'فيلا/دوبلكس', shop: 'محل', office: 'مكتب/إداري', clinic: 'عيادة', warehouse: 'مخزن' };
@@ -48,8 +62,12 @@
     if (zone && ZONE_ORD[+zone[1]]) return 'المنطقة ' + ZONE_ORD[+zone[1]];
     var district = n.match(/(?:^|\s)(?:ال)?حي\s+(\d{1,2})(?=\s|$)/);
     if (district && DISTRICT_ORD[+district[1]]) return 'الحي ' + DISTRICT_ORD[+district[1]];
+    var padded = ' ' + n + ' ';
+    for (var a = 0; a < LOCATION_ALIASES.length; a++) {
+      if (padded.indexOf(' ' + LOCATION_ALIASES[a][0] + ' ') !== -1) return LOCATION_ALIASES[a][1];
+    }
     for (var i = 0; i < LOCATIONS.length; i++) {
-      if ((' ' + n + ' ').indexOf(' ' + S.normalize(LOCATIONS[i]) + ' ') !== -1) return LOCATIONS[i];
+      if (padded.indexOf(' ' + S.normalize(LOCATIONS[i]) + ' ') !== -1) return LOCATIONS[i];
     }
     for (var j = 0; j < EN_LOCATIONS.length; j++) if (n.indexOf(EN_LOCATIONS[j][0]) !== -1) return EN_LOCATIONS[j][1];
     return '';
@@ -222,9 +240,12 @@
   }
 
   function criteria(d) {
-    var text = d.location && d.location !== 'مدينة نصر' ? S.normalize(d.location).split(' ') : [];
+    var locParsed = d.location && d.location !== 'مدينة نصر' ? S.parseQuery(d.location) : { text: [] };
+    var text = (locParsed.text || []).slice();
     if (d.furnished === 'furnished') text.push('مفروش');
-    return Object.assign({}, clone(d.criteria || {}), { text: text, conflicts: (d.conflicts || []).slice() });
+    var out = Object.assign({}, clone(d.criteria || {}), { text: text, conflicts: (d.conflicts || []).slice() });
+    if (locParsed.landmarks && locParsed.landmarks.length) out.landmarks = locParsed.landmarks.slice();
+    return out;
   }
 
   /** Nasr City catalog only, even if an upstream list ever contains archive rows. */
