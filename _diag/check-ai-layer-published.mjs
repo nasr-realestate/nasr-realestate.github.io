@@ -17,9 +17,9 @@ import path from 'node:path';
 
 const SITE_DIR = '_site';
 /** ملفات تُنشر مفردة ويجب أن تكون مطابقة للأصل بايتًا ببايت. */
-const VERBATIM_FILES = ['llms-full.txt', 'ai.txt', 'mcp.json', 'search-data.json'];
+const VERBATIM_FILES = ['llms-full.txt', 'ai.txt', 'mcp.json', 'search-data.json', 'sitemap.txt', 'sitemap-index.xml'];
 /** مجلدات تُنشر كاملة ويجب أن تكون مطابقة للأصل ملفًا بملف. */
-const VERBATIM_TREES = ['api', '.well-known'];
+const VERBATIM_TREES = ['api', '.well-known', 'sitemaps'];
 const MAX_ANNOTATIONS = 12;
 
 /** كل الملفات تحت مسار، كنسبٍ من ذلك المسار. */

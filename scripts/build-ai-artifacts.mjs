@@ -32,6 +32,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { loadProperties, buildFacets } from './lib/properties.mjs';
+import { buildSitemapSuite } from './lib/sitemaps.mjs';
 import {
   SITE,
   RIGHTS,
@@ -236,7 +237,10 @@ export function buildApiIndex(properties, generatedAt) {
       { path: '/.well-known/ai.txt', method: 'GET', format: 'text/plain', description: 'سياسة استخدام المحتوى بواسطة AI' },
       { path: '/.well-known/mcp.json', method: 'GET', format: 'application/json', description: 'بطاقة خادم MCP' },
       { path: '/.well-known/ai-catalog.json', method: 'GET', format: 'application/json', description: 'كتالوج ARD للاكتشاف الوكيل' },
-      { path: '/sitemap.xml', method: 'GET', format: 'application/xml', description: 'خريطة الموقع' },
+      { path: '/sitemap.xml', method: 'GET', format: 'application/xml', description: 'خريطة الموقع (jekyll-sitemap)' },
+      { path: '/sitemap-index.xml', method: 'GET', format: 'application/xml', description: 'فهرس خرائط الموقع المقسّمة (صفحات + عروض مدينة نصر)' },
+      { path: '/sitemap.txt', method: 'GET', format: 'text/plain', description: 'خريطة الموقع النصية المباشرة لجميع الروابط المفهرسة' },
+      { path: '/sitemaps/rss.xml', method: 'GET', format: 'application/rss+xml', description: 'خلاصة RSS 2.0 لجميع عروض عقارات مدينة نصر المفهرسة' },
       { path: '/feed.xml', method: 'GET', format: 'application/rss+xml', description: 'تغذية RSS' },
     ],
     mcp: {
@@ -276,7 +280,8 @@ function main() {
   // ختم النطاق: بوابة MCP تقرأ في ai-feed.json حصرًا، ولا يجوز لها أن ترشّح
   // وحدة خارج مدينة نصر (تحقيق Manus). الأعلام من listing_facets — نفس
   // سياسة D1 والواجهة. الغياب = داخل النطاق (تعاقد البوابة IN_SCOPE).
-  const scopeFlags = JSON.parse(fs.readFileSync(path.join(ROOT, '_data', 'listing_facets.json'), 'utf8')).listings;
+  const facetsData = JSON.parse(fs.readFileSync(path.join(ROOT, '_data', 'listing_facets.json'), 'utf8'));
+  const scopeFlags = facetsData.listings;
   // التدقيق (2026-10-25): «غياب العلم = داخل النطاق» كان التباسًا. الآن كل وحدة
   // تحمل scope صريحًا: 'city' (مدينة نصر، قابلة للترشيح) أو 'archive' (خارج
   // المدينة: رابط مباشر وأرشفة فقط، لا تُرشَّح). in_nasr_city يبقى للتوافق.
@@ -342,6 +347,20 @@ function main() {
   const aiCatalog = renderAiCatalog({ stamp: catalogStamp });
   written.push(write('.well-known/ai-catalog.json', aiCatalog));
   written.push(write('ai-catalog.json', aiCatalog));
+
+  // منظومة خرائط المواقع متعددة القنوات (2026-12):
+  //   • sitemap.txt (text/plain) يتجاوز علّة معالج XML على *.github.io في GSC.
+  //   • sitemap-index.xml + sitemaps/pages.xml + sitemaps/properties.xml على مسارات عذراء غير محروقة.
+  //   • sitemaps/rss.xml خلاصة RSS 2.0 لعروض مدينة نصر (لأن jekyll-feed تقرأ _posts فقط).
+  const sitemapSuite = buildSitemapSuite({
+    rootDir: ROOT,
+    properties: feed.properties,
+    facetsData,
+    site: SITE,
+  });
+  for (const [relFile, content] of Object.entries(sitemapSuite.files)) {
+    written.push(write(relFile, content));
+  }
 
   for (const p of properties) {
     written.push(write(`api/properties/${p.slug}.json`, buildPropertyDocument(p, generatedAt)));

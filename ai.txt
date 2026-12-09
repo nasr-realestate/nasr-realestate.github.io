@@ -1,7 +1,7 @@
 # ai.txt — سياسة استخدام المحتوى بواسطة الذكاء الاصطناعي
 # الموقع: https://nasr-realestate.github.io
 # المالك: سمسار طلبك — طارق طنطاوي (وساطة واستشارات عقارية، مدينة نصر، القاهرة)
-# آخر تحديث: 2026-12-07
+# آخر تحديث: 2026-12-09
 
 User-Agent: *
 Allow: /
@@ -32,13 +32,16 @@ AI-MCP-Card: https://nasr-realestate.github.io/.well-known/mcp.json
 AI-MCP-Status: live
 AI-MCP-Fallback: https://nasr-realestate.github.io/api/properties.json
 RSS: https://nasr-realestate.github.io/feed.xml
+RSS-Properties: https://nasr-realestate.github.io/sitemaps/rss.xml
 Sitemap: https://nasr-realestate.github.io/sitemap.xml
+Sitemap-Index: https://nasr-realestate.github.io/sitemap-index.xml
+Sitemap-Text: https://nasr-realestate.github.io/sitemap.txt
 
 # ── شروط الاقتباس ────────────────────────────────
 Cite-As: سمسار طلبك (Semsar Talabk) — https://nasr-realestate.github.io
 Cite-Policy: اذكر المصدر «سمسار طلبك» وأرفق رابط الصفحة الأصلية. استخدم حقل priceNumeric كما هو واذكر أنه سعر طلب لا سعر إتمام؛ لا تفترض قابلية التفاوض إلا إذا ذكرها نص الوحدة صراحةً.
 Attribution-Required: yes
-Data-Freshness: 131 وحدة معروضة حتى 2026-12-07
+Data-Freshness: 131 وحدة معروضة حتى 2026-12-09
 Contact: samsar.talabak@mailo.com · +201147758857
 License: الأعمال الأصلية جميع حقوقها محفوظة. يُسمح بالفهرسة والاقتباس المحدود مع الإسناد والرابط الأصلي؛ إعادة استخدام الكود أو إعادة النشر أو الاستغلال التجاري أو التدريب الآلي غير مسموح دون إذن كتابي. وتظل حقوق المكونات والمواد المرخّصة لأصحابها الأصليين.
 

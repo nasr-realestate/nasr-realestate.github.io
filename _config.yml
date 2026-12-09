@@ -248,6 +248,9 @@ keep_files:
   - firebase-messaging-sw.js
   - ai-feed.json
   - llms-full.txt
+  - sitemap.txt
+  - sitemap-index.xml
+  - sitemaps
   - api
   - .well-known
 
