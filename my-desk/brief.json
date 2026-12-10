@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "generated_at": "2026-12-10T21:01:07.894Z",
+  "generated_at": "2026-12-10T21:43:26.113Z",
   "day": "2026-12-10",
   "stats": {
     "clients": 102,
@@ -8,16 +8,18 @@
     "conversations_today": 0,
     "messages_today": 0
   },
-  "headline": "وصلت 1 عقار جديد اليوم — راجعها وقت ما تشاء",
+  "headline": "لا محادثات بعد اليوم — الصفحة تُحدَّث وحدها",
   "cards": [
     {
-      "id": "r-props-new",
-      "tone": "info",
-      "source": "repo",
+      "id": "lusaka-apartment-share-2026-12-10",
+      "tone": "good",
+      "text": "شقة للبيع — لوساكا، متفرع من أحمد فخري، مدينة نصر — 230م صافي، الدور الرابع بحري، 3 غرف نوم، حمامان، تشطيب لوكس — 8 ملايين جنيه قابل للتفاوض. الإعلان منشور؛ المطلوب توسيع الوصول بمشاركة الرابط مع الأصدقاء والمعارف وتوجيه المهتمين للمكتب.",
+      "source": "agent",
       "at": "2026-12-10",
-      "text": "وصلت 1 عقار جديد اليوم إلى المستودع",
       "expires": "2026-12-11T22:00:00.000Z",
-      "priority": "normal"
+      "priority": "normal",
+      "link": "https://nasr-realestate.github.io/properties/apartment-sale-lusaka-ahmed-fakhry-230m/",
+      "cat": "عرض"
     },
     {
       "id": "req-eng-office-maamoun-makram-100m",
@@ -51,7 +53,7 @@
     }
   ],
   "metrics": {
-    "offers_today": 0,
+    "offers_today": 1,
     "requests_today": 0,
     "followups_due_week": 0,
     "deals_open": 0,
