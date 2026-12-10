@@ -127,14 +127,6 @@ def show_title(L):
     return out
 
 
-def fit_price_size(text, max_width, initial_size=34, min_size=24):
-    """اختر أكبر حجم سعر يتّسع في الكادر، بدل قصّ السعر الطويل عند الحافة."""
-    for size in range(initial_size, min_size - 1, -1):
-        if AT.measure(text, size, '900') <= max_width:
-            return size
-    raise SystemExit(f'سعر العرض لا يتّسع في الكادر حتى حجم {min_size}')
-
-
 def make_poster(L, out_png, image_file=None):
     """كادر للمشهد: الصورة الحقيقية + تدرّج + نصوص العرض نفسها."""
     src = f"{ROOT}/assets/img/properties/{image_file or L['image_file']}"
@@ -203,7 +195,10 @@ def make_poster(L, out_png, image_file=None):
         AT.draw(canvas, (W - pad, base_y - 16), spec_line, 17, '400', (226, 234, 226), 'rb')
 
     price_y = base_y - 52
-    price_size = fit_price_size(L['price'], W - pad * 2 - 6)
+    try:
+        price_size = AT.fit_font_size(L['price'], W - pad * 2 - 6, weight='900', initial_size=34, min_size=24)
+    except ValueError as error:
+        raise SystemExit(f'سعر العرض لا يتّسع في الكادر: {error}') from error
     AT.draw(canvas, (W - pad, price_y), L['price'], price_size, '900', WHITE, 'rb')
 
     title_y = price_y - 54

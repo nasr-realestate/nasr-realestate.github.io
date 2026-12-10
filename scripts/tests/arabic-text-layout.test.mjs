@@ -99,15 +99,12 @@ print(json.dumps([fnt.glyph_to_string(g) for g, _, _, _ in items]))
   assert.equal(new Set(glyphs).size, glyphs.length, 'لا glyph مكرّر');
 });
 
-test('make-listing-video: السعر الطويل يُصغّر ليتّسع في الكادر', { skip: skipDeps }, () => {
+test('fit_font_size: السعر الطويل يُصغّر ليتّسع في الكادر', { skip: skipDeps }, () => {
   const out = py(`
-import importlib.util, json
-spec = importlib.util.spec_from_file_location('listing_video', 'scripts/audio/make-listing-video.py')
-video = importlib.util.module_from_spec(spec)
-spec.loader.exec_module(video)
+import json, arabic_text as AT
 price = '8,000,000 ج.م (قابل للتفاوض)'
-size = video.fit_price_size(price, 430)
-print(json.dumps({'size': size, 'width': video.AT.measure(price, size, '900')}))
+size = AT.fit_font_size(price, 430, weight='900', initial_size=34, min_size=24)
+print(json.dumps({'size': size, 'width': AT.measure(price, size, '900')}))
 `);
   const { size, width } = JSON.parse(out);
   assert.ok(size < 34, `السعر الطويل يحتاج تصغيرًا من 34px، لا ${size}px`);
