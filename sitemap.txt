@@ -25,6 +25,7 @@ https://nasr-realestate.github.io/property-images.html
 https://nasr-realestate.github.io/requests/
 https://nasr-realestate.github.io/tools/valuation.html
 https://nasr-realestate.github.io/video-preview.html
+https://nasr-realestate.github.io/properties/apartment-sale-lusaka-ahmed-fakhry-230m/
 https://nasr-realestate.github.io/properties/apartment-sale-tbk-hassan-maamoun-98m/
 https://nasr-realestate.github.io/properties/apartment-sale-abdullah-tahir-180m/
 https://nasr-realestate.github.io/properties/shop-sale-ramses-extension-75m/

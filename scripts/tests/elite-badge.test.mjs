@@ -36,7 +36,7 @@ test('كل شقق المعرض وحدها موسومة في العروض الع�
   const block = read('luxury-gallery.html').split('const properties = [')[1].split('        ];')[0];
   const gallerySlugs = [...block.matchAll(/url:\s*"\/properties\/([^/"]+)\//g)].map((m) => m[1]);
   assert.deepEqual(new Set(eliteSlugs), new Set(gallerySlugs));
-  assert.equal(eliteSlugs.length, 9);
+  assert.equal(eliteSlugs.length, 10);
   assert.match(read('scripts/build-luxury-gallery.mjs'), /u\.elite === true/);
   assert.match(read('assets/data/catalog.json'), /"e":\{\{ _f\.elite \| default: false \| jsonify \}\}/);
 });

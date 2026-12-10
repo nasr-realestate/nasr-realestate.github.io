@@ -41,20 +41,20 @@
       "scope": "script.cta.requestCanonicalVariants"
     }
   ],
-  "measuredAt": "2026-12-07",
+  "measuredAt": "2026-11-30",
   "measurementTool": "scripts/audio/measure_voice_identity.py",
   "totals": {
-    "audioFiles": 147,
-    "linkedToPublishedPages": 143,
+    "audioFiles": 148,
+    "linkedToPublishedPages": 144,
     "retiredOrphans": 4,
     "ownerChosenReference": 1,
-    "producedUnderSpec": 143,
+    "producedUnderSpec": 144,
     "legacyGrandfathered": 1,
     "byClassification": {
       "reference": 1,
       "clear-difference": 27,
       "compatible-with-reference": 113,
-      "possible-deviation-review": 6
+      "possible-deviation-review": 7
     }
   },
   "entries": [
@@ -5624,6 +5624,41 @@
       "replacesPublishedFile": false,
       "originalSha256BeforeReplacement": null,
       "note": "إعلان جديد شقة TBK 98م حسن مأمون — قياس0.9479 ≥ حد الهوية0.9351 نشر تلقائي — voice-03 توليد أول هذا الجلسة"
+    },
+    {
+      "slug": "apartment-sale-lusaka-ahmed-fakhry-230m",
+      "audioFile": "assets/audio/properties/apartment-sale-lusaka-ahmed-fakhry-230m.mp3",
+      "propertySource": "_properties/2026-11-30-apartment-sale-lusaka-ahmed-fakhry-230m.md",
+      "origin": "produced-under-spec",
+      "productionSession": "unified-pipeline (2026-11-30)",
+      "producedAt": "2026-11-30",
+      "engine": "Arena built-in TTS",
+      "voiceId": "voice-04",
+      "voiceIdScope": "session-local",
+      "voiceIdPersistent": false,
+      "auditionRounds": 1,
+      "auditionLanguage": "ar-EG",
+      "auditionTextSource": "معاينة صوتية مصرية لإعلان شقة لوساكا في Arena؛ اختار المالك voice-04 في معركة 04",
+      "speakerCosineToReference": 0.9278,
+      "sameVoiceBandMin": 0.9116,
+      "sameVoiceBandP5": 0.9351,
+      "classification": "possible-deviation-review",
+      "approval": "owner-in-session",
+      "approvalReason": null,
+      "ownerOverride": false,
+      "ownerOverrideReason": null,
+      "ownerOverrideApprovedBy": null,
+      "identityLimit": null,
+      "durationSeconds": 25.224,
+      "durationLabel": "26 ثانية",
+      "bytes": 103050,
+      "sha256": "222d3221e75029ef0130700feca73dd15046b766099228d1d84f07121ad92119",
+      "script": "بتفكر في شقة ميتين وتلاتين متر صافي للبيع في مدينة نصر؟ في شارع لوساكا، متفرع من أحمد فخري. الدور الرابع بحري، والعمارة فيها أسانسيرين. تلات غرف نوم، ريسبشن خمس قطع وحمامين. تشطيب لوكس. السعر تمانية مليون جنيه قابل للتفاوض. لو عجبك، كلمني دلوقتي على واتساب سمسار طلبك ونحدد معاينة.",
+      "words": 49,
+      "linkedToPublishedPage": true,
+      "replacesPublishedFile": false,
+      "originalSha256BeforeReplacement": null,
+      "note": "GE2E=0.9278 ضمن نطاق مراجعة المالك؛ الصوت ليس نسخة مستنسخة من المرجع"
     }
   ]
 }

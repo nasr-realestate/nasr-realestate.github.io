@@ -2,17 +2,18 @@
   "_comment": "مولّد آليًا — لا تعدّله يدويًا. node scripts/build-listing-facets.mjs",
   "min_listings_for_index": 6,
   "totals": {
-    "all": 131,
-    "in_area": 119,
+    "all": 132,
+    "in_area": 120,
     "out_of_area": 12,
-    "in_area_sale": 97,
+    "in_area_sale": 98,
     "in_area_rent": 22
   },
   "catalog": {
     "per_page": 24,
     "total_pages": 5,
-    "version": "7c9ca6eb0600",
+    "version": "7c29f234587f",
     "order": [
+      "apartment-sale-lusaka-ahmed-fakhry-230m",
       "apartment-sale-tbk-hassan-maamoun-98m",
       "apartment-sale-abdullah-tahir-180m",
       "shop-sale-ramses-extension-75m",
@@ -150,12 +151,12 @@
   ],
   "segments": {
     "apartments-for-sale": {
-      "count": 83,
+      "count": 84,
       "indexable": true,
-      "sale": 83,
+      "sale": 84,
       "rent": 0,
       "by_type": {
-        "apartment": 80,
+        "apartment": 81,
         "villa": 3
       },
       "sale_price": {
@@ -767,9 +768,9 @@
         "apartments-for-sale"
       ],
       "related": [
+        "apartment-sale-lusaka-ahmed-fakhry-230m",
         "apartment-sale-tbk-hassan-maamoun-98m",
-        "apartment-sale-abdullah-tahir-180m",
-        "apartment-sale-safarat-100m"
+        "apartment-sale-abdullah-tahir-180m"
       ]
     },
     "shop-abbas-elakkad-60m-jan26": {
@@ -1615,9 +1616,9 @@
         "apartments-for-sale"
       ],
       "related": [
+        "apartment-sale-lusaka-ahmed-fakhry-230m",
         "apartment-sale-tbk-hassan-maamoun-98m",
-        "apartment-sale-abdullah-tahir-180m",
-        "apartment-sale-safarat-100m"
+        "apartment-sale-abdullah-tahir-180m"
       ]
     },
     "apartment-sale-moussa-el-kazem-nasr-city-280m": {
@@ -1670,9 +1671,9 @@
         "hassan-maamoun-220m-balcony-view.webp"
       ],
       "related": [
+        "apartment-sale-lusaka-ahmed-fakhry-230m",
         "apartment-sale-ahmed-zomor-260m",
-        "kabul-st-makram-ebeid-260m",
-        "makram-ebid-main-250m"
+        "kabul-st-makram-ebeid-260m"
       ]
     },
     "apartment-sale-international-park-al-sharq-225m": {
@@ -1798,9 +1799,9 @@
       "elite": true,
       "video": "/assets/video/preview/apartment-sale-ahmed-zomor-260m.mp4?v=86199709",
       "related": [
+        "apartment-sale-lusaka-ahmed-fakhry-230m",
         "apartment-sale-hassan-maamoun-220m-rented-2027",
-        "kabul-st-makram-ebeid-260m",
-        "makram-ebid-main-250m"
+        "kabul-st-makram-ebeid-260m"
       ]
     },
     "apartment-rent-mostafa-nahas-main-25k": {
@@ -2041,8 +2042,8 @@
       ],
       "related": [
         "abbas-elakkad-220m-2026",
-        "apartment-sale-ahmed-zomor-260m",
-        "apartment-sale-hassan-maamoun-220m-rented-2027"
+        "apartment-sale-lusaka-ahmed-fakhry-230m",
+        "apartment-sale-ahmed-zomor-260m"
       ]
     },
     "apartment-sale-moez-eldawla-92m": {
@@ -2119,6 +2120,38 @@
         "clinic-anwar-elmofty-service.webp"
       ],
       "related": []
+    },
+    "apartment-sale-lusaka-ahmed-fakhry-230m": {
+      "id": "lusaka-ahmed-fakhry-230m",
+      "in_area": true,
+      "out_of_area_reasons": [],
+      "deal": "sale",
+      "type": "apartment",
+      "furnished": null,
+      "price": 8000000,
+      "area": 230,
+      "rooms": 3,
+      "baths": 2,
+      "date": "2026-11-30",
+      "card_image": "/assets/img/properties/cards/lusaka-ahmed-fakhry-230m.webp",
+      "image": "/assets/img/properties/lusaka-ahmed-fakhry-230m.webp",
+      "segments": [
+        "apartments-for-sale"
+      ],
+      "elite": true,
+      "video": "/assets/video/preview/apartment-sale-lusaka-ahmed-fakhry-230m.mp4?v=ee126186",
+      "video_images": [
+        "lusaka-ahmed-fakhry-230m.webp",
+        "lusaka-ahmed-fakhry-230m-entry.webp",
+        "lusaka-ahmed-fakhry-230m-bedroom.webp",
+        "lusaka-ahmed-fakhry-230m-corridor.webp",
+        "lusaka-ahmed-fakhry-230m-building.webp"
+      ],
+      "related": [
+        "apartment-sale-ahmed-zomor-260m",
+        "apartment-sale-hassan-maamoun-220m-rented-2027",
+        "kabul-st-makram-ebeid-260m"
+      ]
     },
     "shop-sale-ramo-nasr-city-136m": {
       "id": "ramo-nasr-city-136m",
@@ -3398,8 +3431,8 @@
       "video": "/assets/video/preview/tayaran-main-225m-luxury.mp4?v=6ef7cea4",
       "related": [
         "apartment-for-sale-khedr-eltouny-tayaran-120m",
-        "apartment-sale-ahmed-zomor-260m",
-        "apartment-sale-hassan-maamoun-220m-rented-2027"
+        "apartment-sale-lusaka-ahmed-fakhry-230m",
+        "apartment-sale-ahmed-zomor-260m"
       ]
     },
     "zahraa-nasr-86m": {
@@ -3466,9 +3499,9 @@
         "apartments-for-sale"
       ],
       "related": [
+        "apartment-sale-lusaka-ahmed-fakhry-230m",
         "apartment-sale-ahmed-zomor-260m",
-        "apartment-sale-hassan-maamoun-220m-rented-2027",
-        "kabul-st-makram-ebeid-260m"
+        "apartment-sale-hassan-maamoun-220m-rented-2027"
       ]
     }
   }
