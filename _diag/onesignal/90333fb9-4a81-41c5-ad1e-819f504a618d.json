@@ -1,0 +1,21 @@
+{
+  "id": "90333fb9-4a81-41c5-ad1e-819f504a618d",
+  "heading": "🏠 عرض",
+  "successful": 6,
+  "failed": 0,
+  "converted": 1,
+  "received": 0,
+  "errored": 0,
+  "remaining": 0,
+  "platform_delivery_stats": {
+    "chrome_web_push": {
+      "successful": 6,
+      "converted": 1,
+      "received": 0,
+      "failed": 0,
+      "errored": 0
+    }
+  },
+  "completed_at": 1796939086,
+  "url": "https://nasr-realestate.github.io/offer.html?c=lusaka-apartment-share-2026-12-10"
+}
