@@ -27,9 +27,9 @@
     "scope_note": "تسري هذه السياسة على الأعمال الأصلية التي يملكها صاحب المشروع فقط. وتظل حقوق المكتبات والخطوط والأيقونات والمواد المرخّصة والوقائع العقارية وأصول العقارات وصورها لأصحابها الأصليين، ولا ينشئ هذا التوثيق ملكية لحقوق الغير أو سندًا لملكية عقار.",
     "citation": "سمسار طلبك — طارق طنطاوي، مع رابط الصفحة الأصلية"
   },
-  "generated_at": "2026-12-07T16:42:49.370Z",
-  "total_count": 131,
-  "last_updated": "2026-12-07",
+  "generated_at": "2026-12-10T20:06:22.984Z",
+  "total_count": 132,
+  "last_updated": "2026-12-10",
   "endpoints": {
     "site": "https://nasr-realestate.github.io",
     "properties_page": "https://nasr-realestate.github.io/properties/",
@@ -41,13 +41,13 @@
     "mcp": "https://nasr-ai-gateway.footcai-555.workers.dev/mcp"
   },
   "facets": {
-    "total": 131,
+    "total": 132,
     "by_transaction": {
-      "sale": 106,
+      "sale": 107,
       "rent": 25
     },
     "by_property_type": {
-      "apartment": 101,
+      "apartment": 102,
       "shop": 12,
       "office": 10,
       "villa": 7,
@@ -104,6 +104,7 @@
       "شارع طرابلس": 1,
       "شارع عبد الحليم عبد الله": 1,
       "شارع عبد الحميد بدوي الرئيسي": 1,
+      "شارع لوساكا، متفرع من أحمد فخري": 1,
       "شارع موسى الكاظم": 1,
       "شيراتون": 1,
       "شينزو آبي": 1,
@@ -205,6 +206,7 @@
       "قابل للتحديث (مرونة في الديكور)": 1,
       "كاملة التشطيب": 1,
       "كلاسيك فاخر (باركيه زان)": 1,
+      "لوكس": 1,
       "مؤجر بعقد ساري": 1,
       "متشطبة بالكامل - بالتكييفات والمطبخ": 1,
       "مجهز كمطعم وبه مدخنة": 1,
@@ -230,12 +232,12 @@
     },
     "price_by_type": {
       "apartment": {
-        "count": 101,
+        "count": 102,
         "sale": {
           "min": 1100000,
           "max": 13000000,
           "median": 5000000,
-          "count": 83
+          "count": 84
         },
         "rent": {
           "min": 9000,
@@ -304,7 +306,7 @@
       "min": 1100000,
       "max": 120000000,
       "median": 5500000,
-      "count": 102
+      "count": 103
     },
     "overall_rent_price": {
       "min": 9000,
@@ -470,6 +472,38 @@
       "image": "https://nasr-realestate.github.io/assets/img/properties/ramo-nasr-city-136m.webp",
       "date": "2026-12-02T00:00:00.000Z",
       "meta_title": "محل 136م للبيع بمدينة نصر | 29,000,000 ج.م - عائد 90 ألف شهرياً",
+      "availability_status": "needs_confirmation",
+      "last_confirmed_at": null,
+      "scope": "city"
+    },
+    {
+      "id": "lusaka-ahmed-fakhry-230m",
+      "title": "شقة 230م للبيع — شارع لوساكا، متفرع من أحمد فخري",
+      "url": "https://nasr-realestate.github.io/properties/apartment-sale-lusaka-ahmed-fakhry-230m/",
+      "slug": "apartment-sale-lusaka-ahmed-fakhry-230m",
+      "source_path": "_properties/2026-11-30-apartment-sale-lusaka-ahmed-fakhry-230m.md",
+      "source_sha256": "4035ed281f297646f7f834425422f7cbb5996d4f939d4a7df5b16d26ab9d5e6d",
+      "transaction": "sale",
+      "propertyType": "apartment",
+      "category": "apartments",
+      "location": "شارع لوساكا، متفرع من أحمد فخري - مدينة نصر",
+      "zone": "شارع لوساكا، متفرع من أحمد فخري",
+      "price": "8,000,000 ج.م (قابل للتفاوض)",
+      "priceNumeric": 8000000,
+      "area": "230 متر مربع صافي",
+      "areaNumeric": 230,
+      "rooms": "3 غرف نوم",
+      "roomsNumeric": 3,
+      "baths": "2 حمام",
+      "bathsNumeric": 2,
+      "floor": "الدور الرابع — بحري",
+      "finish": "لوكس",
+      "finishing": "لوكس",
+      "furnished": "",
+      "description": "شقة للبيع في مدينة نصر، شارع لوساكا المتفرع من أحمد فخري. مساحة 230م صافي، الدور الرابع بحري، 3 غرف نوم، حمامان، ريسبشن 5 قطع، أسانسيران، تشطيب لوكس. السعر 8,000,000 جنيه قابل للتفاوض.",
+      "image": "https://nasr-realestate.github.io/assets/img/properties/lusaka-ahmed-fakhry-230m.webp",
+      "date": "2026-11-30T00:00:00.000Z",
+      "meta_title": "شقة 230م صافي للبيع بشارع لوساكا متفرع من أحمد فخري — مدينة نصر",
       "availability_status": "needs_confirmation",
       "last_confirmed_at": null,
       "scope": "city"

@@ -30,7 +30,7 @@ function renderCard(slug) {
 }
 
 test('مصدر واحد: ملف MP4 منشور بنفس slug وصورة ملصق حقيقية، مع بصمة محتوى', () => {
-  assert.equal(videos.length, 9, 'إذا تغير عدد فيديوهات الشقق القديمة أعد اختبار الإتاحة');
+  assert.equal(videos.length, 10, 'تغيّر عدد فيديوهات الشقق بعد إضافة إعلان لوساكا');
   assert.ok(fs.existsSync(path.join(ROOT, clinicVideo.slice(1))), 'فيديو العيادة العام مفقود');
   const listed = Object.entries(facets.listings).filter(([, row]) => row.video)
     .map(([slug]) => slug);

@@ -195,7 +195,11 @@ def make_poster(L, out_png, image_file=None):
         AT.draw(canvas, (W - pad, base_y - 16), spec_line, 17, '400', (226, 234, 226), 'rb')
 
     price_y = base_y - 52
-    AT.draw(canvas, (W - pad, price_y), L['price'], 34, '900', WHITE, 'rb')
+    try:
+        price_size = AT.fit_font_size(L['price'], W - pad * 2 - 6, weight='900', initial_size=34, min_size=24)
+    except ValueError as error:
+        raise SystemExit(f'سعر العرض لا يتّسع في الكادر: {error}') from error
+    AT.draw(canvas, (W - pad, price_y), L['price'], price_size, '900', WHITE, 'rb')
 
     title_y = price_y - 54
     title = show_title(L)
