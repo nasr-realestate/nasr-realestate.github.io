@@ -1,0 +1,22 @@
+{
+  "id": "a97ccd93-5825-4873-9a6a-927667a14912",
+  "heading": "✨ فرصة جديدة",
+  "successful": 2,
+  "failed": 0,
+  "converted": 0,
+  "received": 0,
+  "errored": 0,
+  "remaining": 0,
+  "platform_delivery_stats": {
+    "chrome_web_push": {
+      "successful": 2,
+      "failed": 0,
+      "errored": 0,
+      "suppressed": 0,
+      "converted": 0,
+      "received": 0
+    }
+  },
+  "completed_at": 1797012180,
+  "url": "https://nasr-realestate.github.io/offer.html?c=r-props-new"
+}
