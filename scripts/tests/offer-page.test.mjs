@@ -124,9 +124,15 @@ test("offer: phones/emails masked, why-now only from trusted due, expiry shown q
 /* ──11. المصدر + المولّد + الصفحة معًا: القديم يمرّ والحقول الجديدة اختيارية ── */
 test("source + generator + page: legacy brief passes; optional title/facts end-to-end", () => {
   assert.deepEqual(validateBrief(brief), [], "live brief.json must satisfy the contract");
-  const legacy = brief.cards[0];
-  assert.ok(legacy && legacy.title === undefined && legacy.facts === undefined,
-    "live cards are legacy-shaped (no title/facts) — page must lead with the opening");
+  /* The current card may already use the newer optional fields. Simulate the
+     legacy contract by removing them from copies rather than requiring live
+     production data to remain legacy-shaped forever. */
+  const legacyBrief = {
+    ...brief,
+    cards: brief.cards.map(({ title: _title, facts: _facts, ...card }) => card),
+  };
+  assert.deepEqual(validateBrief(legacyBrief), [],
+    "briefs without the optional title/facts fields must remain valid");
   const built = buildBrief({
     entries: [{
       at: "2026-12-08", tone: "info", cat: "عرض", text: "نص تجريبي للبطاقة",
