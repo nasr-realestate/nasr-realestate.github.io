@@ -27,9 +27,9 @@
     "scope_note": "تسري هذه السياسة على الأعمال الأصلية التي يملكها صاحب المشروع فقط. وتظل حقوق المكتبات والخطوط والأيقونات والمواد المرخّصة والوقائع العقارية وأصول العقارات وصورها لأصحابها الأصليين، ولا ينشئ هذا التوثيق ملكية لحقوق الغير أو سندًا لملكية عقار.",
     "citation": "سمسار طلبك — طارق طنطاوي، مع رابط الصفحة الأصلية"
   },
-  "generated_at": "2026-12-10T20:06:22.984Z",
-  "total_count": 132,
-  "last_updated": "2026-12-10",
+  "generated_at": "2026-12-11T17:21:24.614Z",
+  "total_count": 133,
+  "last_updated": "2026-12-11",
   "endpoints": {
     "site": "https://nasr-realestate.github.io",
     "properties_page": "https://nasr-realestate.github.io/properties/",
@@ -41,13 +41,13 @@
     "mcp": "https://nasr-ai-gateway.footcai-555.workers.dev/mcp"
   },
   "facets": {
-    "total": 132,
+    "total": 133,
     "by_transaction": {
       "sale": 107,
-      "rent": 25
+      "rent": 26
     },
     "by_property_type": {
-      "apartment": 102,
+      "apartment": 103,
       "shop": 12,
       "office": 10,
       "villa": 7,
@@ -57,7 +57,7 @@
       "مكرم عبيد": 11,
       "عباس العقاد": 9,
       "مصطفى النحاس": 9,
-      "المنطقة السادسة": 7,
+      "المنطقة السادسة": 8,
       "حسن المأمون": 7,
       "الحي السابع": 6,
       "شارع الطيران": 6,
@@ -120,7 +120,7 @@
       "هليوبوليس": 1
     },
     "by_finish": {
-      "سوبر لوكس": 6,
+      "سوبر لوكس": 7,
       "تشطيب جيد": 4,
       "نصف تشطيب": 4,
       "الترا سوبر لوكس": 3,
@@ -228,11 +228,11 @@
     },
     "by_furnished": {
       "furnished": 23,
-      "unfurnished": 5
+      "unfurnished": 6
     },
     "price_by_type": {
       "apartment": {
-        "count": 102,
+        "count": 103,
         "sale": {
           "min": 1100000,
           "max": 13000000,
@@ -243,7 +243,7 @@
           "min": 9000,
           "max": 35000,
           "median": 25000,
-          "count": 16
+          "count": 17
         }
       },
       "clinic": {
@@ -311,8 +311,8 @@
     "overall_rent_price": {
       "min": 9000,
       "max": 70000,
-      "median": 25000,
-      "count": 25
+      "median": 25500,
+      "count": 26
     }
   },
   "properties": [
@@ -472,6 +472,38 @@
       "image": "https://nasr-realestate.github.io/assets/img/properties/ramo-nasr-city-136m.webp",
       "date": "2026-12-02T00:00:00.000Z",
       "meta_title": "محل 136م للبيع بمدينة نصر | 29,000,000 ج.م - عائد 90 ألف شهرياً",
+      "availability_status": "needs_confirmation",
+      "last_confirmed_at": null,
+      "scope": "city"
+    },
+    {
+      "id": "sixth-district-260m",
+      "title": "شقة 260م للإيجار قانون جديد في المنطقة السادسة بمدينة نصر",
+      "url": "https://nasr-realestate.github.io/properties/apartment-rent-sixth-district-260m/",
+      "slug": "apartment-rent-sixth-district-260m",
+      "source_path": "_properties/2026-11-30-apartment-rent-sixth-district-260m.md",
+      "source_sha256": "1674358d427ed277e1f667c574688cbfdfea79aa246c069ae68dcaff36121512",
+      "transaction": "rent",
+      "propertyType": "apartment",
+      "category": "apartments-rent",
+      "location": "المنطقة السادسة - مدينة نصر (قرب حديقة الطفل وسيتي ستارز)",
+      "zone": "المنطقة السادسة",
+      "price": "35,000 ج.م شهريًا (قابل للتفاوض البسيط)",
+      "priceNumeric": 35000,
+      "area": "260 مترًا مربعًا",
+      "areaNumeric": 260,
+      "rooms": "3 غرف كبيرة + ليفنج",
+      "roomsNumeric": 3,
+      "baths": "حمامان",
+      "bathsNumeric": 2,
+      "floor": "الدور الأول",
+      "finish": "سوبر لوكس",
+      "finishing": "سوبر لوكس",
+      "furnished": "unfurnished",
+      "description": "شقة 260م² للإيجار قانون جديد بالمنطقة السادسة بمدينة نصر قرب حديقة الطفل وسيتي ستارز. 3 غرف كبيرة وليفنج، ريسبشن 3 قطع، حمامان ومطبخ كبير؛ الدور الأول، سوبر لوكس وغير مفروشة. 35,000 جنيه شهريًا مع تفاوض بسيط، عقد سنة قابل للتجديد وتأمين شهر، والأفضلية لأسرة. الصور قبل التجديد؛ يُرجى التحقق من التوافر الحالي عند الاستفسار.",
+      "image": "https://nasr-realestate.github.io/assets/img/properties/sixth-district-260m.webp",
+      "date": "2026-11-30T00:00:00.000Z",
+      "meta_title": "شقة 260م للإيجار في المنطقة السادسة بمدينة نصر | 35,000 ج.م",
       "availability_status": "needs_confirmation",
       "last_confirmed_at": null,
       "scope": "city"

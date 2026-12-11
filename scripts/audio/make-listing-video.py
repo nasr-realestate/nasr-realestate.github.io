@@ -13,7 +13,7 @@
   python3 scripts/audio/make-listing-video.py <slug> --out=/tmp/x.mp4 [--music]
 """
 import subprocess, sys, os, json, re, argparse
-from PIL import Image, ImageEnhance, ImageFilter
+from PIL import Image, ImageDraw, ImageEnhance, ImageFilter
 import numpy as np
 import math
 
@@ -58,7 +58,9 @@ def read_front_matter(slug):
     return {k: g(k) for k in ('title', 'category', 'price', 'area', 'rooms', 'bathrooms', 'floor',
                               'finish', 'location', 'image_file', 'image_2', 'image_3',
                               'image_4', 'image_5', 'image_6', 'video_images',
-                              'audio_file', 'audio_script', 'occupancy', 'lease_end_year')}
+                              'audio_file', 'audio_script', 'occupancy', 'lease_end_year',
+                              'video_disclaimer', 'video_contact_text', 'video_price_text',
+                              'video_title_text', 'video_price_note')}
 
 
 def select_scenes(L):
@@ -108,6 +110,8 @@ def short_title(title):
 
 def show_title(L):
     """سطر وصفي تحت السعر: النوع ثم الموقع — بلا تحويل عيادة إلى شقة."""
+    if L.get('video_title_text'):
+        return L['video_title_text'].strip()
     loc = (L.get('location') or '').split('(')[0].split('-')[0].strip()
     if L.get('category') == 'clinic':
         # القصّة العامة تحذف «للبيع» وما يليها من عنوان الشقة؛ على العيادة
@@ -169,6 +173,22 @@ def make_poster(L, out_png, image_file=None):
     # من الأسفل للأعلى (لأننا نرصّ فوق الشريط الأخضر):
     bar_h = 52
     base_y = H - bar_h - 20          # آخر سطر (المواصفات)
+
+    # تنويه قصير ثابت على كل لقطة حين تكون الصور أقدم من الحالة الموصوفة.
+    # بطاقة إفصاح أعلى اليسار وليست عنوانًا أو علامة ترويجية.
+    disclaimer = L.get('video_disclaimer', '').strip()
+    if disclaimer:
+        note_width = int(AT.measure(disclaimer, 15, '700'))
+        if note_width > W // 2 - pad * 2:
+            raise SystemExit('تنويه الصور طويل جدًا لوضعه بوضوح أسفل الفيديو')
+        note_box = (pad, pad, pad + note_width + 18, pad + 30)
+        note_image = Image.fromarray(canvas)
+        note_draw = ImageDraw.Draw(note_image, 'RGBA')
+        note_draw.rounded_rectangle(note_box, radius=7,
+                                    fill=(0, 0, 0, 175), outline=GREEN + (255,), width=1)
+        canvas = np.asarray(note_image).copy()
+        AT.draw(canvas, (pad + 9, pad + 15), disclaimer, 15, '700', WHITE, 'lm')
+
     # عيادة أنور المفتي لم نراجع توافرها أو ترخيص استخدامها. حافظ على نفس
     # موضع سطر المواصفات وقالب النخبة، لكن لا تعرض أرقام إفادة المالكة دون تنويه.
     if L.get('category') == 'clinic':
@@ -178,6 +198,8 @@ def make_poster(L, out_png, image_file=None):
             raise SystemExit('تنويه العيادة لا يتسع أسفل فيديو النخبة')
     else:
         specs = []
+        if L.get('video_price_note'):
+            specs.append(L['video_price_note'])
         if L['bathrooms']:
             specs.append(L['bathrooms'])
         if L['floor']:
@@ -195,11 +217,12 @@ def make_poster(L, out_png, image_file=None):
         AT.draw(canvas, (W - pad, base_y - 16), spec_line, 17, '400', (226, 234, 226), 'rb')
 
     price_y = base_y - 52
+    price_text = L.get('video_price_text') or L['price']
     try:
-        price_size = AT.fit_font_size(L['price'], W - pad * 2 - 6, weight='900', initial_size=34, min_size=24)
+        price_size = AT.fit_font_size(price_text, W - pad * 2 - 6, weight='900', initial_size=34, min_size=24)
     except ValueError as error:
         raise SystemExit(f'سعر العرض لا يتّسع في الكادر: {error}') from error
-    AT.draw(canvas, (W - pad, price_y), L['price'], price_size, '900', WHITE, 'rb')
+    AT.draw(canvas, (W - pad, price_y), price_text, price_size, '900', WHITE, 'rb')
 
     title_y = price_y - 54
     title = show_title(L)
@@ -219,8 +242,11 @@ def make_poster(L, out_png, image_file=None):
     arr2 = canvas.astype(np.float32)
     arr2[H - bar_h:, :] = np.array(GREEN, dtype=np.float32)
     canvas = arr2.astype(np.uint8)
-    AT.draw(canvas, (W // 2, H - bar_h + 8), 'كلم طارق على واتساب · 01147758857',
-            17, '900', (5, 5, 5), 'ma')
+    contact = L.get('video_contact_text') or 'كلم طارق على واتساب · 01147758857'
+    contact_size = AT.fit_font_size(contact, W - pad * 2 - 12, weight='900',
+                                    initial_size=17, min_size=13)
+    AT.draw(canvas, (W // 2, H - bar_h + 8), contact,
+            contact_size, '900', (5, 5, 5), 'ma')
 
     Image.fromarray(canvas).save(out_png)
     return out_png
@@ -296,7 +322,12 @@ def main():
     source_audio = f"{ROOT}{L['audio_file']}"
     if a.plan:
         print(json.dumps({'slug': a.slug, 'images': scenes, 'seconds': round(audio_duration(source_audio), 2),
-                          'music': a.music}, ensure_ascii=False))
+                          'music': a.music,
+                          'video_disclaimer': L['video_disclaimer'] or None,
+                          'video_contact_text': L['video_contact_text'] or None,
+                          'video_price_text': L['video_price_text'] or None,
+                          'video_title_text': L['video_title_text'] or None,
+                          'video_price_note': L['video_price_note'] or None}, ensure_ascii=False))
         return
 
     os.makedirs(TMP, exist_ok=True)

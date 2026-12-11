@@ -27,11 +27,21 @@ import { __test as syncWorker } from '../../_worker/properties-sync-worker.js';
 
 const { detectOutOfScope, normalizeArabic, containsToken } = syncWorker;
 
-/** قاعدة النخبة الواحدة للمعرض وبطاقات الموقع: بيع شقة داخل مدينة نصر مع صورة، من ٨ ملايين. */
+/**
+ * قاعدة عضوية النخبة الموحدة للمعرض وبطاقات الموقع:
+ * - البيع: شقة داخل مدينة نصر، بسعر ٨ ملايين فأكثر، ولها صورة.
+ * - الإيجار: شقة داخل مدينة نصر، لها صورة، وموسومة صراحةً `elite: true` في مصدرها.
+ * لا يُصنَّف إيجارٌ عاديّ نخبةً لمجرد ارتفاع إيجاره أو مساحته.
+ */
 export const ELITE_MIN_PRICE = 8_000_000;
 export function isEliteListing(listing) {
-  return listing.in_area === true && listing.deal === 'sale' &&
-    listing.type === 'apartment' && listing.price >= ELITE_MIN_PRICE && Boolean(listing.image);
+  const common = listing.in_area === true && listing.type === 'apartment' && Boolean(listing.image);
+  if (!common) return false;
+  if (listing.deal === 'sale') {
+    return typeof listing.price === 'number' && listing.price >= ELITE_MIN_PRICE;
+  }
+  return listing.deal === 'rent' && listing.elite === true &&
+    typeof listing.price === 'number' && Number.isFinite(listing.price) && listing.price > 0;
 }
 
 /**
@@ -162,6 +172,9 @@ export function buildListingFacets(root) {
     const { data } = parseFrontMatter(raw);
     const norm = normalizeProperty(data, file.replace(/\.md$/, ''));
     const reasons = detectOutOfScope(scopeText(data, file));
+    if (data.elite !== undefined && data.elite !== null && typeof data.elite !== 'boolean') {
+      throw new Error(`_properties/${file}: elite must be a YAML boolean`);
+    }
     const imageFile = norm.imageFile;
     const original = imageFile && fs.existsSync(path.join(imgDir, imageFile));
     const card = imageFile && fs.existsSync(path.join(imgDir, 'cards', imageFile));
@@ -185,8 +198,9 @@ export function buildListingFacets(root) {
       image: original ? `/assets/img/properties/${imageFile}` : null,
       segments: [],
     };
-    // الحقل لا يظهر إلا لشقة مؤهلة، لتستخدمه Liquid وJS والمولّد دون تخمين من العنوان.
-    if (isEliteListing(listing)) listing.elite = true;
+    // تظل مبيعات النخبة مشتقة من حد السعر؛ الإيجار يحتاج اختيارًا صريحًا من المصدر.
+    // لا نُخرج العلم إلا بعد اجتياز النوع والنطاق والصورة والسعر.
+    if (isEliteListing({ ...listing, elite: data.elite === true })) listing.elite = true;
     // الفيديو ليس شارة نخبة: أي نوع عقار يمكن أن يملك فيديو بعد نشره وصورته.
     if (video) listing.video = video;
     const videoImages = listingVideoImages(data, imgDir);

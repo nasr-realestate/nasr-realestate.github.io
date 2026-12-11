@@ -2,43 +2,154 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { Liquid } from 'liquidjs';
 import { buildListingFacets, ELITE_MIN_PRICE, isEliteListing } from '../lib/listing-facets.mjs';
+import { buildPage, MAX_SLIDES, selectLuxury } from '../build-luxury-gallery.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const read = (file) => fs.readFileSync(path.join(ROOT, file), 'utf8');
 const facets = buildListingFacets(ROOT);
 const eliteSlugs = Object.entries(facets.listings).filter(([, f]) => f.elite === true).map(([slug]) => slug);
 
-test('شرط النخبة واحد: شقق للبيع داخل مدينة نصر مع صورة، ابتداءً من ٨ ملايين فقط', () => {
+test('قاعدة النخبة: بيع الشقق من ٨ ملايين، والإيجار يحتاج وسمًا صريحًا', () => {
   assert.equal(ELITE_MIN_PRICE, 8_000_000);
   const ibrahim = facets.listings['ibrahim-nawar-180m-furnished'];
   assert.equal(ibrahim.price, 8_850_000);
   assert.equal(ibrahim.elite, true);
   assert.ok(!facets.listings['ibrahim-nawara-175m'].elite, 'شقة ١٧٥م بسعر ٥ ملايين ليست نخبة');
-  const base = { ...ibrahim, price: ELITE_MIN_PRICE };
-  assert.equal(isEliteListing(base), true);
+  const saleBase = { ...ibrahim, price: ELITE_MIN_PRICE };
+  assert.equal(isEliteListing(saleBase), true);
   for (const sample of [
-    { ...base, price: ELITE_MIN_PRICE - 1 },
-    { ...base, in_area: false },
-    { ...base, deal: 'rent' },
-    { ...base, type: 'shop' },
-    { ...base, image: null },
+    { ...saleBase, price: ELITE_MIN_PRICE - 1 },
+    { ...saleBase, in_area: false },
+    { ...saleBase, deal: 'rent', elite: false },
+    { ...saleBase, type: 'shop' },
+    { ...saleBase, image: null },
   ]) assert.equal(isEliteListing(sample), false);
+
+  const rental = {
+    in_area: true, deal: 'rent', type: 'apartment', price: 35_000,
+    image: '/assets/img/properties/rent-260m.webp',
+  };
+  assert.equal(isEliteListing(rental), false, 'إيجار عادي لا يصبح نخبة بالسعر أو المساحة وحدهما');
+  assert.equal(isEliteListing({ ...rental, elite: true }), true, 'الوسم الصريح يفتح مسار الإيجار');
+  for (const sample of [
+    { ...rental, elite: true, in_area: false },
+    { ...rental, elite: true, type: 'shop' },
+    { ...rental, elite: true, image: null },
+    { ...rental, elite: true, price: 0 },
+  ]) assert.equal(isEliteListing(sample), false);
+
   for (const [slug, f] of Object.entries(facets.listings)) {
     assert.equal(f.elite === true, isEliteListing(f), `شارة غير متسقة: ${slug}`);
   }
 });
 
-test('كل شقق المعرض وحدها موسومة في العروض العادية — لا اختلاف بين القائمتين', () => {
+test('معرض النخبة لا يضم إلا عروضًا موسومة نخبة ويُحترم سقف الشرائح', () => {
   const block = read('luxury-gallery.html').split('const properties = [')[1].split('        ];')[0];
   const gallerySlugs = [...block.matchAll(/url:\s*"\/properties\/([^/"]+)\//g)].map((m) => m[1]);
-  assert.deepEqual(new Set(eliteSlugs), new Set(gallerySlugs));
-  assert.equal(eliteSlugs.length, 10);
+  assert.ok(gallerySlugs.every((slug) => eliteSlugs.includes(slug)));
+  assert.equal(gallerySlugs.length, Math.min(eliteSlugs.length, MAX_SLIDES));
   assert.match(read('scripts/build-luxury-gallery.mjs'), /u\.elite === true/);
+  assert.match(read('scripts/build-luxury-gallery.mjs'), /u\.deal === 'rent'/);
   assert.match(read('assets/data/catalog.json'), /"e":\{\{ _f\.elite \| default: false \| jsonify \}\}/);
+});
+
+test('الإيجار الموسوم نخبة يظهر أولًا، وتوضح بيانات المعرض أن السعر شهري', () => {
+  const sales = Array.from({ length: 12 }, (_, i) => {
+    const slug = `elite-sale-${i + 1}`;
+    return {
+      id: slug, slug, elite: true, in_area: true, deal: 'sale', type: 'apartment',
+      price: 10_000_000 - i * 100_000, area: 220,
+      image: `/assets/img/properties/${slug}.webp`,
+    };
+  });
+  const rentals = [
+    {
+      id: 'elite-rent-260m', slug: 'elite-rent-260m', elite: true, in_area: true,
+      deal: 'rent', type: 'apartment', price: 35_000, area: 260,
+      image: '/assets/img/properties/elite-rent-260m.webp',
+    },
+    {
+      id: 'ordinary-rent', slug: 'ordinary-rent', elite: false, in_area: true,
+      deal: 'rent', type: 'apartment', price: 80_000, area: 280,
+      image: '/assets/img/properties/ordinary-rent.webp',
+    },
+    {
+      id: 'out-of-area-rent', slug: 'out-of-area-rent', elite: true, in_area: false,
+      deal: 'rent', type: 'apartment', price: 90_000, area: 300,
+      image: '/assets/img/properties/out-of-area-rent.webp',
+    },
+  ];
+  const listings = [...rentals, ...sales];
+  const facetsFixture = {
+    catalog: { order: ['elite-rent-260m', ...sales.map((p) => p.slug), 'ordinary-rent', 'out-of-area-rent'] },
+    listings: Object.fromEntries(listings.map((p) => [p.slug, p])),
+  };
+  const propertiesFixture = {
+    properties: listings.map((p) => ({
+      id: p.id,
+      slug: p.slug,
+      title: p.slug === 'elite-rent-260m' ? 'شقة 260م للإيجار في المنطقة السادسة، مدينة نصر' : `شقة ${p.slug}`,
+      price: p.deal === 'rent' ? `${p.price.toLocaleString('en-US')} ج.م شهريًا` : `${p.price.toLocaleString('en-US')} ج.م`,
+    })),
+  };
+  const items = selectLuxury(facetsFixture, propertiesFixture);
+  assert.equal(items.length, MAX_SLIDES);
+  assert.equal(items[0].deal, 'rent', 'الإيجار المعتمد يظهر أولًا');
+  assert.equal(items[0].priceNumeric, 35_000, 'لا يُطبّق حد ٨ ملايين على الإيجار');
+  assert.match(items[0].desc, /إيجار شهري/);
+  assert.ok(items.every((p) => !p.url.includes('ordinary-rent') && !p.url.includes('out-of-area-rent')));
+  assert.equal(items.filter((p) => p.deal === 'sale').length, MAX_SLIDES - 1);
+
+  const generated = buildPage(read('luxury-gallery.html'), items);
+  assert.match(generated, /deal: "rent"/);
+  assert.match(generated, /"@type": "UnitPriceSpecification"/);
+  assert.match(generated, /"unitText": "month"/);
+  assert.match(generated, /إيجار شهري/);
+  assert.match(generated, /شقق النخبة للبيع والإيجار/);
+});
+
+test('listing_facets يقبل وسم elite صريحًا لإيجار الشقق فقط', () => {
+  const tempRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'nasr-elite-rent-'));
+  try {
+    fs.mkdirSync(path.join(tempRoot, '_data'), { recursive: true });
+    fs.mkdirSync(path.join(tempRoot, '_properties'), { recursive: true });
+    fs.mkdirSync(path.join(tempRoot, 'assets', 'img', 'properties'), { recursive: true });
+    fs.writeFileSync(path.join(tempRoot, '_data', 'landing_segments.json'), JSON.stringify({ segments: [] }));
+    const slugs = ['elite-rent-source', 'ordinary-rent-source'];
+    fs.writeFileSync(path.join(tempRoot, '_data', 'listing_publication_order.json'), JSON.stringify({ order: slugs }));
+
+    for (const slug of slugs) {
+      const image = `${slug}.webp`;
+      fs.writeFileSync(path.join(tempRoot, 'assets', 'img', 'properties', image), 'test-image');
+      const lines = [
+        '---',
+        'layout: property_page',
+        'title: "شقة 260م للإيجار في المنطقة السادسة بمدينة نصر"',
+        'location: "المنطقة السادسة - مدينة نصر"',
+        'price: "35,000 ج.م شهريًا"',
+        'priceNumeric: 35000',
+        'category: apartments-rent',
+        `id: "${slug}"`,
+        `slug: "${slug}"`,
+        `image_file: "${image}"`,
+        'areaNumeric: 260',
+      ];
+      if (slug === 'elite-rent-source') lines.push('elite: true');
+      lines.push('---', '');
+      fs.writeFileSync(path.join(tempRoot, '_properties', `${slug}.md`), lines.join('\n'), 'utf8');
+    }
+
+    const built = buildListingFacets(tempRoot);
+    assert.equal(built.listings['elite-rent-source'].elite, true);
+    assert.equal(built.listings['ordinary-rent-source'].elite, undefined);
+  } finally {
+    fs.rmSync(tempRoot, { recursive: true, force: true });
+  }
 });
 
 test('نفس الشارة والتنسيق في الرئيسية والكتالوج ونتائج البحث والصفحة والمعرض والفيديو', () => {

@@ -219,10 +219,10 @@ test('القيم المجهولة: لا تطابق فلترًا رقميًا و�
 
 test('البحث والفلترة الافتراضية يبدآن بآخر عرض منشور من الترتيب المراجع', () => {
   const latest = facets.catalog.order[0];
-  assert.equal(latest, 'apartment-sale-lusaka-ahmed-fakhry-230m');
+  assert.equal(latest, 'apartment-rent-sixth-district-260m');
   assert.equal(run('', {}, 'newest')[0].u, `/properties/${latest}/`);
   // استعلام «شقة» يستبعد محل البيع في الرأس — أول النتائج أحدث شقة منشورة
-  assert.equal(run('شقة للايجار', {}, 'newest')[0].u, '/properties/ahmed-fakhry-120m-rent/');
+  assert.equal(run('شقة للايجار', {}, 'newest')[0].u, '/properties/apartment-rent-sixth-district-260m/');
 });
 
 test('لا تسرّب خارج النطاق: بيانات البحث والمعرض لعقارات مدينة نصر فقط', () => {

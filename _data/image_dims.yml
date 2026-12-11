@@ -171,3 +171,8 @@
 "lusaka-ahmed-fakhry-230m-corridor": {w: 1536, h: 2048}
 "lusaka-ahmed-fakhry-230m-entry": {w: 1200, h: 1600}
 "lusaka-ahmed-fakhry-230m": {w: 1600, h: 1200}
+"sixth-district-260m-bathroom": {w: 780, h: 1040}
+"sixth-district-260m-kitchen": {w: 780, h: 1040}
+"sixth-district-260m-living": {w: 960, h: 1280}
+"sixth-district-260m-lounge": {w: 1280, h: 960}
+"sixth-district-260m": {w: 780, h: 1040}
