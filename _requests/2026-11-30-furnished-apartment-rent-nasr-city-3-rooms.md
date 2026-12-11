@@ -2,7 +2,7 @@
 layout: request_page
 title: "مطلوب شقة مفروشة ٣ غرف في مدينة نصر"
 description: "طلب إيجار شقة مفروشة بثلاث غرف في مدينة نصر لمدة شهر، يبدأ ١٩ ديسمبر ٢٠٢٦، بميزانية حتى ٤٠٬٠٠٠ جنيه للشهر."
-date: 2026-11-30
+date: 2026-12-11
 slug: furnished-apartment-nasr-city-2026-12-19
 sitemap: false
 property_type: apartment
