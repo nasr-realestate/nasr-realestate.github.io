@@ -1,14 +1,14 @@
 {
   "schema": 1,
-  "generated_at": "2026-12-11T11:46:51.736Z",
+  "generated_at": "2026-12-11T18:00:53.534Z",
   "day": "2026-12-11",
   "stats": {
     "clients": 102,
-    "properties": 132,
+    "properties": 133,
     "conversations_today": 0,
     "messages_today": 0
   },
-  "headline": "لا محادثات بعد اليوم — الصفحة تُحدَّث وحدها",
+  "headline": "وصلت 1 عقار جديد اليوم — راجعها وقت ما تشاء",
   "cards": [
     {
       "id": "furnished-rent-request-2026-12-19",
@@ -40,6 +40,15 @@
           "value": "حتى ٤٠٬٠٠٠ جنيه للشهر"
         }
       ]
+    },
+    {
+      "id": "r-props-new",
+      "tone": "info",
+      "source": "repo",
+      "at": "2026-12-11",
+      "text": "وصلت 1 عقار جديد اليوم إلى المستودع",
+      "expires": "2026-12-12T22:00:00.000Z",
+      "priority": "normal"
     },
     {
       "id": "lusaka-apartment-share-2026-12-10",
