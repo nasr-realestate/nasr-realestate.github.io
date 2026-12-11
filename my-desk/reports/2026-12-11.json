@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "generated_at": "2026-12-11T10:59:15.026Z",
+  "generated_at": "2026-12-11T11:23:05.788Z",
   "day": "2026-12-11",
   "stats": {
     "clients": 102,
@@ -10,6 +10,37 @@
   },
   "headline": "لا محادثات بعد اليوم — الصفحة تُحدَّث وحدها",
   "cards": [
+    {
+      "id": "furnished-rent-request-2026-12-19",
+      "tone": "info",
+      "text": "شقة مفروشة ٣ غرف لمدة شهر يبدأ ١٩ ديسمبر ٢٠٢٦، بحد أقصى ٤٠٬٠٠٠ جنيه للشهر. صفحة الطلب صالحة ٧ أيام؛ راجع تجديدها قبل الانتهاء إذا ظل البحث قائمًا.",
+      "source": "agent",
+      "at": "2026-12-11",
+      "expires": "2026-12-17T23:59:59+02:00",
+      "priority": "normal",
+      "due": "2026-12-16T12:00:00+02:00",
+      "link": "https://nasr-realestate.github.io/requests/furnished-apartment-nasr-city-2026-12-19/",
+      "cat": "طلب",
+      "title": "طلب إيجار مفروش — مدينة نصر",
+      "facts": [
+        {
+          "label": "المكان",
+          "value": "مدينة نصر"
+        },
+        {
+          "label": "المطلوب",
+          "value": "شقة مفروشة · ٣ غرف"
+        },
+        {
+          "label": "المدة",
+          "value": "شهر يبدأ ١٩ ديسمبر ٢٠٢٦"
+        },
+        {
+          "label": "الميزانية",
+          "value": "حتى ٤٠٬٠٠٠ جنيه للشهر"
+        }
+      ]
+    },
     {
       "id": "lusaka-apartment-share-2026-12-10",
       "tone": "good",
@@ -54,8 +85,8 @@
   ],
   "metrics": {
     "offers_today": 0,
-    "requests_today": 0,
-    "followups_due_week": 0,
+    "requests_today": 1,
+    "followups_due_week": 1,
     "deals_open": 0,
     "deals_value": 0,
     "owner_decisions_today": 0
