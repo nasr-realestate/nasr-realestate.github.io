@@ -347,10 +347,12 @@ test("digest script runs locally and produces a valid brief", () => {
     const page = html + "\n" + read("my-desk/desk.js") + "\n" + read("my-desk/desk.css");
     assert.match(page, /reports\/index\.json/, "page must fetch the reports index");
     assert.match(page, /data-act=/, "per-card action button missing");
-    // الرابط يُبنى بالتركيب ("wa.me/" + WA_TARGET + "?text=") — نحرس البنية لا النص الحرفي
-    assert.match(page, /WA_TARGET = "201133548289"/, "office WhatsApp number must stay pinned");
-    assert.match(page, /wa\.me\/" \+ WA_TARGET \+ "\?text=/,
-      "action must build the office WhatsApp URL");
+    // روابط الدخول إلى نماذج العرض والطلب هادئة؛ لا رقم واتساب ثابت في واجهة المكتب.
+    assert.doesNotMatch(page, /WA_TARGET\s*=|201133548289/,
+      "desk page must not pin a WhatsApp number in source");
+    assert.match(html, /class="entry-links"/, "quiet entry links are missing");
+    assert.match(html, /href="\.\.\/add-your-property\.html"/, "property entry link missing");
+    assert.match(html, /href="\.\.\/requests\.html"/, "request entry link missing");
     // إعادة تصميم2026-12-08 (موجز هادئ لا لوحة تحكم): لا قوالب شرائح ولا شارة تصنيف
     assert.match(page, /شوف التفاصيل/, "explicit card details link label missing");
     assert.match(page, /خلصت منها/, "honest local done-toggle label missing");
@@ -360,9 +362,10 @@ test("digest script runs locally and produces a valid brief", () => {
     // صورة المالك أعلى المكتب: شاشة القفل + الشريط (طلب2026-12-02)
     assert.match(page, /team\/tareq-160\.webp/, "owner photo must top the desk page");
     assert.ok(!/<div class="logo">🏠<\/div>/.test(html), "house emoji must be replaced by the owner photo");
-    // شريط تعاون الزملاء: مدخل دائم لإدخال عرض/طلب إلى المكتب
-    assert.match(page, /id="addBtn"/, "cooperation submit bar missing");
-    assert.match(page, /تعاون بين زملاء العقارات/, "cooperation template missing");
+    // مداخل النماذج نصية وهادئة، وليست زرًا بارزًا أو رسالة عامة.
+    assert.match(html, /class="entry-links"/, "quiet listing/request links missing");
+    assert.doesNotMatch(page, /id="addBtn"|تعاون بين زملاء العقارات/,
+      "old generic WhatsApp submission bar must stay removed");
     // هوية الإشعار = صورة المالك لا شعار الموقع (طلب2026-12-02)
     // PNG256 لا webp: توثيق OneSignal يهمل أيقونة ويب غير PNG/JPG/GIF (شكوى2026-12-03)
     const wf = read(".github/workflows/desk-digest.yml");
@@ -519,15 +522,19 @@ test("PR5: quiet chronological stream (no filter chips, no search box, no sectio
   /* تدفّق مسطّح من الأحدث إلى الأقدم — بلا تقسيم أقسام ولا أعداد بجانب العناوين */
   assert.ok(!/function sectionize/.test(js), "sectionize must stay removed (flat stream)");
   assert.ok(!/sec-count/.test(js), "counts beside headings must stay removed");
-  assert.match(js, /لا توجد تحديثات سارية الآن/, "calm empty state missing");
+  assert.match(js, /لا توجد بطاقات متاحة للعرض حاليًا/, "calm empty state missing");
+  assert.match(js, /function loadingStateHtml/, "initial loading state missing");
+  assert.match(js, /function loadErrorStateHtml/, "retryable failure state missing");
+  assert.match(js, /aria-busy/, "loading state must be announced to assistive technology");
+  assert.match(read("my-desk/desk.css"), /:focus-visible/, "keyboard focus indicator missing");
   assert.ok(!/مسح الفلاتر|لا نتائج مطابقة/.test(js), "filter-reset wording must stay removed");
   /* الصفقات من السجلات المُهيكلة فقط — لا استنتاج من نص حر */
   assert.match(js, /BRIEF\.deals/, "deals must come from structured records");
   assert.match(js, /const STAGE_LABELS/, "stage label map missing");
   assert.ok(!/stage\s*[:=][^;\n]*\.text/.test(js), "stage must never be parsed from free text");
-  /* شريط التعاون باقٍ، وزر الرسالة العام محذوف */
+  /* مداخل النماذج نصية وهادئة؛ لا زر رسالة عام داخل البطاقات. */
   assert.ok(!/data-wa=/.test(js), "generic per-card WhatsApp chip opener must stay removed");
-  assert.match(html, /id="addBtn"/, "cooperation bar missing");
+  assert.match(html, /class="entry-links"/, "quiet entry links missing");
 });
 
 /* ══ PR6: مسار الصفقات المنظمة — من السجلات المُهيكلة المُتحقق منها فقط ══ */
