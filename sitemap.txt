@@ -4,6 +4,7 @@ https://nasr-realestate.github.io/properties/page/2/
 https://nasr-realestate.github.io/properties/page/3/
 https://nasr-realestate.github.io/properties/page/4/
 https://nasr-realestate.github.io/properties/page/5/
+https://nasr-realestate.github.io/properties/page/6/
 https://nasr-realestate.github.io/properties/abbas-el-akkad/
 https://nasr-realestate.github.io/properties/apartments-for-rent/
 https://nasr-realestate.github.io/properties/apartments-for-sale/
@@ -25,6 +26,7 @@ https://nasr-realestate.github.io/property-images.html
 https://nasr-realestate.github.io/requests/
 https://nasr-realestate.github.io/tools/valuation.html
 https://nasr-realestate.github.io/video-preview.html
+https://nasr-realestate.github.io/properties/apartment-rent-sixth-district-260m/
 https://nasr-realestate.github.io/properties/apartment-sale-lusaka-ahmed-fakhry-230m/
 https://nasr-realestate.github.io/properties/apartment-sale-tbk-hassan-maamoun-98m/
 https://nasr-realestate.github.io/properties/apartment-sale-abdullah-tahir-180m/

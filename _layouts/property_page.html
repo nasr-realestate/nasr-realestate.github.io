@@ -172,6 +172,13 @@ hide_navbar: true
   </section>
   {% endif %}
 
+  {% if page.image_note %}
+  <div class="final-payment-alert pp-image-note" role="note">
+    <i class="fas fa-info-circle" aria-hidden="true"></i>
+    <span>{{ page.image_note | escape }}</span>
+  </div>
+  {% endif %}
+
   <!-- ═══ Header + Price ═══ -->
   <header class="pp-header">
     <h1 class="pp-title">{{ page.title }}</h1>

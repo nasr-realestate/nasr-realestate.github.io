@@ -106,7 +106,8 @@ test('الكتالوج المشتق ينشر العرض أولًا، والصو�
   assert.equal(api.audioFile, `/${audio}`);
   assert.equal(api.priceNumeric, 8_000_000);
   assert.equal(api.areaNumeric, 230);
-  assert.equal(facets.catalog.order[0], slug);
+  assert.equal(facets.catalog.order[0], 'apartment-rent-sixth-district-260m');
+  assert.equal(facets.catalog.order[1], slug);
   assert.deepEqual(facets.listings[slug].video_images, data.video_images.split(','));
   assert.match(facets.listings[slug].video, /^\/assets\/video\/preview\/.*\?v=[a-f0-9]{8}$/);
   const videoBytes = read(video);

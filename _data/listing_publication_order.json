@@ -1,6 +1,7 @@
 {
   "_comment": "Reviewed display order for in-area listings. Prepend each newly published listing in its publishing PR; never infer publication order from front-matter date or filename. The 5 leading listings were checked against master additions and successful Pages runs; older entries preserve their prior day-based order without claiming verified publication timestamps. build-listing-facets fails if any in-area listing is missing, duplicated, or out of scope.",
   "order": [
+    "apartment-rent-sixth-district-260m",
     "apartment-sale-lusaka-ahmed-fakhry-230m",
     "apartment-sale-tbk-hassan-maamoun-98m",
     "apartment-sale-abdullah-tahir-180m",

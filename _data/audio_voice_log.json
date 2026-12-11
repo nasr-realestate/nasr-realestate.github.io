@@ -41,20 +41,20 @@
       "scope": "script.cta.requestCanonicalVariants"
     }
   ],
-  "measuredAt": "2026-11-30",
+  "measuredAt": "2026-12-11",
   "measurementTool": "scripts/audio/measure_voice_identity.py",
   "totals": {
-    "audioFiles": 148,
-    "linkedToPublishedPages": 144,
+    "audioFiles": 149,
+    "linkedToPublishedPages": 145,
     "retiredOrphans": 4,
     "ownerChosenReference": 1,
-    "producedUnderSpec": 144,
+    "producedUnderSpec": 145,
     "legacyGrandfathered": 1,
     "byClassification": {
       "reference": 1,
       "clear-difference": 27,
       "compatible-with-reference": 113,
-      "possible-deviation-review": 7
+      "possible-deviation-review": 8
     }
   },
   "entries": [
@@ -5659,6 +5659,41 @@
       "replacesPublishedFile": false,
       "originalSha256BeforeReplacement": null,
       "note": "GE2E=0.9278 ضمن نطاق مراجعة المالك؛ الصوت ليس نسخة مستنسخة من المرجع"
+    },
+    {
+      "slug": "apartment-rent-sixth-district-260m",
+      "audioFile": "assets/audio/properties/apartment-rent-sixth-district-260m.mp3",
+      "propertySource": "_properties/2026-11-30-apartment-rent-sixth-district-260m.md",
+      "origin": "produced-under-spec",
+      "productionSession": "Arena 2026-11-30",
+      "producedAt": "2026-12-11",
+      "engine": "Arena built-in TTS",
+      "voiceId": "voice-05",
+      "voiceIdScope": "session-local",
+      "voiceIdPersistent": false,
+      "auditionRounds": 1,
+      "auditionLanguage": "ar-EG",
+      "auditionTextSource": "معاينة نص العقار في جلسة Arena عبر add_voice",
+      "speakerCosineToReference": 0.9322,
+      "sameVoiceBandMin": 0.9116,
+      "sameVoiceBandP5": 0.9351,
+      "classification": "possible-deviation-review",
+      "approval": "owner-in-session",
+      "approvalReason": "المالك اختار الصوت بعد معاينة add_voice في الجلسة؛ القياس 0.9322 ضمن نطاق موافقة المالك.",
+      "ownerOverride": false,
+      "ownerOverrideReason": null,
+      "ownerOverrideApprovedBy": null,
+      "identityLimit": null,
+      "durationSeconds": 28.104,
+      "durationLabel": "29 ثانية",
+      "bytes": 114692,
+      "sha256": "3eb27a0d750de02927d8e5888436fa05f63fb6a6d43b9455c13d29e371340f45",
+      "script": "بتدور على شقة للإيجار في المنطقة السادسة بمدينة نصر؟ قرب حديقة الطفل وسيتي ستارز. ميتين وستين متر، تلات غرف كبار وليفنج، ريسبشن تلات قطع، حمامين ومطبخ كبير. الدور الأول، سوبر لوكس وغير مفروشة. الإيجار خمسة وتلاتين ألف شهريًا، عقد سنة قابل للتجديد وتأمين شهر، والأفضلية لأسرة. لو عجبك، كلمني دلوقتي على واتساب سمسار طلبك ونحدد معاينة.",
+      "words": 56,
+      "linkedToPublishedPage": true,
+      "replacesPublishedFile": false,
+      "originalSha256BeforeReplacement": null,
+      "note": "صوت إعلان عقار جديد؛ التسجيل مطابق للمواصفة الفنية."
     }
   ]
 }
