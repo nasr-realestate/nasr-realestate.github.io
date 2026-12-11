@@ -1,0 +1,21 @@
+{
+  "id": "9ce37c2c-ca9c-4902-9695-83ca1c513682",
+  "heading": "🎯 طلب",
+  "successful": 2,
+  "failed": 0,
+  "converted": 2,
+  "received": 0,
+  "errored": 0,
+  "remaining": 0,
+  "platform_delivery_stats": {
+    "chrome_web_push": {
+      "successful": 2,
+      "converted": 2,
+      "received": 0,
+      "failed": 0,
+      "errored": 0
+    }
+  },
+  "completed_at": 1796989631,
+  "url": "https://nasr-realestate.github.io/offer.html?c=furnished-rent-request-2026-12-19"
+}
