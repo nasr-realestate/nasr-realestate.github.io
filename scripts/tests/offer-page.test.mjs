@@ -34,7 +34,8 @@ test("offer: deep link by ?c=, latest only when param absent, explicit ended sta
   assert.match(page, /URLSearchParams/, "must read the ?c= id param");
   assert.match(page, /ID_RE\.test/, "id must be validated before use");
   assert.match(page, /انتهت هذه البطاقة أو لم تعد متاحة/, "ended-state message missing");
-  assert.match(page, /افتح أحدث البطاقة/, "recovery action for ended card missing");
+  assert.match(page, /العودة إلى مكتبة البطاقات/, "ended state must offer a clear path back");
+  assert.doesNotMatch(page, /افتح أحدث البطاقة/, "ended state must not imply an unsupported latest-card order");
   const boot = page.slice(page.indexOf("function boot"));
   assert.match(boot, /if\s*\(!hasParam\)/,
     "latest-card fallback must be gated on an absent param — never a silent substitute");
@@ -50,8 +51,11 @@ test("offer: free text is never split at dashes to guess title or details", () =
 
 /* ──4. الخطوة التالية: زر رئيسي مناسب للمحتوى + واتساب ثانوي برسالة مرتبطة ── */
 test("offer: one content-suited primary step; WhatsApp secondary and card-linked", () => {
-  assert.match(page, /201133548289/, "office WhatsApp number missing");
-  assert.match(page, /wa\.me\//, "WhatsApp deep link missing");
+  assert.match(page, /site\.contact\.whatsapp_url\s*\|\s*jsonify/,
+    "WhatsApp URL must come from the public site settings");
+  assert.doesNotMatch(page, /201133548289/, "WhatsApp number must not be hard-coded");
+  assert.match(page, /url\.searchParams\.set\("text"/,
+    "WhatsApp message must be encoded as a URL parameter");
   assert.match(page, /عايز أعرف أكتر عن/, "WhatsApp message must identify THIS card naturally");
   assert.match(page, /location\.href/, "the card link must ride along in the message");
   assert.match(page, /شوف تفاصيل العرض/, "content-suited primary label for offers missing");
@@ -113,12 +117,12 @@ test("offer: varied openings, never implying a manual pick", () => {
     "no manual-curation claim allowed (selection is automatic)");
 });
 
-/* ──10. الخصوصية والسبب والصلاحية: حجب الهواتف · due وحده لسبب «الآن» · صلاحية هادئة ── */
-test("offer: phones/emails masked, why-now only from trusted due, expiry shown quietly", () => {
+/* ──10. الخصوصية والتواريخ: إخفاء الهواتف والبريد وعدم عرض تاريخ غير مؤكد ── */
+test("offer: masks contact details and does not invent date or chronological labels", () => {
   assert.match(page, /\\d\{10,\}/, "phone masking rule missing");
-  assert.match(page, /card\.due/, "why-now must read the trusted due field");
-  assert.match(page, /ساري حتى/, "expiry must be shown when present");
-  assert.ok(!/chip time/.test(page), "expiry must be a quiet line, not a loud chip");
+  assert.match(page, /function isExpired\(card\)/, "expired cards must remain unavailable");
+  assert.doesNotMatch(page, /function whyNow|ساري حتى|card\.due/,
+    "the message page must not display unsupported due/expiry dates");
 });
 
 /* ──11. المصدر + المولّد + الصفحة معًا: القديم يمرّ والحقول الجديدة اختيارية ── */

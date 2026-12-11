@@ -7,10 +7,6 @@ const UNLOCK_KEY = "mydesk_v1";
 const TONES = { info:"#2563eb", good:"#16a34a", warn:"#d97706", urgent:"#dc2626" };
 const REFRESH_MS = 5 * 60 * 1000;   /* جلب جديد كل 5 دقائق */
 const TICK_MS = 30 * 1000;          /* فحص الظهور/الاختفاء كل 30 ثانية */
-/* وجهة الإجراءات: رقم المكتب الثانوي — المخصّص لهذه الغاية وحدها (زوّدني
-   به المالك2026-12-02). فتح مباشر للمحادثة بلا قائمة اختيار. */
-const WA_TARGET = "201133548289";
-
 /* ── PR5: توقيت صريح + حالة إجراء محلية (جهاز واحد — لا مشاركة) ── */
 const CAIRO_TZ = "Africa/Cairo";          /* كل التواريخ تُعرض بتوقيت القاهرة صراحة */
 const ACTIONS_KEY = "mydesk_actions_v1";  /* localStorage: معرّفات وُسمت محليًا (لا محتوى بطاقات) */
@@ -399,11 +395,17 @@ function dealsHtml(deals){
           ${dealNextHtml(d)}${dealHistHtml(d)}</div></div>`;
     }).join("")}</div>`;
 }
-/* خيارات الفئة كانت قائمة اختيار — حُذفت لصالح الشرائح (لا دالة تُستدعى) */
-/* حالة فارغة مفيدة: مفلترة ← مخرج؛ لا شيء أصلًا ← رسالة عامة */
+/* حالات المحتوى: بلا أعداد أو ادّعاء ترتيب زمني. */
 function emptyStateHtml(){
-  return `<div class="empty">لا توجد تحديثات سارية الآن ✨<br>
-    <span style="font-size:12.5px">كل بطاقة تظهر في وقتها ثم تختفي وحدها</span></div>`;
+  return `<div class="empty" role="status">لا توجد بطاقات متاحة للعرض حاليًا.</div>`;
+}
+function loadingStateHtml(){
+  return `<div class="empty loading" role="status">جارٍ تحميل البطاقات…</div>`;
+}
+function loadErrorStateHtml(){
+  return `<div class="empty load-error" role="alert"><p><strong>تعذّر تحميل البطاقات الآن.</strong></p>
+    <p>يمكنك إعادة المحاولة بعد قليل.</p>
+    <button class="retry-btn" type="button" data-retry>إعادة المحاولة</button></div>`;
 }
 
 function render(){
@@ -421,9 +423,10 @@ function render(){
   if (!cards.length && !deals.length){
     box.innerHTML = emptyStateHtml();
   } else {
-    /* متتابعة من الأحدث إلى الأقدم (ترتيب brief) — بلا عناوين أقسام ولا أعداد */
+    /* ترتيب brief كما وصل — من دون إضافة ترتيب زمني أو عناوين أعداد. */
     box.innerHTML = cards.map((c, i) => cardHtml(c, i, actions)).join("") + dealsHtml(deals);
   }
+  box.setAttribute("aria-busy", "false");
   LAST_CARDS = cards;
   const gen = BRIEF.generated_at ? fmtTime(BRIEF.generated_at) : "—";
   const live = document.getElementById("footLive");
@@ -516,15 +519,10 @@ document.getElementById("rpToggle").addEventListener("click", function(){
   this.setAttribute("aria-expanded", String(!list.hidden));
 });
 
-/* تعاون الزملاء: زميل يملك عرضًا أو سمع بطلب عميل ← أرسله للمكتب بقالب جاهز */
-document.getElementById("addBtn").addEventListener("click", () => {
-  window.open("https://wa.me/" + WA_TARGET + "?text=" + encodeURIComponent(
-    "👋 تعاون بين زملاء العقارات — أريد إدخال هذا إلى المكتب:\n(اكتب هنا عرضك أو طلب عميلك)"),
-    "_blank", "noopener");
-  toast("📤 فُتحت محادثة المكتب — اكتب عرضك أو طلبك وأرسل.");
-});
 /* الأفعال: وسم محلي صريح فقط — لا «إجراء» عامة ولا «رسالة» عامة (2026-12-08) */
 document.getElementById("cards").addEventListener("click", (e) => {
+  const retry = e.target.closest("button[data-retry]");
+  if (retry){ load(); return; }
   const a = e.target.closest("button[data-act]");
   if (!a) return;
   const c = LAST_CARDS[+a.dataset.act];
@@ -601,7 +599,25 @@ function routeFromHash(){
 }
 
 /* ── الجلب ── */
+function prepareCardLoad(box, hasPreviousData){
+  if (!box) return;
+  box.setAttribute("aria-busy", "true");
+  if (!hasPreviousData) box.innerHTML = loadingStateHtml();
+}
+function showCardLoadFailure(box, hasPreviousData){
+  const live = document.getElementById("footLive");
+  if (box) box.setAttribute("aria-busy", "false");
+  if (!hasPreviousData && box){
+    box.innerHTML = loadErrorStateHtml();
+    if (live) live.textContent = "";
+    return;
+  }
+  if (live) live.textContent = "تعذّر تحديث البطاقات الآن؛ ستظل البيانات المعروضة كما هي.";
+}
 async function load(){
+  const box = document.getElementById("cards");
+  const hasPreviousData = !!BRIEF;
+  prepareCardLoad(box, hasPreviousData);
   try{
     /* cb= يكسر كاش عامل الموقع القديم — مع no-store لا يُخزَّن عندنا أصلًا */
     const r = await fetch("brief.json?cb=" + Date.now(), { cache:"no-store" });
@@ -610,10 +626,8 @@ async function load(){
     render();
     routeFromHash();   /* بعد وصول البيانات — لا يتجاوز القفل أبدًا */
   }catch(e){
-    console.debug("mydesk brief:", e); /* تفاصيل المطوّر في الكونسول فقط — رسالة التذييل تكفي المستخدم */
-    const liveErr = document.getElementById("footLive");
-    if (liveErr) liveErr.innerHTML =
-      `<span style="color:var(--urgent)">تعذّر جلب التحديث — أعد المحاولة</span>`;
+    console.debug("mydesk brief:", e); /* تفاصيل المطوّر في الكونسول فقط */
+    showCardLoadFailure(box, hasPreviousData);
   }
 }
 function boot(){

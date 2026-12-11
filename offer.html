@@ -1,106 +1,92 @@
+---
+layout: null
+permalink: /offer.html
+---
 <!doctype html>
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#2563eb">
-<!-- صفحة رسالة شخصية لضغطة إشعار المكتبة — خارج الفهرسة وsitemap (نفس مسار crm.html).
-     إعادة تصميم2026-12-08 — بانتظار موافقة المالك على المعاينة قبل الدمج:
-     · رسالة من طارق (صورته + اسمه وعلامته) لا واجهة نظام — بلا عبارات عامة تصف المكتب.
-     · بطاقة واحدة حول الفرصة: عنوان اختياري + حقيقة/حقيقةان/ثلاث (اختياري) +
-       سبب «الآن» فقط عند وجود due موثوق + صلاحية بهدوء.
-     · بلا تقسيم النص عند الشرطات إطلاقًا (حقل title اختياري للبيانات المنظمة).
-     · افتتاحيات متنوعة ثابتة لكل بطاقة — بلا ادّعاء اختيار يدوي.
-     · الخطوة الأولى = رابط المحتوى؛ واتساب ثانوي برسالة تحمل هوية البطاقة ورابطها.
-     · معرّف تالف أو بطاقة منتهية = رسالة صريحة + خيار أحدث البطاقات (لا عرض بديل بصمت). -->
+<meta name="theme-color" content="#f5f7f6">
 <meta name="robots" content="noindex, nofollow, noarchive">
-<title>رسالة لك</title>
+<meta name="referrer" content="no-referrer">
+<title>تفاصيل لك | سمسار طلبك</title>
+<link rel="stylesheet" href="assets/css/cairo.css">
 <style>
-  *{box-sizing:border-box;margin:0;padding:0}
-  body{
-    font-family:-apple-system,"Segoe UI","Noto Kufi Arabic",Tahoma,sans-serif;
-    min-height:100vh;direction:rtl;text-align:right;
-    background:linear-gradient(160deg,#e0f2fe 0%,#f0fdf4 48%,#fff7ed 100%);
-    background-attachment:fixed;
-    color:#0f172a;font-size:16px;line-height:1.8;
-    padding:26px 16px 46px;
+  *{box-sizing:border-box}
+  :root{color-scheme:light;--ink:#1c2935;--muted:#687683;--line:#e1e7e4;--paper:#fff;--wash:#f5f7f6;--brand:#12645a;--brand-dark:#0b4e47;--soft:#e8f3f0;--gold:#755927}
+  [hidden]{display:none!important}
+  html{min-width:320px;background:var(--wash)}
+  body{margin:0;min-height:100vh;padding:0 14px 32px;color:var(--ink);background:var(--wash);font-family:"Cairo","Segoe UI",Tahoma,Arial,sans-serif;font-size:16px;line-height:1.8}
+  a{color:inherit}
+  :focus-visible{outline:3px solid #176b61;outline-offset:3px;border-radius:8px}
+  .page-head{display:flex;width:min(680px,100%);min-height:76px;align-items:center;justify-content:space-between;gap:12px;margin:0 auto 19px;border-bottom:1px solid var(--line)}
+  .identity{display:flex;min-width:0;align-items:center;gap:11px}
+  .identity img{width:48px;height:48px;flex:0 0 48px;object-fit:cover;border:1px solid #d5e4df;border-radius:50%;background:#fff}
+  .identity-copy{display:grid;min-width:0;line-height:1.45}
+  .identity-copy strong{font-size:16px;font-weight:900}
+  .identity-copy span{color:var(--muted);font-size:12.5px}
+  .back-link,.library-link{display:inline-flex;min-height:44px;align-items:center;justify-content:center;padding:6px 9px;border-radius:9px;color:var(--brand-dark);font-size:13.5px;font-weight:800;text-decoration:none;white-space:nowrap}
+  .back-link:hover,.library-link:hover{text-decoration:underline;text-underline-offset:3px}
+  .page-shell{width:min(680px,100%);margin:0 auto}
+  .card,.state{padding:22px;border:1px solid var(--line);border-radius:16px;background:var(--paper);box-shadow:0 5px 18px rgba(23,42,36,.055)}
+  .card-type{display:inline-flex;min-height:28px;align-items:center;padding:2px 10px;border-radius:999px;background:var(--soft);color:var(--brand-dark);font-size:13px;font-weight:900}
+  .card-type.request{background:#f7f0e2;color:var(--gold)}
+  .opening{margin:11px 0 4px;color:var(--muted);font-size:14px}
+  .title{margin:0;color:var(--ink);font-size:clamp(22px,5vw,29px);font-weight:900;line-height:1.55;overflow-wrap:anywhere}
+  .facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:16px 0 0}
+  .fact{display:grid;min-width:0;gap:1px;padding:9px 11px;border:1px solid #edf0ee;border-radius:11px;background:#fafcfb}
+  .fact .fl{color:var(--muted);font-size:12.5px}
+  .fact .fv{color:var(--ink);font-size:14px;font-weight:800;overflow-wrap:anywhere}
+  .body{margin:15px 0 0;color:#394852;font-size:15px;line-height:1.9;overflow-wrap:anywhere;white-space:pre-wrap}
+  .acts{display:grid;gap:9px;margin-top:19px}
+  .btn{display:flex;min-height:49px;align-items:center;justify-content:center;padding:10px 15px;border:1px solid transparent;border-radius:11px;font:inherit;font-size:15px;font-weight:900;text-align:center;text-decoration:none;cursor:pointer}
+  .primary{background:var(--brand);color:#fff}
+  .primary:hover{background:var(--brand-dark)}
+  .wa{border-color:#bfd6cf;background:#f1f7f5;color:var(--brand-dark)}
+  .wa:hover{background:var(--soft)}
+  .whatsapp-note{margin:8px 0 0;color:var(--muted);font-size:12.5px;text-align:center}
+  .library-link{display:flex;width:max-content;margin:13px auto 0;color:var(--muted);font-weight:700}
+  .state{color:#46545f}
+  .state .msg{margin:0;color:var(--ink);font-size:18px;font-weight:900;line-height:1.65}
+  .state .sub{margin:7px 0 0;color:var(--muted);font-size:14px;line-height:1.8}
+  .state .acts{margin-top:17px}
+  .loading{padding:31px 20px;color:var(--muted);text-align:center}
+  .retry{display:inline-flex;min-height:44px;align-items:center;justify-content:center;margin-top:13px;padding:8px 13px;border:1px solid #bfd6cf;border-radius:10px;background:#f1f7f5;color:var(--brand-dark);font:inherit;font-weight:800;cursor:pointer}
+  @media(max-width:520px){
+    .page-head{min-height:68px;margin-bottom:14px}
+    .identity img{width:42px;height:42px;flex-basis:42px}
+    .identity-copy strong{font-size:15px}
+    .identity-copy span{font-size:12px}
+    .back-link{padding-inline:5px;font-size:12.5px}
+    .card,.state{padding:18px}
+    .facts{grid-template-columns:1fr}
+    .btn{width:100%}
   }
-  .wrap{max-width:540px;margin:0 auto}
-  /* ── الهوية: صورته + اسمه وعلامته — بلا وصف نظام ── */
-  .from{display:flex;align-items:center;gap:13px;margin-bottom:20px}
-  .from img{width:60px;height:60px;border-radius:50%;object-fit:cover;
-    border:3px solid #fff;box-shadow:0 6px 16px rgba(37,99,235,.22)}
-  .from .t1{font-size:17.5px;font-weight:800;color:#0f172a}
-  .from .t2{font-size:13px;color:#64748b;margin-top:1px}
-  /* ── البطاقة: خفيفة، مريحة للهاتف، مساحات واسعة ── */
-  .card{background:#fff;border-radius:24px;padding:24px 20px 20px;
-    box-shadow:0 12px 36px rgba(15,23,42,.10);border:1px solid #e8eef5}
-  .chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
-  .chip{font-size:12.5px;font-weight:700;padding:4px 12px;border-radius:999px}
-  .chip.cat{background:#dbeafe;color:#1d4ed8}
-  .chip.hot{background:#fee2e2;color:#b91c1c}
-  .opening{font-size:15px;color:#64748b;margin-bottom:6px}
-  .title{font-size:20.5px;font-weight:800;line-height:1.65;color:#0f172a;margin-bottom:4px}
-  .facts{display:grid;gap:8px;margin:12px 0 2px}
-  .fact{display:flex;justify-content:space-between;gap:10px;align-items:center;
-    background:#f8fafc;border:1px solid #eef2f7;border-radius:14px;padding:9px 14px}
-  .fact .fl{font-size:13.5px;color:#64748b}
-  .fact .fv{font-size:15px;font-weight:800;color:#0f172a}
-  .why{font-size:14.5px;color:#92400e;background:#fffbeb;
-    border:1px solid #fde68a;border-radius:14px;padding:10px 14px;margin:12px 0 0}
-  .body{font-size:15.5px;line-height:1.95;color:#334155;margin-top:14px}
-  .exp{font-size:12.5px;color:#94a3b8;margin-top:14px}
-  /* ── الأزرار: زر رئيسي واحد للمحتوى + واتساب ثانوي برسالة مرتبطة ── */
-  .acts{display:flex;flex-direction:column;gap:10px;margin-top:18px}
-  .btn{display:flex;align-items:center;justify-content:center;gap:8px;
-    width:100%;padding:15px 18px;border-radius:16px;border:0;cursor:pointer;
-    font-size:16.5px;font-weight:800;text-decoration:none;text-align:center}
-  .primary{background:#2563eb;color:#fff;box-shadow:0 8px 20px rgba(37,99,235,.30)}
-  .primary:active{transform:scale(.98)}
-  .wa{background:#f0fdf4;color:#15803d;border:1.5px solid #bbf7d0;font-size:15.5px}
-  .wa:active{transform:scale(.98)}
-  .lib{display:block;text-align:center;margin-top:16px;font-size:14px;
-    color:#64748b;text-decoration:none;padding:6px}
-  .lib:hover{text-decoration:underline}
-  /* ── حالات واضحة: انتهى / لا رسائل / تعذّر الفتح ── */
-  .state{background:#fff;border-radius:24px;padding:34px 22px;text-align:center;
-    box-shadow:0 12px 36px rgba(15,23,42,.08);border:1px solid #e8eef5}
-  .state .msg{font-size:17px;font-weight:800;color:#0f172a;line-height:1.7}
-  .state .sub{font-size:14.5px;color:#64748b;margin-top:8px;line-height:1.8}
-  .state .acts{margin-top:20px}
-  .loading{text-align:center;color:#64748b;padding:46px 0;font-size:15px}
-  @media (max-width:380px){
-    body{padding:20px 12px 36px}
-    .card{padding:20px 16px 16px}
-    .title{font-size:19px}
-  }
+  @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important}}
 </style>
 </head>
 <body>
-<div class="wrap">
-
-  <div class="from">
-    <img src="assets/img/team/tareq-256.png" alt="طارق طنطاوي">
-    <div>
-      <div class="t1">طارق طنطاوي</div>
-      <div class="t2">سمسار طلبك · مدينة نصر</div>
+<header class="page-head">
+  <div class="identity">
+    <img src="assets/img/team/tareq-256.png" width="48" height="48" alt="">
+    <div class="identity-copy">
+      <strong>طارق طنطاوي</strong>
+      <span>سمسار طلبك · مدينة نصر</span>
     </div>
   </div>
-
-  <div id="app" class="loading">…جارٍ فتح الرسالة</div>
-
-</div>
-
+  <a class="back-link" href="my-desk/">← المكتبة</a>
+</header>
+<main class="page-shell">
+  <div id="app" class="state loading" aria-live="polite" aria-busy="true">جارٍ فتح التفاصيل…</div>
+  <noscript><div class="state"><p class="msg">يلزم تفعيل JavaScript لفتح تفاصيل البطاقة.</p><a class="library-link" href="my-desk/">العودة إلى المكتبة</a></div></noscript>
+</main>
 <script>
 (function(){
   "use strict";
-  var WA = "201133548289";        /* رقم واتساب المكتب — مسموح بصراحة (PUBLIC_NUMBERS) */
+  var WHATSAPP_BASE = {{ site.contact.whatsapp_url | jsonify }};
   var ID_RE = /^[a-z0-9][a-z0-9-]{0,62}$/;
   var app = document.getElementById("app");
-
-  /* افتتاحيات قصيرة متنوعة — قوالب عامة بلا ادّعاء اختيار يدوي ولا تخصيص غير
-     موجود في المصدر. الاختيار ثابت لكل بطاقة (تجزئة معرّفها): تتغيّر بين
-     البطاقات ولا تتكرر مع إعادة الفتح. */
   var OPENINGS = [
     "جايتك بتحديث يستاهل وقتك.",
     "حابب أشاركك التفاصيل دي.",
@@ -109,150 +95,119 @@
     "خلي التفاصيل دي قدامك."
   ];
 
-  function esc(s){
-    return String(s == null ? "" : s)
+  function esc(value){
+    return String(value == null ? "" : value)
       .replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")
-      .replace(/"/g,"&quot;");
+      .replace(/"/g,"&quot;").replace(/'/g,"&#39;");
   }
-  /* حجب بيانات خاصة قبل العرض: أي تسلسل10+ رقمًا (هاتف) أو بريد — نفس قاعدة الإشعار */
-  function mask(s){
-    return String(s == null ? "" : s)
-      .replace(/\d{10,}/g, "…")
-      .replace(/[^@\s]{1,64}@[^@\s]{1,253}\.[A-Za-z]{2,10}/g, "…");
+  function mask(value){
+    return String(value == null ? "" : value)
+      .replace(/\d{10,}/g,"…")
+      .replace(/[^@\s]{1,64}@[^@\s]{1,253}\.[A-Za-z]{2,10}/g,"…");
   }
   function openingFor(id){
-    var s = String(id || ""), h = 0;
-    for (var i = 0; i < s.length; i++){ h = (h * 31 + s.charCodeAt(i)) >>> 0; }
-    return OPENINGS[h % OPENINGS.length];
+    var value = String(id || ""), hash = 0;
+    for (var i = 0; i < value.length; i++) hash = (hash * 31 + value.charCodeAt(i)) >>> 0;
+    return OPENINGS[hash % OPENINGS.length];
   }
-  function fmtDate(iso){
-    try{
-      var d = new Date(iso);
-      if (!isFinite(d)) return "";
-      return d.toLocaleDateString("ar-EG", { day:"numeric", month:"long" });
-    }catch(e){ return ""; }
-  }
-  /* سبب «الآن» — فقط عند وجود موعد موثوق (due) في بيانات البطاقة؛ لا اختراع. */
-  function whyNow(due){
-    var t = Date.parse(String(due || ""));
-    if (!isFinite(t)) return "";
-    var ds = fmtDate(due);
-    if (!ds) return "";
-    var d = new Date(t), now = new Date();
-    var day = function(x){ return new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime(); };
-    var diff = Math.round((day(d) - day(now)) / 86400000);
-    var rel = diff < 0 ? "فات" : diff === 0 ? "النهارده" : diff === 1 ? "بكرة"
-      : diff === 2 ? "بعد يومين" : diff <= 10 ? "بعد " + diff + " أيام" : "بعد " + diff + " يوم";
-    return diff < 0 ? "الموعد كان " + ds : "الموعد " + ds + " · " + rel;
-  }
-  function ctaLabel(cat){
-    cat = String(cat || "").trim();
-    if (cat === "عرض") return "شوف تفاصيل العرض";
-    if (cat === "طلب") return "شوف تفاصيل الطلب";
+  function ctaLabel(category){
+    category = String(category || "").trim();
+    if (category === "عرض") return "شوف تفاصيل العرض";
+    if (category === "طلب") return "شوف تفاصيل الطلب";
     return "شوف التفاصيل";
   }
-  function isExpired(c){
-    var t = Date.parse(String((c && c.expires) || ""));
-    return isFinite(t) && t <= Date.now();
+  function isExpired(card){
+    var expiry = Date.parse(String((card && card.expires) || ""));
+    return isFinite(expiry) && expiry <= Date.now();
   }
-
+  function whatsappHref(message){
+    try{
+      var url = new URL(String(WHATSAPP_BASE || ""));
+      if (url.protocol !== "https:" || url.hostname !== "wa.me" || !/^\/\d{8,15}$/.test(url.pathname)) return "";
+      url.searchParams.set("text", message);
+      return url.href;
+    }catch(error){ return ""; }
+  }
+  function setState(title, message, ended){
+    app.className = "state";
+    app.setAttribute("aria-busy", "false");
+    app.replaceChildren();
+    app.innerHTML = '<p class="msg">' + esc(title) + '</p>' +
+      (message ? '<p class="sub">' + esc(message) + '</p>' : "") +
+      (ended ? '<a class="library-link" href="my-desk/">العودة إلى مكتبة البطاقات</a>' : "");
+  }
   function renderCard(card){
-    var cat = String(card.cat || "فرصة");
-    var pri = String(card.priority || card.tone || "");
+    var category = String(card.cat || "فرصة");
     var title = mask(card.title || "");
-    var opening = openingFor(card.id);
-    var chips = '<span class="chip cat">' + esc(cat) + "</span>";
-    if (pri === "urgent") chips += '<span class="chip hot">عاجل</span>';
-    /* حقائق منظمة اختيارية — حتى ثلاث يظهرن؛ ما غاب لا يُخمَّن ولا يُقتطع من نص حر */
+    var summary = mask(card.text || "");
+    var typeClass = category === "طلب" ? " request" : "";
     var facts = "";
     if (Array.isArray(card.facts)){
-      var rows = card.facts.filter(function(f){
-        return f && String(f.label || "").trim() && String(f.value || "").trim();
+      var rows = card.facts.filter(function(fact){
+        return fact && String(fact.label || "").trim() && String(fact.value || "").trim();
       }).slice(0, 3);
       if (rows.length){
-        facts = '<div class="facts">' + rows.map(function(f){
-          return '<div class="fact"><span class="fl">' + esc(mask(f.label)) +
-            '</span><span class="fv">' + esc(mask(f.value)) + "</span></div>";
-        }).join("") + "</div>";
+        facts = '<div class="facts">' + rows.map(function(fact){
+          return '<div class="fact"><span class="fl">' + esc(mask(fact.label)) +
+            '</span><span class="fv">' + esc(mask(fact.value)) + '</span></div>';
+        }).join("") + '</div>';
       }
     }
-    var why = whyNow(card.due);
-    var whyHtml = why ? '<div class="why">' + esc(why) + "</div>" : "";
-    var exp = fmtDate(card.expires);
-    var expHtml = exp ? '<div class="exp">ساري حتى ' + esc(exp) + "</div>" : "";
-    var link = (typeof card.link === "string" && /^https:\/\//.test(card.link)) ? card.link : "";
-    /* رسالة واتساب طبيعية تحمل هوية البطاقة ورابطها — الفتح لا يُرسل شيئًا */
-var waText = "عايز أعرف أكتر عن: " + (title || cat) + "\n" + location.href;
-    var wa = "https://wa.me/" + WA + "?text=" + encodeURIComponent(waText);
-    /* الخطوة التالية واحدة: رابط المحتوى أولًا؛ وبلا رابط يصبح التواصل بخصوص
-       هذه البطاقة هو الخطوة المناسبة للمحتوى. */
-    var acts = link
-      ? '<a class="btn primary" href="' + esc(link) + '">' + esc(ctaLabel(cat)) + "</a>" +
-        '<a class="btn wa" href="' + esc(wa) + '" target="_blank" rel="noopener">اسألني عنها</a>'
-      : '<a class="btn primary" href="' + esc(wa) + '" target="_blank" rel="noopener">اسألني عنها</a>';
-    app.className = "";
-    app.innerHTML =
-      '<div class="card">' +
-        '<div class="chips">' + chips + "</div>" +
-        '<div class="opening">' + esc(opening) + "</div>" +
-        (title ? '<div class="title">' + esc(title) + "</div>" : "") +
-        facts + whyHtml +
-        '<p class="body">' + esc(mask(card.text)) + "</p>" +
-        expHtml +
-        '<div class="acts">' + acts + "</div>" +
-        '<a class="lib" href="my-desk/">كل البطاقات في المكتبة</a>' +
-      "</div>";
+    var link = typeof card.link === "string" && /^https:\/\//.test(card.link) ? card.link : "";
+    var message = "عايز أعرف أكتر عن: " + (title || category) + "\n" + location.href;
+    var wa = whatsappHref(message);
+    var waAction = wa
+      ? '<a class="btn ' + (link ? "wa" : "primary") + '" href="' + esc(wa) + '" target="_blank" rel="noopener noreferrer">اسألني عنها</a>'
+      : '<a class="btn ' + (link ? "wa" : "primary") + '" href="contact-us.html">تواصل مع طارق</a>';
+    var actions = link
+      ? '<a class="btn primary" href="' + esc(link) + '">' + esc(ctaLabel(category)) + '</a>' + waAction
+      : waAction;
+    app.className = "card-view";
+    app.setAttribute("aria-busy", "false");
+    app.innerHTML = '<article class="card">' +
+      '<span class="card-type' + typeClass + '">' + esc(category) + '</span>' +
+      '<p class="opening">' + esc(openingFor(card.id)) + '</p>' +
+      (title ? '<h1 class="title">' + esc(title) + '</h1>' : "") +
+      facts + '<p class="body">' + esc(summary) + '</p>' +
+      '<div class="acts">' + actions + '</div>' +
+      (wa ? '<p class="whatsapp-note">الضغط يفتح واتساب؛ لن تُرسل الرسالة إلا بعد تأكيدك هناك.</p>' : "") +
+      '<a class="library-link" href="my-desk/">كل البطاقات في المكتبة</a>' +
+      '</article>';
   }
-
-  /* انتهاء أو مفقود: رسالة صريحة + خيار أحدث البطاقات — لا عرض بديل بصمت */
   function renderEnded(){
-    app.className = "";
-    app.innerHTML =
-      '<div class="state">' +
-        '<div class="msg">انتهت هذه البطاقة أو لم تعد متاحة.</div>' +
-        '<div class="sub">يمكن تكون صلاحيتها خلصت أو اتشالت من الملخص.</div>' +
-        '<div class="acts"><a class="btn primary" href="offer.html">افتح أحدث البطاقة</a></div>' +
-        '<a class="lib" href="my-desk/">كل البطاقات في المكتبة</a>' +
-      "</div>";
+    setState("انتهت هذه البطاقة أو لم تعد متاحة.", "يمكنك الرجوع إلى المكتبة لمشاهدة البطاقات المتاحة.", true);
   }
   function renderEmpty(){
-    app.className = "";
-    app.innerHTML =
-      '<div class="state">' +
-        '<div class="msg">لا توجد رسالة جديدة الآن.</div>' +
-        '<div class="sub">لو فيه تحديث مهم هيوصلك إشعاره في وقته.</div>' +
-        '<div class="acts"><a class="btn primary" href="my-desk/">دخول المكتبة</a></div>' +
-      "</div>";
+    setState("لا توجد رسالة جديدة الآن.", "يمكنك العودة إلى المكتبة لاحقًا.", true);
   }
   function renderRetry(){
-    app.className = "";
-    app.innerHTML =
-      '<div class="state">' +
-        '<div class="msg">مش قادرين نفتح الرسالة دلوقتي.</div>' +
-        '<div class="sub">جرّب تاني بعد شوية.</div>' +
-        '<div class="acts"><a class="btn primary" href="offer.html">إعادة المحاولة</a></div>' +
-        '<a class="lib" href="my-desk/">كل البطاقات في المكتبة</a>' +
-      "</div>";
+    app.className = "state";
+    app.setAttribute("aria-busy", "false");
+    app.innerHTML = '<p class="msg">تعذّر فتح التفاصيل الآن.</p>' +
+      '<p class="sub">حاول مرة أخرى بعد قليل.</p>' +
+      '<button class="retry" id="retryOffer" type="button">إعادة المحاولة</button>' +
+      '<a class="library-link" href="my-desk/">العودة إلى مكتبة البطاقات</a>';
+    document.getElementById("retryOffer").addEventListener("click", boot);
   }
-
   function boot(){
     var raw = null;
-    try { raw = new URLSearchParams(location.search).get("c"); } catch(e){}
+    try { raw = new URLSearchParams(window.location.search).get("c"); } catch(error){}
     var hasParam = raw !== null && String(raw) !== "";
-    var want = (hasParam && ID_RE.test(String(raw))) ? String(raw) : "";
-    /* cb= يكسر كاش عامل الموقع القديم: رسالة إشعار تُفتح قبل تفعّل عامل جديد
-       فتُقرأ النسخة المخزَّنة (شكوى2026-12-07: البطاقة ظهرت الأخرى). */
-    fetch("my-desk/brief.json?cb=" + Date.now(), { cache: "no-cache" })
-      .then(function(r){ return r.json(); })
-      .then(function(b){
-        var cards = (b && Array.isArray(b.cards)) ? b.cards : [];
-        if (!hasParam){ /* بلا معامل = أحدث رسالة (وجهة الإشعار العام) */
+    var want = hasParam && ID_RE.test(String(raw)) ? String(raw) : "";
+    app.className = "state loading";
+    app.setAttribute("aria-busy", "true");
+    app.textContent = "جارٍ فتح التفاصيل…";
+    fetch("my-desk/brief.json?cb=" + Date.now(), { cache:"no-cache" })
+      .then(function(response){ if (!response.ok) throw new Error(response.status); return response.json(); })
+      .then(function(brief){
+        var cards = brief && Array.isArray(brief.cards) ? brief.cards : [];
+        if (!hasParam){
           if (cards.length) renderCard(cards[0]);
           else renderEmpty();
           return;
         }
-        if (!want){ renderEnded(); return; } /* معرّف تالف */
-        var card = cards.filter(function(c){ return c && c.id === want; })[0] || null;
+        if (!want){ renderEnded(); return; }
+        var card = cards.find(function(item){ return item && item.id === want; }) || null;
         if (!card || isExpired(card)){ renderEnded(); return; }
         renderCard(card);
       })
