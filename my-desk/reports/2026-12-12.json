@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "generated_at": "2026-12-12T19:27:07.515Z",
+  "generated_at": "2026-12-12T21:59:20.042Z",
   "day": "2026-12-12",
   "stats": {
     "clients": 102,
@@ -10,6 +10,44 @@
   },
   "headline": "لا محادثات بعد اليوم — الصفحة تُحدَّث وحدها",
   "cards": [
+    {
+      "id": "shop-rent-clothing-ahmed-fakhry-abbas-2026-12-12",
+      "tone": "info",
+      "text": "مطلوب محل تجاري لنشاط بيع الملابس في نطاق مربع أحمد فخري حتى عباس العقاد. المساحة نحو 50 م²، والإيجار نحو 25 ألف جنيه شهريًا؛ الجاهزية انتظار المحل المناسب.",
+      "source": "agent",
+      "at": "2026-12-12",
+      "expires": "2026-12-18T23:59:59+02:00",
+      "priority": "normal",
+      "link": "https://nasr-realestate.github.io/requests/shop-rent-clothing-ahmed-fakhry-abbas-el-akkad-2026-12-12/",
+      "cat": "طلب",
+      "title": "طلب إيجار محل ملابس — مدينة نصر",
+      "facts": [
+        {
+          "label": "النوع",
+          "value": "محل للإيجار"
+        },
+        {
+          "label": "النشاط",
+          "value": "بيع الملابس"
+        },
+        {
+          "label": "الموقع",
+          "value": "مربع أحمد فخري حتى عباس العقاد"
+        },
+        {
+          "label": "المساحة",
+          "value": "نحو 50 م²"
+        },
+        {
+          "label": "الإيجار",
+          "value": "نحو 25 ألف جنيه شهريًا"
+        },
+        {
+          "label": "الجاهزية",
+          "value": "في انتظار المحل المناسب"
+        }
+      ]
+    },
     {
       "id": "furnished-rent-request-2026-12-19",
       "tone": "info",
@@ -74,7 +112,7 @@
   ],
   "metrics": {
     "offers_today": 0,
-    "requests_today": 0,
+    "requests_today": 1,
     "followups_due_week": 1,
     "deals_open": 0,
     "deals_value": 0,
