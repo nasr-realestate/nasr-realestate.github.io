@@ -352,7 +352,7 @@ test("digest script runs locally and produces a valid brief", () => {
       "desk page must not pin a WhatsApp number in source");
     assert.match(html, /class="entry-links"/, "quiet entry links are missing");
     assert.match(html, /href="\.\.\/add-your-property\.html"/, "property entry link missing");
-    assert.match(html, /href="\.\.\/requests\.html"/, "request entry link missing");
+    assert.match(html, /href="\.\.\/requests\/"/, "request entry link missing");
     // إعادة تصميم2026-12-08 (موجز هادئ لا لوحة تحكم): لا قوالب شرائح ولا شارة تصنيف
     assert.match(page, /شوف التفاصيل/, "explicit card details link label missing");
     assert.match(page, /خلصت منها/, "honest local done-toggle label missing");
