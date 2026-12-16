@@ -11,9 +11,10 @@
     "chrome_web_push": {
       "successful": 6,
       "failed": 1,
+      "errored": 0,
+      "suppressed": 0,
       "converted": 0,
-      "received": 0,
-      "errored": 0
+      "received": 0
     }
   },
   "completed_at": 1797371458,
