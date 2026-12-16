@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "generated_at": "2026-12-15T21:48:52.064Z",
-  "day": "2026-12-15",
+  "generated_at": "2026-12-16T00:09:53.981Z",
+  "day": "2026-12-16",
   "stats": {
     "clients": 102,
     "properties": 133,
@@ -168,7 +168,7 @@
   ],
   "metrics": {
     "offers_today": 0,
-    "requests_today": 2,
+    "requests_today": 0,
     "followups_due_week": 1,
     "deals_open": 0,
     "deals_value": 0,
