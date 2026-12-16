@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "generated_at": "2026-12-16T00:09:53.981Z",
+  "generated_at": "2026-12-16T15:14:49.330Z",
   "day": "2026-12-16",
   "stats": {
     "clients": 102,
@@ -131,7 +131,7 @@
       "source": "agent",
       "at": "2026-12-11",
       "expires": "2026-12-17T23:59:59+02:00",
-      "priority": "normal",
+      "priority": "urgent",
       "due": "2026-12-16T12:00:00+02:00",
       "link": "https://nasr-realestate.github.io/requests/furnished-apartment-nasr-city-2026-12-19/",
       "cat": "طلب",
@@ -169,7 +169,7 @@
   "metrics": {
     "offers_today": 0,
     "requests_today": 0,
-    "followups_due_week": 1,
+    "followups_due_week": 0,
     "deals_open": 0,
     "deals_value": 0,
     "owner_decisions_today": 0
