@@ -3,7 +3,7 @@
   "heading": "🚨 عاجل · طلب",
   "successful": 6,
   "failed": 0,
-  "converted": 0,
+  "converted": 1,
   "received": 0,
   "errored": 0,
   "remaining": 0,
@@ -13,7 +13,7 @@
       "failed": 0,
       "errored": 0,
       "suppressed": 0,
-      "converted": 0,
+      "converted": 1,
       "received": 0
     }
   },
