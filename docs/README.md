@@ -55,6 +55,7 @@
 | [`CRM_DATA_GOVERNANCE.md`](CRM_DATA_GOVERNANCE.md) | سياسة حوكمة بيانات CRM ومجلد Drive — المصدر المرجعي الواحد للمخطط والقواعد | سارية |
 | [`CUSTOMER_SERVICE_RUNBOOK.md`](CUSTOMER_SERVICE_RUNBOOK.md) | اللهجة وحدود الأسعار وقواعد الرد ومصفوفة التصعيد | سارية |
 | [`LISTING_PUBLISH_RUNBOOK.md`](LISTING_PUBLISH_RUNBOOK.md) | نشر إعلان عقاري من رسالة واحدة: عقد الصور، الصوت، طبقة الذكاء، الدمج والنشر | سارية |
+| [`PROACTIVE_INTAKE_RUNBOOK.md`](PROACTIVE_INTAKE_RUNBOOK.md) | تصنيف الرسائل الخام، رادار بداية الجلسة، الخيوط المفتوحة، وحدود التجهيز والاعتماد | سارية مع دستور 1.3 بعد اعتماده ودمجه |
 | [`ROSTER_WEEKLY_RUNBOOK.md`](ROSTER_WEEKLY_RUNBOOK.md) | تقرير الفرق الأسبوعي في دفتر الاتصال | سارية |
 | [`CRM_A5_GO_LIVE_RUNBOOK.md`](CRM_A5_GO_LIVE_RUNBOOK.md) | تجهيز A5 للتشغيل الفعلي والفحوص العشرة لـ`live-a5-verify.mjs` | سارية |
 | [`CRM_A5_L2_RESULT_LEDGER.md`](CRM_A5_L2_RESULT_LEDGER.md) | دفتر نتائج L2 — إثبات لحظة تسليم 2026-11-03 | مرجعية فقط |
