@@ -127,8 +127,9 @@ test('فهرسة الشقة لا تملأ غرفًا أو حمامات أو تو
 
   const wfPath = '.github/workflows/deploy-properties-sync.yml';
   const afterWorkflow = text(wfPath);
-  assert.match(afterWorkflow, /IN_SCOPE_IDS: "[^"\n]*,moez-eldawla-92m"/);
-  const beforeWorkflow = afterWorkflow.replace(',moez-eldawla-92m"', '"');
+  // القائمة تُضاف إليها الوحدات الجديدة في نهايتها — الموضع ليس شرطًا (2026-12-04).
+  assert.match(afterWorkflow, /IN_SCOPE_IDS: \"[^\"\n]*,moez-eldawla-92m(?:,[^\"\n]*)?\"/);
+  const beforeWorkflow = afterWorkflow.replace(',moez-eldawla-92m', '');
   assert.notEqual(beforeWorkflow, afterWorkflow);
   assert.equal(decide({
     event: 'push', files: [wfPath, source], beforeWorkflow, afterWorkflow,

@@ -1,0 +1,765 @@
+"use strict";
+/* مكتبي — موجز شخصي هادئ (إعادة تصميم2026-12-08: ملخص لا لوحة تحكم).
+   «خلصت منها» = وسم محلي على هذا الجهاز فقط (لا يُشارك ولا يحذف البطاقة)؛
+   الخطوة التالية تظهر فقط حين تكون صريحة في بيانات البطاقة (رابطها). */
+const PIN_HASH = "de2f11b206c25f30eaff9309892f081b244a84e2fe65a9aa3b28436ebad57f00";
+const UNLOCK_KEY = "mydesk_v1";
+const TONES = { info:"#2563eb", good:"#16a34a", warn:"#d97706", urgent:"#dc2626" };
+const REFRESH_MS = 5 * 60 * 1000;   /* جلب جديد كل 5 دقائق */
+const TICK_MS = 30 * 1000;          /* فحص الظهور/الاختفاء كل 30 ثانية */
+/* ── PR5: توقيت صريح + حالة إجراء محلية (جهاز واحد — لا مشاركة) ── */
+const CAIRO_TZ = "Africa/Cairo";          /* كل التواريخ تُعرض بتوقيت القاهرة صراحة */
+const ACTIONS_KEY = "mydesk_actions_v1";  /* localStorage: معرّفات وُسمت محليًا (لا محتوى بطاقات) */
+const OWNER_LABELS = { office:"المكتب", owner:"المالك", colleague:"زميل" };
+/* السجلات المُهيكلة فقط — لا استنتاج من نص حر أبدًا */
+const STAGE_ORDER = ["new", "interested", "viewing", "offer_negotiation", "closed"];
+const STAGE_LABELS = { new:"جديد", interested:"مهتم", viewing:"معاينة",
+  offer_negotiation:"تفاوض عرض", closed:"مغلق" };
+const RESULT_LABELS = { sold:"مباع", deferred:"مؤجل", cancelled:"ملغى" };
+/* مفاتيح ممنوعة: صفقة تحمل أيًا منها لا تُعرض أبدًا (لا اسم ولا هاتف ولا CRM) */
+const IDENTITY_KEYS = ["phone", "client", "clientName", "client_name",
+  "crmId", "crm_id", "whatsapp", "customer"];
+
+let BRIEF = null;
+let LAST_CARDS = [];        /* آخر قائمة معروضة — لربط أزرار البطاقات ببياناتها */
+
+async function sha256Hex(text){
+  const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
+  return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2,"0")).join("");
+}
+/* جدول أولياء SHA-256 (H وK): 64 عنصرًا من غربلة الأعداد — مُستخرجًا من
+   الدالة الرئيسية حتى يبقى تعقيدها تحت السقف، والناتج مطابق للحرف
+   (مُتحقَّق منه في الاختبارات ضد node:crypto). */
+function sha256Schedule(){
+  const mp = Math.pow, mw = mp(2, 32);
+  const hash = [], k = [];
+  const composite = {};
+  let candidate = 2;
+  for (let idx = 0; idx < 64; idx++){
+    while (composite[candidate]) candidate++;
+    for (let i = 0; i < 313; i += candidate) composite[i] = candidate;
+    hash[idx] = (mp(candidate, 0.5) * mw) | 0;
+    k[idx] = (mp(candidate, 1 / 3) * mw) | 0;
+    candidate++;
+  }
+  return { hash, k, mw };
+}
+
+/* تعبئة الرسالة إلى كلمات 32-بت — مُستخرجًا كذلك للتعقيد.
+   يتوقف بـnull عند حرف غير ASCII تمامًا كما في الأصل. */
+function sha256Words(ascii, bitLen, mw){
+  const words = [];
+  ascii += "\x80";
+  while (ascii.length % 64 - 56) ascii += "\x00";
+  for (let i = 0; i < ascii.length; i++){
+    const j = ascii.charCodeAt(i);
+    if (j >> 8) return null; /* ASCII فقط */
+    words[i >> 2] |= j << (((3 - i) % 4) * 8);
+  }
+  words[words.length] = (bitLen / mw) | 0;
+  words[words.length] = bitLen;
+  return words;
+}
+
+/* بديل خالص لـSHA-256: يعمل لو غاب crypto.subtle (سياق غير آمن أو متصفح قديم)
+   — نفس الناتج بالحرف. (تنفيذ معادَل أبيض/أزرق، مُتحقَّق منه ضد node:crypto.) */
+function sha256Fallback(ascii){
+  function rr(v, a){ return (v >>> a) | (v << (32 - a)); }
+  let result = "";
+  const bitLen = ascii.length * 8;
+  /* المصفوفتان منفصلتان عن كل استدعاء (لا تخزين عبر الاستدعاءات) — درس النسخة
+     المخزَّنة المُتلفة بالـsplice في الاستدعاء الأول موثّق في تاريخ الاختبارات. */
+  const { hash, k, mw } = sha256Schedule();
+  const words = sha256Words(ascii, bitLen, mw);
+  if (words === null) return null;
+  for (let j = 0; j < words.length;){
+    const w = words.slice(j, j + 16);
+    j += 16;
+    const old = hash.slice();
+    for (let i = 0; i < 64; i++){
+      const w15 = w[i - 15], w2 = w[i - 2];
+      const a = hash[0], e = hash[4];
+      if (i >= 16){
+        w[i] = (w[i - 16] + (rr(w15, 7) ^ rr(w15, 18) ^ (w15 >>> 3))
+          + w[i - 7] + (rr(w2, 17) ^ rr(w2, 19) ^ (w2 >>> 10))) | 0;
+      }
+      const t1 = hash[7]
+        + (rr(e, 6) ^ rr(e, 11) ^ rr(e, 25))
+        + ((e & hash[5]) ^ (~e & hash[6]))
+        + k[i]
+        + w[i];
+      const t2 = (rr(a, 2) ^ rr(a, 13) ^ rr(a, 22))
+        + ((a & hash[1]) ^ (a & hash[2]) ^ (hash[1] & hash[2]));
+      hash.splice(0, 8, ...( [ (t1 + t2) | 0 ].concat(hash.slice(0, 7)) ));
+      hash[4] = (hash[4] + t1) | 0;
+    }
+    for (let i = 0; i < 8; i++) hash[i] = (hash[i] + old[i]) | 0;
+  }
+  for (let i = 0; i < 8; i++){
+    for (let j = 3; j >= 0; j--){
+      const b = (hash[i] >> (j * 8)) & 255;
+      result += (b < 16 ? "0" : "") + b.toString(16);
+    }
+  }
+  return result;
+}
+/* تطبيع المدخل: أرقام عربية-هندية (٥٦٦٦) وفارسية (۵۶۶۶) وعريضة (５６６６)
+   إلى لاتينية + إزالة الفراغات وعلامات الاتجاه */
+function normalizePin(v){
+  return String(v == null ? "" : v)
+    .replace(/[٠-٩]/g, d => String(d.charCodeAt(0) - 0x0660))
+    .replace(/[۰-۹]/g, d => String(d.charCodeAt(0) - 0x06F0))
+    .replace(/[０-９]/g, d => String(d.charCodeAt(0) - 0xFF10))
+    .replace(/[\s\u200E\u200F\uFEFF]+/g, "")
+    .replace(/[^\d]/g, "");
+}
+async function pinHash(pin){
+  const s = "mydesk:" + pin;
+  if (typeof crypto !== "undefined" && crypto.subtle && crypto.subtle.digest){
+    try{ return await sha256Hex(s); }
+    catch(e){ /* يسقط إلى البديل */ }
+  }
+  return sha256Fallback(s);
+}
+
+/* ── القفل ── */
+function showLock(){
+  document.getElementById("lock").hidden = false;
+  document.getElementById("app").hidden = true;
+}
+function unlockOk(){
+  try{ localStorage.setItem(UNLOCK_KEY, "1"); }catch(e){}
+  document.getElementById("lock").hidden = true;
+  document.getElementById("app").hidden = false;
+  boot();
+}
+function lockError(msg){
+  const card = document.getElementById("lockCard");
+  document.getElementById("err").textContent = msg;
+  card.classList.remove("shake");
+  /* قراءة التدفق مقصودة: تُلغي ثم تُعيد تشغيل حركة الاهتزاز */
+  // eslint-disable-next-line sonarjs/void-use
+  void card.offsetWidth;
+  card.classList.add("shake");
+  pinBuf = "";
+  renderDots();
+}
+async function tryUnlock(){
+  try{
+    const raw = pinBuf;
+    const norm = normalizePin(raw);
+    if (!raw.trim()){ lockError("أدخل الرمز"); return; }
+    /* يُجرَّب المدخل كما هو ثم بعد التطبيع — يغطي أي اختلاف في اللوحة */
+    const candidates = Array.from(new Set([raw.trim(), norm]));
+    for (const c of candidates){
+      if (c && (await pinHash(c)) === PIN_HASH){ unlockOk(); return; }
+    }
+    if (norm.length === 0){
+      lockError("استخدم أرقامًا فقط (0-9)");
+    } else if (norm.length !== 4){
+      lockError(`أدخل 4 أرقام (تم استلام ${norm.length})`);
+    } else {
+      lockError("رمز غير صحيح");
+    }
+  }catch(e){
+    console.debug("mydesk unlock:", e); /* تفاصيل المطوّر في الكونسول فقط — رسالة lockError تكفي المستخدم */
+    lockError("تعذّر فتح الرمز — أعد المحاولة");
+  }
+}
+/* ── لوحة الأرقام داخل الصفحة: القيمة من الضغطات فقط، لا لوحة مفاتيح النظام ── */
+let pinBuf = "";
+function renderDots(){
+  document.querySelectorAll("#dots i").forEach((el, i) => {
+    el.classList.toggle("on", i < pinBuf.length);
+  });
+}
+document.getElementById("pad").addEventListener("click", (e) => {
+  const b = e.target.closest("button[data-d]");
+  if (!b) return;
+  document.getElementById("err").textContent = "";
+  const d = b.getAttribute("data-d");
+  if (d === "del"){ pinBuf = pinBuf.slice(0, -1); renderDots(); return; }
+  if (pinBuf.length >= 4) return;
+  pinBuf += d;
+  renderDots();
+  if (pinBuf.length === 4) tryUnlock();   /* تجربة فورية مع الرابعة */
+});
+document.getElementById("unlockBtn").addEventListener("click", tryUnlock);
+
+/* ── أدوات — كل العرض بتوقيت القاهرة صريحًا (لا يعتمد على منطقة الجهاز) ── */
+function cairoNow(){ return new Date(Date.now()); }   /* لحظة مطلقة — المقارنات بها صحيحة في أي منطقة */
+/* مفتاح يوم القاهرة (YYYY-MM-DD): حدود «اليوم» بتوقيت القاهرة لا بتوقيت الجهاز */
+function dayKey(d){
+  return new Intl.DateTimeFormat("en-CA", { timeZone: CAIRO_TZ,
+    year:"numeric", month:"2-digit", day:"2-digit" }).format(d);
+}
+function fmtTime(iso){
+  try{
+    return new Date(iso).toLocaleTimeString("ar-EG-u-nu-latn",
+      { hour:"2-digit", minute:"2-digit", timeZone: CAIRO_TZ });
+  }catch(e){ return ""; }
+}
+/* شارة الانتهاء تعرض التاريخ لا الساعة (قرار المالك2026-12-06: «اوقات
+   الانتهاء غير صحيحه لكل بطاقه» — كان يظهر «00:00» بلا تاريخ لكل بطاقة). */
+function fmtDay(iso){
+  try{
+    return new Date(iso).toLocaleDateString("ar-EG-u-nu-latn",
+      { day:"2-digit", month:"2-digit", timeZone: CAIRO_TZ });
+  }catch(e){ return ""; }
+}
+function fmtDate(d){
+  try{
+    return d.toLocaleDateString("ar-EG-u-nu-latn",
+      { weekday:"long", day:"numeric", month:"long", timeZone: CAIRO_TZ });
+  }catch(e){ return ""; }
+}
+function visible(card, now){
+  const t = now.getTime();
+  if (card.due && t < new Date(card.due).getTime()) return false;      /* قبل موعده: مخفي */
+  if (card.expires && t > new Date(card.expires).getTime()) return false; /* بعد وقته: اختفى */
+  return true;
+}
+
+/* ── PR5: مفاتيح وبحث وفلاتر وتسلسل (دوال نقية تُختبر في Node) ── */
+function cardKey(c){
+  /* المعرّف أولاً؛ وبديل مشتق من المحتوى يبقى ثابتًا ما دامت البطاقة نفسها */
+  if (c && c.id) return String(c.id);
+  const t = c && c.text ? String(c.text) : "";
+  return "k-" + (c && c.at ? c.at : "") + "-" + t.slice(0, 48);
+}
+function loadActions(){
+  try{ return JSON.parse(localStorage.getItem(ACTIONS_KEY) || "{}") || {}; }
+  catch(e){ return {}; }
+}
+function saveActions(map){
+  try{ localStorage.setItem(ACTIONS_KEY, JSON.stringify(map)); }
+  catch(e){ /* وضع خاص: نتجاهله — لا يُكتب شيء في أي مكان آخر */ }
+}
+/* تبديل نقي: يعيد خريطة جديدة — لا يمسّ البطاقات ولا يحذفها أبدًا */
+function toggleAction(map, key){
+  const out = Object.assign({}, map);
+  if (out[key]) delete out[key]; else out[key] = "done";
+  return out;
+}
+/* الفلاتر بلا واجهة بعد إزالة الشرائح (إعادة تصميم2026-12-08 — الوصول
+   للماضي رابط نصي في التذييل). السلسلة النقيّة تبقى كاملة الخيارات
+   (q/cat/pri/stat/day) كما كانت مُختبرة، وقراءتها ترجع فارغة دائمًا. */
+function readFilters(){
+  return { q:"", cat:"", pri:"", stat:"", day:"" };
+}
+function filtersActive(f){
+  return !!(f && (f.q || f.cat || f.pri || f.stat || f.day));
+}
+function clearFilters(){ /* بلا شرائح: لا شيء يُمسح */ }
+/* فلترة نقية — مقسّمة لوحدات صغيرة تبقى كلها تحت سقف التعقيد */
+function normAr(s){
+  return String(s || "").replace(/[أإآ]/g, "ا").replace(/ة/g, "ه")
+    .replace(/\s+/g, " ").toLowerCase();
+}
+function matchesQuery(c, nk, norm){
+  if (!nk) return true;
+  return norm(String(c.text || "") + " " + String(c.cat || "")).includes(nk);
+}
+function dayMatch(c, f, todayK, weekK){
+  if (!f.day) return true;
+  if (f.day === "none") return !c.due;
+  if (!c.due) return false;
+  const dk = dayKey(new Date(c.due));
+  if (f.day === "today") return dk <= todayK;
+  if (f.day === "week") return dk <= weekK;
+  return true;
+}
+function cardMatches(c, f, nk, norm, todayK, weekK, actions){
+  if (!matchesQuery(c, nk, norm)) return false;
+  if (f.cat && String(c.cat || "") !== f.cat) return false;
+  if (f.pri && String(c.priority || "normal") !== f.pri) return false;
+  if (f.stat){
+    const done = !!actions[cardKey(c)];
+    if (f.stat === "done" && !done) return false;
+    if (f.stat === "active" && done) return false;
+  }
+  return dayMatch(c, f, todayK, weekK);
+}
+function filterCards(cards, f, now, actions){
+  const q = String((f && f.q) || "").trim();
+  const norm = normAr;
+  const nk = norm(q);
+  const todayK = dayKey(now), weekK = dayKey(new Date(now.getTime() + 7 * 86400000));
+  return (cards || []).filter(c => cardMatches(c, f, nk, norm, todayK, weekK, actions || {}));
+}
+
+
+/* ── العرض ── */
+/* الموعد والانتهاء — يُعرضان فقط حين يكونان مهمَّين فعلاً (إعادة تصميم
+   2026-12-08): موعد نازل أو فات، وانتهاء في وشك. بلا «المصدر/المسؤول» ولا عدّادات. */
+function timeBadges(c){
+  const now = Date.now();
+  const out = [];
+  const due = Date.parse(c.due || "") || Infinity;
+  if (due <= now + 48 * 3600 * 1000){
+    out.push(`<span class="badge">${due < now ? "فات الموعد " : "الموعد "}${fmtDay(due)}</span>`);
+  }
+  const ex = Date.parse(c.expires || "");
+  if (!ARCHIVE && ex && ex > now && ex <= now + 48 * 3600 * 1000){
+    out.push(`<span class="badge">ينتهي ${fmtDay(c.expires)}</span>`);
+  }
+  return out;
+}
+/* شرائح الحالة: «عاجل» صريحة فقط + الموعد/الانتهاء حين يهمّان + الوسم المحلي */
+function metaHtml(c, done){
+  const meta = [];
+  if (done) meta.push(`<span class="pri st-done">مُنجز</span>`);
+  if (c.priority === "urgent") meta.push(`<span class="pri pri-urgent">عاجل</span>`);
+  meta.push(...timeBadges(c));
+  return meta.length ? `<div class="meta">${meta.join("")}</div>` : "";
+}
+
+function cardHtml(c, i, actions){
+  const tone = TONES[c.tone] || TONES.info;
+  const done = !!actions[cardKey(c)];
+  /* الخطوة التالية: رابط البطاقة حين يوجد في بياناتها — وإلا الوسم المحلي فقط
+     (لا زرّ مفروض على بطاقة معلوماتية بلا رابط —2026-12-08). */
+  const url = cardUrl(c);
+  const row = [];
+  if (url) row.push(`<a class="card-link" href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer">شوف التفاصيل</a>`);
+  row.push(`<button type="button" class="done-btn${done ? " is-done" : ""}" data-act="${i}" aria-pressed="${done}"
+    title="محفوظ على هذا الجهاز فقط — غير متزامن">${done ? "رجّعها للمتابعة" : "خلصت منها"}</button>`);
+  return `<div class="card${done ? " done" : ""}" style="--tone:${tone}" data-key="${escapeHtml(cardKey(c))}">
+    <span class="dot"></span>
+    <div class="txt">${escapeHtml(c.text)}
+      ${metaHtml(c, done)}
+      <div class="actions">${row.join("")}</div>
+    </div></div>`;
+}
+
+/* الصفقات: من السجلات المُهيكلة (deals[]) وحدها — لا مرحلة تُقرأ من نص حر */
+function isIsoLite(s){ return typeof s === "string" && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(s); }
+/* بوابة عرض تطابق قواعد desk-schema.validateDeal (دفاعًا في العرض أيضًا) —
+   مقسّمة لبوابات صغيرة تبقى كلها تحت سقف التعقيد */
+function dealShapeOk(d){
+  if (typeof d.id !== "string" || !d.id) return false;
+  if (d.stage !== undefined && !STAGE_ORDER.includes(d.stage)) return false;
+  if (d.stage === "closed" && !RESULT_LABELS[d.result]) return false;
+  if (d.result !== undefined && d.stage !== "closed") return false;
+  return true;
+}
+function nextActionOk(na){
+  if (!na || typeof na !== "object" || typeof na.text !== "string") return false;
+  if (na.due !== undefined && !isIsoLite(na.due)) return false;
+  if (na.owner !== undefined && !OWNER_LABELS[na.owner]) return false;
+  return true;
+}
+function historyOk(h){
+  if (!Array.isArray(h)) return false;
+  for (const e of h)
+    if (!e || typeof e !== "object" || !isIsoLite(e.at) || !STAGE_ORDER.includes(e.stage)) return false;
+  return true;
+}
+function dealOk(d){
+  if (!d || typeof d !== "object") return false;
+  if (!dealShapeOk(d)) return false;
+  if (d.nextAction !== undefined && !nextActionOk(d.nextAction)) return false;
+  if (d.history !== undefined && !historyOk(d.history)) return false;
+  for (const k of IDENTITY_KEYS) if (d[k] !== undefined) return false;
+  return true;
+}
+/* شريط تسلسل المراحل — الترتيب ثابت في البنية لا في العرض */
+function dealRailHtml(d){
+  const cur = Math.max(0, STAGE_ORDER.indexOf(d.stage || "new"));
+  const steps = STAGE_ORDER.map((s, i) =>
+    `<span class="deal-step${i < cur ? " done" : ""}${i === cur ? " on" : ""}">${STAGE_LABELS[s]}</span>`);
+  return `<div class="deal-steps" aria-label="تسلسل المراحل">${steps.join("")}</div>`;
+}
+function dealNextHtml(d){
+  if (!d.nextAction || !d.nextAction.text) return "";
+  const due = d.nextAction.due ? " · " + fmtTime(d.nextAction.due) : "";
+  const own = d.nextAction.owner
+    ? " · " + (OWNER_LABELS[d.nextAction.owner] || escapeHtml(String(d.nextAction.owner))) : "";
+  return `<div class="deal-next">التالي: ${escapeHtml(String(d.nextAction.text))}${due}${own}</div>`;
+}
+function dealHistHtml(d){
+  const h = Array.isArray(d.history) && d.history.length ? d.history[d.history.length - 1] : null;
+  if (!h) return "";
+  return `<div class="deal-hist">آخر تحديث ${fmtTime(h.at)} · ${STAGE_LABELS[h.stage] || escapeHtml(String(h.stage))}</div>`;
+}
+function dealsHtml(deals){
+  if (!deals.length) return "";
+  return `<div class="sec-head">🧭 الصفقات</div>
+    <div class="cards">${deals.map(d => {
+      const res = d.result
+        ? `<span class="deal-result">${RESULT_LABELS[d.result] || escapeHtml(String(d.result))}</span>` : "";
+      return `<div class="card deal" style="--tone:#0f172a">
+        <span class="dot"></span>
+        <div class="txt">${dealRailHtml(d)}
+          <div class="deal-title">${escapeHtml(String(d.title || ""))}</div>${res}
+          ${dealNextHtml(d)}${dealHistHtml(d)}</div></div>`;
+    }).join("")}</div>`;
+}
+/* حالات المحتوى: بلا أعداد أو ادّعاء ترتيب زمني. */
+function emptyStateHtml(){
+  return `<div class="empty" role="status">لا توجد بطاقات متاحة للعرض حاليًا.</div>`;
+}
+function loadingStateHtml(){
+  return `<div class="empty loading" role="status">جارٍ تحميل البطاقات…</div>`;
+}
+function loadErrorStateHtml(){
+  return `<div class="empty load-error" role="alert"><p><strong>تعذّر تحميل البطاقات الآن.</strong></p>
+    <p>يمكنك إعادة المحاولة بعد قليل.</p>
+    <button class="retry-btn" type="button" data-retry>إعادة المحاولة</button></div>`;
+}
+
+function render(){
+  const now = cairoNow();
+  if (!BRIEF) return;
+  const actions = loadActions();
+  const base = ARCHIVE
+    ? (ARCHIVE.cards || [])            /* الأرشيف: كل بطاقات اليوم كما كانت */
+    : (BRIEF.cards || []).filter(c => visible(c, now));
+  const f = readFilters();
+  const cards = filterCards(base, f, now, actions);
+  const box = document.getElementById("cards");
+  const deals = (!ARCHIVE && Array.isArray(BRIEF.deals) && BRIEF.deals.length)
+    ? BRIEF.deals.filter(dealOk) : [];   /* ما لا يجتاز التحقق لا يُعرض */
+  if (!cards.length && !deals.length){
+    box.innerHTML = emptyStateHtml();
+  } else {
+    /* ترتيب brief كما وصل — من دون إضافة ترتيب زمني أو عناوين أعداد. */
+    box.innerHTML = cards.map((c, i) => cardHtml(c, i, actions)).join("") + dealsHtml(deals);
+  }
+  box.setAttribute("aria-busy", "false");
+  LAST_CARDS = cards;
+  const gen = BRIEF.generated_at ? fmtTime(BRIEF.generated_at) : "—";
+  const live = document.getElementById("footLive");
+  if (live) live.innerHTML = `<span class="live"></span> يتجدد تلقائيًا · آخر تحديث ${gen}`;
+}
+
+function escapeHtml(s){
+  return String(s).replace(/[&<>"']/g, m =>
+    ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
+}
+
+/* ── مساحة الفريق: الحالة المشتركة (واتساب) + الروابط + أرشيف التقارير ── */
+let ARCHIVE = null;              /* null = اليوم (brief الحيّ)؛ كائن = تقرير مؤرشف */
+
+let toastTimer = null;
+function toast(msg){
+  const el = document.getElementById("toast");
+  if (!el) return;
+  el.textContent = msg; el.hidden = false;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { el.hidden = true; }, 4200);
+}
+function cardUrl(c){
+  const raw = c.link || (String(c.text || "").match(/https?:\/\/[^\s<>"']+/) || [])[0];
+  if (!raw) return null;
+  if (!/^https?:\/\//.test(raw)) return null;
+  let out = raw;
+  while (/[.,؛)]$/.test(out)) out = out.slice(0, -1);
+  return out;
+}
+function fmtDayLabel(ds){
+  const todayK = dayKey(cairoNow());
+  if (ds === todayK) return "اليوم";
+  /* فرق الأيام عبر مفتاحين مبنيين على مفاتيح القاهرة — بلا منتصف ليل الجهاز */
+  const a = Date.parse(ds + "T00:00:00Z"), b = Date.parse(todayK + "T00:00:00Z");
+  const diff = Math.round((b - a) / 86400000);
+  if (diff === 1) return "أمس";
+  if (diff === 2) return "أول أمس";
+  try{
+    return new Date(ds + "T00:00:00Z").toLocaleDateString("ar-EG-u-nu-latn",
+      { weekday:"short", day:"numeric", month:"short", timeZone: CAIRO_TZ });
+  }catch(e){ return ds; }
+}
+async function loadReportsIndex(){
+  try{
+    const r = await fetch("reports/index.json", { cache:"no-store" });
+    if (!r.ok) throw new Error(r.status);
+    const data = await r.json();
+    const todayK = dayKey(cairoNow());
+    const days = (data.days || []).filter(ds => ds !== todayK).slice(0, 6);
+    const box = document.getElementById("rpList");
+    if (!box) return;
+    if (!days.length){ box.hidden = true; return; }
+    /* روابط نصية هادئة في التذييل — الوصول للماضي بلا شرائح تواريخ (2026-12-08) */
+    box.innerHTML = days.map(ds =>
+      `<a class="rp-link" href="reports/${ds}.json" data-day="${ds}">${fmtDayLabel(ds)}</a>`).join("");
+    box.hidden = false;
+  }catch(e){ /* بلا فهرس: الصفحة تعمل بلا روابط التقارير */ }
+}
+
+async function openReport(ds){
+  try{
+    const r = await fetch(`reports/${ds}.json`, { cache:"no-store" });
+    if (!r.ok) throw new Error(r.status);
+    ARCHIVE = await r.json();
+    document.getElementById("archTitle").textContent = `📋 تقرير ${fmtDayLabel(ds)} — ${ds}`;
+    document.getElementById("archBanner").hidden = false;
+    document.querySelectorAll(".rp-link").forEach(b => b.classList.toggle("on", b.dataset.day === ds));
+    render();
+    document.getElementById("cards").scrollIntoView({ behavior:"smooth", block:"start" });
+  }catch(e){ /* تقرير مفقود — تجاهله بهدوء */ }
+}
+function backToToday(){
+  ARCHIVE = null;
+  document.getElementById("archBanner").hidden = true;
+  document.querySelectorAll(".rp-link").forEach(b => b.classList.remove("on"));
+  render();
+}
+document.getElementById("archBack").addEventListener("click", backToToday);
+document.getElementById("rpList").addEventListener("click", (e) => {
+  const b = e.target.closest("a[data-day]");
+  if (b){ e.preventDefault(); openReport(b.getAttribute("data-day")); }
+});
+/* التقارير السابقة: رابط نصي هادئ في التذييل — يفتح ويشاهد بلا رقائق */
+document.getElementById("rpToggle").addEventListener("click", function(){
+  const list = document.getElementById("rpList");
+  if (!list) return;
+  if (!list.children.length) loadReportsIndex();
+  list.hidden = !list.hidden;
+  this.setAttribute("aria-expanded", String(!list.hidden));
+});
+
+/* الأفعال: وسم محلي صريح فقط — لا «إجراء» عامة ولا «رسالة» عامة (2026-12-08) */
+document.getElementById("cards").addEventListener("click", (e) => {
+  const retry = e.target.closest("button[data-retry]");
+  if (retry){ load(); return; }
+  const a = e.target.closest("button[data-act]");
+  if (!a) return;
+  const c = LAST_CARDS[+a.dataset.act];
+  if (!c) return;
+  const key = cardKey(c);
+  const map = toggleAction(loadActions(), key);
+  saveActions(map);
+  toast(map[key]
+    ? "حُفظ على هذا الجهاز فقط — غير متزامن."
+    : "أُزيل الوسم من هذا الجهاز.");
+  render();
+});
+
+/* تغيّر الوجهة (لصق رابط/تعديل) — يُوجَّه إذا كانت البيانات حاضرة */
+window.addEventListener("hashchange", () => { if (BRIEF) routeFromHash(); });
+
+/* ── PR8: رابط عميق #card-<id> — يمرّ بالقفل ثم يُوجَّه بعد تحميل البيانات ──
+   المعرّف يُتحقق منه: [a-z0-9-] فقط وبلا سلسلة أرقام7+ — لا هاتف ولا اسم
+   ولا CRM يمكن أن يدخل الرابط أبدًا. */
+const CARD_HASH_RE = /^#card-([a-z0-9][a-z0-9-]{0,62})$/;
+function parseCardHash(hash){
+  const m = CARD_HASH_RE.exec(String(hash || ""));
+  if (!m) return null;
+  const id = m[1];
+  if (/\d{7,}/.test(id)) return null;
+  return id;
+}
+/* قرار التوجيه (نقي — يُختبَر بلا متصفح): أين يقود الرابط العميق فعليًا.
+   archive    = بطاقة غائبة من الملخص الحيّ أو منتهية → شريط السجل (الأرشيف)
+   clear_filters = البطاقة موجودة وسارية لكن فلاتر البحث تخفيها → تُمسح ثم تُعرض
+   scroll     = البطاقة معروضة → لفّ ووميض    hidden     = غير معروضة رغم سريانها (حالة نادرة) → رسالة صريحة */
+function planDeepLink(s){
+  if (!s.inBrief || !s.visibleNow) return "archive";
+  if (s.elFound) return "scroll";
+  if (s.filtersOn) return "clear_filters";
+  return "hidden";
+}
+function filtersCurrentlyOn(){
+  return (typeof filtersActive === "function" && typeof readFilters === "function")
+    && filtersActive(readFilters());
+}
+/* مسار مفهوم إلى الأرشيف: حالة مُفسَّرة + توجيه إلى شريط السجل */
+function announceArchive(inBrief){
+  toast(inBrief
+    ? "البطاقة المطلوبة ليست سارية الآن — تصفّح التقارير السابقة أسفل الصفحة."
+    : "لم نجد البطاقة المطلوبة — قد تكون انتهت أو تغيّرت. تصفّح التقارير السابقة أسفل الصفحة.");
+  if (typeof document.getElementById === "function"){
+    const foot = document.getElementById("foot");
+    if (foot && typeof foot.scrollIntoView === "function")
+      foot.scrollIntoView({ behavior:"smooth", block:"start" });
+  }
+}
+
+function routeFromHash(){
+  const id = parseCardHash(location.hash);
+  if (!id || !BRIEF) return false;
+  const c = (BRIEF.cards || []).find(x => x && String(x.id || "") === id);
+  const inBrief = !!c;
+  const visibleNow = inBrief && visible(c, cairoNow());
+  let el = document.querySelector('.card[data-key="' + id + '"]');
+  const plan = planDeepLink({ inBrief, visibleNow, elFound: !!el, filtersOn: filtersCurrentlyOn() });
+  if (plan === "archive"){ announceArchive(inBrief); return true; }
+  if (plan === "clear_filters"){
+    /* فلاتر تخفي البطاقة: تُمسح فورًا ثم يُعاد البحث — لا صمت ولا بطاقة بديلة */
+    if (typeof clearFilters === "function") clearFilters();
+    if (typeof render === "function") render();
+    el = document.querySelector('.card[data-key="' + id + '"]');
+  }
+  if (!el){ toast("البطاقة المطلوبة ليست معروضة حاليًا."); return true; }
+  el.scrollIntoView({ behavior:"smooth", block:"center" });
+  el.classList.add("flash");
+  setTimeout(() => el.classList.remove("flash"), 2400);
+  return true;
+}
+
+/* ── الجلب ── */
+function prepareCardLoad(box, hasPreviousData){
+  if (!box) return;
+  box.setAttribute("aria-busy", "true");
+  if (!hasPreviousData) box.innerHTML = loadingStateHtml();
+}
+function showCardLoadFailure(box, hasPreviousData){
+  const live = document.getElementById("footLive");
+  if (box) box.setAttribute("aria-busy", "false");
+  if (!hasPreviousData && box){
+    box.innerHTML = loadErrorStateHtml();
+    if (live) live.textContent = "";
+    return;
+  }
+  if (live) live.textContent = "تعذّر تحديث البطاقات الآن؛ ستظل البيانات المعروضة كما هي.";
+}
+async function load(){
+  const box = document.getElementById("cards");
+  const hasPreviousData = !!BRIEF;
+  prepareCardLoad(box, hasPreviousData);
+  try{
+    /* cb= يكسر كاش عامل الموقع القديم — مع no-store لا يُخزَّن عندنا أصلًا */
+    const r = await fetch("brief.json?cb=" + Date.now(), { cache:"no-store" });
+    if (!r.ok) throw new Error(r.status);
+    BRIEF = await r.json();
+    render();
+    routeFromHash();   /* بعد وصول البيانات — لا يتجاوز القفل أبدًا */
+  }catch(e){
+    console.debug("mydesk brief:", e); /* تفاصيل المطوّر في الكونسول فقط */
+    showCardLoadFailure(box, hasPreviousData);
+  }
+}
+function boot(){
+  render();
+  load();
+  loadReportsIndex();
+  setInterval(load, REFRESH_MS);
+  setInterval(render, TICK_MS);   /* يعيد الحساب: بطاقات تظهر عند موعدها وتختفي بعده */
+}
+
+/* ── إشعارات المكتبة — سماح واحد من المتصفح (OneSignal Web Push) ──
+   لا تطبيق للفريق: زر داخل الصفحة ← طلب سماح المتصفح ← موافقة واحدة لكل جهاز.
+   معرّف التطبيق عام (يظهر في الكود)؛ إرسال الإشعارات من المشغّل بسرّ منفصل. */
+const ONESIGNAL_APP_ID = "4aa3aed6-b64b-4687-ac67-30232f113da6"; /* عام — من معالج OneSignal (يظهر في كود الصفحة) */
+/* حالة الإشعارات (نقي — يُختبَر بلا متصفح): إذن المتصفح وحده لا يكفي أبدًا.
+   «مفعّل ✓» = اشتراك قائم (id موجود) ومُفعَّل (optedIn) فعلاً من Web SDK.
+   لا يُعرض أي معرّف اشتراك للمستخدم ولا يُسجَّل في CI. */
+function notifViewState(s){
+  const perm = s.permission || "default";
+  if (perm === "denied")
+    return { text:"الإشعارات محظورة — فعّلها من إعدادات المتصفح لهذا الموقع", showBtn:false, active:false };
+  if (s.busy)
+    return { text:"جارٍ تفعيل الإشعارات…", showBtn:false, active:false };
+  if (perm === "granted"){
+    if (!s.ready)
+      return { text:"جارٍ التحقق من الاشتراك…", showBtn:false, active:false };
+    if (s.hasSub && s.optedIn)
+      return { text:"الإشعارات مفعّل ✓", showBtn:false, active:true };
+    /* نقرة واحدة فقط — لا زر «أكمل» ثانٍ أبدًا (طلب المالك2026-12-06):
+       زر واحد دائم الاسم يعيد المحاولة، والنص يقول الحقيقة إن لم يكتمل. */
+    return { text:"لم يكتمل بعد — اضغط الزر مرة أخرى", showBtn:true, active:false,
+      btnLabel:"فعّل إشعارات المكتبة" };
+  }
+  return { text:"", showBtn:true, active:false, btnLabel:"فعّل إشعارات المكتبة" };
+}
+function initNotif(){
+  const row = document.getElementById("notif");
+  if (!row || !ONESIGNAL_APP_ID) return;   /* بلا معرّف: بلا زر (يظهر بعد الضبط) */
+  const btn = document.getElementById("notifBtn");
+  const st = document.getElementById("notifState");
+  row.hidden = false;
+  let ready = false;
+  let busy = false;   /* نقرة واحدة قيد التنفيذ — بلا زر ثانٍ ولا ضغط مزدوج */
+  /* قراءة الحالة: أصل المتصفح Notification.permission (دائم الوجود —
+     مساحة OneSignal كانت تفشل صامتًا فيبقى الزر كما هو بعد السماح) */
+  const readPerm = () => {
+    try{ if (typeof Notification !== "undefined" && Notification.permission) return Notification.permission; }catch(e){}
+    try{ if (window.OneSignal && OneSignal.Notifications && OneSignal.Notifications.permission) return OneSignal.Notifications.permission; }catch(e){}
+    return "default";
+  };
+  const readSub = () => {
+    /* قراءة وجود الاشتراك وتفعيله فقط — لا يُخزَّن أي معرّف ولا يُعرض.
+       سلسلة اختيارية بلا التقاط: الغياب = اشتراك غائب (ورسم paint محميّ try) */
+    const u = window.OneSignal?.User?.PushSubscription;
+    return { hasSub: !!(u && u.id), optedIn: !!(u && u.optedIn) };
+  };
+  const paint = () => {
+    try{
+      const perm = readPerm();
+      const sub = ready ? readSub() : { hasSub:false, optedIn:false };
+      const v = notifViewState({ permission:perm, hasSub:sub.hasSub, optedIn:sub.optedIn, ready, busy });
+      st.textContent = v.text;
+      btn.hidden = !v.showBtn;
+      if (v.showBtn){
+        btn.textContent = v.btnLabel || "فعّل إشعارات المكتبة";
+        row.classList.remove("on");
+      }else{
+        row.classList.toggle("on", !!v.active);
+      }
+    }catch(e){ /* OneSignal اختياري — الصفحة تعمل كاملة بدونه */ }
+  };
+  window.OneSignalDeferred = window.OneSignalDeferred || [];
+  window.OneSignalDeferred.push(async function(OneSignal){
+    try{
+      await OneSignal.init({ appId: ONESIGNAL_APP_ID, notifyButton:{ enable:false },
+        /* رجوع بسيط كما كانت تعمل — قرار المالك2026-12-06: بلا إعداد مسار
+           مخصّص (serviceWorkerPath/Param مُزيلان والتسجيل الافتراضي كما كان
+           قبل تعقيد النطاق — تعقيد فشل على هاتفه ولم يعد مطلوبًا). */
+        /* كتم إشعارات الترحيب الإنجليزية التلقائية («Thanks for subscribing!» بلا أيقونة)
+           — ظهرت مرتين عند الاشتراك2026-12-01 وربكت المالك */
+        welcomeNotification:{ disable:true } });
+      /* وجهة افتراضية محفوظة للعامل: أي إشعار بلا رابط يفتح المكتبة لا الجذر
+         (في كود الـSW: fallback = defaultUrl ثم location.origin) */
+      try{ OneSignal.Notifications.setDefaultUrl("https://nasr-realestate.github.io/my-desk/"); }catch(e){}
+      ready = true;
+      btn.onclick = async () => {
+        busy = true; btn.disabled = true; paint();
+        try{
+          if (window.OneSignal && OneSignal.Notifications && OneSignal.Notifications.requestPermission)
+            await OneSignal.Notifications.requestPermission();
+          else if (typeof Notification !== "undefined" && Notification.requestPermission)
+            await Notification.requestPermission();
+          /* نقرة واحدة تُنهي كل شيء (طلب المالك2026-12-06: بلا خطوة «أكمل»):
+             السماح ← إنشاء الاشتراك أو تفعيله مع إعادة حتى يكتمل — بلا أي
+             معرّف مطبوع، وبلا زر ثانٍ؛ إن عجز، يقول النص: أعد الضغط. */
+          const done = () => {
+            try{
+              const u = window.OneSignal && OneSignal.User && OneSignal.User.PushSubscription;
+              if (!u) return false;
+              if (u.id && u.optedIn) return true;
+              if (!u.id && typeof u.subscribe === "function"){ Promise.resolve(u.subscribe()).catch(()=>{}); }
+              else if (u.id && !u.optedIn && typeof u.optIn === "function"){ Promise.resolve(u.optIn()).catch(()=>{}); }
+            }catch(e){}
+            return false;
+          };
+          for (let i = 0; i < 8 && !done(); i++){
+            await new Promise(r => setTimeout(r, 600));
+            paint();
+          }
+        }catch(e){ /* السماح قد يُرفض — paint() يعيد الحالة */ }
+        busy = false; btn.disabled = false;
+        paint();
+      };
+      paint();
+      /* رسم لحظي عند العودة من إعدادات المتصفح (سمح/حجب ثم رجوع للصفحة) */
+      document.addEventListener("visibilitychange", () => { if (!document.hidden) paint(); });
+      window.addEventListener("focus", paint);
+    }catch(e){
+      /* رسالة حقيقية لا عامة — بها نعرف الدواء مباشرة (init يرفض عند خلل الإعداد/العامل) */
+      st.textContent = "تعذّر بدء الخدمة: " + String((e && (e.message || e)) || "خطأ مجهول");
+    }
+  });
+  setTimeout(() => {
+    if (!ready) st.textContent = "ملف الإشعارات لم يُحمَّل — أعد فتح الصفحة برابط ?v=fix2";
+  }, 10000);
+}
+
+/* ── البداية ── */
+(function init(){
+  let ok = false;
+  try{ ok = localStorage.getItem(UNLOCK_KEY) === "1"; }catch(e){}
+  if (ok){ document.getElementById("lock").hidden = true; document.getElementById("app").hidden = false; boot(); }
+  else showLock();
+  initNotif();
+})();

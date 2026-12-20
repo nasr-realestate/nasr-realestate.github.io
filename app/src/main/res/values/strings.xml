@@ -1,0 +1,43 @@
+<resources>
+    <string name="app_name">سمسار طلبك</string>
+    <string name="brand_subtitle">طارق طنطاوي • خبير عقارات مدينة نصر منذ 2014</string>
+    <string name="nav_properties">العقارات</string>
+    <string name="nav_requests">الطلبات</string>
+    <string name="nav_add">اعرض عقارك</string>
+    <string name="nav_valuation">التقييم</string>
+    <string name="nav_about">من نحن</string>
+
+    <string name="catalog_hero_title">عقارات للبيع والإيجار في مدينة نصر</string>
+    <string name="catalog_hero_subtitle">شقق ومحلات ومكاتب وعيادات داخل مدينة نصر بالسعر والمساحة والموقع كما أفاد المالك.</string>
+    <string name="search_placeholder">ابحث: شقة 3 غرف أقل من 5 مليون، مكرم عبيد…</string>
+    <string name="cd_brand_logo">شعار سمسار طلبك</string>
+    <string name="cd_search">بحث في العقارات</string>
+    <string name="cd_clear_search">مسح البحث</string>
+    <string name="cd_filter">خيارات الفلترة والترتيب</string>
+    <string name="cd_back">رجوع</string>
+    <string name="cd_share">مشاركة العقار</string>
+    <string name="cd_play_audio">تشغيل الإعلان الصوتي</string>
+    <string name="cd_pause_audio">إيقاف الإعلان الصوتي</string>
+    <string name="cd_whatsapp">التواصل عبر واتساب</string>
+    <string name="cd_call">اتصال هاتفي</string>
+    <string name="cd_property_image">صورة العقار</string>
+    <string name="cd_elite_badge">عرض مميز</string>
+    <string name="cd_audio_available">يوجد شرح صوتي للوحدة</string>
+
+    <string name="whatsapp_cta_property">تواصل مع أ. طارق عبر واتساب</string>
+    <string name="empty_catalog_title">لا توجد عروض مطابقة الآن</string>
+    <string name="empty_catalog_subtitle">جرّب تعديل البحث أو إزالة الفلاتر، أو أرسل طلبك لطارق طنطاوي عبر واتساب.</string>
+    <string name="reset_filters">مسح كل الفلاتر</string>
+    <string name="ask_tarek_whatsapp">اطلبه من طارق على واتساب</string>
+    <string name="audio_section_title">استمع للعرض الصوتي</string>
+    <string name="audio_section_subtitle">إعلان صوتي مختصر بصوت المكتب عن أهم مميزات الوحدة</string>
+    <string name="related_properties">عروض مشابهة في مدينة نصر</string>
+    <string name="requests_title">طلبات العملاء الحالية</string>
+    <string name="requests_subtitle">عملاء جادّون يبحثون عن وحدات في مدينة نصر — لو عندك عرض مطابق أرسله لطارق مباشرة.</string>
+    <string name="valuation_title">قيّم عقارك في مدينة نصر</string>
+    <string name="valuation_subtitle">تقدير استرشادي مبني على أسعار الطلب الفعلية المسجّلة داخل بيانات المكتب (الوسيط والنطاق الربعي P25–P75).</string>
+    <string name="add_title">اعرض عقارك في مدينة نصر</string>
+    <string name="add_subtitle">خطوات بسيطة لتقييم وتسويق عقارك مباشرة مع أ. طارق طنطاوي</string>
+    <string name="about_title">قصة نجاح بدأت في مدينة نصر</string>
+    <string name="copyright_notice">© 2026 سمسار طلبك — طارق طنطاوي. جميع الحقوق محفوظة في الأعمال الأصلية المملوكة لصاحب المشروع.</string>
+</resources>

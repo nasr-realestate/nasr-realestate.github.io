@@ -39,7 +39,17 @@ import path from 'node:path';
 import { auditDirectory } from './segments.mjs';
 
 import { parseWhatsAppExport, cleanBidiControls, normalizeInternationalPhone } from '../../_worker/crm-chat-intel.js';
-import { canonSyncKey } from '../../_worker/crm-sync-and-match.js';
+
+// Keep the VCF/import CLI independent of the full CRM Worker graph. This canonical key
+// intentionally matches the small pure `canonSyncKey` normalization used by the Worker.
+function canonSyncKey(value) {
+  return cleanBidiControls(value)
+    .replace(/^دردشة(?:\s+في)?\s+واتساب\s+مع\s*/, '')
+    .replace(/\.zip$/i, '')
+    .replace(/\.txt$/i, '')
+    .replaceAll(/[\s/_؟?:]+/g, '')
+    .toLowerCase();
+}
 
 /** GitHub caps a workflow_dispatch payload at 65,535 characters for all inputs. */
 export const DISPATCH_INPUT_LEDGER_BYTES = 65_535;

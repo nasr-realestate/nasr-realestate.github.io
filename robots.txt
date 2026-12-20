@@ -38,6 +38,9 @@ Allow: /ai-catalog.json
 Allow: /llms.txt
 Allow: /llms-full.txt
 Allow: /sitemap.xml
+Allow: /sitemap-index.xml
+Allow: /sitemap.txt
+Allow: /sitemaps/
 Allow: /feed.xml
 Allow: /.well-known/
 Allow: /api/
@@ -66,6 +69,8 @@ Disallow: /*.log$
 Disallow: /*.tmp$
 Disallow: /*.map$
 Disallow: /404.html
+# 2026-11-30 — مكتب المالك: صفحة ملخص خاص (noindex في الصفحة نفسها أيضًا).
+Disallow: /my-desk/
 
 # ═══════════════════════════════════════════════════════
 # ═══ وكلاء الذكاء الاصطناعي — AI Crawlers ═══
@@ -205,6 +210,11 @@ Allow: /
 # ═══ Sitemap ═══
 # ═══════════════════════════════════════════════════════
 
+Sitemap: https://nasr-ai-gateway.footcai-555.workers.dev/sitemap.xml
+Sitemap: https://nasr-ai-gateway.footcai-555.workers.dev/sitemap-index.xml
+Sitemap: https://nasr-realestate.github.io/sitemap-index.xml
+Sitemap: https://nasr-realestate.github.io/sitemap.txt
+Sitemap: https://nasr-realestate.github.io/sitemaps/rss.xml
 Sitemap: https://nasr-realestate.github.io/sitemap.xml
 
 # ═══════════════════════════════════════════════════════

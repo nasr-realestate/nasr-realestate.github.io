@@ -793,6 +793,8 @@ app.use(express.static(path.resolve('.'), {
   setHeaders: (res, filePath) => {
     if (filePath.endsWith('.json')) {
       res.setHeader('Content-Type', 'application/json; charset=utf-8');
+    } else if (filePath.endsWith('.xml')) {
+      res.setHeader('Content-Type', 'application/xml; charset=utf-8');
     } else if (filePath.endsWith('.txt') || filePath.endsWith('.webmanifest')) {
       res.setHeader('Content-Type', 'text/plain; charset=utf-8');
     }

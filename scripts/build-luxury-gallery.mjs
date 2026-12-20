@@ -4,10 +4,11 @@
  *  scripts/build-luxury-gallery.mjs
  *  يولّد شريحة العرض في luxury-gallery.html من بيانات المنشور — لا نسخ يدوي.
  * ───────────────────────────────────────────────────────────────────────
- *  القاعدة (2026-11-18): «المعرض السينمائي = شقق فاخرة فقط، بيع، داخل النطاق،
- *  ابتداءً من 8,000,000 ج.م». قبل هذا كان 9 عروض مثبّتة يدويًا في الـHTML
- *  بينها «لقطة 1.65 مليون» — أي أن وعد «أفخم الوحدات» لم يكن مطابقًا للمحتوى،
- *  وأي عرض جديد أو تغيير سعر لا يظهر إلا بتحرير الملف يدويًا.
+ *  قاعدة المعرض: شقق مدينة نصر المصنفة نخبة؛ البيع من 8,000,000 ج.م،
+ *  والإيجار لا يدخل إلا بوسم صريح `elite: true` في مصدر العرض. تعرض
+ *  الإيجارات المختارة أولًا، ثم أعلى أسعار البيع، ضمن سقف الشرائح.
+ *  قبل التحويل إلى مولّد، كان 9 عروض مثبتة يدويًا في الـHTML، بينها
+ *  «لقطة 1.65 مليون» — فلا وعد «النخبة» ولا التغييرات كانا مطابقين للبيانات.
  *
  *  ما يولّده: مصفوفة `const properties = [...]` داخل الصفحة فقط.
  *  بقية الصفحة (المشغّل، السحب، الإيقاف) يبقى كما هو.
@@ -71,7 +72,7 @@ function frontMatterTitles() {
   return map;
 }
 
-/** يقرأ الوحدات الفاخرة مرتّبة تنازليًا بالسعر. */
+/** يختار الإيجارات الموسومة نخبةً أولًا، ثم أعلى أسعار البيع، ضمن سقف الشرائح. */
 export function selectLuxury(facets, properties, titles = new Map()) {
   const all = Array.isArray(facets.listings)
     ? facets.listings
@@ -85,55 +86,69 @@ export function selectLuxury(facets, properties, titles = new Map()) {
   // مفتاح listing_facets هو الـslug المنشور؛ حقل id قد يخالفه (36 من 117).
   // الروابط في المعرض يجب أن تكون slug وإلا صارت 404 داخل الموقع نفسه.
   const withKey = all.map((u) => ({ ...u, slug: u.slug || u.__key }));
+  const eligible = withKey.filter((u) =>
+    u.elite === true && u.in_area === true && u.type === 'apartment' && u.image &&
+    ((u.deal === 'sale' && typeof u.price === 'number' && u.price >= LUXURY_MIN_PRICE) ||
+      (u.deal === 'rent' && typeof u.price === 'number' && u.price > 0)));
 
-  return withKey
-    .filter(
-      (u) =>
-        u.elite === true &&
-        u.in_area === true &&
-        u.deal === 'sale' &&
-        u.type === 'apartment' &&
-        typeof u.price === 'number' &&
-        u.price >= LUXURY_MIN_PRICE &&
-        u.image,
-    )
-    .sort((a, b) => b.price - a.price)
-    .slice(0, MAX_SLIDES)
-    .map((u) => {
-      const p = byId.get(u.slug) || byId.get(u.id) || {};
-      const rawTitle = p.title || titles.get(u.slug) || titles.get(u.id) || u.slug;
-      // لا ننسب تشطيبًا فاخرًا لمجرد تجاوز السعر حد المعرض.
-      const big = u.area >= 250 ? 'مساحة واسعة' : '';
-      const area = u.area ? `${u.area}م` : '';
-      // العنوان الأصلي مصدر حالة الإشغال: لا توحي صورة غرفة خالية بأن البيع
-      // يعني تسليمًا فوريًا عندما تكون الشقة مؤجرة بعقد قائم.
-      const tenancy = rawTitle.match(/مؤجرة حتى نهاية\s*\d{4}/u)?.[0] || '';
-      const desc = [area, big, p.finish || '', tenancy].filter(Boolean).join(' · ');
-      // فيديو الوحدة: يُضمَّن فقط لو ملفه موجود فعلًا — لا مسار مكسور في الصفحة.
-      // الوزن لا يتأثر: كل مشغّل `preload="none"` فلا يُحمَّل شيء قبل الضغط.
-      const videoAbs = path.join(ROOT, 'assets', 'video', 'preview', `${u.slug}.mp4`);
-      const hasVideo = fs.existsSync(videoAbs);
-      // بصمة قصيرة على اسم الملف: إعادة بناء الفيديو تغيّر البصمة فيجلب
-      // المتصفح النسخة الجديدة بدل نسخته المخزّنة (الفيديوهات كانت تُقدَّم
-      // بلا أي كاسح كاش، فالمالك ظل يرى العربية المكسورة بعد الإصلاح).
-      const videoFile = hasVideo
-        ? `/assets/video/preview/${u.slug}.mp4?v=${crypto
-            .createHash('sha256')
-            .update(fs.readFileSync(videoAbs))
-            .digest('hex')
-            .slice(0, 8)}`
-        : '';
-      return {
-        title: shortTitle(rawTitle, u),
-        price: fmtPrice(u.price, p.price),
-        priceNumeric: u.price,
-        areaNumeric: u.area,
-        img: path.basename(u.image),
-        desc,
-        url: `/properties/${u.slug}/`,
-        video: hasVideo ? videoFile : '',
-      };
-    });
+  // ترتيب الإيجار يتبع قائمة النشر المراجعة، لا تاريخ الملف ولا السعر الشهري.
+  // كل إيجار نخبة يأخذ مقعدًا أولًا (حتى السقف)، ثم تُملأ المقاعد المتبقية
+  // بأعلى أسعار البيع كما كان المعرض يفعل سابقًا.
+  const publicationRank = new Map((facets.catalog?.order || []).map((slug, index) => [slug, index]));
+  const rentals = eligible
+    .filter((u) => u.deal === 'rent')
+    .sort((a, b) =>
+      (publicationRank.get(a.slug) ?? Number.MAX_SAFE_INTEGER) -
+        (publicationRank.get(b.slug) ?? Number.MAX_SAFE_INTEGER) ||
+      a.slug.localeCompare(b.slug));
+  const sales = eligible
+    .filter((u) => u.deal === 'sale')
+    .sort((a, b) => b.price - a.price || a.slug.localeCompare(b.slug));
+  const selected = [
+    ...rentals.slice(0, MAX_SLIDES),
+    ...sales.slice(0, Math.max(0, MAX_SLIDES - Math.min(rentals.length, MAX_SLIDES))),
+  ];
+
+  return selected.map((u) => {
+    const p = byId.get(u.slug) || byId.get(u.id) || {};
+    const rawTitle = p.title || titles.get(u.slug) || titles.get(u.id) || u.slug;
+    // لا ننسب تشطيبًا فاخرًا لمجرد تجاوز السعر حد المعرض.
+    const big = u.area >= 250 ? 'مساحة واسعة' : '';
+    const area = u.area ? `${u.area}م` : '';
+    // العنوان الأصلي مصدر حالة الإشغال: لا توحي صورة غرفة خالية بأن البيع
+    // يعني تسليمًا فوريًا عندما تكون الشقة مؤجرة بعقد قائم.
+    const tenancy = rawTitle.match(/مؤجرة حتى نهاية\s*\d{4}/u)?.[0] || '';
+    const dealLabel = u.deal === 'rent' ? 'إيجار شهري' : '';
+    const desc = [dealLabel, area, big, p.finish || '', tenancy].filter(Boolean).join(' · ');
+    // فيديو الوحدة: يُضمَّن فقط لو ملفه موجود فعلًا — لا مسار مكسور في الصفحة.
+    // الوزن لا يتأثر: كل مشغّل `preload="none"` فلا يُحمَّل شيء قبل الضغط.
+    const videoAbs = path.join(ROOT, 'assets', 'video', 'preview', `${u.slug}.mp4`);
+    const hasVideo = fs.existsSync(videoAbs);
+    // يحترم المسار الصريح المحقَّق في listing_facets (مثل فيديو الإيجار)،
+    // ثم يُبقي التوافق مع فيديوهات البيع القديمة تحت /preview.
+    // بصمة المسار الصريح حُسبت أصلًا في build-listing-facets؛ وإعادة بناء
+    // الملف تكسر الكاش بدل إبقاء نسخة فيديو قديمة لدى المالك.
+    const fallbackVideo = hasVideo
+      ? `/assets/video/preview/${u.slug}.mp4?v=${crypto
+          .createHash('sha256')
+          .update(fs.readFileSync(videoAbs))
+          .digest('hex')
+          .slice(0, 8)}`
+      : '';
+    const videoFile = facets.listings?.[u.slug]?.video || fallbackVideo;
+    return {
+      title: shortTitle(rawTitle, u),
+      price: fmtPrice(u.price, p.price),
+      priceNumeric: u.price,
+      areaNumeric: u.area,
+      deal: u.deal,
+      img: path.basename(u.image),
+      desc,
+      url: `/properties/${u.slug}/`,
+      video: videoFile,
+      availabilityConfirmed: p.availability_status === 'confirmed_on_date',
+    };
+  });
 }
 
 /**
@@ -210,6 +225,7 @@ export function renderBlock(items) {
       (p) => `            {
                 title: ${JSON.stringify(p.title)},
                 price: ${JSON.stringify(p.price)},
+                deal: ${JSON.stringify(p.deal)},
                 img: ${JSON.stringify(p.img)},
                 desc: ${JSON.stringify(p.desc)},
                 url: ${JSON.stringify(p.url)},
@@ -231,12 +247,23 @@ function minListedArea(items) {
 
 export function renderSchema(items) {
   const minArea = minListedArea(items);
+  const saleItems = items.filter((p) => p.deal === 'sale');
+  const rentItems = items.filter((p) => p.deal === 'rent');
+  const summaries = [];
+  if (saleItems.length) {
+    const minSale = Math.min(...saleItems.map((p) => p.priceNumeric));
+    summaries.push(`بيع: ${saleItems.length} شقق، بأسعار تبدأ من ${minSale.toLocaleString('en-US')} جنيه`);
+  }
+  if (rentItems.length) {
+    const minRent = Math.min(...rentItems.map((p) => p.priceNumeric));
+    summaries.push(`إيجار شهري: ${rentItems.length} شقق، يبدأ من ${minRent.toLocaleString('en-US')} جنيه`);
+  }
   const list = {
     '@context': 'https://schema.org',
     '@type': 'ItemList',
-    name: 'شقق فاخرة للبيع في مدينة نصر — ابتداءً من 8 مليون جنيه',
+    name: 'شقق النخبة للبيع والإيجار في مدينة نصر',
     description:
-      `معرض شقق مدينة نصر الفاخرة: بيع، بأسعار تبدأ من 8,000,000 جنيه مصري. ` +
+      `معرض شقق النخبة في مدينة نصر: ${summaries.join('، ')}. ` +
       (minArea ? `مساحات من ${minArea}م. ` : '') +
       'كل عرض بصورة حقيقية وسعر طلب المالك، بلا أسعار مُقدَّرة.',
     url: 'https://nasr-realestate.github.io/luxury-gallery.html',
@@ -254,7 +281,15 @@ export function renderSchema(items) {
           '@type': 'Offer',
           price: p.priceNumeric,
           priceCurrency: 'EGP',
-          availability: 'https://schema.org/InStock',
+          ...(p.deal === 'rent' ? {
+            priceSpecification: {
+              '@type': 'UnitPriceSpecification',
+              price: p.priceNumeric,
+              priceCurrency: 'EGP',
+              unitText: 'month',
+            },
+          } : {}),
+          ...(p.availabilityConfirmed ? { availability: 'https://schema.org/InStock' } : {}),
           seller: { '@type': 'RealEstateAgent', name: 'سمسار طلبك — طارق طنطاوي' },
         },
       },
@@ -273,19 +308,34 @@ export function renderSchema(items) {
  */
 export function renderSeoList(items) {
   const minArea = minListedArea(items);
+  const saleItems = items.filter((p) => p.deal === 'sale');
+  const rentItems = items.filter((p) => p.deal === 'rent');
+  const dealCounts = [
+    saleItems.length ? `${saleItems.length} للبيع` : '',
+    rentItems.length ? `${rentItems.length} للإيجار الشهري` : '',
+  ].filter(Boolean).join(' و');
+  const priceFacts = [];
+  if (saleItems.length) {
+    const minSale = Math.min(...saleItems.map((p) => p.priceNumeric));
+    priceFacts.push(`أسعار البيع تبدأ من ${minSale.toLocaleString('en-US')} جنيه`);
+  }
+  if (rentItems.length) {
+    const minRent = Math.min(...rentItems.map((p) => p.priceNumeric));
+    priceFacts.push(`الإيجار يبدأ من ${minRent.toLocaleString('en-US')} جنيه شهريًا`);
+  }
   const li = items
     .map(
-      (p, i) =>
+      (p) =>
         `        <li>\n` +
         `          <a href="${p.url}">${p.title}</a>\n` +
         `          <span> — ${p.price}${p.desc ? ' · ' + p.desc : ''}</span>\n` +
         `        </li>`,
     )
     .join('\n');
-  return `      <h2>شقق فاخرة للبيع في مدينة نصر — من 8 مليون جنيه</h2>
+  return `      <h2>شقق النخبة للبيع والإيجار في مدينة نصر</h2>
       <p>
-        ${items.length} شقة فاخرة منشورة الآن للبيع في مدينة نصر، تبدأ من
-        8,000,000 جنيه مصري. ${minArea ? `المساحات من ${minArea} مترًا. ` : ''}كل عرض بسعر الطلب
+        ${items.length} شقة نخبة معروضة في مدينة نصر (${dealCounts}).
+        ${priceFacts.join('، ')}. ${minArea ? `المساحات من ${minArea} مترًا. ` : ''}كل عرض بسعر الطلب
         المعلن من صاحبه وبصورته الحقيقية ورابط تفاصيله.
       </p>
       <ol>
@@ -341,7 +391,7 @@ function main() {
   }
 
   fs.writeFileSync(PAGE, next);
-  console.log(`✅ ${items.length} شريحة فاخرة (≥ ${LUXURY_MIN_PRICE.toLocaleString('en-US')} ج.م):`);
+  console.log(`✅ ${items.length} شريحة نخبة للبيع والإيجار (حد البيع ≥ ${LUXURY_MIN_PRICE.toLocaleString('en-US')} ج.م):`);
   for (const p of items) console.log(`   ${p.price.padEnd(28)} ${p.title}`);
 }
 

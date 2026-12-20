@@ -2,17 +2,24 @@
   "_comment": "مولّد آليًا — لا تعدّله يدويًا. node scripts/build-listing-facets.mjs",
   "min_listings_for_index": 6,
   "totals": {
-    "all": 126,
-    "in_area": 114,
+    "all": 133,
+    "in_area": 121,
     "out_of_area": 12,
-    "in_area_sale": 93,
-    "in_area_rent": 21
+    "in_area_sale": 98,
+    "in_area_rent": 23
   },
   "catalog": {
     "per_page": 24,
-    "total_pages": 5,
-    "version": "fed39fe63383",
+    "total_pages": 6,
+    "version": "4b1cca465711",
     "order": [
+      "apartment-rent-sixth-district-260m",
+      "apartment-sale-lusaka-ahmed-fakhry-230m",
+      "apartment-sale-tbk-hassan-maamoun-98m",
+      "apartment-sale-abdullah-tahir-180m",
+      "shop-sale-ramses-extension-75m",
+      "shop-sale-ramo-nasr-city-136m",
+      "ahmed-fakhry-120m-rent",
       "apartment-sale-safarat-100m",
       "apartment-sale-moez-eldawla-92m",
       "clinic-sale-anwar-elmofty-146m",
@@ -145,12 +152,12 @@
   ],
   "segments": {
     "apartments-for-sale": {
-      "count": 81,
+      "count": 84,
       "indexable": true,
-      "sale": 81,
+      "sale": 84,
       "rent": 0,
       "by_type": {
-        "apartment": 78,
+        "apartment": 81,
         "villa": 3
       },
       "sale_price": {
@@ -164,12 +171,12 @@
       }
     },
     "apartments-for-rent": {
-      "count": 13,
+      "count": 15,
       "indexable": true,
       "sale": 0,
-      "rent": 13,
+      "rent": 15,
       "by_type": {
-        "apartment": 13
+        "apartment": 15
       },
       "sale_price": null,
       "rent_price": {
@@ -177,19 +184,19 @@
         "max": 35000
       },
       "area": {
-        "min": 122,
+        "min": 120,
         "max": 280
       }
     },
     "commercial": {
-      "count": 20,
+      "count": 22,
       "indexable": true,
-      "sale": 12,
+      "sale": 14,
       "rent": 8,
       "by_type": {
         "clinic": 1,
         "office": 10,
-        "shop": 9
+        "shop": 11
       },
       "sale_price": {
         "min": 1850000,
@@ -205,12 +212,12 @@
       }
     },
     "makram-ebeid": {
-      "count": 12,
+      "count": 13,
       "indexable": true,
-      "sale": 10,
+      "sale": 11,
       "rent": 2,
       "by_type": {
-        "apartment": 9,
+        "apartment": 10,
         "office": 1,
         "shop": 2
       },
@@ -320,12 +327,12 @@
       }
     },
     "sixth-district": {
-      "count": 10,
+      "count": 12,
       "indexable": true,
       "sale": 8,
-      "rent": 2,
+      "rent": 4,
       "by_type": {
-        "apartment": 8,
+        "apartment": 10,
         "shop": 2
       },
       "sale_price": {
@@ -384,9 +391,9 @@
         "commercial"
       ],
       "related": [
-        "shop-sale-abbas-akkad-invest",
-        "shop-tayaran-togari-400m",
-        "saudi-buildings-golf-110m"
+        "shop-sale-ramses-extension-75m",
+        "shop-sale-ramo-nasr-city-136m",
+        "shop-sale-abbas-akkad-invest"
       ]
     },
     "makaryafi-260m": {
@@ -692,7 +699,7 @@
       "related": [
         "degla-landmark-122m-rent",
         "apartment-rent-furnished-mostafa-nahas-33k",
-        "furnished-apartment-rent-hayat-compound-safarat-200m"
+        "apartment-rent-sixth-district-260m"
       ]
     },
     "golden-square-garden-156m": {
@@ -713,9 +720,9 @@
         "apartments-for-sale"
       ],
       "related": [
+        "apartment-sale-abdullah-tahir-180m",
         "apartment-sale-attiya-salwahi-180m",
-        "apartment-sale-ibn-bard-dar-al-arqam-180m",
-        "apartment-sale-abdul-halim-abdullah-195m"
+        "apartment-sale-ibn-bard-dar-al-arqam-180m"
       ]
     },
     "abbas-elakkad-220m-2026": {
@@ -762,9 +769,9 @@
         "apartments-for-sale"
       ],
       "related": [
-        "apartment-sale-safarat-100m",
-        "apartment-sale-moez-eldawla-92m",
-        "ibrahim-nawar-180m-furnished"
+        "apartment-sale-lusaka-ahmed-fakhry-230m",
+        "apartment-sale-tbk-hassan-maamoun-98m",
+        "apartment-sale-abdullah-tahir-180m"
       ]
     },
     "shop-abbas-elakkad-60m-jan26": {
@@ -811,7 +818,7 @@
       "related": [
         "rent-abdel-hamid-lotfy-tayaran-150m",
         "rent-waha-50th-street-163m",
-        "apartment-rent-gamal-dewidar-enppi-nasr-city-160m"
+        "ahmed-fakhry-120m-rent"
       ]
     },
     "genena-mall-186m-office-residence": {
@@ -1093,9 +1100,9 @@
         "commercial"
       ],
       "related": [
-        "pharmacy-sale-10th-district-32m",
-        "shop-sale-abbas-akkad-invest",
-        "shop-tayaran-togari-400m"
+        "shop-sale-ramses-extension-75m",
+        "shop-sale-ramo-nasr-city-136m",
+        "pharmacy-sale-10th-district-32m"
       ]
     },
     "truegate-compound-waha-108m": {
@@ -1117,8 +1124,8 @@
       ],
       "related": [
         "mustafa-elnahas-160m",
-        "apartment-sale-moez-eldawla-92m",
-        "rabaa-eladawya-120m"
+        "apartment-sale-tbk-hassan-maamoun-98m",
+        "apartment-sale-moez-eldawla-92m"
       ]
     },
     "apartment-sale-international-park-nasr-city-215m": {
@@ -1422,9 +1429,9 @@
         "apartments-for-rent"
       ],
       "related": [
+        "ahmed-fakhry-120m-rent",
         "apartment-rent-tawfik-buildings-25k",
-        "apartment-rent-mostafa-nahas-main-25k",
-        "police-towers-rent-280m"
+        "apartment-rent-mostafa-nahas-main-25k"
       ]
     },
     "luxury-apartment-rent-al-azhar-street-nasr-city-200m": {
@@ -1445,9 +1452,9 @@
         "apartments-for-rent"
       ],
       "related": [
+        "apartment-rent-sixth-district-260m",
         "furnished-apartment-rent-hayat-compound-safarat-200m",
-        "obour-buildings-rent-47",
-        "rent-tayaran-panorama-35k"
+        "obour-buildings-rent-47"
       ]
     },
     "furnished-apartment-rent-hayat-compound-safarat-200m": {
@@ -1470,8 +1477,8 @@
       ],
       "related": [
         "police-towers-rent-280m",
-        "luxury-apartment-rent-al-azhar-street-nasr-city-200m",
-        "obour-buildings-rent-47"
+        "apartment-rent-sixth-district-260m",
+        "luxury-apartment-rent-al-azhar-street-nasr-city-200m"
       ]
     },
     "apartment-sale-helmy-abdel-aaty-seraj-mall-230m": {
@@ -1493,8 +1500,8 @@
       ],
       "related": [
         "apartment-sale-bashar-ibn-burd-makram-ebeid-190m",
-        "apartment-sale-attiya-salwahi-180m",
-        "apartment-sale-ibn-bard-dar-al-arqam-180m"
+        "apartment-sale-abdullah-tahir-180m",
+        "apartment-sale-attiya-salwahi-180m"
       ]
     },
     "administrative-unit-rent-nasr-city-41m": {
@@ -1587,9 +1594,9 @@
         "makram-ebeid"
       ],
       "related": [
+        "apartment-sale-abdullah-tahir-180m",
         "makram-ebid-177m",
-        "seraj-mall-apartment-170m",
-        "ali-amer-240m"
+        "seraj-mall-apartment-170m"
       ]
     },
     "apartment-sale-ismail-wahby-9th-district-145m": {
@@ -1610,9 +1617,9 @@
         "apartments-for-sale"
       ],
       "related": [
-        "apartment-sale-safarat-100m",
-        "apartment-sale-moez-eldawla-92m",
-        "ibrahim-nawar-180m-furnished"
+        "apartment-sale-lusaka-ahmed-fakhry-230m",
+        "apartment-sale-tbk-hassan-maamoun-98m",
+        "apartment-sale-abdullah-tahir-180m"
       ]
     },
     "apartment-sale-moussa-el-kazem-nasr-city-280m": {
@@ -1665,9 +1672,9 @@
         "hassan-maamoun-220m-balcony-view.webp"
       ],
       "related": [
+        "apartment-sale-lusaka-ahmed-fakhry-230m",
         "apartment-sale-ahmed-zomor-260m",
-        "kabul-st-makram-ebeid-260m",
-        "makram-ebid-main-250m"
+        "kabul-st-makram-ebeid-260m"
       ]
     },
     "apartment-sale-international-park-al-sharq-225m": {
@@ -1793,9 +1800,9 @@
       "elite": true,
       "video": "/assets/video/preview/apartment-sale-ahmed-zomor-260m.mp4?v=86199709",
       "related": [
+        "apartment-sale-lusaka-ahmed-fakhry-230m",
         "apartment-sale-hassan-maamoun-220m-rented-2027",
-        "kabul-st-makram-ebeid-260m",
-        "makram-ebid-main-250m"
+        "kabul-st-makram-ebeid-260m"
       ]
     },
     "apartment-rent-mostafa-nahas-main-25k": {
@@ -1840,9 +1847,9 @@
         "apartments-for-sale"
       ],
       "related": [
+        "apartment-sale-abdullah-tahir-180m",
         "apartment-sale-ibn-bard-dar-al-arqam-180m",
-        "apartment-sale-abdul-halim-abdullah-195m",
-        "golden-square-garden-156m"
+        "apartment-sale-abdul-halim-abdullah-195m"
       ]
     },
     "apartment-sale-ibn-bard-dar-al-arqam-180m": {
@@ -1863,9 +1870,9 @@
         "apartments-for-sale"
       ],
       "related": [
+        "apartment-sale-abdullah-tahir-180m",
         "apartment-sale-attiya-salwahi-180m",
-        "apartment-sale-abdul-halim-abdullah-195m",
-        "golden-square-garden-156m"
+        "apartment-sale-abdul-halim-abdullah-195m"
       ]
     },
     "apartment-sale-lusaka-6th-district-160m": {
@@ -2004,8 +2011,8 @@
       ],
       "related": [
         "apartment-rent-mostafa-nahas-main-25k",
-        "furnished-apartment-rent-hayat-compound-safarat-200m",
-        "luxury-apartment-rent-al-azhar-street-nasr-city-200m"
+        "apartment-rent-sixth-district-260m",
+        "furnished-apartment-rent-hayat-compound-safarat-200m"
       ]
     },
     "ibrahim-nawar-180m-furnished": {
@@ -2036,8 +2043,8 @@
       ],
       "related": [
         "abbas-elakkad-220m-2026",
-        "apartment-sale-ahmed-zomor-260m",
-        "apartment-sale-hassan-maamoun-220m-rented-2027"
+        "apartment-sale-lusaka-ahmed-fakhry-230m",
+        "apartment-sale-ahmed-zomor-260m"
       ]
     },
     "apartment-sale-moez-eldawla-92m": {
@@ -2114,6 +2121,164 @@
         "clinic-anwar-elmofty-service.webp"
       ],
       "related": []
+    },
+    "apartment-rent-sixth-district-260m": {
+      "id": "sixth-district-260m",
+      "in_area": true,
+      "out_of_area_reasons": [],
+      "deal": "rent",
+      "type": "apartment",
+      "furnished": "unfurnished",
+      "price": 35000,
+      "area": 260,
+      "rooms": 3,
+      "baths": 2,
+      "date": "2026-11-30",
+      "card_image": "/assets/img/properties/cards/sixth-district-260m.webp",
+      "image": "/assets/img/properties/sixth-district-260m.webp",
+      "segments": [
+        "apartments-for-rent",
+        "sixth-district"
+      ],
+      "elite": true,
+      "video": "/assets/video/properties/apartment-rent-sixth-district-260m.mp4?v=0445d7f6",
+      "video_images": [
+        "sixth-district-260m.webp",
+        "sixth-district-260m-kitchen.webp",
+        "sixth-district-260m-living.webp",
+        "sixth-district-260m-lounge.webp",
+        "sixth-district-260m-bathroom.webp"
+      ],
+      "related": [
+        "rent-tayaran-panorama-35k",
+        "ahmed-fakhry-120m-rent",
+        "furnished-apartment-rent-hayat-compound-safarat-200m"
+      ]
+    },
+    "apartment-sale-lusaka-ahmed-fakhry-230m": {
+      "id": "lusaka-ahmed-fakhry-230m",
+      "in_area": true,
+      "out_of_area_reasons": [],
+      "deal": "sale",
+      "type": "apartment",
+      "furnished": null,
+      "price": 8000000,
+      "area": 230,
+      "rooms": 3,
+      "baths": 2,
+      "date": "2026-11-30",
+      "card_image": "/assets/img/properties/cards/lusaka-ahmed-fakhry-230m.webp",
+      "image": "/assets/img/properties/lusaka-ahmed-fakhry-230m.webp",
+      "segments": [
+        "apartments-for-sale"
+      ],
+      "elite": true,
+      "video": "/assets/video/preview/apartment-sale-lusaka-ahmed-fakhry-230m.mp4?v=ee126186",
+      "video_images": [
+        "lusaka-ahmed-fakhry-230m.webp",
+        "lusaka-ahmed-fakhry-230m-entry.webp",
+        "lusaka-ahmed-fakhry-230m-bedroom.webp",
+        "lusaka-ahmed-fakhry-230m-corridor.webp",
+        "lusaka-ahmed-fakhry-230m-building.webp"
+      ],
+      "related": [
+        "apartment-sale-ahmed-zomor-260m",
+        "apartment-sale-hassan-maamoun-220m-rented-2027",
+        "kabul-st-makram-ebeid-260m"
+      ]
+    },
+    "shop-sale-ramo-nasr-city-136m": {
+      "id": "ramo-nasr-city-136m",
+      "in_area": true,
+      "out_of_area_reasons": [],
+      "deal": "sale",
+      "type": "shop",
+      "furnished": null,
+      "price": 29000000,
+      "area": 136,
+      "rooms": null,
+      "baths": 1,
+      "date": "2026-12-02",
+      "card_image": "/assets/img/properties/cards/ramo-nasr-city-136m.webp",
+      "image": "/assets/img/properties/ramo-nasr-city-136m.webp",
+      "segments": [
+        "commercial"
+      ],
+      "related": [
+        "shop-sale-abbas-akkad-invest",
+        "shop-tayaran-togari-400m",
+        "shop-sale-ramses-extension-75m"
+      ]
+    },
+    "shop-sale-ramses-extension-75m": {
+      "id": "ramses-extension-75m",
+      "in_area": true,
+      "out_of_area_reasons": [],
+      "deal": "sale",
+      "type": "shop",
+      "furnished": null,
+      "price": 3000000,
+      "area": 75,
+      "rooms": null,
+      "baths": 1,
+      "date": "2026-12-04",
+      "card_image": "/assets/img/properties/cards/ramses-extension-75m.webp",
+      "image": "/assets/img/properties/ramses-extension-75m.webp",
+      "segments": [
+        "commercial"
+      ],
+      "related": [
+        "pharmacy-sale-10th-district-32m",
+        "shop-sale-ramo-nasr-city-136m",
+        "shop-sale-abbas-akkad-invest"
+      ]
+    },
+    "apartment-sale-abdullah-tahir-180m": {
+      "id": "abdullah-tahir-180m",
+      "in_area": true,
+      "out_of_area_reasons": [],
+      "deal": "sale",
+      "type": "apartment",
+      "furnished": null,
+      "price": 5500000,
+      "area": 180,
+      "rooms": null,
+      "baths": null,
+      "date": "2026-12-07",
+      "card_image": "/assets/img/properties/cards/abdullah-tahir-180m.webp",
+      "image": "/assets/img/properties/abdullah-tahir-180m.webp",
+      "segments": [
+        "apartments-for-sale",
+        "makram-ebeid"
+      ],
+      "related": [
+        "apartment-sale-bashar-ibn-burd-makram-ebeid-190m",
+        "makram-ebid-177m",
+        "ali-amer-240m"
+      ]
+    },
+    "apartment-sale-tbk-hassan-maamoun-98m": {
+      "id": "tbk-hassan-maamoun-98m",
+      "in_area": true,
+      "out_of_area_reasons": [],
+      "deal": "sale",
+      "type": "apartment",
+      "furnished": null,
+      "price": 2700000,
+      "area": 98,
+      "rooms": null,
+      "baths": null,
+      "date": "2026-12-07",
+      "card_image": "/assets/img/properties/cards/tbk-hassan-maamoun-98m.webp",
+      "image": "/assets/img/properties/tbk-hassan-maamoun-98m.webp",
+      "segments": [
+        "apartments-for-sale"
+      ],
+      "related": [
+        "apartment-sale-moez-eldawla-92m",
+        "truegate-compound-waha-108m",
+        "mustafa-elnahas-160m"
+      ]
     },
     "admin-hq-enppi": {
       "id": "admin-hq-enppi",
@@ -2232,6 +2397,30 @@
         "commercial-mohamed-hasan-elgamal"
       ]
     },
+    "ahmed-fakhry-120m-rent": {
+      "id": "ahmed-fakhry-120m-rent",
+      "in_area": true,
+      "out_of_area_reasons": [],
+      "deal": "rent",
+      "type": "apartment",
+      "furnished": "unfurnished",
+      "price": 20000,
+      "area": 120,
+      "rooms": 2,
+      "baths": 1,
+      "date": "2026-12-02",
+      "card_image": "/assets/img/properties/cards/Ahmed-Fakhry-120m-Rent.webp",
+      "image": "/assets/img/properties/Ahmed-Fakhry-120m-Rent.webp",
+      "segments": [
+        "apartments-for-rent",
+        "sixth-district"
+      ],
+      "related": [
+        "apartment-rent-sixth-district-260m",
+        "rent-tayaran-panorama-35k",
+        "apartment-rent-gamal-dewidar-enppi-nasr-city-160m"
+      ]
+    },
     "ahmed-qasem-125m-lux": {
       "id": "ahmed-qasem-125m-lux",
       "in_area": true,
@@ -2321,9 +2510,9 @@
       "image": "/assets/img/properties/bethment-banfseg.webp",
       "segments": [],
       "related": [
+        "shop-sale-ramses-extension-75m",
         "pharmacy-sale-10th-district-32m",
-        "shop-sale-abbas-akkad-invest",
-        "shop-tayaran-togari-400m"
+        "shop-sale-ramo-nasr-city-136m"
       ]
     },
     "commercial-mohamed-hasan-elgamal": {
@@ -2370,8 +2559,8 @@
       ],
       "related": [
         "shop-sale-abbas-akkad-invest",
-        "pharmacy-sale-10th-district-32m",
-        "saudi-buildings-golf-110m"
+        "shop-sale-ramo-nasr-city-136m",
+        "shop-sale-ramses-extension-75m"
       ]
     },
     "degla-landmark-122m-rent": {
@@ -2394,7 +2583,7 @@
       "related": [
         "rent-furnished-batrawy-30k",
         "apartment-rent-furnished-mostafa-nahas-33k",
-        "furnished-apartment-rent-hayat-compound-safarat-200m"
+        "apartment-rent-sixth-district-260m"
       ]
     },
     "duplex-safarat-invest-220m": {
@@ -2604,9 +2793,9 @@
         "makram-ebeid"
       ],
       "related": [
+        "apartment-sale-abdullah-tahir-180m",
         "apartment-sale-bashar-ibn-burd-makram-ebeid-190m",
-        "ali-amer-240m",
-        "kabul-st-makram-ebeid-260m"
+        "ali-amer-240m"
       ]
     },
     "makram-ebid-main-250m": {
@@ -2847,8 +3036,8 @@
       ],
       "related": [
         "hay-sabe-115m",
-        "apartment-sale-moez-eldawla-92m",
-        "int-park-140m-furnished"
+        "apartment-sale-tbk-hassan-maamoun-98m",
+        "apartment-sale-moez-eldawla-92m"
       ]
     },
     "rabaa-investment-160m": {
@@ -2916,9 +3105,9 @@
         "apartments-for-rent"
       ],
       "related": [
+        "apartment-rent-sixth-district-260m",
         "furnished-apartment-rent-hayat-compound-safarat-200m",
-        "luxury-apartment-rent-al-azhar-street-nasr-city-200m",
-        "rent-tayaran-panorama-35k"
+        "luxury-apartment-rent-al-azhar-street-nasr-city-200m"
       ]
     },
     "rent-tayaran-panorama-35k": {
@@ -2941,9 +3130,9 @@
         "sixth-district"
       ],
       "related": [
+        "apartment-rent-sixth-district-260m",
         "police-towers-rent-280m",
-        "rent-abdel-hamid-lotfy-tayaran-150m",
-        "furnished-apartment-rent-hayat-compound-safarat-200m"
+        "ahmed-fakhry-120m-rent"
       ]
     },
     "rent-waha-50th-street-163m": {
@@ -2965,8 +3154,8 @@
       ],
       "related": [
         "rent-abdel-hamid-lotfy-tayaran-150m",
-        "apartment-rent-gamal-dewidar-enppi-nasr-city-160m",
-        "apartment-rent-tawfik-buildings-25k"
+        "ahmed-fakhry-120m-rent",
+        "apartment-rent-gamal-dewidar-enppi-nasr-city-160m"
       ]
     },
     "republican-guard-197m": {
@@ -3131,9 +3320,9 @@
         "abbas-el-akkad"
       ],
       "related": [
+        "shop-sale-ramo-nasr-city-136m",
         "shop-tayaran-togari-400m",
-        "pharmacy-sale-10th-district-32m",
-        "saudi-buildings-golf-110m"
+        "shop-sale-ramses-extension-75m"
       ]
     },
     "showroom-ahmed-fakhry-600m": {
@@ -3155,9 +3344,9 @@
         "sixth-district"
       ],
       "related": [
-        "saudi-buildings-golf-110m",
-        "pharmacy-sale-10th-district-32m",
-        "shop-sale-abbas-akkad-invest"
+        "shop-sale-ramses-extension-75m",
+        "shop-sale-ramo-nasr-city-136m",
+        "saudi-buildings-golf-110m"
       ]
     },
     "sunrise-towers-288m": {
@@ -3276,8 +3465,8 @@
       "video": "/assets/video/preview/tayaran-main-225m-luxury.mp4?v=6ef7cea4",
       "related": [
         "apartment-for-sale-khedr-eltouny-tayaran-120m",
-        "apartment-sale-ahmed-zomor-260m",
-        "apartment-sale-hassan-maamoun-220m-rented-2027"
+        "apartment-sale-lusaka-ahmed-fakhry-230m",
+        "apartment-sale-ahmed-zomor-260m"
       ]
     },
     "zahraa-nasr-86m": {
@@ -3344,9 +3533,9 @@
         "apartments-for-sale"
       ],
       "related": [
+        "apartment-sale-lusaka-ahmed-fakhry-230m",
         "apartment-sale-ahmed-zomor-260m",
-        "apartment-sale-hassan-maamoun-220m-rented-2027",
-        "kabul-st-makram-ebeid-260m"
+        "apartment-sale-hassan-maamoun-220m-rented-2027"
       ]
     }
   }

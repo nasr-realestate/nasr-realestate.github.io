@@ -15,7 +15,10 @@ const videos = fs.readdirSync(path.join(ROOT, 'assets/video/preview'))
   .filter((f) => f.endsWith('.mp4')).map((f) => f.replace(/\.mp4$/, ''));
 const clinicSlug = 'clinic-sale-anwar-elmofty-146m';
 const clinicVideo = `/assets/video/properties/${clinicSlug}.mp4`;
-const allVideos = [...videos, clinicSlug];
+const rentSlug = 'apartment-rent-sixth-district-260m';
+const rentVideo = `/assets/video/properties/${rentSlug}.mp4`;
+const explicitVideos = new Map([[clinicSlug, clinicVideo], [rentSlug, rentVideo]]);
+const allVideos = [...videos, ...explicitVideos.keys()];
 
 const engine = new Liquid({ root: path.join(ROOT, '_includes'), extname: '.html',
   dynamicPartials: false, jekyllInclude: true });
@@ -30,14 +33,14 @@ function renderCard(slug) {
 }
 
 test('مصدر واحد: ملف MP4 منشور بنفس slug وصورة ملصق حقيقية، مع بصمة محتوى', () => {
-  assert.equal(videos.length, 9, 'إذا تغير عدد فيديوهات الشقق القديمة أعد اختبار الإتاحة');
+  assert.equal(videos.length, 10, 'تغيّر عدد فيديوهات الشقق بعد إضافة إعلان لوساكا');
   assert.ok(fs.existsSync(path.join(ROOT, clinicVideo.slice(1))), 'فيديو العيادة العام مفقود');
   const listed = Object.entries(facets.listings).filter(([, row]) => row.video)
     .map(([slug]) => slug);
   assert.deepEqual(new Set(listed), new Set(allVideos));
   for (const slug of listed) {
     const row = facets.listings[slug];
-    const url = slug === clinicSlug ? clinicVideo : `/assets/video/preview/${slug}.mp4`;
+    const url = explicitVideos.get(slug) || `/assets/video/preview/${slug}.mp4`;
     const file = path.join(ROOT, url.slice(1));
     const hash = crypto.createHash('sha256').update(fs.readFileSync(file)).digest('hex').slice(0, 8);
     assert.equal(row.video, `${url}?v=${hash}`);
@@ -72,6 +75,10 @@ test('بطاقة Liquid: صورة ورابط مستقلان عن مشغّل اخ
   assert.match(clinicCard, /fa-door-open/);
   assert.match(clinicCard, /<source src="\/assets\/video\/properties\/clinic-sale-anwar-elmofty-146m\.mp4\?v=[a-f0-9]{8}" type="video\/mp4">/);
   assert.doesNotMatch(clinicCard, /شقة|عرض النخبة|autoplay/);
+  const rentCard = await renderCard(rentSlug);
+  assert.match(rentCard, /<source src="\/assets\/video\/properties\/apartment-rent-sixth-district-260m\.mp4\?v=[a-f0-9]{8}" type="video\/mp4">/);
+  assert.match(rentCard, /عرض النخبة/);
+  assert.doesNotMatch(rentCard, /01147758857/);
   const withoutVideo = await renderCard('ibrahim-nawara-175m');
   assert.doesNotMatch(withoutVideo, /<details class="property-card-video"|<video/);
 });

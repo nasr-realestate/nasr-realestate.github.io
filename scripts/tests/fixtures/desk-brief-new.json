@@ -1,0 +1,75 @@
+{
+  "schema": 1,
+  "generated_at": "2026-12-04T06:00:00.000Z",
+  "day": "2026-12-04",
+  "stats": {
+    "clients": 100,
+    "properties": 120,
+    "conversations_today": 0,
+    "messages_today": 0
+  },
+  "headline": "عيّنة اصطناعية بكل الحقول الجديدة — لا بيانات حقيقية",
+  "cards": [
+    {
+      "id": "fixture-new-1",
+      "tone": "urgent",
+      "source": "agent",
+      "at": "2026-12-04",
+      "text": "بطاقة تجريبية بحقول الذكاء الكاملة — نص واقف بذاته",
+      "expires": "2026-12-05T22:00:00.000Z",
+      "cat": "عرض",
+      "link": "https://nasr-realestate.github.io/properties/example/",
+      "priority": "urgent",
+      "status": "active",
+      "due": "2026-12-04T16:00:00+02:00",
+      "owner": "office"
+    },
+    {
+      "id": "fixture-new-2",
+      "tone": "good",
+      "source": "agent",
+      "at": "2026-12-03",
+      "text": "بطاقة تجريبية منجزة — تُرحَّل للأرشيف ولا تُحذف",
+      "priority": "normal",
+      "status": "done",
+      "owner": "owner"
+    }
+  ],
+  "metrics": {
+    "offers_today": 2,
+    "requests_today": 1,
+    "followups_due_week": 3,
+    "deals_open": 2,
+    "deals_value": 6000000,
+    "owner_decisions_today": 1
+  },
+  "deals": [
+    {
+      "id": "fixture-deal-1",
+      "stage": "viewing",
+      "title": "عقار تجريبي — محل75م في مدينة نصر (بيانات اصطناعية)",
+      "expectedValue": 3000000,
+      "createdAt": "2026-12-02",
+      "lastContact": "2026-12-04T12:00:00+02:00",
+      "nextAction": {
+        "text": "تأكيد موعد المعاينة",
+        "due": "2026-12-05T11:00:00+02:00",
+        "owner": "office"
+      },
+      "history": [
+        { "at": "2026-12-02T10:00:00+02:00", "stage": "new" },
+        { "at": "2026-12-03T09:30:00+02:00", "stage": "interested" },
+        { "at": "2026-12-04T12:00:00+02:00", "stage": "viewing" }
+      ]
+    },
+    {
+      "id": "fixture-deal-2",
+      "stage": "closed",
+      "result": "sold",
+      "title": "عقار تجريبي مُغلق (بيانات اصطناعية)",
+      "expectedValue": 2500000,
+      "createdAt": "2026-11-28"
+    }
+  ],
+  "features": ["now-zone", "pipeline", "smart-cards"]
+}

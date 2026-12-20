@@ -89,14 +89,14 @@ test("include يصرّح بـ .well-known (Jekyll يتجاهل ما يبدأ ب�
 
 test("keep_files يحمي المخرجات المولَّدة من إعادة البناء في نفس المجلد", () => {
   const kept = listEntries("keep_files");
-  for (const entry of ["api", ".well-known", "llms-full.txt", "search-data.json", "ai-feed.json"]) {
+  for (const entry of ["api", ".well-known", "llms-full.txt", "search-data.json", "ai-feed.json", "sitemap.txt", "sitemap-index.xml", "sitemaps"]) {
     assert.ok(kept.includes(entry), `keep_files ينقصه ${entry}`);
   }
 });
 
 test("exclude لا يستبعد أي ملف من طبقة الذكاء", () => {
   const excluded = listEntries("exclude");
-  for (const entry of ["api", ".well-known", "llms-full.txt", "llms.txt", "ai.txt", "mcp.json", "search-data.json"]) {
+  for (const entry of ["api", ".well-known", "llms-full.txt", "llms.txt", "ai.txt", "mcp.json", "search-data.json", "sitemap.txt", "sitemap-index.xml", "sitemaps"]) {
     assert.ok(!excluded.includes(entry), `${entry} مستبعد في _config.yml ⇒ لن يُنشر إطلاقًا`);
   }
 });

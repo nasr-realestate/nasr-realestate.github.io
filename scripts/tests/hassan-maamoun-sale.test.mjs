@@ -130,7 +130,13 @@ test('Hassan Maamoun: live renderer has valid sale schema, tenancy warning, actu
       const card = facets.listings[s] && facets.listings[s].card_image;
       if (card) assert.ok(home.includes(card), `homepage is missing the card image for ${s}`);
     }
-    const catalog = await (await fetch(base + '/properties/')).text();
+    // الكتالوج مقسّم (per_page=24): المركز يتغيّر مع كل نشر جديد، فتُقرأ الصفحة
+    // التي يحملها فعلًا الترتيب المراجع بدل افتراض الصفحة الأولى.
+    const idx = facets.catalog.order.indexOf(slug);
+    assert.ok(idx > -1, 'listing must stay in the reviewed catalog order');
+    const pg = Math.floor(idx / facets.catalog.per_page) + 1;
+    const catalogUrl = pg <= 1 ? '/properties/' : `/properties/page/${pg}/`;
+    const catalog = await (await fetch(base + catalogUrl)).text();
     assert.ok(catalog.includes('/assets/img/properties/cards/hassan-maamoun-220m.webp'));
     for (const file of ['hassan-maamoun-220m.webp', 'hassan-maamoun-220m-800w.webp', 'cards/hassan-maamoun-220m.webp', 'og/hassan-maamoun-220m.jpg']) {
       const image = await fetch(`${base}/assets/img/properties/${file}`);

@@ -54,7 +54,10 @@ const PRECACHE_URLS = [
 ];
 
 // مسارات/امتدادات لا تُخزَّن أبدًا (بيانات مستخدم، رفع صور، API، وسائط ثقيلة)
-const NEVER_CACHE_PREFIXES = ['/upload-images', '/api'];
+// بيانات المكتب ديناميكية (2026-12-06: شكوى «التنبيه وصل وبطاقته غير موجودة») —
+// سياسة «قديم أولًا» كانت تُظهر القائمة القديمة على الأجهزة التي يسيطر عليها
+// هذا العامل؛ brief.json و reports/ تُجلب من الشبكة دائمًا وبلا تخزين.
+const NEVER_CACHE_PREFIXES = ['/upload-images', '/api', '/my-desk/brief.json', '/my-desk/reports'];
 const NEVER_CACHE_EXTENSION = /\.(mp3|mp4|webm|wav|ogg|oga|m4a|aac|flac|zip|vcf|pdf)$/i;
 
 /** مقارنة بحدود المسار: /api و/api/... فقط، لا /apiary. */
@@ -181,43 +184,11 @@ function decodeSafe(value) {
   }
 }
 
-self.addEventListener('push', (event) => {
-  let data = {};
-  try {
-    data = event.data ? event.data.json() : {};
-  } catch (_) {
-    try { data = { body: event.data ? event.data.text() : '' }; } catch (__) { /* ignore */ }
-  }
-  const title = (typeof data.title === 'string' && data.title.trim())
-    ? data.title.trim().slice(0, 140) : 'سمسار طلبك';
-  const body = (typeof data.body === 'string') ? data.body.trim().slice(0, 180) : '';
-  const options = {
-    body: body,
-    icon: '/assets/img/logo.webp',
-    badge: '/assets/img/icon-192.png',
-    lang: 'ar',
-    dir: 'rtl',
-    data: { url: safeNotificationUrl(data.url) },
-  };
-  if (typeof data.tag === 'string' && data.tag) options.tag = data.tag.slice(0, 64);
-  event.waitUntil(self.registration.showNotification(title, options));
-});
-
-self.addEventListener('notificationclick', (event) => {
-  event.notification.close();
-  const targetUrl = safeNotificationUrl(event.notification.data && event.notification.data.url);
-  event.waitUntil(
-    self.clients.matchAll({ type: 'window', includeUncontrolled: true })
-      .then((clientList) => {
-        for (const client of clientList) {
-          if (decodeSafe(client.url) === decodeSafe(targetUrl) && 'focus' in client) {
-            return client.focus();
-          }
-        }
-        return self.clients.openWindow(targetUrl);
-      })
-  );
-});
+// ═══ 2026-12-08 — توحيد الإشعارات على OneSignal (طلب المالك «وحدّ على OneSignal») ═══
+//   معالجا push وnotificationclick كانا هنا لمسار VAPID القديم — حُذفا لأن
+//   الأحداث تعود للعامل الموحّد OneSignalSDKWorker.js (يستورد هذا الملف بعد
+//   عامل OneSignal): معالج واحد لكل حدث — لا عرض مزدوج ولا تعارض. مسار
+//   Cloudflare/VAPID مُتقاعد. الكاش (install/activate/fetch) يبقى كما هو.
 
 // ═══════════════════════════════════════════════════════════════
 //  الجلب — Network-First للصفحات، Stale-While-Revalidate للأصول

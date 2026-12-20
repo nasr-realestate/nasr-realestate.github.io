@@ -199,6 +199,14 @@ def measure(text, size, weight='700'):
     return w * size
 
 
+def fit_font_size(text, max_width, weight='700', initial_size=34, min_size=24):
+    """أكبر حجم خط صحيح يتّسع داخل عرض محدد؛ القياس عبر HarfBuzz/FreeType."""
+    for size in range(initial_size, min_size - 1, -1):
+        if measure(text, size, weight) <= max_width:
+            return size
+    raise ValueError(f'النص لا يتّسع في عرض {max_width}px حتى حجم {min_size}px')
+
+
 # ─────────────── الرسم على مصفوفة رمادية ───────────────
 
 def _blit(canvas, bitmap, gx, gy):

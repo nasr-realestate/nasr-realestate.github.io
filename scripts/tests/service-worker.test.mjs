@@ -146,22 +146,6 @@ function createWorker({ deployInfo = null, network } = {}) {
     activate: () => dispatchLifecycle('activate'),
     dispatchFetch,
     fetchThrough,
-    async dispatchClick(data) {
-      const pending = [];
-      listeners.get('notificationclick')({
-        notification: { close() {}, data },
-        waitUntil(promise) { pending.push(promise); },
-      });
-      await Promise.all(pending);
-    },
-    async dispatchPush(payload) {
-      const pending = [];
-      listeners.get('push')({
-        data: { json: () => payload, text: () => JSON.stringify(payload) },
-        waitUntil(promise) { pending.push(promise); },
-      });
-      await Promise.all(pending);
-    },
   };
 }
 
@@ -340,19 +324,19 @@ test('لا يُخزَّن رد بـcache-control: no-store', async () => {
   assert.equal(cached, undefined, 'no-store يجب ألا يدخل الكاش');
 });
 
-test('إشعارات الدفع: الرابط يُقيَّد بالأصل، والرابط المشوّه لا يكسر الضغط', async () => {
+test('العامل الموحّد: push/notificationclick تابعة لـOneSignal — sw.js للكاش وحده (2026-12-08)', () => {
+  // التوحيد على OneSignal: معالجا الدفع والنقر حُذفا من sw.js (كانا لمسار
+  // VAPID المُتقاعد) — أحداث الإشعار تعود للعامل المستورد في
+  // OneSignalSDKWorker.js: حدث واحد لكل حدث، بلا عرض مزدوج.
   const worker = createWorker({ deployInfo: null });
-  await worker.dispatchPush({ title: 'وحدة جديدة', body: 'شقة 200م', url: 'https://evil.example/phish' });
-  assert.equal(worker.notifications.length, 1);
-  assert.equal(worker.notifications[0].options.data.url, `${ORIGIN}/`, 'أصل خارجي يُستبدل بالرئيسية');
+  assert.equal(worker.listeners.get('push'), undefined,
+    'معالج push يجب أن يكون محذوفًا من sw.js — OneSignal يملكه');
+  assert.equal(worker.listeners.get('notificationclick'), undefined,
+    'معالج notificationclick يجب أن يكون محذوفًا من sw.js — OneSignal يملكه');
+  assert.ok(worker.listeners.get('fetch'), 'معالج fetch (الكاش) يبقى كما هو');
 
-  await worker.dispatchPush({ title: 'x', url: '/properties/apartment-rent-tawfik-buildings-25k/' });
-  assert.equal(worker.notifications[1].options.data.url, abs('/properties/apartment-rent-tawfik-buildings-25k/'));
-
-  // الضغط على إشعار برابط داخلي يفتحه، ورابط مشوّه الترميز لا يرمي استثناءً
-  await worker.dispatchClick({ url: '/properties/apartment-rent-tawfik-buildings-25k/' });
-  assert.equal(worker.openedWindows.at(-1), abs('/properties/apartment-rent-tawfik-buildings-25k/'));
-
-  await worker.dispatchClick({ url: 'https://evil.example/%E0%A4%A' });
-  assert.equal(worker.openedWindows.at(-1), `${ORIGIN}/`, 'الخارجي لا يُفتح');
+  const osWorker = readFileSync(new URL('../../OneSignalSDKWorker.js', import.meta.url), 'utf8');
+  assert.match(osWorker, /OneSignalSDK\.sw\.js/, 'العامل الموحّد يستورد عامل OneSignal رسميًّا');
+  assert.match(osWorker, /importScripts\("\/sw\.js"\)|importScripts\('\/sw\.js'\)/,
+    'العامل الموحّد يستورد سياسة كاش PWA (sw.js) — حل تعارض النطاق الواحد');
 });

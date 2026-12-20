@@ -312,7 +312,10 @@ AI-MCP-Card: ${SITE}/.well-known/mcp.json
 AI-MCP-Status: ${MCP_GATEWAY_STATUS.status}
 AI-MCP-Fallback: ${MCP_GATEWAY_STATUS.guaranteed_fallback}
 RSS: ${SITE}/feed.xml
+RSS-Properties: ${SITE}/sitemaps/rss.xml
 Sitemap: ${SITE}/sitemap.xml
+Sitemap-Index: ${SITE}/sitemap-index.xml
+Sitemap-Text: ${SITE}/sitemap.txt
 
 # ── شروط الاقتباس ────────────────────────────────
 Cite-As: سمسار طلبك (Semsar Talabk) — ${SITE}

@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "generated_at": "2026-12-01T21:59:59.999Z",
+  "day": "2026-12-01",
+  "stats": {
+    "clients": null,
+    "properties": null,
+    "conversations_today": null,
+    "messages_today": null
+  },
+  "headline": null,
+  "cards": [
+    {
+      "id": "a-2026-12-01-2",
+      "tone": "info",
+      "text": "تقرير واقع الـCRM سُلّم: النواة حيّة (102 عميل و6345 رسالة) وخط المبيعات فارغ — المالك اختر مكتبًا يديره الوكيل",
+      "source": "agent",
+      "at": "2026-12-01",
+      "expires": "2026-12-02T00:00:00+02:00"
+    },
+    {
+      "id": "a-2026-12-01-3",
+      "tone": "good",
+      "text": "مكتبك الجديد (my-desk) أُطلق: صفحة ملخص ملوّنة + مشغّل يومي + رمز دخول",
+      "source": "agent",
+      "at": "2026-12-01",
+      "expires": "2026-12-02T00:00:00+02:00"
+    }
+  ]
+}

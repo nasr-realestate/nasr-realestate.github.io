@@ -144,7 +144,11 @@ test('International Park 225m: live renderer serves valid ForSale schema, verifi
       const card = homeFacets.listings[s] && homeFacets.listings[s].card_image;
       if (card) assert.ok(home.includes(card), `homepage is missing the card image for ${s}`);
     }
-    const catalog = await (await fetch(`${base}/properties/`)).text();
+    const position = homeFacets.catalog.order.indexOf(slug);
+    assert.ok(position >= 0, 'the listing must have a catalog position');
+    const pageNumber = Math.floor(position / homeFacets.catalog.per_page) + 1;
+    const catalogPath = pageNumber === 1 ? '/properties/' : `/properties/page/${pageNumber}/`;
+    const catalog = await (await fetch(`${base}${catalogPath}`)).text();
     assert.ok(catalog.includes('/assets/img/properties/cards/international-park-al-sharq-225m.webp'));
 
     for (const file of [

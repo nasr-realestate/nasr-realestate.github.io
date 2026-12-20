@@ -76,7 +76,7 @@ test('روابط معرض النخبة تشير لوحدات داخل مدينة
 });
 
 // ═══ 2026-11-18: «المعرض السينمائي» صار مشتقًّا من البيانات لا مكتوبًا يدويًا ═══
-test('معرض النخبة: شقق بيع داخل النطاق من 8 مليون فقط — ما يطابق وعد «أفخم الوحدات»', () => {
+test('معرض النخبة: بيع الشقق من 8 ملايين أو إيجار شهري موسوم صراحةً', () => {
   const block = read('luxury-gallery.html')
     .split('const properties = [')[1]
     .split('        ];')[0];
@@ -84,13 +84,20 @@ test('معرض النخبة: شقق بيع داخل النطاق من 8 مليو
   assert.ok(urls.length > 0, 'المعرض لا يمكن أن يكون فارغًا');
   for (const slug of urls) {
     const u = facets.listings[slug];
-    assert.equal(u.deal, 'sale', `معرض الفخامة للبيع فقط: ${slug}`);
-    assert.equal(u.type, 'apartment', `معرض الفخامة للشقق فقط: ${slug}`);
-    assert.ok(
-      u.price >= 8_000_000,
-      `تحت حد الفخامة (8 مليون): ${slug} = ${u.price}`,
-    );
+    assert.ok(u, `رابط مكسور: ${slug}`);
+    assert.equal(u.elite, true, `غير مصنف نخبة: ${slug}`);
+    assert.equal(u.in_area, true, `خارج مدينة نصر: ${slug}`);
+    assert.equal(u.type, 'apartment', `المعرض للشقق فقط: ${slug}`);
+    if (u.deal === 'sale') {
+      assert.ok(u.price >= 8_000_000, `تحت حد البيع (8 ملايين): ${slug} = ${u.price}`);
+    } else {
+      assert.equal(u.deal, 'rent', `نوع معاملة غير مدعوم: ${slug}`);
+      assert.ok(u.price > 0, `إيجار شهري غير صالح: ${slug}`);
+    }
   }
+  const eliteRentCount = Object.values(facets.listings).filter((u) => u.elite === true && u.deal === 'rent').length;
+  const galleryRentCount = urls.filter((slug) => facets.listings[slug].deal === 'rent').length;
+  assert.equal(galleryRentCount, Math.min(eliteRentCount, 10), 'تظهر الإيجارات الموسومة أولًا حتى سقف الشرائح');
 });
 
 test('فيديوهات شرائح النخبة المتاحة موجودة فعلًا — والفيديو اختياري للعروض الجديدة', () => {
@@ -105,7 +112,7 @@ test('فيديوهات شرائح النخبة المتاحة موجودة فع�
     // ?v=<بصمة> تكسر كاش المتصفح حين يُعاد بناء الفيديو — مقبولة ومطلوبة.
     assert.match(
       v,
-      /^\/assets\/video\/preview\/[a-z0-9-]+\.mp4(\?v=[a-f0-9]{8})?$/,
+      /^\/assets\/video\/(?:preview|properties)\/[a-z0-9-]+\.mp4(\?v=[a-f0-9]{8})?$/,
       `مسار غير متوقع: ${v}`,
     );
     const filePath = '.' + v.split('?')[0];
