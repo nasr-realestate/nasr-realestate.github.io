@@ -1,0 +1,25 @@
+# Minimal Pages/Jekyll safeguards for repository-internal governance docs.
+# This is a build configuration only; it does not prove a current live deployment.
+markdown: kramdown
+
+optional_front_matter:
+  enabled: false
+
+include:
+  - .well-known
+
+keep_files:
+  - api
+  - .well-known
+  - llms-full.txt
+  - search-data.json
+  - ai-feed.json
+  - sitemap.txt
+  - sitemap-index.xml
+  - sitemaps
+
+exclude:
+  - docs
+  - README.md
+  - AGENTS.md
+  - MASTER_AGENT_CONSTITUTION.md

@@ -1,4 +1,6 @@
-// Tests: اتساق المراجع الملزمة مع تكوين قاعدة الاختبار + تأريخ أعداد الاختبارات (2026-11-22).
+// Tests: اتساق المراجع الملزمة مع مصادر التكوين الموجودة + تأريخ أعداد الاختبارات (2026-11-22).
+// 2026-11-30: origin/master لا يحمل تكوين Worker حاليًا؛ تخطّي مطابقة قاعدة البيانات عند غيابه
+// بدل إعادة إحياء تكوين قديم أو الادعاء بوجود قاعدة/Worker حي.
 //
 // لماذا هذا الملف (فجوتا E-7 وE-8 من جرد 2026-11-22):
 //   التكوين `_worker/wrangler.crm.toml` هو مصدر حقيقة اسم قاعدة الاختبار، لكن `test-db-constants`
@@ -21,7 +23,7 @@
 
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync, readdirSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -112,7 +114,12 @@ test('كل عدد اختبارات في مرجع ملزم يحمل تاريخ ق
   );
 });
 
-test('وثيقة الحوكمة تحمل اسم القاعدة الحية ومعرّفها كما في التكوين بالحرف (E-7)', () => {
+test('وثيقة الحوكمة تطابق تكوين Worker إن وُجد؛ غيابه لا يثبت نشرًا حيًا (E-7)', (t) => {
+  const configPath = path.join(ROOT, '_worker', 'wrangler.crm.toml');
+  if (!existsSync(configPath)) {
+    t.skip('لا يوجد تكوين Worker في هذه الشجرة؛ لا يمكن استنتاج اسم قاعدة حية أو معرّفها.');
+    return;
+  }
   const config = read('_worker/wrangler.crm.toml');
   const name = /database_name\s*=\s*"([^"]+)"/.exec(config)?.[1];
   const uuid = /database_id\s*=\s*"([^"]+)"/.exec(config)?.[1];

@@ -1,4 +1,4 @@
-// حرس دستور التشغيل المحدَّث (الإصدار 1.3) + محرّك التأهيل الرباعي ومضاهاة آخر دفتر هاتف (.vcf / .vcf.gz).
+// حرس دستور التشغيل المحدَّث (الإصدار 1.4) + محرّك التأهيل الرباعي ومضاهاة آخر دفتر هاتف (.vcf / .vcf.gz).
 // يختبر:
 //   1) توثيق المسارات الأربعة واستخلاص ومضاهاة العملاء في MASTER_AGENT_CONSTITUTION.md و AGENTS.md،
 //   2) عمل المسارات الأربعة + خارج النطاق فعليًا في scripts/crm/intake-triage.mjs،
@@ -31,7 +31,7 @@ test('دستور التشغيل و AGENTS.md ينصّان صراحةً على ا
   const constitution = readRepo('MASTER_AGENT_CONSTITUTION.md');
   const agents = readRepo('AGENTS.md');
 
-  assert.match(constitution, /\*\*الإصدار:\*\*\s*1\.3/, 'يجب تحديث إصدار الدستور إلى 1.3');
+  assert.match(constitution, /\*\*الإصدار:\*\*\s*1\.4/, 'يجب تحديث إصدار الدستور إلى 1.4');
   assert.match(constitution, /8\.5\.1 مصفوفة التأهيل الرباعية/, 'مصفوفة التأهيل الرباعية مفقودة من الدستور');
   assert.match(constitution, /`site_listing`/, 'مسار عرض الموقع مفقود');
   assert.match(constitution, /`desk_card_only`/, 'مسار البطاقة فقط مفقود');
