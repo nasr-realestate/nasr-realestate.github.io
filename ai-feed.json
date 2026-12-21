@@ -27,8 +27,8 @@
     "scope_note": "تسري هذه السياسة على الأعمال الأصلية التي يملكها صاحب المشروع فقط. وتظل حقوق المكتبات والخطوط والأيقونات والمواد المرخّصة والوقائع العقارية وأصول العقارات وصورها لأصحابها الأصليين، ولا ينشئ هذا التوثيق ملكية لحقوق الغير أو سندًا لملكية عقار.",
     "citation": "سمسار طلبك — طارق طنطاوي، مع رابط الصفحة الأصلية"
   },
-  "generated_at": "2026-12-21T12:39:06.645Z",
-  "total_count": 135,
+  "generated_at": "2026-12-21T16:06:28.879Z",
+  "total_count": 136,
   "last_updated": "2026-12-21",
   "endpoints": {
     "site": "https://nasr-realestate.github.io",
@@ -41,13 +41,13 @@
     "mcp": "https://nasr-ai-gateway.footcai-555.workers.dev/mcp"
   },
   "facets": {
-    "total": 135,
+    "total": 136,
     "by_transaction": {
       "sale": 109,
-      "rent": 26
+      "rent": 27
     },
     "by_property_type": {
-      "apartment": 105,
+      "apartment": 106,
       "shop": 12,
       "office": 10,
       "villa": 7,
@@ -84,6 +84,7 @@
       "المنطقة العاشرة": 1,
       "الواحة": 1,
       "امتداد النادي الأهلي": 1,
+      "تقاطع شارعي عماد الدين كامل وأنور المفتي": 1,
       "خلف مصر للطيران": 1,
       "شارع أحمد الزمر": 1,
       "شارع أحمد فؤاد نسيم": 1,
@@ -228,12 +229,12 @@
       "يحتاج توضيب (فرصة للتخصيص)": 1
     },
     "by_furnished": {
-      "furnished": 23,
+      "furnished": 24,
       "unfurnished": 6
     },
     "price_by_type": {
       "apartment": {
-        "count": 105,
+        "count": 106,
         "sale": {
           "min": 1100000,
           "max": 13000000,
@@ -244,7 +245,7 @@
           "min": 9000,
           "max": 35000,
           "median": 25000,
-          "count": 17
+          "count": 18
         }
       },
       "clinic": {
@@ -312,11 +313,43 @@
     "overall_rent_price": {
       "min": 9000,
       "max": 70000,
-      "median": 25500,
-      "count": 26
+      "median": 25000,
+      "count": 27
     }
   },
   "properties": [
+    {
+      "id": "apartment-rent-furnished-imad-eldin-kamel-175m",
+      "title": "شقة 175م مفروشة للإيجار عند تقاطع عماد الدين كامل وأنور المفتي",
+      "url": "https://nasr-realestate.github.io/properties/apartment-rent-furnished-imad-eldin-kamel-175m/",
+      "slug": "apartment-rent-furnished-imad-eldin-kamel-175m",
+      "source_path": "_properties/2026-12-21-apartment-rent-furnished-imad-eldin-kamel-175m.md",
+      "source_sha256": "52fe236cb5837c6b468600cad7ca4d2e44f6776f74086f42397abc6be39b34d9",
+      "transaction": "rent",
+      "propertyType": "apartment",
+      "category": "apartments-rent",
+      "location": "تقاطع شارعي عماد الدين كامل وأنور المفتي — مدينة نصر",
+      "zone": "تقاطع شارعي عماد الدين كامل وأنور المفتي",
+      "price": "25,000 ج.م شهريًا",
+      "priceNumeric": 25000,
+      "area": "175 مترًا مربعًا",
+      "areaNumeric": 175,
+      "rooms": "",
+      "roomsNumeric": null,
+      "baths": "",
+      "bathsNumeric": null,
+      "floor": "الدور الرابع",
+      "finish": "",
+      "finishing": "",
+      "furnished": "furnished",
+      "description": "شقة مفروشة للإيجار بمساحة 175 مترًا مربعًا في الدور الرابع عند تقاطع شارعي عماد الدين كامل وأنور المفتي بمدينة نصر. بحسب بيانات العرض، العمارة بطابع الفيلا وللوحدة حصة في الأرض. الإيجار المطلوب 25,000 جنيه شهريًا. حالة التوافر وتفاصيل الوحدة تُؤكد عند التواصل والمعاينة.",
+      "image": "https://nasr-realestate.github.io/assets/img/properties/apartment-rent-furnished-imad-eldin-kamel-175m.webp",
+      "date": "2026-12-21T00:00:00.000Z",
+      "meta_title": "شقة 175م مفروشة للإيجار في مدينة نصر | 25,000 جنيه شهريًا",
+      "availability_status": "needs_confirmation",
+      "last_confirmed_at": null,
+      "scope": "city"
+    },
     {
       "id": "ninth-district-mostafa-nahas-170m",
       "title": "شقة 170م للبيع بواجهة على مصطفى النحاس — المنطقة التاسعة",
@@ -355,7 +388,7 @@
       "url": "https://nasr-realestate.github.io/properties/apartment-sale-seventh-district-nabawi-el-mohandes-110m/",
       "slug": "apartment-sale-seventh-district-nabawi-el-mohandes-110m",
       "source_path": "_properties/2026-12-21-apartment-sale-seventh-district-nabawi-el-mohandes-110m.md",
-      "source_sha256": "b05565466a69e4d5b50ba785d461b21bfb0d135c92ca27a824fd672f66eeb128",
+      "source_sha256": "fe614df830b9014a53445899ad1ea0dc33e084642d559a2b6bba83ee3afee9a3",
       "transaction": "sale",
       "propertyType": "apartment",
       "category": "apartments",

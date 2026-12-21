@@ -1,6 +1,6 @@
 {
   "schema_version": "3.0",
-  "generated_at": "2026-12-21T12:39:06.645Z",
+  "generated_at": "2026-12-21T16:06:28.879Z",
   "type": "RealEstateListing",
   "source": "https://nasr-realestate.github.io",
   "rights": {
@@ -73,7 +73,7 @@
     "description": "شقة للبيع في الحي السابع بمدينة نصر، شارع النبوي المهندس أمام قطاع ناصر. مساحة 110م، 3 غرف وريسبشن وحمام ومطبخ، بالدور الخامس والأخير. السعر 2,500,000 جنيه.",
     "image": "https://nasr-realestate.github.io/assets/img/properties/seventh-district-nabawi-el-mohandes-110m.webp",
     "imageFile": "seventh-district-nabawi-el-mohandes-110m.webp",
-    "audioFile": null,
+    "audioFile": "/assets/audio/properties/apartment-sale-seventh-district-nabawi-el-mohandes-110m.mp3",
     "status": "needs_confirmation",
     "last_confirmed_at": null,
     "availability_status": "needs_confirmation",
