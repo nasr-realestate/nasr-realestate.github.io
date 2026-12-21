@@ -1,0 +1,50 @@
+name: Candidate site build (no deployment)
+
+on:
+  pull_request:
+    branches: [master]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 20
+    steps:
+      - name: Check out candidate
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install JavaScript dependencies without lifecycle scripts
+        run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Set up Ruby
+        uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: '3.1'
+          bundler-cache: false
+      - name: Install Jekyll dependencies
+        run: bundle install --jobs 4 --retry 2
+      - name: Check listing order and voice assets
+        run: |
+          node scripts/build-listing-facets.mjs --check
+          node scripts/audio/verify-voice-identity.mjs
+      - name: Build candidate site locally on the runner
+        env:
+          JEKYLL_ENV: production
+        run: |
+          bundle exec jekyll build --destination _site
+          node scripts/build-ai-artifacts.mjs --out=_site
+      - name: Validate generated site without publishing
+        run: |
+          test ! -e _site/docs
+          test ! -e _site/AGENTS.md
+          test ! -e _site/MASTER_AGENT_CONSTITUTION.md
+          node scripts/check-built-site.mjs _site
+      - name: Run focused source tests
+        if: always()
+        run: node --test scripts/tests/front-matter.test.mjs scripts/tests/listing-facets.test.mjs scripts/tests/sitemaps.test.mjs scripts/tests/internal-docs-not-published.test.mjs
