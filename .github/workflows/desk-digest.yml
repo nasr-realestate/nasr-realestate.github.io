@@ -90,10 +90,14 @@ jobs:
           if [ -n "${CLOUDFLARE_API_TOKEN:-}" ]; then
             echo "::add-mask::$CLOUDFLARE_API_TOKEN"
             cfg=_worker/wrangler.crm.toml
-            TEST_DB_ID='760079c6-85f9-4a30-aa19-9a66f95d421a'
-            PROD_DB_ID='ace5c9a2-c6b1-47b3-adf1-77e84ac50abf'
-            grep -Fq "database_id = \"$TEST_DB_ID\"" "$cfg" || { echo '::error::config is not bound to the isolated test DB'; exit 1; }
-            if grep -Fq "$PROD_DB_ID" "$cfg"; then echo '::error::production database id present in config'; exit 1; fi
+            if [ ! -f "$cfg" ]; then
+              # No CRM binding in this checkout: do not guess or query another database.
+              echo "::notice::CRM config absent — skipping optional CRM counts; building digest from repository data"
+            else
+              TEST_DB_ID='760079c6-85f9-4a30-aa19-9a66f95d421a'
+              PROD_DB_ID='ace5c9a2-c6b1-47b3-adf1-77e84ac50abf'
+              grep -Fq "database_id = \"$TEST_DB_ID\"" "$cfg" || { echo '::error::config is not bound to the isolated test DB'; exit 1; }
+              if grep -Fq "$PROD_DB_ID" "$cfg"; then echo '::error::production database id present in config'; exit 1; fi
 
             assert_read_only() {
               local sql="$1" upper
@@ -119,6 +123,7 @@ jobs:
             if out=$(query "SELECT COUNT(*) AS n FROM crm_contacts WHERE datetime(created_at) BETWEEN datetime('$from','-2 hours') AND datetime('$to','-2 hours')"); then contacts_new="${out#*=}"; fi
             if out=$(query "SELECT COUNT(DISTINCT conversation_id) AS n FROM crm_conversation_messages WHERE datetime(created_at) BETWEEN datetime('$from','-2 hours') AND datetime('$to','-2 hours')"); then convos="${out#*=}"; fi
             if out=$(query "SELECT COUNT(*) AS n FROM crm_conversation_messages WHERE datetime(created_at) BETWEEN datetime('$from','-2 hours') AND datetime('$to','-2 hours')"); then msgs="${out#*=}"; fi
+            fi
           else
             echo "::notice::no D1 token — building digest from repo only"
           fi
