@@ -41,7 +41,7 @@ jobs:
           node scripts/build-ai-artifacts.mjs --out=_site
       - name: Validate generated site without publishing
         run: |
-          for path in app docs AGENTS.md MASTER_AGENT_CONSTITUTION.md; do
+          for path in app docs scripts server.js AGENTS.md MASTER_AGENT_CONSTITUTION.md; do
             if [ -e "_site/$path" ]; then
               echo "::error::Internal path present in build: $path"
               exit 1
@@ -55,8 +55,12 @@ jobs:
             printf '::error::%s\n' "$message"
             exit "$status"
           fi
+      - name: Test production safeguards and archive without publishing
+        run: |
+          node --test scripts/tests/production-workflow-guard.test.mjs
+          bash scripts/package-pages-artifact.sh _site "$RUNNER_TEMP/artifact.tar"
       - name: Run focused source tests
         if: always()
-        # These three legacy checks require absent production/sync workflows. Keep
+        # These two legacy checks require absent test/sync workflows. Keep
         # them explicitly skipped for this isolated build; all other tests run.
-        run: node --test --test-skip-pattern='the deploy path never runs npm|آخر العروض المنشورة أولًا|خارج النطاق = نفس قائمة' scripts/tests/front-matter.test.mjs scripts/tests/listing-facets.test.mjs scripts/tests/sitemaps.test.mjs scripts/tests/internal-docs-not-published.test.mjs
+        run: node --test --test-skip-pattern='the deploy path never runs npm|خارج النطاق = نفس قائمة' scripts/tests/front-matter.test.mjs scripts/tests/listing-facets.test.mjs scripts/tests/sitemaps.test.mjs scripts/tests/internal-docs-not-published.test.mjs
