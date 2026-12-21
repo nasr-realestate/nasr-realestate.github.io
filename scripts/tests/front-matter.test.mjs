@@ -174,7 +174,7 @@ test("the generator and its libraries import nothing from outside node: builtins
   }
 });
 
-test("the deploy path never runs npm, and CI now installs reproducibly from a committed lockfile", () => {
+test("the production deploy avoids npm while the isolated candidate build uses the tracked lockfile", () => {
   // 1) القفل محفوظ في Git: بدونه يفشل `npm ci` وبقي التثبيت غير محدود الإصدارات.
   const ignore = fs.readFileSync(path.join(REPO_ROOT, ".gitignore"), "utf8");
   assert.doesNotMatch(ignore, /^package-lock\.json$/m, "the lockfile must be tracked, not ignored");
@@ -194,12 +194,13 @@ test("the deploy path never runs npm, and CI now installs reproducibly from a co
   assert.doesNotMatch(commands, /cache:\s*["']?npm/, "the site deploy does not need npm caching");
   assert.match(commands, /scripts\/build-ai-artifacts\.mjs --out=_site/);
 
-  // 3) مهام CI/الأدوات تستخدم `npm ci` (مقدّر بالقفل) لا `npm install`.
-  const tests = fs.readFileSync(path.join(REPO_ROOT, ".github", "workflows", "tests.yml"), "utf8");
-  const testCommands = tests
+  // 3) مسار بناء المرشح الحالي معزول عن النشر ويثبت اعتمادياته من القفل.
+  const candidate = fs.readFileSync(path.join(REPO_ROOT, ".github", "workflows", "candidate-site-build.yml"), "utf8");
+  const candidateCommands = candidate
     .split("\n")
     .filter((l) => !l.trimStart().startsWith("#"))
     .join("\n");
-  assert.match(testCommands, /npm ci/, "CI must install from the committed lockfile");
-  assert.doesNotMatch(testCommands, /npm install/, "unlocked installs are what SonarCloud S6505 flags");
+  assert.match(candidateCommands, /npm ci --ignore-scripts/, "candidate CI must install from the committed lockfile");
+  assert.doesNotMatch(candidateCommands, /npm install/, "candidate CI must not use an unlocked install");
+  assert.doesNotMatch(candidateCommands, /deploy-pages@|upload-pages-artifact@/, "candidate build must never publish");
 });

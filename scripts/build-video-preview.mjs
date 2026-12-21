@@ -141,8 +141,7 @@ ${scenes.map((name, i) => `          <img src="{{ '/assets/img/properties/${name
       </div>` : '';
       return `
     <div class="vp-card" id="vp-${escapeHtml(p.slug)}">
-      ${p.elite ? '<span class="elite-badge"><i class="fas fa-crown" aria-hidden="true"></i> عرض النخبة</span>' : ''}
-      <h2>${escapeHtml(cardTitle(p))}</h2>
+${p.elite ? '      <span class="elite-badge"><i class="fas fa-crown" aria-hidden="true"></i> عرض النخبة</span>\n' : ''}      <h2>${escapeHtml(cardTitle(p))}</h2>
       <p class="vp-meta">${escapeHtml(p.price)} · ${escapeHtml(p.area || '')}</p>${sceneStrip}
       <video controls preload="none" playsinline
              poster="{{ '/assets/img/properties/${poster}' | relative_url }}">

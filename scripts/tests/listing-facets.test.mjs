@@ -33,6 +33,7 @@ test('آخر العروض المنشورة أولًا؛ الترتيب المر�
   assert.match(fs.readFileSync(path.join(ROOT, '.github/workflows/deploy.yml'), 'utf8'),
     /node scripts\/build-listing-facets\.mjs --check/, 'لا تنشر Pages قائمة ناقصة أو قديمة');
   const recent = [
+    'apartment-sale-ninth-district-mostafa-nahas-170m',
     'apartment-rent-sixth-district-260m',
     'apartment-sale-lusaka-ahmed-fakhry-230m',
     'apartment-sale-tbk-hassan-maamoun-98m',
@@ -51,7 +52,7 @@ test('آخر العروض المنشورة أولًا؛ الترتيب المر�
   /* المجموعة المتعادلة2026-11-23 بدأت عند المركز3 قبل إضافة عبد الله بن طاهر
      وTBK98م إلى الرأس (2026-12-07)، ثم شقة لوساكا (2026-11-30):
      أُزيحت المجموعة ثلاث خانات مع الحفاظ على ترتيب نشرها (الأحدث أولًا). */
-  assert.ok(recent.slice(7).every((slug) => facets.listings[slug].date === '2026-11-23'),
+  assert.ok(recent.slice(8).every((slug) => facets.listings[slug].date === '2026-11-23'),
     'تاريخ اليوم المتعادل لا يصلح لإثبات ترتيب النشر');
 });
 
@@ -76,11 +77,15 @@ test('كل عقار له سجل واحد، والإجماليات متسقة', (
   assert.equal(facets.totals.in_area + facets.totals.out_of_area, files.length);
 });
 
-test('خارج النطاق = نفس قائمة OUT_OF_SCOPE_IDS المعتمدة لمزامنة D1 (سياسة واحدة)', () => {
-  const wf = fs.readFileSync(path.join(ROOT, '.github/workflows/deploy-properties-sync.yml'), 'utf8');
-  const listed = wf.match(/OUT_OF_SCOPE_IDS:\s*"([^"]*)"/)[1].split(',').map((s) => s.trim()).filter(Boolean).sort();
-  const ours = Object.values(facets.listings).filter((l) => !l.in_area).map((l) => l.id).sort();
-  assert.deepEqual(ours, listed);
+test('التصنيف الجغرافي في الموقع مستقل عن مزامنة D1 الغائبة', () => {
+  const listings = Object.values(facets.listings);
+  assert.ok(listings.some((listing) => listing.in_area === false), 'يجب أن تبقى الوحدات خارج المدينة معلّمة');
+  for (const listing of listings) {
+    assert.equal(typeof listing.in_area, 'boolean', `${listing.slug}: تصنيف جغرافي مفقود`);
+    if (!listing.in_area) {
+      assert.deepEqual(listing.segments, [], `${listing.slug}: وحدة خارج مدينة نصر دخلت شريحة عامة`);
+    }
+  }
 });
 
 test('مطابقة العبارات: حروف الجر الملتصقة نعم، والكلمات المشابهة لا', () => {

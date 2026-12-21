@@ -90,7 +90,7 @@
               "type": "string"
             },
             "description": "معرّف الوحدة",
-            "example": "apartment-sale-abdullah-tahir-180m"
+            "example": "apartment-sale-ninth-district-mostafa-nahas-170m"
           }
         ],
         "responses": {

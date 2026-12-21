@@ -451,7 +451,8 @@
         "apartment-sale-ismail-wahby-9th-district-145m",
         "apartment-sale-moussa-el-kazem-nasr-city-280m",
         "apartment-sale-al-hayaa-al-arabia-110m",
-        "apartment-rent-mostafa-nahas-main-25k"
+        "apartment-rent-mostafa-nahas-main-25k",
+        "apartment-sale-ninth-district-mostafa-nahas-170m"
       ],
       "policy": "تُقبل الاستثناءات المذكورة فقط بأسباب وموافقة مالك موثقة في السجل. لا تُضاف استثناءات جديدة إلا بتعديل هذه المواصفة وبصمة specChanges."
     },
@@ -581,6 +582,22 @@
       },
       "approvalReason": "المالك علم بالقياسين وصرح باستخدام voice-00 مع استثناء موثق في البوابة؛ voice-00 هو الأعلى قياسًا في الجلسة. voice-01 مرفوض دون شروط (دون الحد غير المقبول 0.83).",
       "engineLimitNote": "المحرك لا يوفّر معرّف صوت دائمًا؛ استمرارية الصوت تتحقق داخل الجلسة الواحدة فقط. لا يُتخذ هذا الاستثناء سابقة تلقائية لإعلانات لاحقة."
+    },
+    {
+      "_why": "استثناء معلن لصوت إعلان واحد بعد موافقة المالك الصريحة عقب معرفة قياس الهوية.",
+      "batch": "new-listing-audio-2026-12-21-ninth-district",
+      "date": "2026-12-21",
+      "ownerAuthorization": "وافق المالك صراحةً على استخدام الصوت الثالث بعد إبلاغه بتشابه 0.8712 مع المرجع وبأن القياس دون نطاق الهوية، مع توثيق الاستثناء لهذا الإعلان فقط.",
+      "scope": {
+        "newListingsVoiced": 1,
+        "slugs": [
+          "apartment-sale-ninth-district-mostafa-nahas-170m"
+        ]
+      },
+      "voiceId": "voice-02 (معرّف محلي للجلسة؛ اختيار بعد ثلاث جولات معاينة)",
+      "measuredCosines": {
+        "apartment-sale-ninth-district-mostafa-nahas-170m": 0.8712
+      }
     }
   ]
 }
