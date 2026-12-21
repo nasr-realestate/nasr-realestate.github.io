@@ -307,7 +307,7 @@ exclude:
   - phonebook-android
 
 # Candidate preview safety: exclude mobile application source and tooling.
-  - app
+  - "app/**"
   - gradle
   - .gradle
   - build.gradle.kts

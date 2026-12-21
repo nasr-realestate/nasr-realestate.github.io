@@ -41,7 +41,7 @@ jobs:
           node scripts/build-ai-artifacts.mjs --out=_site
       - name: Validate generated site without publishing
         run: |
-          for path in docs AGENTS.md MASTER_AGENT_CONSTITUTION.md; do
+          for path in app docs AGENTS.md MASTER_AGENT_CONSTITUTION.md; do
             if [ -e "_site/$path" ]; then
               echo "::error::Internal path present in build: $path"
               exit 1
@@ -53,7 +53,6 @@ jobs:
           if [ "$status" -ne 0 ]; then
             message=$(head -n 65 "$RUNNER_TEMP/site-check.log" | python3 -c 'import sys; print(sys.stdin.read().replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A"))')
             printf '::error::%s\n' "$message"
-            python3 -c 'import pathlib; files=["agent.html", "add-your-property.html"]; keys=["<html", "<head", "</head>", "<title", "og:title", "rel=\"canonical\"", "name=\"viewport\""]; [(lambda s: print("::warning::HEAD-DIAGNOSTIC " + f + " " + " ".join(k + "=" + str(s.lower().find(k.lower())) for k in keys) + " prefix=" + repr(s[:150])))(pathlib.Path("_site", f).read_text()) for f in files]'
             exit "$status"
           fi
       - name: Run focused source tests
