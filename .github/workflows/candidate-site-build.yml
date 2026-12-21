@@ -51,11 +51,8 @@ jobs:
           node scripts/check-built-site.mjs _site > "$RUNNER_TEMP/site-check.log" 2>&1 || status=$?
           cat "$RUNNER_TEMP/site-check.log"
           if [ "$status" -ne 0 ]; then
-            while IFS= read -r line; do
-              line=${line//'%'/'%25'}
-              line=${line//$'\r'/'%0D'}
-              printf '::error::%s\n' "$line"
-            done < <(head -n 20 "$RUNNER_TEMP/site-check.log")
+            message=$(head -n 65 "$RUNNER_TEMP/site-check.log" | python3 -c 'import sys; print(sys.stdin.read().replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A"))')
+            printf '::error::%s\n' "$message"
             exit "$status"
           fi
       - name: Run focused source tests
