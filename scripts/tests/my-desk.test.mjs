@@ -274,6 +274,8 @@ test("desk-digest.mjs is read-only over sources and writes only inside my-desk/"
 test("workflow: SELECT-only barrier, masked token, commit limited to brief.json", () => {
   const wf = read(".github/workflows/desk-digest.yml");
   assert.match(wf, /read-only barrier/, "read-only barrier missing");
+  assert.match(wf, /CRM config absent — skipping optional CRM counts/,
+    "missing CRM binding must skip optional counts rather than fail or target another database");
   assert.match(wf, /::add-mask::/, "token must be masked");
   assert.match(wf, /SELECT\*/, "barrier must allow only SELECT head");
   // أي سطر يذكر التوكن يجب أن يكون إمّا تنقيعًا (add-mask) أو تعبير ${{ }} أو تعليقًا.
