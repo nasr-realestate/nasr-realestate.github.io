@@ -26,6 +26,7 @@ https://nasr-realestate.github.io/property-images.html
 https://nasr-realestate.github.io/requests/
 https://nasr-realestate.github.io/tools/valuation.html
 https://nasr-realestate.github.io/video-preview.html
+https://nasr-realestate.github.io/properties/apartment-sale-seventh-district-nabawi-el-mohandes-110m/
 https://nasr-realestate.github.io/properties/apartment-sale-ninth-district-mostafa-nahas-170m/
 https://nasr-realestate.github.io/properties/apartment-rent-sixth-district-260m/
 https://nasr-realestate.github.io/properties/apartment-sale-lusaka-ahmed-fakhry-230m/
