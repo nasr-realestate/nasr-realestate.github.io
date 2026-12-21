@@ -18,7 +18,10 @@ const clinicVideo = `/assets/video/properties/${clinicSlug}.mp4`;
 const rentSlug = 'apartment-rent-sixth-district-260m';
 const rentVideo = `/assets/video/properties/${rentSlug}.mp4`;
 const ninthSlug = 'apartment-sale-ninth-district-mostafa-nahas-170m';
-const explicitVideos = new Map([[clinicSlug, clinicVideo], [rentSlug, rentVideo], [ninthSlug, `/assets/video/properties/${ninthSlug}.mp4`]]);
+const explicitVideos = new Map([[clinicSlug, clinicVideo], [rentSlug, rentVideo], [ninthSlug, `/assets/video/properties/${ninthSlug}.mp4`], [
+  'apartment-rent-furnished-imad-eldin-kamel-175m',
+  '/assets/video/properties/apartment-rent-furnished-imad-eldin-kamel-175m.mp4',
+]]);
 const allVideos = [...videos, ...explicitVideos.keys()];
 
 const engine = new Liquid({ root: path.join(ROOT, '_includes'), extname: '.html',

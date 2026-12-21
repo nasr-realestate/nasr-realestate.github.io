@@ -2,17 +2,18 @@
   "_comment": "مولّد آليًا — لا تعدّله يدويًا. node scripts/build-listing-facets.mjs",
   "min_listings_for_index": 6,
   "totals": {
-    "all": 135,
-    "in_area": 123,
+    "all": 136,
+    "in_area": 124,
     "out_of_area": 12,
     "in_area_sale": 100,
-    "in_area_rent": 23
+    "in_area_rent": 24
   },
   "catalog": {
     "per_page": 24,
     "total_pages": 6,
-    "version": "4fe3d677be0d",
+    "version": "b2971ff461d9",
     "order": [
+      "apartment-rent-furnished-imad-eldin-kamel-175m",
       "apartment-sale-seventh-district-nabawi-el-mohandes-110m",
       "apartment-sale-ninth-district-mostafa-nahas-170m",
       "apartment-rent-sixth-district-260m",
@@ -173,12 +174,12 @@
       }
     },
     "apartments-for-rent": {
-      "count": 15,
+      "count": 16,
       "indexable": true,
       "sale": 0,
-      "rent": 15,
+      "rent": 16,
       "by_type": {
-        "apartment": 15
+        "apartment": 16
       },
       "sale_price": null,
       "rent_price": {
@@ -1432,8 +1433,8 @@
       ],
       "related": [
         "ahmed-fakhry-120m-rent",
-        "apartment-rent-tawfik-buildings-25k",
-        "apartment-rent-mostafa-nahas-main-25k"
+        "apartment-rent-furnished-imad-eldin-kamel-175m",
+        "apartment-rent-tawfik-buildings-25k"
       ]
     },
     "luxury-apartment-rent-al-azhar-street-nasr-city-200m": {
@@ -1827,8 +1828,8 @@
       ],
       "related": [
         "apartment-rent-furnished-mostafa-nahas-33k",
-        "apartment-rent-tawfik-buildings-25k",
-        "police-towers-rent-280m"
+        "apartment-rent-furnished-imad-eldin-kamel-175m",
+        "apartment-rent-tawfik-buildings-25k"
       ]
     },
     "apartment-sale-attiya-salwahi-180m": {
@@ -1965,9 +1966,9 @@
         "apartments-for-rent"
       ],
       "related": [
+        "apartment-rent-furnished-imad-eldin-kamel-175m",
         "apartment-rent-mostafa-nahas-main-25k",
-        "police-towers-rent-280m",
-        "rent-furnished-batrawy-30k"
+        "police-towers-rent-280m"
       ]
     },
     "koresh-hassanein-heikal-220m": {
@@ -2280,6 +2281,36 @@
         "apartment-sale-moez-eldawla-92m",
         "truegate-compound-waha-108m",
         "mustafa-elnahas-160m"
+      ]
+    },
+    "apartment-rent-furnished-imad-eldin-kamel-175m": {
+      "id": "apartment-rent-furnished-imad-eldin-kamel-175m",
+      "in_area": true,
+      "out_of_area_reasons": [],
+      "deal": "rent",
+      "type": "apartment",
+      "furnished": "furnished",
+      "price": 25000,
+      "area": 175,
+      "rooms": null,
+      "baths": null,
+      "date": "2026-12-21",
+      "card_image": "/assets/img/properties/cards/apartment-rent-furnished-imad-eldin-kamel-175m.webp",
+      "image": "/assets/img/properties/apartment-rent-furnished-imad-eldin-kamel-175m.webp",
+      "segments": [
+        "apartments-for-rent"
+      ],
+      "video": "/assets/video/properties/apartment-rent-furnished-imad-eldin-kamel-175m.mp4?v=60a8b4c1",
+      "video_images": [
+        "apartment-rent-furnished-imad-eldin-kamel-175m.webp",
+        "apartment-rent-furnished-imad-eldin-kamel-175m-kitchen.webp",
+        "apartment-rent-furnished-imad-eldin-kamel-175m-street.webp",
+        "apartment-rent-furnished-imad-eldin-kamel-175m-bedroom-2.webp"
+      ],
+      "related": [
+        "apartment-rent-tawfik-buildings-25k",
+        "apartment-rent-mostafa-nahas-main-25k",
+        "police-towers-rent-280m"
       ]
     },
     "apartment-sale-ninth-district-mostafa-nahas-170m": {
@@ -3354,9 +3385,9 @@
       "image": "/assets/img/properties/sheraton-nozha.webp",
       "segments": [],
       "related": [
+        "apartment-rent-furnished-imad-eldin-kamel-175m",
         "apartment-rent-tawfik-buildings-25k",
-        "apartment-rent-mostafa-nahas-main-25k",
-        "police-towers-rent-280m"
+        "apartment-rent-mostafa-nahas-main-25k"
       ]
     },
     "shop-sale-abbas-akkad-invest": {
