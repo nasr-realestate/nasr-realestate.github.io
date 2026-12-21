@@ -158,8 +158,13 @@ test("workflow: target script wired end-to-end; honest results; gate kept", () =
   assert.match(wf, /\?c=\$\{card_id\}/, "offer-page deep-link suffix must stay validated in bash");
   assert.match(wf, /base_url="https:\/\/nasr-realestate\.github\.io\/offer\.html"/,
     "notification must land on the personal offer page — not the filtered desk");
-  assert.match(wf, /steps\.commit\.outputs\.changed == '1' \|\| inputs\.test == true/,
-    "send must stay gated on substantive change or explicit manual test");
+  assert.match(wf, /steps\.commit\.outputs\.changed == '1' && inputs\.publish == true && inputs\.approval == 'REVIEWED_AND_APPROVED'/,
+    "automatic push must require reviewed publication approval");
+  assert.match(wf, /inputs\.test == true/, "manual test must remain explicit");
+  assert.match(wf, /reviewed_sha=\$reviewed_sha/, "deploy must target the exact generated commit SHA");
+  assert.match(wf, /commit_sha=\$GITHUB_SHA/, "stable brief must use its reviewed current SHA");
+  assert.match(wf, /if: inputs\.publish == true && inputs\.approval == 'REVIEWED_AND_APPROVED'/,
+    "reviewed deployment must not depend on a fresh digest commit");
   assert.match(wf, /group: my-desk-digest/, "concurrency group must serialize overlapping runs");
   assert.match(wf, /result=skipped_missing_secret/, "missing secret must be an announced skip");
   assert.match(wf, /result=rejected_no_valid_subscriptions/, "no-subscription must be a visible failure");
@@ -308,8 +313,10 @@ test("workflow: notify waits for the live page (owner rule 2026-12-07) and can t
   // دفع الـbot لا يُطلق deploy.yml (قاعدة GITHUB_TOKEN) — نشر صريح بعد الـcommit
   assert.match(wf, /gh workflow run deploy\.yml/,
     "bot brief commit must dispatch a deploy itself");
-  assert.match(wf, /steps\.commit\.outputs\.committed == '1'/,
-    "deploy dispatch must run only after the bot actually pushed");
+  assert.match(wf, /if: inputs\.publish == true && inputs\.approval == 'REVIEWED_AND_APPROVED'/,
+    "deploy dispatch must require explicit review even when no digest commit is needed");
+  assert.match(wf, /commit_sha=\$GITHUB_SHA/,
+    "unchanged digest must deploy the exact current master SHA");
   // بوابة الاستقرار قبل OneSignal — «الإشعار يظهر قبل إنشاء البطاقة» ممنوع
   assert.match(wf, /live=settled after/,
     "must wait until the live brief carries the same content");

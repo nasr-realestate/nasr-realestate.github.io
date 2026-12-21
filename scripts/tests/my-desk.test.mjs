@@ -684,10 +684,14 @@ test("PR8: deep links validate the id, survive the PIN screen, route after load"
     assert.ok(l.includes("my-desk/desk.js"), `app_id must read desk.js: ${l.trim()}`);
     assert.ok(!l.includes("index.html"), `stale index.html reader: ${l.trim()}`);
   }
-  /* الإرسال يبقى مبوَّبًا: تغيير جوهري فقط أو اختبار يدوي صريح — لا قاعدة جديدة
-     تُفعِّل الإرسال تلقائيًا (المعايير معلّقة بانتظار المالك) */
-  assert.match(wf, /steps\.commit\.outputs\.changed == '1' \|\| inputs\.test == true/,
-    "send must stay gated on substantive change or explicit manual test");
+  /* إشعار التغيير يتطلب نشرًا معتمدًا؛ الاختبار/التنبيه اليدوي صريح، ولا إرسال من digest عادي. */
+  assert.match(wf, /steps\.commit\.outputs\.changed == '1' && inputs\.publish == true && inputs\.approval == 'REVIEWED_AND_APPROVED'/,
+    "automatic notification must require reviewed publication approval");
+  assert.match(wf, /inputs\.test == true/, "manual test must remain explicit");
+  assert.match(wf, /reviewed_sha=\$reviewed_sha/, "deploy must carry the exact generated commit SHA");
+  assert.match(wf, /commit_sha=\$GITHUB_SHA/, "stable brief must remain deployable at the reviewed current SHA");
+  assert.match(wf, /if: inputs\.publish == true && inputs\.approval == 'REVIEWED_AND_APPROVED'/,
+    "manual reviewed publication must work when the brief has no new diff");
   assert.match(js, /welcomeNotification:\{ disable:true \}/, "welcome notification must stay muted");
   assert.match(wf, /tareq-256\.png/, "small icon must stay");
   assert.ok(!/large_icon|big_picture/.test(wf), "no large image field allowed");
