@@ -55,9 +55,11 @@ jobs:
             printf '::error::%s\n' "$message"
             exit "$status"
           fi
-      - name: Test production safeguards and archive without publishing
+      - name: Test production safeguards and production-form archive without publishing
         run: |
           node --test scripts/tests/production-workflow-guard.test.mjs
+          mkdir -p _site/.well-known
+          printf '{"sha":"%s","ref":"%s","run_id":"%s"}\n' "$GITHUB_SHA" "$GITHUB_REF_NAME" "$GITHUB_RUN_ID" > _site/.well-known/deploy-info.json
           bash scripts/package-pages-artifact.sh _site "$RUNNER_TEMP/artifact.tar"
       - name: Run focused site and deployment-contract tests
         if: always()

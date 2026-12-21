@@ -39,10 +39,19 @@ test('Pages package preserves .well-known and rejects internal files and symlink
     const out = path.join(tmp, 'artifact.tar');
     fs.mkdirSync(path.join(site, '.well-known'), { recursive: true });
     fs.writeFileSync(path.join(site, '.well-known', 'mcp.json'), '{}');
+    fs.writeFileSync(path.join(site, '.well-known', 'deploy-info.json'), '{"sha":"test"}');
     fs.writeFileSync(path.join(site, 'index.html'), 'ok');
+    // Force tar output beyond a pipe buffer: a grep -q consumer could close
+    // early and make tar receive SIGPIPE under pipefail despite a valid entry.
+    const assets = path.join(site, 'assets');
+    fs.mkdirSync(assets);
+    for (let i = 0; i < 500; i += 1) {
+      fs.writeFileSync(path.join(assets, `asset-${String(i).padStart(4, '0')}-${'x'.repeat(150)}.txt`), 'x');
+    }
     execFileSync('bash', ['scripts/package-pages-artifact.sh', site, out]);
     const files = execFileSync('tar', ['-tf', out], { encoding: 'utf8' });
     assert.match(files, /\.\/\.well-known\/mcp\.json/);
+    assert.match(files, /\.\/\.well-known\/deploy-info\.json/);
     fs.mkdirSync(path.join(site, 'docs'));
     assert.notEqual(spawnSync('bash', ['scripts/package-pages-artifact.sh', site, out]).status, 0);
     fs.rmdirSync(path.join(site, 'docs'));
