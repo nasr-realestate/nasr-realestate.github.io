@@ -17,7 +17,8 @@ const clinicSlug = 'clinic-sale-anwar-elmofty-146m';
 const clinicVideo = `/assets/video/properties/${clinicSlug}.mp4`;
 const rentSlug = 'apartment-rent-sixth-district-260m';
 const rentVideo = `/assets/video/properties/${rentSlug}.mp4`;
-const explicitVideos = new Map([[clinicSlug, clinicVideo], [rentSlug, rentVideo]]);
+const ninthSlug = 'apartment-sale-ninth-district-mostafa-nahas-170m';
+const explicitVideos = new Map([[clinicSlug, clinicVideo], [rentSlug, rentVideo], [ninthSlug, `/assets/video/properties/${ninthSlug}.mp4`]]);
 const allVideos = [...videos, ...explicitVideos.keys()];
 
 const engine = new Liquid({ root: path.join(ROOT, '_includes'), extname: '.html',
@@ -33,7 +34,7 @@ function renderCard(slug) {
 }
 
 test('مصدر واحد: ملف MP4 منشور بنفس slug وصورة ملصق حقيقية، مع بصمة محتوى', () => {
-  assert.equal(videos.length, 10, 'تغيّر عدد فيديوهات الشقق بعد إضافة إعلان لوساكا');
+  assert.equal(videos.length, 11, 'يشمل فيديو الشقة الجديدة');
   assert.ok(fs.existsSync(path.join(ROOT, clinicVideo.slice(1))), 'فيديو العيادة العام مفقود');
   const listed = Object.entries(facets.listings).filter(([, row]) => row.video)
     .map(([slug]) => slug);

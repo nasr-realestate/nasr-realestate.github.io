@@ -59,8 +59,6 @@ jobs:
         run: |
           node --test scripts/tests/production-workflow-guard.test.mjs
           bash scripts/package-pages-artifact.sh _site "$RUNNER_TEMP/artifact.tar"
-      - name: Run focused source tests
+      - name: Run focused site and deployment-contract tests
         if: always()
-        # These two legacy checks require absent test/sync workflows. Keep
-        # them explicitly skipped for this isolated build; all other tests run.
-        run: node --test --test-skip-pattern='the deploy path never runs npm|خارج النطاق = نفس قائمة' scripts/tests/front-matter.test.mjs scripts/tests/listing-facets.test.mjs scripts/tests/sitemaps.test.mjs scripts/tests/internal-docs-not-published.test.mjs
+        run: node --test scripts/tests/front-matter.test.mjs scripts/tests/listing-facets.test.mjs scripts/tests/sitemaps.test.mjs scripts/tests/internal-docs-not-published.test.mjs scripts/tests/deploy-workflow.test.mjs

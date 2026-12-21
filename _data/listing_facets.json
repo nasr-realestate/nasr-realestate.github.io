@@ -2,17 +2,18 @@
   "_comment": "مولّد آليًا — لا تعدّله يدويًا. node scripts/build-listing-facets.mjs",
   "min_listings_for_index": 6,
   "totals": {
-    "all": 133,
-    "in_area": 121,
+    "all": 134,
+    "in_area": 122,
     "out_of_area": 12,
-    "in_area_sale": 98,
+    "in_area_sale": 99,
     "in_area_rent": 23
   },
   "catalog": {
     "per_page": 24,
     "total_pages": 6,
-    "version": "4b1cca465711",
+    "version": "3d458f086fe4",
     "order": [
+      "apartment-sale-ninth-district-mostafa-nahas-170m",
       "apartment-rent-sixth-district-260m",
       "apartment-sale-lusaka-ahmed-fakhry-230m",
       "apartment-sale-tbk-hassan-maamoun-98m",
@@ -152,12 +153,12 @@
   ],
   "segments": {
     "apartments-for-sale": {
-      "count": 84,
+      "count": 85,
       "indexable": true,
-      "sale": 84,
+      "sale": 85,
       "rent": 0,
       "by_type": {
-        "apartment": 81,
+        "apartment": 82,
         "villa": 3
       },
       "sale_price": {
@@ -281,12 +282,12 @@
       }
     },
     "mostafa-el-nahas": {
-      "count": 9,
+      "count": 10,
       "indexable": true,
-      "sale": 6,
+      "sale": 7,
       "rent": 3,
       "by_type": {
-        "apartment": 7,
+        "apartment": 8,
         "office": 1,
         "shop": 1
       },
@@ -441,7 +442,7 @@
       "related": [
         "hassan-maamoun-175m-lux",
         "mustafa-elnahas-160m",
-        "helmy-hassan-ali-220m-lux"
+        "apartment-sale-ninth-district-mostafa-nahas-170m"
       ]
     },
     "seraj-mall-apartment-170m": {
@@ -510,9 +511,9 @@
         "apartments-for-sale"
       ],
       "related": [
+        "apartment-sale-ninth-district-mostafa-nahas-170m",
         "apartment-sale-rabaa-investment-abbas-elakkad-165m",
-        "ibrahim-nawara-175m",
-        "abu-dawood-fakhry-167m"
+        "ibrahim-nawara-175m"
       ]
     },
     "elnozha-saudi-170m": {
@@ -603,8 +604,8 @@
       "segments": [],
       "related": [
         "ahly-club-ext-158m",
-        "apartment-sale-rabaa-investment-abbas-elakkad-165m",
-        "ibrahim-nawara-175m"
+        "apartment-sale-ninth-district-mostafa-nahas-170m",
+        "apartment-sale-rabaa-investment-abbas-elakkad-165m"
       ]
     },
     "helmy-hassan-ali-220m-lux": {
@@ -627,8 +628,8 @@
       ],
       "related": [
         "sunview-mall-207m",
-        "hassan-maamoun-175m-lux",
-        "helmy-hassan-ali-160m"
+        "apartment-sale-ninth-district-mostafa-nahas-170m",
+        "hassan-maamoun-175m-lux"
       ]
     },
     "mustafa-elnahas-160m": {
@@ -652,7 +653,7 @@
       "related": [
         "helmy-hassan-ali-160m",
         "hassan-maamoun-175m-lux",
-        "helmy-hassan-ali-220m-lux"
+        "apartment-sale-ninth-district-mostafa-nahas-170m"
       ]
     },
     "masr-al-gdida-150m-classic": {
@@ -769,9 +770,9 @@
         "apartments-for-sale"
       ],
       "related": [
+        "apartment-sale-ninth-district-mostafa-nahas-170m",
         "apartment-sale-lusaka-ahmed-fakhry-230m",
-        "apartment-sale-tbk-hassan-maamoun-98m",
-        "apartment-sale-abdullah-tahir-180m"
+        "apartment-sale-tbk-hassan-maamoun-98m"
       ]
     },
     "shop-abbas-elakkad-60m-jan26": {
@@ -1312,9 +1313,9 @@
         "apartments-for-sale"
       ],
       "related": [
+        "apartment-sale-ninth-district-mostafa-nahas-170m",
         "ibrahim-nawara-175m",
-        "abu-dawood-fakhry-167m",
-        "rabaa-square-135m-lux"
+        "abu-dawood-fakhry-167m"
       ]
     },
     "rent-abdel-hamid-lotfy-tayaran-150m": {
@@ -1617,9 +1618,9 @@
         "apartments-for-sale"
       ],
       "related": [
+        "apartment-sale-ninth-district-mostafa-nahas-170m",
         "apartment-sale-lusaka-ahmed-fakhry-230m",
-        "apartment-sale-tbk-hassan-maamoun-98m",
-        "apartment-sale-abdullah-tahir-180m"
+        "apartment-sale-tbk-hassan-maamoun-98m"
       ]
     },
     "apartment-sale-moussa-el-kazem-nasr-city-280m": {
@@ -2280,6 +2281,38 @@
         "mustafa-elnahas-160m"
       ]
     },
+    "apartment-sale-ninth-district-mostafa-nahas-170m": {
+      "id": "ninth-district-mostafa-nahas-170m",
+      "in_area": true,
+      "out_of_area_reasons": [],
+      "deal": "sale",
+      "type": "apartment",
+      "furnished": null,
+      "price": 5000000,
+      "area": 170,
+      "rooms": 3,
+      "baths": 2,
+      "date": "2026-12-21",
+      "card_image": "/assets/img/properties/cards/ninth-district-mostafa-nahas-170m.webp",
+      "image": "/assets/img/properties/ninth-district-mostafa-nahas-170m.webp",
+      "segments": [
+        "apartments-for-sale",
+        "mostafa-el-nahas"
+      ],
+      "video": "/assets/video/properties/apartment-sale-ninth-district-mostafa-nahas-170m.mp4?v=4fb2f3a7",
+      "video_images": [
+        "ninth-district-mostafa-nahas-170m.webp",
+        "ninth-district-mostafa-nahas-170m-kitchen.webp",
+        "ninth-district-mostafa-nahas-170m-room.webp",
+        "ninth-district-mostafa-nahas-170m-bathroom.webp",
+        "ninth-district-mostafa-nahas-170m-living.webp"
+      ],
+      "related": [
+        "helmy-hassan-ali-220m-lux",
+        "hassan-maamoun-175m-lux",
+        "sunview-mall-207m"
+      ]
+    },
     "admin-hq-enppi": {
       "id": "admin-hq-enppi",
       "in_area": true,
@@ -2675,9 +2708,9 @@
         "mostafa-el-nahas"
       ],
       "related": [
+        "apartment-sale-ninth-district-mostafa-nahas-170m",
         "helmy-hassan-ali-220m-lux",
-        "helmy-hassan-ali-160m",
-        "sunview-mall-207m"
+        "helmy-hassan-ali-160m"
       ]
     },
     "hay-sabe-115m": {
@@ -2746,9 +2779,9 @@
         "apartments-for-sale"
       ],
       "related": [
+        "apartment-sale-ninth-district-mostafa-nahas-170m",
         "apartment-sale-rabaa-investment-abbas-elakkad-165m",
-        "abu-dawood-fakhry-167m",
-        "rabaa-square-135m-lux"
+        "abu-dawood-fakhry-167m"
       ]
     },
     "ismail-wahby-160m-luxury": {
@@ -2890,9 +2923,9 @@
         "apartments-for-sale"
       ],
       "related": [
+        "apartment-sale-ninth-district-mostafa-nahas-170m",
         "apartment-sale-rabaa-investment-abbas-elakkad-165m",
-        "ibrahim-nawara-175m",
-        "abu-dawood-fakhry-167m"
+        "ibrahim-nawara-175m"
       ]
     },
     "nasr-street-furnished": {
@@ -3082,9 +3115,9 @@
         "apartments-for-sale"
       ],
       "related": [
+        "apartment-sale-ninth-district-mostafa-nahas-170m",
         "apartment-sale-rabaa-investment-abbas-elakkad-165m",
-        "ibrahim-nawara-175m",
-        "abu-dawood-fakhry-167m"
+        "ibrahim-nawara-175m"
       ]
     },
     "obour-buildings-rent-47": {
@@ -3393,8 +3426,8 @@
       ],
       "related": [
         "helmy-hassan-ali-220m-lux",
-        "hassan-maamoun-175m-lux",
-        "helmy-hassan-ali-160m"
+        "apartment-sale-ninth-district-mostafa-nahas-170m",
+        "hassan-maamoun-175m-lux"
       ]
     },
     "taawuniyat-hassan-maamoun": {
@@ -3438,9 +3471,9 @@
         "apartments-for-sale"
       ],
       "related": [
+        "apartment-sale-ninth-district-mostafa-nahas-170m",
         "apartment-sale-rabaa-investment-abbas-elakkad-165m",
-        "ibrahim-nawara-175m",
-        "abu-dawood-fakhry-167m"
+        "ibrahim-nawara-175m"
       ]
     },
     "tayaran-main-225m-luxury": {

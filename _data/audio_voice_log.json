@@ -41,18 +41,18 @@
       "scope": "script.cta.requestCanonicalVariants"
     }
   ],
-  "measuredAt": "2026-12-11",
+  "measuredAt": "2026-12-21",
   "measurementTool": "scripts/audio/measure_voice_identity.py",
   "totals": {
-    "audioFiles": 149,
-    "linkedToPublishedPages": 145,
+    "audioFiles": 150,
+    "linkedToPublishedPages": 146,
     "retiredOrphans": 4,
     "ownerChosenReference": 1,
-    "producedUnderSpec": 145,
+    "producedUnderSpec": 146,
     "legacyGrandfathered": 1,
     "byClassification": {
       "reference": 1,
-      "clear-difference": 27,
+      "clear-difference": 28,
       "compatible-with-reference": 113,
       "possible-deviation-review": 8
     }
@@ -5694,6 +5694,41 @@
       "replacesPublishedFile": false,
       "originalSha256BeforeReplacement": null,
       "note": "صوت إعلان عقار جديد؛ التسجيل مطابق للمواصفة الفنية."
+    },
+    {
+      "slug": "apartment-sale-ninth-district-mostafa-nahas-170m",
+      "audioFile": "assets/audio/properties/apartment-sale-ninth-district-mostafa-nahas-170m.mp3",
+      "propertySource": "_properties/2026-12-21-apartment-sale-ninth-district-mostafa-nahas-170m.md",
+      "origin": "produced-under-spec",
+      "productionSession": "unified-pipeline (2026-12-21)",
+      "producedAt": "2026-12-21",
+      "engine": "Arena built-in TTS",
+      "voiceId": "voice-02",
+      "voiceIdScope": "session-local",
+      "voiceIdPersistent": false,
+      "auditionRounds": 3,
+      "auditionLanguage": "ar-EG",
+      "auditionTextSource": "listing-script",
+      "speakerCosineToReference": 0.8712,
+      "sameVoiceBandMin": 0.9116,
+      "sameVoiceBandP5": 0.9351,
+      "classification": "clear-difference",
+      "approval": "owner-in-session",
+      "approvalReason": "وافق المالك بعد إبلاغه أن القياس 0.8712 أقل من نطاق الهوية على استخدام الصوت الثالث باستثناء لهذا الإعلان فقط.",
+      "ownerOverride": true,
+      "ownerOverrideReason": "وافق المالك بعد إبلاغه أن القياس 0.8712 أقل من نطاق الهوية على استخدام الصوت الثالث باستثناء لهذا الإعلان فقط.",
+      "ownerOverrideApprovedBy": "مالك المشروع",
+      "identityLimit": "إعادة إنتاج صوت المرجع نفسه مستحيلة تقنيًا بالمحرك الحالي. أفضل متاح = معاينة بشرية في كل جلسة + قياس موضوعي + توثيق.",
+      "durationSeconds": 26.904,
+      "durationLabel": "27 ثانية",
+      "bytes": 109866,
+      "sha256": "6905ae53209911fa8e1cda5aa414d8b42e6c676e2ae48a9579ea6df5e981b4e9",
+      "script": "بتدور على شقة سوبر لوكس في مدينة نصر؟ شقة للبيع في المنطقة التاسعة، خلف مسجد التوحيد والنور، وواجهة على مصطفى النحاس. مية وسبعين متر بالعقد، الدور الأرضي بمدخل خاص. تلات غرف، وريسيبشن تلات قطع، وحمامين ومطبخ أمريكي. بعض المنقولات بالاتفاق، والسعر خمسة مليون جنيه. لو عجبك، كلمني دلوقتي على واتساب سمسار طلبك ونحدد معاينة.",
+      "words": 54,
+      "linkedToPublishedPage": true,
+      "replacesPublishedFile": false,
+      "originalSha256BeforeReplacement": null,
+      "note": null
     }
   ]
 }

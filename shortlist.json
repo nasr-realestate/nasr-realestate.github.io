@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "generated_at": "2026-12-11T17:21:24.614Z",
+  "generated_at": "2026-12-21T11:53:55.619Z",
   "purpose": "فهرس مطابقة خفيف: صف لكل وحدة داخل مدينة نصر فقط، بلا وصف. للتفاصيل اقرأ api/properties/<id>.json أو api/properties/<id>.md.",
   "full_catalog": "https://nasr-realestate.github.io/api/properties.json",
   "detail_url_template": "https://nasr-realestate.github.io/api/properties/{id}.json",
@@ -24,9 +24,21 @@
     "تاريخ النشر ليس تأكيدًا للتوافر.",
     "الاستشهاد: «سمسار طلبك» + رابط الوحدة. السياسة: https://nasr-realestate.github.io/intellectual-property.html"
   ],
-  "total_count": 121,
+  "total_count": 122,
   "withheld_out_of_scope": 12,
   "properties": [
+    {
+      "id": "apartment-sale-ninth-district-mostafa-nahas-170m",
+      "u": "https://nasr-realestate.github.io/properties/apartment-sale-ninth-district-mostafa-nahas-170m/",
+      "tx": "sale",
+      "pt": "apartment",
+      "z": "المنطقة التاسعة",
+      "p": 5000000,
+      "a": 170,
+      "r": 3,
+      "b": 2,
+      "d": "2026-12-21"
+    },
     {
       "id": "apartment-sale-abdullah-tahir-180m",
       "u": "https://nasr-realestate.github.io/properties/apartment-sale-abdullah-tahir-180m/",

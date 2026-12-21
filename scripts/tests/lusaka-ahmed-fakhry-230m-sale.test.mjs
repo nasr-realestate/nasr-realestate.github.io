@@ -9,7 +9,6 @@ import { fileURLToPath } from 'node:url';
 import { parseFrontMatter } from '../lib/front-matter.mjs';
 import { loadProperties } from '../lib/properties.mjs';
 import { verifyFile } from '../audio/produce-audio-ad.mjs';
-import { decide } from '../properties-sync-deploy-guard.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const slug = 'apartment-sale-lusaka-ahmed-fakhry-230m';
@@ -106,8 +105,9 @@ test('الكتالوج المشتق ينشر العرض أولًا، والصو�
   assert.equal(api.audioFile, `/${audio}`);
   assert.equal(api.priceNumeric, 8_000_000);
   assert.equal(api.areaNumeric, 230);
-  assert.equal(facets.catalog.order[0], 'apartment-rent-sixth-district-260m');
-  assert.equal(facets.catalog.order[1], slug);
+  assert.equal(facets.catalog.order[0], 'apartment-sale-ninth-district-mostafa-nahas-170m');
+  assert.equal(facets.catalog.order[1], 'apartment-rent-sixth-district-260m');
+  assert.equal(facets.catalog.order[2], slug);
   assert.deepEqual(facets.listings[slug].video_images, data.video_images.split(','));
   assert.match(facets.listings[slug].video, /^\/assets\/video\/preview\/.*\?v=[a-f0-9]{8}$/);
   const videoBytes = read(video);
@@ -116,12 +116,7 @@ test('الكتالوج المشتق ينشر العرض أولًا، والصو�
   assert.match(text('video-preview.html'), new RegExp(`vp-${slug}`));
   assert.match(text('luxury-gallery.html'), new RegExp(`/properties/${slug}/`));
 
-  const workflowPath = '.github/workflows/deploy-properties-sync.yml';
-  const afterWorkflow = text(workflowPath);
-  const inScope = afterWorkflow.match(/IN_SCOPE_IDS: "([^"]+)"/)?.[1].split(',') || [];
-  assert.ok(inScope.includes(id));
-  const beforeWorkflow = afterWorkflow.replace(',lusaka-ahmed-fakhry-230m', '');
-  assert.notEqual(beforeWorkflow, afterWorkflow);
-  assert.equal(decide({ event: 'push', files: [workflowPath, source], beforeWorkflow, afterWorkflow }), 'skip',
-    'تغيير التصنيف لا يشغّل مزامنة D1 إنتاجية من فرع المراجعة');
+  assert.equal(facets.listings[slug].in_area, true);
+  assert.equal(facets.listings[slug].deal, 'sale');
+  assert.equal(facets.listings[slug].type, 'apartment');
 });

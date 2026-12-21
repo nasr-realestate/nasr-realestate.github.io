@@ -283,7 +283,7 @@ def encode_slideshow(posters, aud, dur, zoom, out):
             f"[{i}:v]zoompan=z='min(1+{zoom}*on/{frames},1+{zoom})':"
             f"x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':"
             f"d=1:s={W}x{H}:fps={fps},"
-            f"trim=duration={segment:.4f},settb=AVTB,setpts=PTS-STARTPTS[v{i}]"
+            f"trim=duration={segment:.4f},settb=AVTB,setpts=PTS-STARTPTS,fps={fps}[v{i}]"
         )
     inputs.extend(['-i', aud])
     previous = 'v0'
