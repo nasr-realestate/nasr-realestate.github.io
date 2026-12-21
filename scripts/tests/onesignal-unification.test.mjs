@@ -44,5 +44,8 @@ test('العامل الموحّد + الواجهة العامة محميّان �
   assert.match(osWorker, /importScripts\("\/sw\.js"\)|importScripts\('\/sw\.js'\)/, 'استيراد كاش PWA — عامل واحد');
   const inc = read('_includes/push-notifications.html');
   assert.match(inc, /push-notifications\.js\?v=20261208-onesignal/, 'مقبض الكاش محدَّث بعد التوحيد');
-  assert.ok(existsSync(new URL('../../sw.js', import.meta.url)), 'sw.js يبقى (الكاش) — لا يُحذف');
+  const pwa = read('_includes/pwa.html');
+  assert.match(pwa, /\.register\('\{\{ "\/OneSignalSDKWorker\.js" \| relative_url \}\}'/,
+    'PWA and OneSignal must register the same root worker, not competing workers at the same scope');
+  assert.ok(existsSync(new URL('../../sw.js', import.meta.url)), 'sw.js remains the cache worker imported by the unified root worker');
 });

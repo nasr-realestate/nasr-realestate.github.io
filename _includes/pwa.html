@@ -11,7 +11,7 @@
   هذا الملف هو المصدر الوحيد لكل ما يخص الـ PWA:
   • وسم المانيفست → /manifest.json (بديل /site.webmanifest)
   • وسوم الثيم للـ Android / iOS
-  • تسجيل /sw.js بنطاق الجذر "/"
+  • تسجيل /OneSignalSDKWorker.js بنطاق الجذر "/" (يستورد OneSignal ثم sw.js)
 
   ملاحظة: المانيفست يجب أن يكون واحداً لكل صفحة — لذلك أُزيل الوسم
   القديم من _includes/favicon.html حتى لا يتقدم عليه في ترتيب الـ head.
@@ -35,7 +35,7 @@
   if ('serviceWorker' in navigator) {
     window.addEventListener('load', function () {
       navigator.serviceWorker
-        .register('{{ "/sw.js" | relative_url }}', { scope: '{{ "/" | relative_url }}' })
+        .register('{{ "/OneSignalSDKWorker.js" | relative_url }}', { scope: '{{ "/" | relative_url }}' })
         .then(function (reg) { console.log('SW registered:', reg.scope); })
         .catch(function (err) { console.warn('SW failed:', err); });
     });
