@@ -2,17 +2,18 @@
   "_comment": "مولّد آليًا — لا تعدّله يدويًا. node scripts/build-listing-facets.mjs",
   "min_listings_for_index": 6,
   "totals": {
-    "all": 134,
-    "in_area": 122,
+    "all": 135,
+    "in_area": 123,
     "out_of_area": 12,
-    "in_area_sale": 99,
+    "in_area_sale": 100,
     "in_area_rent": 23
   },
   "catalog": {
     "per_page": 24,
     "total_pages": 6,
-    "version": "3d458f086fe4",
+    "version": "da9accb4350f",
     "order": [
+      "apartment-sale-seventh-district-nabawi-el-mohandes-110m",
       "apartment-sale-ninth-district-mostafa-nahas-170m",
       "apartment-rent-sixth-district-260m",
       "apartment-sale-lusaka-ahmed-fakhry-230m",
@@ -153,12 +154,12 @@
   ],
   "segments": {
     "apartments-for-sale": {
-      "count": 85,
+      "count": 86,
       "indexable": true,
-      "sale": 85,
+      "sale": 86,
       "rent": 0,
       "by_type": {
-        "apartment": 82,
+        "apartment": 83,
         "villa": 3
       },
       "sale_price": {
@@ -259,17 +260,17 @@
       }
     },
     "seventh-district": {
-      "count": 11,
+      "count": 12,
       "indexable": true,
-      "sale": 8,
+      "sale": 9,
       "rent": 3,
       "by_type": {
-        "apartment": 8,
+        "apartment": 9,
         "office": 1,
         "villa": 2
       },
       "sale_price": {
-        "min": 3250000,
+        "min": 2500000,
         "max": 7000000
       },
       "rent_price": {
@@ -770,9 +771,9 @@
         "apartments-for-sale"
       ],
       "related": [
+        "apartment-sale-seventh-district-nabawi-el-mohandes-110m",
         "apartment-sale-ninth-district-mostafa-nahas-170m",
-        "apartment-sale-lusaka-ahmed-fakhry-230m",
-        "apartment-sale-tbk-hassan-maamoun-98m"
+        "apartment-sale-lusaka-ahmed-fakhry-230m"
       ]
     },
     "shop-abbas-elakkad-60m-jan26": {
@@ -1618,9 +1619,9 @@
         "apartments-for-sale"
       ],
       "related": [
+        "apartment-sale-seventh-district-nabawi-el-mohandes-110m",
         "apartment-sale-ninth-district-mostafa-nahas-170m",
-        "apartment-sale-lusaka-ahmed-fakhry-230m",
-        "apartment-sale-tbk-hassan-maamoun-98m"
+        "apartment-sale-lusaka-ahmed-fakhry-230m"
       ]
     },
     "apartment-sale-moussa-el-kazem-nasr-city-280m": {
@@ -2313,6 +2314,30 @@
         "sunview-mall-207m"
       ]
     },
+    "apartment-sale-seventh-district-nabawi-el-mohandes-110m": {
+      "id": "seventh-district-nabawi-el-mohandes-110m",
+      "in_area": true,
+      "out_of_area_reasons": [],
+      "deal": "sale",
+      "type": "apartment",
+      "furnished": null,
+      "price": 2500000,
+      "area": 110,
+      "rooms": 3,
+      "baths": 1,
+      "date": "2026-12-21",
+      "card_image": "/assets/img/properties/cards/seventh-district-nabawi-el-mohandes-110m.webp",
+      "image": "/assets/img/properties/seventh-district-nabawi-el-mohandes-110m.webp",
+      "segments": [
+        "apartments-for-sale",
+        "seventh-district"
+      ],
+      "related": [
+        "hay-sabe-115m",
+        "apartment-sale-safarat-100m",
+        "apartment-sale-al-hayat-towers-nasr-city-162m"
+      ]
+    },
     "admin-hq-enppi": {
       "id": "admin-hq-enppi",
       "in_area": true,
@@ -2733,8 +2758,8 @@
       ],
       "related": [
         "apartment-sale-safarat-100m",
-        "apartment-sale-al-hayat-towers-nasr-city-162m",
-        "safarat-safwa-170m"
+        "apartment-sale-seventh-district-nabawi-el-mohandes-110m",
+        "apartment-sale-al-hayat-towers-nasr-city-162m"
       ]
     },
     "hay-sabe-moqadas-qabari-200m": {
@@ -3450,7 +3475,7 @@
       "related": [
         "zahraa-nasr-86m",
         "zahraa-nasr-city-130m",
-        "truegate-compound-waha-108m"
+        "apartment-sale-seventh-district-nabawi-el-mohandes-110m"
       ]
     },
     "tawfik-al-bakry-250m": {
@@ -3522,7 +3547,7 @@
       "related": [
         "taawuniyat-hassan-maamoun",
         "zahraa-nasr-city-130m",
-        "truegate-compound-waha-108m"
+        "apartment-sale-seventh-district-nabawi-el-mohandes-110m"
       ]
     },
     "zahraa-nasr-city-130m": {
@@ -3545,7 +3570,7 @@
       "related": [
         "taawuniyat-hassan-maamoun",
         "zahraa-nasr-86m",
-        "truegate-compound-waha-108m"
+        "apartment-sale-seventh-district-nabawi-el-mohandes-110m"
       ]
     },
     "zone1-luxury-225m": {

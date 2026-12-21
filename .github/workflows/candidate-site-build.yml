@@ -63,4 +63,4 @@ jobs:
           bash scripts/package-pages-artifact.sh _site "$RUNNER_TEMP/artifact.tar"
       - name: Run focused site and deployment-contract tests
         if: always()
-        run: node --test scripts/tests/front-matter.test.mjs scripts/tests/listing-facets.test.mjs scripts/tests/sitemaps.test.mjs scripts/tests/internal-docs-not-published.test.mjs scripts/tests/deploy-workflow.test.mjs
+        run: node --test scripts/tests/front-matter.test.mjs scripts/tests/listing-facets.test.mjs scripts/tests/sitemaps.test.mjs scripts/tests/internal-docs-not-published.test.mjs scripts/tests/deploy-workflow.test.mjs scripts/tests/catalog-search.test.mjs scripts/tests/seventh-district-nabawi-110m.test.mjs

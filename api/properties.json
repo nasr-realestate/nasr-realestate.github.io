@@ -1,6 +1,6 @@
 {
   "schema_version": "3.0",
-  "generated_at": "2026-12-21T11:53:55.619Z",
+  "generated_at": "2026-12-21T12:39:06.645Z",
   "rights": {
     "policy_version": "1.0",
     "updated_at": "2026-11-12",
@@ -27,21 +27,21 @@
     "scope_note": "تسري هذه السياسة على الأعمال الأصلية التي يملكها صاحب المشروع فقط. وتظل حقوق المكتبات والخطوط والأيقونات والمواد المرخّصة والوقائع العقارية وأصول العقارات وصورها لأصحابها الأصليين، ولا ينشئ هذا التوثيق ملكية لحقوق الغير أو سندًا لملكية عقار.",
     "citation": "سمسار طلبك — طارق طنطاوي، مع رابط الصفحة الأصلية"
   },
-  "total_count": 134,
+  "total_count": 135,
   "scope": {
     "name": "مدينة نصر",
-    "in_nasr_city": 122,
+    "in_nasr_city": 123,
     "out_of_nasr_city": 12
   },
   "base_url": "https://nasr-realestate.github.io",
   "facets": {
-    "total": 134,
+    "total": 135,
     "by_transaction": {
-      "sale": 108,
+      "sale": 109,
       "rent": 26
     },
     "by_property_type": {
-      "apartment": 104,
+      "apartment": 105,
       "shop": 12,
       "office": 10,
       "villa": 7,
@@ -52,8 +52,8 @@
       "عباس العقاد": 9,
       "مصطفى النحاس": 9,
       "المنطقة السادسة": 8,
+      "الحي السابع": 7,
       "حسن المأمون": 7,
-      "الحي السابع": 6,
       "شارع الطيران": 6,
       "المنطقة الأولى": 5,
       "المنطقة التاسعة": 5,
@@ -227,12 +227,12 @@
     },
     "price_by_type": {
       "apartment": {
-        "count": 104,
+        "count": 105,
         "sale": {
           "min": 1100000,
           "max": 13000000,
           "median": 5000000,
-          "count": 85
+          "count": 86
         },
         "rent": {
           "min": 9000,
@@ -301,7 +301,7 @@
       "min": 1100000,
       "max": 120000000,
       "median": 5500000,
-      "count": 104
+      "count": 105
     },
     "overall_rent_price": {
       "min": 9000,
@@ -343,6 +343,42 @@
       "status": "available",
       "last_confirmed_at": "2026-12-21",
       "availability_status": "confirmed_on_date",
+      "date": "2026-12-21T00:00:00.000Z",
+      "datePosted": "2026-12-21",
+      "scope": "city"
+    },
+    {
+      "id": "seventh-district-nabawi-el-mohandes-110m",
+      "slug": "apartment-sale-seventh-district-nabawi-el-mohandes-110m",
+      "title": "شقة 110م للبيع في الحي السابع — شارع النبوي المهندس",
+      "metaTitle": "شقة 110م للبيع في الحي السابع، مدينة نصر | 2,500,000 ج.م",
+      "url": "https://nasr-realestate.github.io/properties/apartment-sale-seventh-district-nabawi-el-mohandes-110m/",
+      "path": "/properties/apartment-sale-seventh-district-nabawi-el-mohandes-110m/",
+      "transaction": "sale",
+      "propertyType": "apartment",
+      "category": "apartments",
+      "location": "الحي السابع — شارع النبوي المهندس أمام قطاع ناصر، مدينة نصر",
+      "zone": "الحي السابع",
+      "price": "2,500,000 ج.م",
+      "priceNumeric": 2500000,
+      "priceIsMonthly": false,
+      "currency": "EGP",
+      "area": "110 متر مربع",
+      "areaNumeric": 110,
+      "rooms": "3 غرف وريسبشن",
+      "roomsNumeric": 3,
+      "baths": "حمام واحد",
+      "bathsNumeric": 1,
+      "floor": "الدور الخامس والأخير",
+      "finish": "",
+      "furnished": null,
+      "description": "شقة للبيع في الحي السابع بمدينة نصر، شارع النبوي المهندس أمام قطاع ناصر. مساحة 110م، 3 غرف وريسبشن وحمام ومطبخ، بالدور الخامس والأخير. السعر 2,500,000 جنيه.",
+      "image": "https://nasr-realestate.github.io/assets/img/properties/seventh-district-nabawi-el-mohandes-110m.webp",
+      "imageFile": "seventh-district-nabawi-el-mohandes-110m.webp",
+      "audioFile": null,
+      "status": "needs_confirmation",
+      "last_confirmed_at": null,
+      "availability_status": "needs_confirmation",
       "date": "2026-12-21T00:00:00.000Z",
       "datePosted": "2026-12-21",
       "scope": "city"

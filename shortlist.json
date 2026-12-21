@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "generated_at": "2026-12-21T11:53:55.619Z",
+  "generated_at": "2026-12-21T12:39:06.645Z",
   "purpose": "فهرس مطابقة خفيف: صف لكل وحدة داخل مدينة نصر فقط، بلا وصف. للتفاصيل اقرأ api/properties/<id>.json أو api/properties/<id>.md.",
   "full_catalog": "https://nasr-realestate.github.io/api/properties.json",
   "detail_url_template": "https://nasr-realestate.github.io/api/properties/{id}.json",
@@ -24,7 +24,7 @@
     "تاريخ النشر ليس تأكيدًا للتوافر.",
     "الاستشهاد: «سمسار طلبك» + رابط الوحدة. السياسة: https://nasr-realestate.github.io/intellectual-property.html"
   ],
-  "total_count": 122,
+  "total_count": 123,
   "withheld_out_of_scope": 12,
   "properties": [
     {
@@ -37,6 +37,18 @@
       "a": 170,
       "r": 3,
       "b": 2,
+      "d": "2026-12-21"
+    },
+    {
+      "id": "apartment-sale-seventh-district-nabawi-el-mohandes-110m",
+      "u": "https://nasr-realestate.github.io/properties/apartment-sale-seventh-district-nabawi-el-mohandes-110m/",
+      "tx": "sale",
+      "pt": "apartment",
+      "z": "الحي السابع",
+      "p": 2500000,
+      "a": 110,
+      "r": 3,
+      "b": 1,
       "d": "2026-12-21"
     },
     {
