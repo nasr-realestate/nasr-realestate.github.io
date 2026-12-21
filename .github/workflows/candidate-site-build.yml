@@ -1,0 +1,66 @@
+name: Candidate site build (no deployment)
+
+on:
+  pull_request:
+    branches: [master]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 20
+    steps:
+      - name: Check out candidate
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install JavaScript dependencies without lifecycle scripts
+        run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Set up Ruby
+        uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: '3.1'
+          bundler-cache: false
+      - name: Install Jekyll dependencies
+        run: bundle install --jobs 4 --retry 2
+      - name: Check listing order and voice assets
+        run: |
+          node scripts/build-listing-facets.mjs --check
+          node scripts/audio/verify-voice-identity.mjs
+      - name: Build candidate site locally on the runner
+        env:
+          JEKYLL_ENV: production
+        run: |
+          bundle exec jekyll build --destination _site
+          node scripts/build-ai-artifacts.mjs --out=_site
+      - name: Validate generated site without publishing
+        run: |
+          for path in app docs scripts server.js AGENTS.md MASTER_AGENT_CONSTITUTION.md; do
+            if [ -e "_site/$path" ]; then
+              echo "::error::Internal path present in build: $path"
+              exit 1
+            fi
+          done
+          status=0
+          node scripts/check-built-site.mjs _site > "$RUNNER_TEMP/site-check.log" 2>&1 || status=$?
+          cat "$RUNNER_TEMP/site-check.log"
+          if [ "$status" -ne 0 ]; then
+            message=$(head -n 65 "$RUNNER_TEMP/site-check.log" | python3 -c 'import sys; print(sys.stdin.read().replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A"))')
+            printf '::error::%s\n' "$message"
+            exit "$status"
+          fi
+      - name: Test production safeguards and archive without publishing
+        run: |
+          node --test scripts/tests/production-workflow-guard.test.mjs
+          bash scripts/package-pages-artifact.sh _site "$RUNNER_TEMP/artifact.tar"
+      - name: Run focused source tests
+        if: always()
+        # These two legacy checks require absent test/sync workflows. Keep
+        # them explicitly skipped for this isolated build; all other tests run.
+        run: node --test --test-skip-pattern='the deploy path never runs npm|خارج النطاق = نفس قائمة' scripts/tests/front-matter.test.mjs scripts/tests/listing-facets.test.mjs scripts/tests/sitemaps.test.mjs scripts/tests/internal-docs-not-published.test.mjs

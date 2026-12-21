@@ -1,0 +1,8 @@
+{% comment %}
+GitHub Pages (github-pages ~> 231) pins jekyll-seo-tag 2.8.0, which renders
+Twitter image/title as property= instead of name=. Render SEO once and normalize
+those two attributes in-place; do not add a second image or title meta tag.
+With newer jekyll-seo-tag versions already using name=, the replacements are no-ops.
+{% endcomment %}
+{% capture seo_tags %}{% seo %}{% endcapture %}
+{{ seo_tags | replace: 'property="twitter:image"', 'name="twitter:image"' | replace: 'property="twitter:title"', 'name="twitter:title"' }}

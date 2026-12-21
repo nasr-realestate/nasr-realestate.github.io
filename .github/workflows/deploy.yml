@@ -1,0 +1,89 @@
+name: Production Pages (manual and reviewed)
+
+# No push or PR trigger: merging this file cannot itself deploy the site.
+on:
+  workflow_dispatch:
+    inputs:
+      reviewed_sha:
+        description: Full master commit SHA reviewed for this deployment
+        required: true
+        type: string
+      approval:
+        description: Type REVIEWED_AND_APPROVED after reviewing listings and requests
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages-production
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 20
+    steps:
+      - name: Require explicit review of the exact master revision
+        env:
+          REVIEWED_SHA: ${{ inputs.reviewed_sha }}
+          APPROVAL: ${{ inputs.approval }}
+        run: |
+          set -eu
+          test "$GITHUB_REF" = 'refs/heads/master'
+          test "$REVIEWED_SHA" = "$GITHUB_SHA"
+          test "$APPROVAL" = 'REVIEWED_AND_APPROVED'
+      - name: Check out reviewed revision
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Set up Ruby
+        uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: '3.1'
+          bundler-cache: false
+      - name: Install Jekyll dependencies
+        run: bundle install --jobs 4 --retry 2
+      - name: Verify listing order and audio
+        run: |
+          node scripts/build-listing-facets.mjs --check
+          node scripts/audio/verify-voice-identity.mjs
+      - name: Build and validate the reviewed site
+        env:
+          JEKYLL_ENV: production
+        run: |
+          bundle exec jekyll build --destination _site
+          node scripts/build-ai-artifacts.mjs --out=_site
+          node scripts/check-built-site.mjs _site
+      - name: Stamp and package Pages artifact
+        run: |
+          mkdir -p _site/.well-known
+          printf '{"sha":"%s","ref":"%s","run_id":"%s"}\n' "$GITHUB_SHA" "$GITHUB_REF_NAME" "$GITHUB_RUN_ID" > _site/.well-known/deploy-info.json
+          bash scripts/package-pages-artifact.sh _site "$RUNNER_TEMP/artifact.tar"
+      - name: Upload Pages artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: github-pages
+          path: ${{ runner.temp }}/artifact.tar
+          retention-days: 1
+          if-no-files-found: error
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-22.04
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.pages.outputs.page_url }}
+    steps:
+      - name: Deploy reviewed site to GitHub Pages
+        id: pages
+        uses: actions/deploy-pages@v4

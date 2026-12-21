@@ -1,0 +1,17 @@
+{%- comment -%}
+  مشغّل اختياري خارج رابط البطاقة، حتى لا تتداخل عناصر تفاعلية.
+  الصورة فقط قبل فتح المشغّل؛ preload=none يمنع تنزيل الفيديو قبل التشغيل.
+  يُستدعى حصراً عندما يثبت listing_facets وجود ملف MP4 وصورة العرض.
+{%- endcomment -%}
+{%- if include.video and include.poster -%}
+<details class="property-card-video" name="listing-card-video">
+  <summary>
+    <i class="fas fa-play" aria-hidden="true"></i>
+    <span class="card-video-open">شاهد الفيديو</span><span class="card-video-close">إغلاق الفيديو</span>
+  </summary>
+  <video controls playsinline preload="none" poster="{{ include.poster | relative_url }}" aria-label="فيديو {{ include.title | escape }}">
+    <source src="{{ include.video | relative_url }}" type="video/mp4">
+    متصفحك لا يدعم تشغيل الفيديو.
+  </video>
+</details>
+{%- endif -%}
