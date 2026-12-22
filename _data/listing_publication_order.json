@@ -1,7 +1,8 @@
 {
-  "_comment": "Reviewed display order for in-area listings. Prepend each newly published listing in its publishing PR; never infer publication order from front-matter date or filename. The 5 leading listings were checked against master additions and successful Pages runs; older entries preserve their prior day-based order without claiming verified publication timestamps. build-listing-facets fails if any in-area listing is missing, duplicated, or out of scope.",
+  "_comment": "Reviewed display order for in-area listings. Insert each new listing at the top of its transaction segment; when sale and rent entries for the same unit are published together, keep the rent entry first and sale directly after it. Never infer publication order from front-matter date or filename. build-listing-facets fails if any in-area listing is missing, duplicated, or out of scope.",
   "order": [
     "apartment-rent-furnished-imad-eldin-kamel-175m",
+    "apartment-sale-furnished-imad-eldin-kamel-175m",
     "apartment-sale-seventh-district-nabawi-el-mohandes-110m",
     "apartment-sale-ninth-district-mostafa-nahas-170m",
     "apartment-rent-sixth-district-260m",

@@ -1,0 +1,61 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { parseFrontMatter } from '../lib/front-matter.mjs';
+import { normalizeProperty } from '../lib/properties.mjs';
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
+const ID = 'apartment-sale-furnished-imad-eldin-kamel-175m';
+const SOURCE = `_properties/2026-12-21-${ID}.md`;
+const RENT_ID = 'apartment-rent-furnished-imad-eldin-kamel-175m';
+const text = (rel) => fs.readFileSync(path.join(ROOT, rel), 'utf8');
+const { data } = parseFrontMatter(text(SOURCE));
+
+test('عرض البيع منفصل عن الإيجار، بسعر معلن كتقدير سوقي لا كتقييم رسمي', () => {
+  const property = normalizeProperty(data, ID);
+  assert.equal(data.id, ID);
+  assert.equal(property.transaction, 'sale');
+  assert.equal(data.category, 'apartments');
+  assert.equal(property.priceNumeric, 5_000_000);
+  assert.match(data.price, /استرشادي قابل للتفاوض/);
+  assert.equal(property.areaNumeric, 175);
+  assert.equal(data.floor, 'الدور الرابع');
+  assert.equal(data.furnished, true);
+  assert.equal(property.status, 'needs_confirmation');
+  assert.equal(data.roomsNumeric, undefined);
+  assert.equal(data.bathsNumeric, undefined);
+  assert.equal(property.priceIsMonthly, false);
+  assert.ok(fs.existsSync(path.join(ROOT, `_properties/2026-12-21-${RENT_ID}.md`)));
+});
+
+test('يستخدم صورة مطبخ مختلفة كصورة رئيسية، بلا فيديو أو ملفات فيديو مولّدة', () => {
+  assert.equal(data.image_file, 'apartment-rent-furnished-imad-eldin-kamel-175m-kitchen.webp');
+  assert.notEqual(data.image_file, `apartment-rent-furnished-imad-eldin-kamel-175m.webp`);
+  const images = [data.image_file, data.image_2, data.image_3, data.image_4];
+  assert.equal(new Set(images).size, images.length);
+  for (const name of images) {
+    const image = fs.readFileSync(path.join(ROOT, 'assets/img/properties', name));
+    assert.ok(image.length > 1000, name);
+    assert.equal(image.toString('ascii', 0, 4), 'RIFF', name);
+    assert.equal(image.toString('ascii', 8, 12), 'WEBP', name);
+  }
+  assert.equal(Object.hasOwn(data, 'video_file'), false);
+  assert.equal(Object.hasOwn(data, 'video_images'), false);
+  assert.equal(fs.existsSync(path.join(ROOT, `assets/video/properties/${ID}.mp4`)), false);
+});
+
+test('يدخل فهرس شقق البيع مع بقاء فيديو العرض فارغًا', () => {
+  const facets = JSON.parse(text('_data/listing_facets.json'));
+  const listing = facets.listings[ID];
+  assert.ok(listing);
+  assert.equal(listing.deal, 'sale');
+  assert.equal(listing.price, 5_000_000);
+  assert.equal(listing.area, 175);
+  assert.ok(listing.segments.includes('apartments-for-sale'));
+  assert.equal(listing.video, undefined);
+  assert.equal(listing.video_images, undefined);
+  assert.equal(facets.catalog.order[0], RENT_ID);
+  assert.equal(facets.catalog.order[1], ID);
+});
