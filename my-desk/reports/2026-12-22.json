@@ -1,0 +1,43 @@
+{
+  "schema": 1,
+  "generated_at": "2026-12-22T08:51:45.462Z",
+  "day": "2026-12-22",
+  "stats": {
+    "clients": 102,
+    "properties": 137,
+    "conversations_today": 0,
+    "messages_today": 0
+  },
+  "headline": "وصلت 1 عقار جديد اليوم — راجعها وقت ما تشاء",
+  "cards": [
+    {
+      "id": "r-props-new",
+      "tone": "info",
+      "source": "repo",
+      "at": "2026-12-22",
+      "text": "وصلت 1 عقار جديد اليوم إلى المستودع",
+      "expires": "2026-12-23T22:00:00.000Z",
+      "priority": "normal"
+    },
+    {
+      "id": "furnished-rent-imad-eldin-kamel-175m-2026-12-21",
+      "tone": "good",
+      "text": "شقة مفروشة للإيجار بمدينة نصر — 175م²، الدور الرابع، عند تقاطع عماد الدين كامل وأنور المفتي. الإيجار 25,000 جنيه شهريًا. التوافر يحتاج تأكيد المالك؛ راجع الإعلان قبل ترتيب المعاينة.",
+      "source": "agent",
+      "at": "2026-12-21",
+      "expires": "2026-12-22T22:00:00.000Z",
+      "priority": "normal",
+      "link": "https://nasr-realestate.github.io/properties/apartment-rent-furnished-imad-eldin-kamel-175m/",
+      "cat": "عرض",
+      "title": "شقة مفروشة للإيجار — عماد الدين كامل وأنور المفتي"
+    }
+  ],
+  "metrics": {
+    "offers_today": 0,
+    "requests_today": 0,
+    "followups_due_week": 0,
+    "deals_open": 0,
+    "deals_value": 0,
+    "owner_decisions_today": 0
+  }
+}
