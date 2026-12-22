@@ -2,18 +2,19 @@
   "_comment": "مولّد آليًا — لا تعدّله يدويًا. node scripts/build-listing-facets.mjs",
   "min_listings_for_index": 6,
   "totals": {
-    "all": 136,
-    "in_area": 124,
+    "all": 137,
+    "in_area": 125,
     "out_of_area": 12,
-    "in_area_sale": 100,
+    "in_area_sale": 101,
     "in_area_rent": 24
   },
   "catalog": {
     "per_page": 24,
     "total_pages": 6,
-    "version": "b2971ff461d9",
+    "version": "ac234f251a6a",
     "order": [
       "apartment-rent-furnished-imad-eldin-kamel-175m",
+      "apartment-sale-furnished-imad-eldin-kamel-175m",
       "apartment-sale-seventh-district-nabawi-el-mohandes-110m",
       "apartment-sale-ninth-district-mostafa-nahas-170m",
       "apartment-rent-sixth-district-260m",
@@ -155,12 +156,12 @@
   ],
   "segments": {
     "apartments-for-sale": {
-      "count": 86,
+      "count": 87,
       "indexable": true,
-      "sale": 86,
+      "sale": 87,
       "rent": 0,
       "by_type": {
-        "apartment": 83,
+        "apartment": 84,
         "villa": 3
       },
       "sale_price": {
@@ -513,9 +514,9 @@
         "apartments-for-sale"
       ],
       "related": [
+        "apartment-sale-furnished-imad-eldin-kamel-175m",
         "apartment-sale-ninth-district-mostafa-nahas-170m",
-        "apartment-sale-rabaa-investment-abbas-elakkad-165m",
-        "ibrahim-nawara-175m"
+        "apartment-sale-rabaa-investment-abbas-elakkad-165m"
       ]
     },
     "elnozha-saudi-170m": {
@@ -606,8 +607,8 @@
       "segments": [],
       "related": [
         "ahly-club-ext-158m",
-        "apartment-sale-ninth-district-mostafa-nahas-170m",
-        "apartment-sale-rabaa-investment-abbas-elakkad-165m"
+        "apartment-sale-furnished-imad-eldin-kamel-175m",
+        "apartment-sale-ninth-district-mostafa-nahas-170m"
       ]
     },
     "helmy-hassan-ali-220m-lux": {
@@ -772,9 +773,9 @@
         "apartments-for-sale"
       ],
       "related": [
+        "apartment-sale-furnished-imad-eldin-kamel-175m",
         "apartment-sale-seventh-district-nabawi-el-mohandes-110m",
-        "apartment-sale-ninth-district-mostafa-nahas-170m",
-        "apartment-sale-lusaka-ahmed-fakhry-230m"
+        "apartment-sale-ninth-district-mostafa-nahas-170m"
       ]
     },
     "shop-abbas-elakkad-60m-jan26": {
@@ -1315,9 +1316,9 @@
         "apartments-for-sale"
       ],
       "related": [
+        "apartment-sale-furnished-imad-eldin-kamel-175m",
         "apartment-sale-ninth-district-mostafa-nahas-170m",
-        "ibrahim-nawara-175m",
-        "abu-dawood-fakhry-167m"
+        "ibrahim-nawara-175m"
       ]
     },
     "rent-abdel-hamid-lotfy-tayaran-150m": {
@@ -1620,9 +1621,9 @@
         "apartments-for-sale"
       ],
       "related": [
+        "apartment-sale-furnished-imad-eldin-kamel-175m",
         "apartment-sale-seventh-district-nabawi-el-mohandes-110m",
-        "apartment-sale-ninth-district-mostafa-nahas-170m",
-        "apartment-sale-lusaka-ahmed-fakhry-230m"
+        "apartment-sale-ninth-district-mostafa-nahas-170m"
       ]
     },
     "apartment-sale-moussa-el-kazem-nasr-city-280m": {
@@ -2313,6 +2314,29 @@
         "police-towers-rent-280m"
       ]
     },
+    "apartment-sale-furnished-imad-eldin-kamel-175m": {
+      "id": "apartment-sale-furnished-imad-eldin-kamel-175m",
+      "in_area": true,
+      "out_of_area_reasons": [],
+      "deal": "sale",
+      "type": "apartment",
+      "furnished": "furnished",
+      "price": 5000000,
+      "area": 175,
+      "rooms": null,
+      "baths": null,
+      "date": "2026-12-21",
+      "card_image": "/assets/img/properties/cards/apartment-rent-furnished-imad-eldin-kamel-175m-kitchen.webp",
+      "image": "/assets/img/properties/apartment-rent-furnished-imad-eldin-kamel-175m-kitchen.webp",
+      "segments": [
+        "apartments-for-sale"
+      ],
+      "related": [
+        "apartment-sale-ninth-district-mostafa-nahas-170m",
+        "apartment-sale-rabaa-investment-abbas-elakkad-165m",
+        "ibrahim-nawara-175m"
+      ]
+    },
     "apartment-sale-ninth-district-mostafa-nahas-170m": {
       "id": "ninth-district-mostafa-nahas-170m",
       "in_area": true,
@@ -2835,9 +2859,9 @@
         "apartments-for-sale"
       ],
       "related": [
+        "apartment-sale-furnished-imad-eldin-kamel-175m",
         "apartment-sale-ninth-district-mostafa-nahas-170m",
-        "apartment-sale-rabaa-investment-abbas-elakkad-165m",
-        "abu-dawood-fakhry-167m"
+        "apartment-sale-rabaa-investment-abbas-elakkad-165m"
       ]
     },
     "ismail-wahby-160m-luxury": {
@@ -2979,9 +3003,9 @@
         "apartments-for-sale"
       ],
       "related": [
+        "apartment-sale-furnished-imad-eldin-kamel-175m",
         "apartment-sale-ninth-district-mostafa-nahas-170m",
-        "apartment-sale-rabaa-investment-abbas-elakkad-165m",
-        "ibrahim-nawara-175m"
+        "apartment-sale-rabaa-investment-abbas-elakkad-165m"
       ]
     },
     "nasr-street-furnished": {
@@ -3171,9 +3195,9 @@
         "apartments-for-sale"
       ],
       "related": [
+        "apartment-sale-furnished-imad-eldin-kamel-175m",
         "apartment-sale-ninth-district-mostafa-nahas-170m",
-        "apartment-sale-rabaa-investment-abbas-elakkad-165m",
-        "ibrahim-nawara-175m"
+        "apartment-sale-rabaa-investment-abbas-elakkad-165m"
       ]
     },
     "obour-buildings-rent-47": {
@@ -3527,9 +3551,9 @@
         "apartments-for-sale"
       ],
       "related": [
+        "apartment-sale-furnished-imad-eldin-kamel-175m",
         "apartment-sale-ninth-district-mostafa-nahas-170m",
-        "apartment-sale-rabaa-investment-abbas-elakkad-165m",
-        "ibrahim-nawara-175m"
+        "apartment-sale-rabaa-investment-abbas-elakkad-165m"
       ]
     },
     "tayaran-main-225m-luxury": {

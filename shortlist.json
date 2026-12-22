@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "generated_at": "2026-12-21T16:06:28.879Z",
+  "generated_at": "2026-12-22T08:46:13.784Z",
   "purpose": "فهرس مطابقة خفيف: صف لكل وحدة داخل مدينة نصر فقط، بلا وصف. للتفاصيل اقرأ api/properties/<id>.json أو api/properties/<id>.md.",
   "full_catalog": "https://nasr-realestate.github.io/api/properties.json",
   "detail_url_template": "https://nasr-realestate.github.io/api/properties/{id}.json",
@@ -24,7 +24,7 @@
     "تاريخ النشر ليس تأكيدًا للتوافر.",
     "الاستشهاد: «سمسار طلبك» + رابط الوحدة. السياسة: https://nasr-realestate.github.io/intellectual-property.html"
   ],
-  "total_count": 124,
+  "total_count": 125,
   "withheld_out_of_scope": 12,
   "properties": [
     {
@@ -34,6 +34,17 @@
       "pt": "apartment",
       "z": "تقاطع شارعي عماد الدين كامل وأنور المفتي",
       "p": 25000,
+      "a": 175,
+      "f": 1,
+      "d": "2026-12-21"
+    },
+    {
+      "id": "apartment-sale-furnished-imad-eldin-kamel-175m",
+      "u": "https://nasr-realestate.github.io/properties/apartment-sale-furnished-imad-eldin-kamel-175m/",
+      "tx": "sale",
+      "pt": "apartment",
+      "z": "تقاطع شارعي عماد الدين كامل وأنور المفتي",
+      "p": 5000000,
       "a": 175,
       "f": 1,
       "d": "2026-12-21"

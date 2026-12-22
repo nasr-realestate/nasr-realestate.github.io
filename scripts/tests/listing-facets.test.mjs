@@ -34,6 +34,7 @@ test('آخر العروض المنشورة أولًا؛ الترتيب المر�
     /node scripts\/build-listing-facets\.mjs --check/, 'لا تنشر Pages قائمة ناقصة أو قديمة');
   const recent = [
     'apartment-rent-furnished-imad-eldin-kamel-175m',
+    'apartment-sale-furnished-imad-eldin-kamel-175m',
     'apartment-sale-seventh-district-nabawi-el-mohandes-110m',
     'apartment-sale-ninth-district-mostafa-nahas-170m',
     'apartment-rent-sixth-district-260m',
@@ -51,10 +52,9 @@ test('آخر العروض المنشورة أولًا؛ الترتيب المر�
   assert.deepEqual(facets.catalog.order.slice(0, recent.length), recent);
   assert.equal(facets.listings['shop-sale-ramo-nasr-city-136m'].date, '2026-12-02',
     'تاريخ وحدة النشر الجديدة يميّزها عن اليوم المتعادل');
-  /* المجموعة المتعادلة2026-11-23 بدأت عند المركز3 قبل إضافة عبد الله بن طاهر
-     وTBK98م إلى الرأس (2026-12-07)، ثم شقة لوساكا (2026-11-30):
-     أُزيحت المجموعة ثلاث خانات مع الحفاظ على ترتيب نشرها (الأحدث أولًا). */
-  assert.ok(recent.slice(10).every((slug) => facets.listings[slug].date === '2026-11-23'),
+  /* أُدرج عرض البيع للشقة الجديدة بعد إعلان إيجارها، فتزاح المجموعة الأقدم خانة
+     واحدة؛ تبقى عروض اليوم المتعادل مرتبة وفق سجل النشر المراجع. */
+  assert.ok(recent.slice(11).every((slug) => facets.listings[slug].date === '2026-11-23'),
     'تاريخ اليوم المتعادل لا يصلح لإثبات ترتيب النشر');
 });
 
