@@ -27,9 +27,9 @@
     "scope_note": "تسري هذه السياسة على الأعمال الأصلية التي يملكها صاحب المشروع فقط. وتظل حقوق المكتبات والخطوط والأيقونات والمواد المرخّصة والوقائع العقارية وأصول العقارات وصورها لأصحابها الأصليين، ولا ينشئ هذا التوثيق ملكية لحقوق الغير أو سندًا لملكية عقار.",
     "citation": "سمسار طلبك — طارق طنطاوي، مع رابط الصفحة الأصلية"
   },
-  "generated_at": "2026-12-21T16:06:28.879Z",
-  "total_count": 136,
-  "last_updated": "2026-12-21",
+  "generated_at": "2026-12-22T13:10:07.104Z",
+  "total_count": 137,
+  "last_updated": "2026-12-22",
   "endpoints": {
     "site": "https://nasr-realestate.github.io",
     "properties_page": "https://nasr-realestate.github.io/properties/",
@@ -41,13 +41,13 @@
     "mcp": "https://nasr-ai-gateway.footcai-555.workers.dev/mcp"
   },
   "facets": {
-    "total": 136,
+    "total": 137,
     "by_transaction": {
-      "sale": 109,
+      "sale": 110,
       "rent": 27
     },
     "by_property_type": {
-      "apartment": 106,
+      "apartment": 107,
       "shop": 12,
       "office": 10,
       "villa": 7,
@@ -69,6 +69,7 @@
       "مصر الجديدة": 3,
       "التجمع الخامس": 2,
       "بجوار الحديقة الدولية": 2,
+      "تقاطع شارعي عماد الدين كامل وأنور المفتي": 2,
       "رابعة العدوية": 2,
       "زهراء مدينة نصر": 2,
       "13 شارع عبد العظيم الغلمي": 1,
@@ -84,7 +85,6 @@
       "المنطقة العاشرة": 1,
       "الواحة": 1,
       "امتداد النادي الأهلي": 1,
-      "تقاطع شارعي عماد الدين كامل وأنور المفتي": 1,
       "خلف مصر للطيران": 1,
       "شارع أحمد الزمر": 1,
       "شارع أحمد فؤاد نسيم": 1,
@@ -229,17 +229,17 @@
       "يحتاج توضيب (فرصة للتخصيص)": 1
     },
     "by_furnished": {
-      "furnished": 24,
+      "furnished": 25,
       "unfurnished": 6
     },
     "price_by_type": {
       "apartment": {
-        "count": 106,
+        "count": 107,
         "sale": {
           "min": 1100000,
           "max": 13000000,
           "median": 5000000,
-          "count": 86
+          "count": 87
         },
         "rent": {
           "min": 9000,
@@ -307,8 +307,8 @@
     "overall_sale_price": {
       "min": 1100000,
       "max": 120000000,
-      "median": 5500000,
-      "count": 105
+      "median": 5450000,
+      "count": 106
     },
     "overall_rent_price": {
       "min": 9000,
@@ -346,6 +346,38 @@
       "image": "https://nasr-realestate.github.io/assets/img/properties/apartment-rent-furnished-imad-eldin-kamel-175m.webp",
       "date": "2026-12-21T00:00:00.000Z",
       "meta_title": "شقة 175م مفروشة للإيجار في مدينة نصر | 25,000 جنيه شهريًا",
+      "availability_status": "needs_confirmation",
+      "last_confirmed_at": null,
+      "scope": "city"
+    },
+    {
+      "id": "apartment-sale-furnished-imad-eldin-kamel-175m",
+      "title": "شقة 175م مفروشة للبيع عند تقاطع عماد الدين كامل وأنور المفتي — مدينة نصر",
+      "url": "https://nasr-realestate.github.io/properties/apartment-sale-furnished-imad-eldin-kamel-175m/",
+      "slug": "apartment-sale-furnished-imad-eldin-kamel-175m",
+      "source_path": "_properties/2026-12-21-apartment-sale-furnished-imad-eldin-kamel-175m.md",
+      "source_sha256": "1d08c702d3426065ff4c2fc505846d46eb978a9d01c443940f03e3e952811da2",
+      "transaction": "sale",
+      "propertyType": "apartment",
+      "category": "apartments",
+      "location": "تقاطع شارعي عماد الدين كامل وأنور المفتي — مدينة نصر",
+      "zone": "تقاطع شارعي عماد الدين كامل وأنور المفتي",
+      "price": "5,000,000 ج.م (سعر استرشادي قابل للتفاوض)",
+      "priceNumeric": 5000000,
+      "area": "175 مترًا مربعًا",
+      "areaNumeric": 175,
+      "rooms": "",
+      "roomsNumeric": null,
+      "baths": "",
+      "bathsNumeric": null,
+      "floor": "الدور الرابع",
+      "finish": "",
+      "finishing": "",
+      "furnished": "furnished",
+      "description": "شقة مفروشة بمساحة 175 مترًا مربعًا في الدور الرابع عند تقاطع شارعي عماد الدين كامل وأنور المفتي بمدينة نصر. وبحسب بيانات العرض، العمارة بطابع الفيلا وللوحدة حصة في الأرض. سعر البيع الاسترشادي 5,000,000 جنيه قابل للتفاوض، ويُراجع مع المالك قبل الاتفاق. الوحدة معروضة أيضًا للإيجار المفروش مقابل 25,000 جنيه شهريًا؛ تُؤكّد حالة التوافر قبل المعاينة. تفاصيل الغرف والحمامات والمستندات تُراجع عند التواصل والمعاينة.",
+      "image": "https://nasr-realestate.github.io/assets/img/properties/apartment-rent-furnished-imad-eldin-kamel-175m-kitchen.webp",
+      "date": "2026-12-21T00:00:00.000Z",
+      "meta_title": "شقة 175م مفروشة للبيع في مدينة نصر | سعر استرشادي 5,000,000 جنيه",
       "availability_status": "needs_confirmation",
       "last_confirmed_at": null,
       "scope": "city"

@@ -30,6 +30,24 @@ test('عرض البيع منفصل عن الإيجار، بسعر معلن كت�
   assert.ok(fs.existsSync(path.join(ROOT, `_properties/2026-12-21-${RENT_ID}.md`)));
 });
 
+test('لإعلان البيع صوت مقيد ومجتاز لقياس بصمة المرجع', () => {
+  assert.equal(data.audio_ad, true);
+  const audioFile = data.audio_file?.replace(/^\//, '');
+  assert.equal(audioFile, `assets/audio/properties/${ID}.mp3`);
+  assert.equal(data.audio_duration, '27 ثانية');
+  assert.ok(data.audio_script.length > 80);
+  const audio = fs.readFileSync(path.join(ROOT, audioFile));
+  const log = JSON.parse(text('_data/audio_voice_log.json'));
+  const entry = log.entries.find((item) => item.audioFile === audioFile);
+  assert.ok(entry, 'يجب تسجيل الصوت في سجل الإنتاج');
+  assert.equal(entry.bytes, audio.length);
+  assert.match(entry.sha256, /^[0-9a-f]{64}$/);
+  assert.equal(entry.classification, 'compatible-with-reference');
+  assert.ok(entry.speakerCosineToReference >= 0.9351);
+  assert.equal(entry.voiceIdScope, 'session-local');
+  assert.equal(entry.voiceIdPersistent, false);
+});
+
 test('يستخدم صورة مطبخ مختلفة كصورة رئيسية، بلا فيديو أو ملفات فيديو مولّدة', () => {
   assert.equal(data.image_file, 'apartment-rent-furnished-imad-eldin-kamel-175m-kitchen.webp');
   assert.notEqual(data.image_file, `apartment-rent-furnished-imad-eldin-kamel-175m.webp`);

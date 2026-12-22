@@ -41,19 +41,19 @@
       "scope": "script.cta.requestCanonicalVariants"
     }
   ],
-  "measuredAt": "2026-12-21",
+  "measuredAt": "2026-12-22",
   "measurementTool": "scripts/audio/measure_voice_identity.py",
   "totals": {
-    "audioFiles": 152,
-    "linkedToPublishedPages": 148,
+    "audioFiles": 153,
+    "linkedToPublishedPages": 149,
     "retiredOrphans": 4,
     "ownerChosenReference": 1,
-    "producedUnderSpec": 148,
+    "producedUnderSpec": 149,
     "legacyGrandfathered": 1,
     "byClassification": {
       "reference": 1,
       "clear-difference": 28,
-      "compatible-with-reference": 113,
+      "compatible-with-reference": 114,
       "possible-deviation-review": 10
     }
   },
@@ -5799,6 +5799,41 @@
       "replacesPublishedFile": false,
       "originalSha256BeforeReplacement": null,
       "note": null
+    },
+    {
+      "slug": "apartment-sale-furnished-imad-eldin-kamel-175m",
+      "audioFile": "assets/audio/properties/apartment-sale-furnished-imad-eldin-kamel-175m.mp3",
+      "propertySource": "_properties/2026-12-21-apartment-sale-furnished-imad-eldin-kamel-175m.md",
+      "origin": "produced-under-spec",
+      "productionSession": "five audition rounds; one auto-assigned voice after skipped choice was not used; final owner-selected voice-13",
+      "producedAt": "2026-12-22",
+      "engine": "Arena built-in TTS",
+      "voiceId": "voice-13",
+      "voiceIdScope": "session-local",
+      "voiceIdPersistent": false,
+      "auditionRounds": 5,
+      "auditionLanguage": "ar-EG",
+      "auditionTextSource": "listing-script",
+      "speakerCosineToReference": 0.9489,
+      "sameVoiceBandMin": 0.9116,
+      "sameVoiceBandP5": 0.9351,
+      "classification": "compatible-with-reference",
+      "approval": "measured-pass",
+      "approvalReason": null,
+      "ownerOverride": false,
+      "ownerOverrideReason": null,
+      "ownerOverrideApprovedBy": null,
+      "identityLimit": null,
+      "durationSeconds": 26.568,
+      "durationLabel": "27 ثانية",
+      "bytes": 108558,
+      "sha256": "f2fe28ed8a6286ff4e6aecd2f0753ea0f145467849eb2b43d3c2afd02d7e82a0",
+      "script": "بتدور على شقة مفروشة للبيع في مدينة نصر؟ عند تقاطع شارعي عماد الدين كامل وأنور المفتي، مساحة مية خمسة وسبعين متر، في الدور الرابع. العمارة بطابع الفيلا، وللوحدة حصة في الأرض بحسب بيانات العرض. السعر استرشادي خمسة ملايين جنيه، قابل للتفاوض، والتوافر يتأكد مع المالك. لو عجبك، كلمني دلوقتي على واتساب سمسار طلبك ونحدد معاينة.",
+      "words": 55,
+      "linkedToPublishedPage": true,
+      "replacesPublishedFile": false,
+      "originalSha256BeforeReplacement": null,
+      "note": "Earlier selected candidates measured below identity policy: voice-09 0.8379, voice-10 0.8424, voice-12 0.8551; skipped voice-11 not used. Final selected voice-13 0.9489."
     }
   ]
 }

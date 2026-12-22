@@ -247,6 +247,24 @@ test("ملف صوتي غير مسجَّل يُسقط البوابة", () => {
   }
 });
 
+test("أي صفحة عقارية بلا audio_ad تُسقط البوابة بدل أن تُتجاوز", () => {
+  const fx = fixture();
+  try {
+    const dir = path.join(fx.root, "_properties");
+    fs.mkdirSync(dir, { recursive: true });
+    fs.writeFileSync(
+      path.join(dir, "2026-12-21-new-property-without-audio.md"),
+      "---\nlayout: property_page\nslug: new-property-without-audio\n---\nبيانات الإعلان\n",
+      "utf8",
+    );
+    const r = runGate(fx.root);
+    assert.equal(r.code, 1, "يجب إسقاط إعلان لا يحمل الصوت الإلزامي");
+    assert.match(r.out, /new-property-without-audio.*متطلبات الصوت الإلزامية/);
+  } finally {
+    fx.cleanup();
+  }
+});
+
 test("استبدال صامت لملف منشور (تغيير بايت واحد) يُسقط البوابة", () => {
   const fx = fixture();
   try {
@@ -574,8 +592,12 @@ test("checkScript لا يخلط «إنّ» الفصحى بـ«تاني» الم�
 //  11) توصيل البوابة في CI — وجود الملف وحده لا يكفي
 // ─────────────────────────────────────────────────────────────────────
 test("بوابة ملف الصوت والصوت الموثّق موصولة في workflow", () => {
-  const wf = fs.readFileSync(path.join(REPO_ROOT, ".github", "workflows", "verify-audio-pages.yml"), "utf8");
-  assert.match(wf, /verify-voice-identity\.mjs/, "البوابة غير موصولة في verify-audio-pages.yml");
+  const dir = path.join(REPO_ROOT, ".github", "workflows");
+  const workflows = fs.existsSync(dir)
+    ? fs.readdirSync(dir).filter((name) => name.endsWith(".yml") || name.endsWith(".yaml"))
+    : [];
+  const wired = workflows.some((name) => /verify-voice-identity\.mjs/.test(fs.readFileSync(path.join(dir, name), "utf8")));
+  assert.ok(wired, "بوابة verify-voice-identity.mjs غير موصولة في أي workflow");
 });
 
 test("مسار الإنتاج والبوابة والسجل كلها موصولة في المواصفة المركزية", () => {
