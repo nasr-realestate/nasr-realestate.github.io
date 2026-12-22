@@ -143,6 +143,26 @@ function pagesByAudioFile() {
   return map;
 }
 
+// Every published property is expected to have the mandatory audio ad. Checking
+// only pages that already say audio_ad: true silently skipped omissions.
+function checkPropertyPagesRequireAudio() {
+  const dir = path.join(ROOT, '_properties');
+  if (!fs.existsSync(dir)) { fail('_properties/ غير موجود — لا يمكن التحقق من إلزامية صوت الإعلانات العقارية.'); return; }
+  for (const f of fs.readdirSync(dir).sort()) {
+    if (!f.endsWith('.md')) continue;
+    const rel = `_properties/${f}`;
+    const parsed = parseFrontMatter(fs.readFileSync(path.join(dir, f), 'utf8'));
+    if (!parsed.hasFrontMatter) { fail(`${rel}: إعلان بلا front matter؛ تعذّر التحقق من الصوت الإلزامي.`); continue; }
+    const d = parsed.data;
+    const missing = [];
+    if (d.audio_ad !== true) missing.push('audio_ad: true');
+    if (!d.audio_file) missing.push('audio_file');
+    if (!d.audio_duration) missing.push('audio_duration');
+    if (!d.audio_script) missing.push('audio_script');
+    if (missing.length) fail(`${rel}: الإعلان العقاري بلا متطلبات الصوت الإلزامية (${missing.join('، ')})`);
+  }
+}
+
 // Archiving is restricted to a registered request source and its matching MP3.
 function archivedRequest(entry) {
   return entry.retiresWithRequest === true && isRequestSource(entry.propertySource)
@@ -204,6 +224,7 @@ function checkNewAd(entry, rel, v, page) {
 
 // ---------------------------------------- 4) السجل = قيد إلزامي لكل ملف
 function checkRegistry() {
+  checkPropertyPagesRequireAudio();
   const files = mp3s(path.join(ROOT, 'assets', 'audio'))
     .map((p) => path.relative(ROOT, p).split(path.sep).join('/'));
   const byFile = new Map(ENTRIES.map((e) => [e.audioFile, e]));

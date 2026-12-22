@@ -94,6 +94,9 @@
 - الصوت: **المصدر الوحيد** `_data/voice_identity.json` عبر `scripts/audio/produce-audio-ad.mjs`؛
   القيد في `_data/audio_voice_log.json`؛ البوابة `scripts/audio/verify-voice-identity.mjs`.
   النص بالعامية المصرية ≈25–30 ثانية وينتهي بدعوة واتساب «سمسار طلبك».
+  بوابة الهوية تفحص كل ملف داخل `_properties/` وتُسقط البناء إذا غاب أي من
+  `audio_ad: true` أو `audio_file` أو `audio_duration` أو `audio_script`؛ لا يكفي
+  فحص الصفحات التي أعلنت مسبقًا عن وجود صوت، ولا يكفي نجاح بناء الموقع لإثبات اكتمال النشر.
 - للفيديو متعدد الصور: نفّذ `scripts/audio/make-listing-video.py <slug> --out=<path>`
   ببيئة Python تضم Pillow وNumPy وimageio-ffmpeg وSciPy عند اختيار `--music`
   (Python الافتراضي في الصندوق لا يحوي هذه الحزم). ابدأ باختبار `--plan`؛
