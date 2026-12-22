@@ -58,4 +58,10 @@ test('يدخل فهرس شقق البيع مع بقاء فيديو العرض ف
   assert.equal(listing.video_images, undefined);
   assert.equal(facets.catalog.order[0], RENT_ID);
   assert.equal(facets.catalog.order[1], ID);
+  const api = JSON.parse(text(`api/properties/${ID}.json`)).property;
+  assert.equal(api.transaction, 'sale');
+  assert.equal(api.priceNumeric, 5_000_000);
+  assert.equal(api.imageFile, data.image_file);
+  assert.ok(JSON.parse(text('api/properties.json')).properties.some((item) => item.slug === ID));
+  assert.match(text('sitemap.txt'), new RegExp(`/properties/${ID}/`));
 });
