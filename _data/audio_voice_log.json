@@ -41,19 +41,19 @@
       "scope": "script.cta.requestCanonicalVariants"
     }
   ],
-  "measuredAt": "2026-12-22",
+  "measuredAt": "2026-12-21",
   "measurementTool": "scripts/audio/measure_voice_identity.py",
   "totals": {
-    "audioFiles": 153,
-    "linkedToPublishedPages": 149,
+    "audioFiles": 154,
+    "linkedToPublishedPages": 150,
     "retiredOrphans": 4,
     "ownerChosenReference": 1,
-    "producedUnderSpec": 149,
+    "producedUnderSpec": 150,
     "legacyGrandfathered": 1,
     "byClassification": {
       "reference": 1,
       "clear-difference": 28,
-      "compatible-with-reference": 114,
+      "compatible-with-reference": 115,
       "possible-deviation-review": 10
     }
   },
@@ -5834,6 +5834,66 @@
       "replacesPublishedFile": false,
       "originalSha256BeforeReplacement": null,
       "note": "Earlier selected candidates measured below identity policy: voice-09 0.8379, voice-10 0.8424, voice-12 0.8551; skipped voice-11 not used. Final selected voice-13 0.9489."
+    },
+    {
+      "slug": "medical-infant-care-center-rent-nasr-city-2026-12-21",
+      "audioFile": "assets/audio/requests/medical-infant-care-center-rent-nasr-city-2026-12-21.mp3",
+      "propertySource": "_requests/2026-12-21-medical-infant-care-center-rent-nasr-city.md",
+      "origin": "produced-under-spec",
+      "productionSession": "reused previously owner-selected voice-13; corrected request audio (2026-12-21)",
+      "producedAt": "2026-12-21",
+      "engine": "Arena built-in TTS",
+      "voiceId": "voice-13",
+      "voiceIdScope": "session-local",
+      "voiceIdPersistent": false,
+      "auditionRounds": 4,
+      "auditionLanguage": "ar-EG",
+      "auditionTextSource": "request-script",
+      "speakerCosineToReference": 0.939,
+      "sameVoiceBandMin": 0.9116,
+      "sameVoiceBandP5": 0.9351,
+      "classification": "compatible-with-reference",
+      "approval": "measured-pass",
+      "approvalReason": null,
+      "ownerOverride": false,
+      "ownerOverrideReason": null,
+      "ownerOverrideApprovedBy": null,
+      "identityLimit": null,
+      "durationSeconds": 27.816,
+      "durationLabel": "28 ثانية",
+      "bytes": 113524,
+      "sha256": "feba4d96d92c1166c25d1557dd420edeb2f6c16c61204d5288d008f77b00b30c",
+      "script": "بتدور على مقر لرعاية الرضع وحديثي الولادة؟ من أربعمية وخمسين لخمسمية وخمسين متر، بعقد ست سنين فأكثر. ترخيص علاج حر، أو رخصة إدارية، أو نموذج تمانية إداري نهائي. يفضل أرضي أو أول بمدخل منفصل قرب الحديقة الدولية أو التاسعة أو مصطفى النحاس. لو عندك عرض مناسب، ابعت صوره وتفاصيله على واتساب سمسار طلبك علشان نرتب معاينة.",
+      "words": 56,
+      "linkedToPublishedPage": true,
+      "retiresWithRequest": true,
+      "publishedRequest": {
+        "layout": "request_page",
+        "title": "مطلوب مقر طبي لمركز رعاية الرضع وحديثي الولادة للإيجار — مدينة نصر",
+        "description": "طلب إيجار مقر طبي لمركز رعاية الرضع وحديثي الولادة بمساحة 450–550 م². يقبل الترخيص الطبي أو الإداري المثبت برخصة المبنى أو نموذج 8 إداري نهائي؛ عقد لا يقل عن 6 سنوات، ومواقع مفضلة حول الحديقة الدولية والمنطقة التاسعة ومصطفى النحاس.",
+        "date": "2026-12-21",
+        "slug": "medical-infant-care-center-rent-nasr-city-2026-12-21",
+        "sitemap": false,
+        "property_type": "clinic",
+        "location": "مدينة نصر — حول الحديقة الدولية أو المنطقة التاسعة أو مصطفى النحاس",
+        "requirements": [
+          "مقر طبي لمركز رعاية الرضع وحديثي الولادة، قابل للترخيص بنشاط علاج حر.",
+          "المساحة من 450 إلى 550 مترًا مربعًا.",
+          "يُقبل ترخيص طبي، أو رخصة مبنى بنشاط إداري، أو نموذج 8 إداري نهائي؛ ولا يُقبل الترخيص السكني أو التجاري.",
+          "مدة الإيجار لا تقل عن 6 سنوات.",
+          "يفضّل الدور الأرضي أو الأول، مع مدخل منفصل.",
+          "المناطق المفضلة: محيط الحديقة الدولية أو المنطقة التاسعة أو شارع مصطفى النحاس بمدينة نصر.",
+          "يرجى إرسال العنوان والمساحة وقيمة الإيجار وصورة الرخصة أو نموذج 8 النهائي."
+        ],
+        "audio_ad": true,
+        "audio_file": "/assets/audio/requests/medical-infant-care-center-rent-nasr-city-2026-12-21.mp3",
+        "audio_duration": "28 ثانية",
+        "audio_script": "بتدور على مقر لرعاية الرضع وحديثي الولادة؟ من أربعمية وخمسين لخمسمية وخمسين متر، بعقد ست سنين فأكثر. ترخيص علاج حر، أو رخصة إدارية، أو نموذج تمانية إداري نهائي. يفضل أرضي أو أول بمدخل منفصل قرب الحديقة الدولية أو التاسعة أو مصطفى النحاس. لو عندك عرض مناسب، ابعت صوره وتفاصيله على واتساب سمسار طلبك علشان نرتب معاينة."
+      },
+      "retiresWithRequestNote": "Request expires under the existing 7-day cleanup; keep the registered audio asset as an archive.",
+      "replacesPublishedFile": false,
+      "originalSha256BeforeReplacement": null,
+      "note": "صياغة معدلة حسب تصحيح المالك؛ لا يتضمن التسجيل المصطلح المستبعد."
     }
   ]
 }
