@@ -1,0 +1,77 @@
+name: Cloudflare token probe (read-only)
+
+# Manual dispatch only. This workflow makes GET requests only and never reads
+# D1 rows, deploys Workers, or prints resource names or API response bodies.
+on:
+  workflow_dispatch:
+    inputs:
+      account_id:
+        description: Cloudflare Account ID (32 hexadecimal characters; not a secret)
+        required: true
+        type: string
+
+permissions: {}
+
+concurrency:
+  group: cloudflare-token-readonly-probe
+  cancel-in-progress: false
+
+jobs:
+  probe:
+    name: Verify read-only D1 and Worker API access
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions: {}
+    steps:
+      - name: Probe D1 and Workers Scripts list endpoints (GET only)
+        shell: bash
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_DEPLOY_TOKEN_CANDIDATE }}
+          ACCOUNT_ID: ${{ inputs.account_id }}
+        run: |
+          set -euo pipefail
+          set +x
+
+          if [[ ! "$ACCOUNT_ID" =~ ^[[:xdigit:]]{32}$ ]]; then
+            echo '::error::Account ID must be exactly 32 hexadecimal characters.'
+            exit 1
+          fi
+          if [[ -z "$CLOUDFLARE_API_TOKEN" ]]; then
+            echo '::error::Candidate secret is missing or empty; no API request was made.'
+            exit 1
+          fi
+
+          # Mask before any request; keep the bearer token out of the curl argv.
+          printf '::add-mask::%s\n' "$CLOUDFLARE_API_TOKEN"
+          umask 077
+          tmp_dir="$(mktemp -d)"
+          trap 'rm -rf "$tmp_dir"' EXIT
+          printf 'Authorization: Bearer %s\nAccept: application/json\n' \
+            "$CLOUDFLARE_API_TOKEN" > "$tmp_dir/headers"
+          unset CLOUDFLARE_API_TOKEN
+
+          probe_get() {
+            local label="$1" endpoint="$2" output="$3" code
+            code="$(curl --silent --show-error --max-time 25 --retry 1 \
+              --request GET \
+              --header "@$tmp_dir/headers" \
+              --output "$output" \
+              --write-out '%{http_code}' \
+              "https://api.cloudflare.com/client/v4/accounts/${ACCOUNT_ID}/${endpoint}")" || {
+                echo "::error::$label request failed at the network layer; response body withheld."
+                return 1
+              }
+
+            if [[ "$code" != '200' ]]; then
+              echo "::error::$label read failed (HTTP $code); response body withheld."
+              return 1
+            fi
+            if ! jq -e '.success == true' "$output" >/dev/null 2>&1; then
+              echo "::error::$label returned an unsuccessful API result; response body withheld."
+              return 1
+            fi
+            echo "$label read succeeded (HTTP 200). Resource details were not logged."
+          }
+
+          probe_get 'D1 database inventory' 'd1/database?per_page=1' "$tmp_dir/d1.json"
+          probe_get 'Workers Scripts inventory' 'workers/scripts?per_page=1' "$tmp_dir/workers.json"
