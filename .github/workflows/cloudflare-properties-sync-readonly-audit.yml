@@ -1,0 +1,114 @@
+name: Cloudflare properties sync audit (read-only)
+
+# Manual read-only inspection only. Never queries D1 rows, writes, deploys, or
+# prints Worker names, binding values, database IDs, API bodies, or secret values.
+on:
+  workflow_dispatch:
+    inputs:
+      account_id:
+        description: Cloudflare Account ID (32 hexadecimal characters; not a secret)
+        required: true
+        type: string
+
+permissions: {}
+
+concurrency:
+  group: cloudflare-properties-sync-readonly-audit
+  cancel-in-progress: false
+
+jobs:
+  audit:
+    name: Inspect properties sync Worker metadata
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions: {}
+    steps:
+      - name: Read Worker inventory, settings, and schedules (GET only)
+        shell: bash
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_DEPLOY_TOKEN_CANDIDATE }}
+          ACCOUNT_ID: ${{ inputs.account_id }}
+        run: |
+          set -euo pipefail
+          set +x
+
+          if [[ ! "$ACCOUNT_ID" =~ ^[[:xdigit:]]{32}$ ]]; then
+            echo '::error::Account ID must be exactly 32 hexadecimal characters.'
+            exit 1
+          fi
+          if [[ -z "$CLOUDFLARE_API_TOKEN" ]]; then
+            echo '::error::Candidate secret is missing or empty; no API request was made.'
+            exit 1
+          fi
+
+          printf '::add-mask::%s\n' "$CLOUDFLARE_API_TOKEN"
+          umask 077
+          tmp_dir="$(mktemp -d)"
+          trap 'rm -rf "$tmp_dir"' EXIT
+          printf 'Authorization: Bearer %s\nAccept: application/json\n' \
+            "$CLOUDFLARE_API_TOKEN" > "$tmp_dir/headers"
+          unset CLOUDFLARE_API_TOKEN
+
+          readonly worker_name='nasr-properties-sync'
+          readonly expected_db_id='ace5c9a2-c6b1-47b3-adf1-77e84ac50abf'
+          base_url="https://api.cloudflare.com/client/v4/accounts/${ACCOUNT_ID}"
+
+          get_json() {
+            local label="$1" path="$2" output="$3" code
+            code="$(curl --silent --show-error --max-time 25 --retry 1 \
+              --request GET \
+              --header "@$tmp_dir/headers" \
+              --output "$output" \
+              --write-out '%{http_code}' \
+              "$base_url/$path")" || {
+                echo "::error::$label request failed at the network layer; response body withheld."
+                return 1
+              }
+            if [[ "$code" != '200' ]]; then
+              echo "::error::$label read failed (HTTP $code); response body withheld."
+              return 1
+            fi
+            if ! jq -e '.success == true' "$output" >/dev/null 2>&1; then
+              echo "::error::$label returned an unsuccessful API result; response body withheld."
+              return 1
+            fi
+          }
+
+          get_json 'Worker inventory' 'workers/scripts?per_page=100' "$tmp_dir/inventory.json"
+          if ! jq -e --arg name "$worker_name" \
+            'any(.result[]?; .id == $name)' "$tmp_dir/inventory.json" >/dev/null 2>&1; then
+            echo '::error::Properties sync Worker was not found in this account inventory.'
+            exit 1
+          fi
+          echo 'Properties sync Worker is present in the account inventory.'
+
+          get_json 'Worker settings' \
+            "workers/scripts/${worker_name}/settings" "$tmp_dir/settings.json"
+          if jq -e --arg db "$expected_db_id" '
+            any(.result.bindings[]?;
+              .type == "d1" and .name == "DB" and ((.id // .database_id) == $db))
+          ' "$tmp_dir/settings.json" >/dev/null 2>&1; then
+            echo 'Worker D1 binding matches the expected properties database: yes.'
+          else
+            echo '::error::Worker D1 binding does not match the expected properties database.'
+            exit 1
+          fi
+
+          if jq -e '
+            any(.result.bindings[]?; .name == "SYNC_TOKEN" and .type == "secret_text")
+          ' "$tmp_dir/settings.json" >/dev/null 2>&1; then
+            echo 'Manual-sync secret binding is configured (value withheld).'
+          else
+            echo '::error::Manual-sync secret binding is not configured.'
+            exit 1
+          fi
+
+          get_json 'Worker schedules' \
+            "workers/scripts/${worker_name}/schedules" "$tmp_dir/schedules.json"
+          if jq -e 'any(.result[]?; .cron == "17 * * * *")' \
+            "$tmp_dir/schedules.json" >/dev/null 2>&1; then
+            echo 'Expected hourly schedule is configured.'
+          else
+            echo '::error::Expected hourly schedule was not found.'
+            exit 1
+          fi
