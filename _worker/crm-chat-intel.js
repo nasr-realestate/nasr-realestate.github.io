@@ -1,7 +1,7 @@
 // Internal Conversation Intelligence, WhatsApp Parser, Africa/Cairo Clock & Smart Alerts Engine.
 // 100% deterministic local execution inside the CRM Worker — zero external AI calls, zero data sharing.
 
-export const CURRENT_RULE_VERSION = 'chat-intel-v1.0';
+export const CURRENT_RULE_VERSION = 'chat-intel-v1.1-d03';
 
 const BIDI_MARKS_RE = /[\u200e\u200f\u202a-\u202e\u2066-\u2069\u200b-\u200d\ufeff]/g;
 const BROKER_NAMES = new Set(['سمسارطلبك', 'سمسار طلبك', 'طارق', 'طارق طنطاوي', 'tarek', 'tarek tantawy']);
@@ -1213,8 +1213,14 @@ export async function upsertConversationAndAnalyze(db, {
   reviewReason = '',
   now = new Date(),
   forceAnalyze = false,
+  rawRetained = false,
+  rawRetainReason = '',
 }) {
   const nowIso = (now instanceof Date ? now : new Date(now)).toISOString();
+  const effectiveRawRetainReason = String(rawRetainReason || '').trim();
+  // D-03: الافتراضي هو عدم تخزين النص الخام تلقائيًا (بما في ذلك unmatched_review)؛
+  // الاستثناء يتطلب وسمًا صريحًا rawRetained=true مع سبب مكتوب غير فارغ.
+  const effectiveRawRetained = Boolean(rawRetained === true && effectiveRawRetainReason.length > 0);
   const parsed = await parseWhatsAppExport(rawText, { chatTitle });
   // Identity follows the CHAT, not its current text. A chat that gains a message tomorrow is the
   // same chat; hashing the whole transcript made every re-export a second conversation, which is
@@ -1258,6 +1264,10 @@ export async function upsertConversationAndAnalyze(db, {
   const effectiveMatchStatus = resolvedContactId
     ? (existing?.match_status === 'resolved_manual' ? 'resolved_manual' : 'matched')
     : (matchStatus || 'unmatched_review');
+  const storedRawText = effectiveRawRetained ? parsed.rawText : '';
+  const effectiveReviewReason = effectiveRawRetained
+    ? `[raw_retained=true] ${effectiveRawRetainReason}${reviewReason ? ` | ${reviewReason}` : ''}`
+    : reviewReason;
 
   // Incremental fast-path: skip full message/insight rewrite if raw text, linkage, and rule version are unchanged!
   if (
@@ -1278,6 +1288,8 @@ export async function upsertConversationAndAnalyze(db, {
       messages_new: 0,
       message_count: parsed.messages.length,
       parse_warnings: parsed.parseWarnings,
+      raw_retained: effectiveRawRetained,
+      raw_retain_reason: effectiveRawRetained ? effectiveRawRetainReason : null,
       alerts_created: 0,
     };
   }
@@ -1302,8 +1314,8 @@ export async function upsertConversationAndAnalyze(db, {
       parsed.peerSenderName,
       effectiveMatchStatus,
       matchMethod,
-      reviewReason,
-      parsed.rawText,
+      effectiveReviewReason,
+      storedRawText,
       parsed.rawSha256,
       parsed.messages.length,
       parsed.firstMessageAt,
@@ -1331,8 +1343,8 @@ export async function upsertConversationAndAnalyze(db, {
       parsed.peerSenderName,
       effectiveMatchStatus,
       matchMethod,
-      reviewReason,
-      parsed.rawText,
+      effectiveReviewReason,
+      storedRawText,
       parsed.rawSha256,
       parsed.messages.length,
       parsed.firstMessageAt,
@@ -1368,7 +1380,7 @@ export async function upsertConversationAndAnalyze(db, {
         m.sender_label,
         m.sent_at,
         m.raw_timestamp_text,
-        m.body_text,
+        effectiveRawRetained ? m.body_text : '',
         JSON.stringify(m.links || []),
         nowIso,
       ]);
@@ -1521,6 +1533,8 @@ export async function upsertConversationAndAnalyze(db, {
     messages_new: messagesNew,
     message_count: parsed.messages.length,
     parse_warnings: parsed.parseWarnings,
+    raw_retained: effectiveRawRetained,
+    raw_retain_reason: effectiveRawRetained ? effectiveRawRetainReason : null,
     insight: {
       last_contact_at: analysis.lastContactAt,
       last_confirmed_request: analysis.lastConfirmedRequest,

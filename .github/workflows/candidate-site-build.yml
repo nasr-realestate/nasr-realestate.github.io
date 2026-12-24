@@ -41,7 +41,7 @@ jobs:
           node scripts/build-ai-artifacts.mjs --out=_site
       - name: Validate generated site without publishing
         run: |
-          for path in app docs scripts server.js AGENTS.md MASTER_AGENT_CONSTITUTION.md; do
+          for path in app docs scripts server.js AGENTS.md MASTER_AGENT_CONSTITUTION.md my-desk; do
             if [ -e "_site/$path" ]; then
               echo "::error::Internal path present in build: $path"
               exit 1

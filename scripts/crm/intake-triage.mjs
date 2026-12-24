@@ -2,7 +2,7 @@
 /**
  * تأهيل الرسائل الخام والطلبات الجديدة + استخلاص العملاء ومضاهاتهم بآخر دفتر هاتف (.vcf).
  *
- * ينفّذ عقد الدستور التشغيلي (MASTER_AGENT_CONSTITUTION.md §8.5 و AGENTS.md §5):
+ * ينفّذ عقد الدستور التشغيلي (MASTER_AGENT_CONSTITUTION.md §9 و§6.2.1 و§15-11، حفظًا لضمانات 1.4 §8.5 و§15-11 وAGENTS.md §3):
  *   1) كل رسالة خام أو طلب جديد داخل النطاق المعتمد يُؤهَّل لأحد أربعة مسارات:
  *      - `site_listing`          : عرض على الموقع الحي (_properties/)
  *      - `desk_card_only`        : بطاقة موجز فقط (my-desk/)
@@ -584,7 +584,7 @@ function buildDraftDeskCard(rawText, sig, { id, at, link }) {
   return errors.length === 0 ? card : null;
 }
 
-/** تأهيل الرسالة الخام أو الطلب الجديد لأحد المسارات الأربعة المعتمدة في الدستور. */
+/** تأهيل الرسالة الخام أو الطلب الجديد لأحد المسارات الخمسة المنفذة (الأربعة داخل النطاق + خارج النطاق) وفق دستور 1.5 §15-11 (حفظًا لـ1.4 §15-11) وD-06. */
 export function qualifyIntake(rawText, {
   hasPhotos = false,
   cardNeeded = true,
@@ -642,7 +642,12 @@ export function triageRawMessage({
     vcfText: resolvedVcfText,
     vcfSourceRef: resolvedVcfRef,
   });
-  return { qualification, contacts };
+  return {
+    qualification,
+    contacts,
+    raw_retained: false,
+    raw_text_stored: false,
+  };
 }
 
 const CLI_STRING_FLAGS = {

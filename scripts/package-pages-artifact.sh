@@ -14,7 +14,7 @@ fail() {
 }
 [ -d "$site" ] || fail 'Site directory is missing'
 [ -s "$site/.well-known/mcp.json" ] || fail 'Missing .well-known/mcp.json'
-for path in app docs scripts server.js AGENTS.md MASTER_AGENT_CONSTITUTION.md; do
+for path in app docs scripts server.js AGENTS.md MASTER_AGENT_CONSTITUTION.md my-desk; do
   [ ! -e "$site/$path" ] || fail "Unexpected internal path: $path"
 done
 if find "$site" -type l -print -quit | grep -q .; then

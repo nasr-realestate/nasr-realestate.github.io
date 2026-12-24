@@ -218,3 +218,29 @@
 - **ما لم يُنفّذ:** لم يُدمج PR #446 ولم يُشغّل workflow؛ لا يوجد تحقق حي لعامل مزامنة العقارات. لا كتابة أو نشر إلى Cloudflare، و`stash@{0}` بقي كما هو.
 - **حالة PR:** [#446](https://github.com/nasr-realestate/nasr-realestate.github.io/pull/446) مفتوح ونظيف الدمج بحسب GitHub، ولم تُبلّغ فحوص آلية. المجموعة الكاملة محليًا فشلت (658 ناجحًا، 86 إخفاقًا، 5 متخطاة).
 - **الخطوة التالية:** حسم دمج PR #446 بعد معالجة/تقييم فشل المجموعة الكاملة؛ بعدها فقط أطلق الفحص اليدوي للقراءة فقط، ولا تدّعِ تحققًا حيًا قبل run ناجح.
+
+## جلسة 2026-12-24 — إعداد مرشح الدستور 1.5 وتنفيذ المسار (2) محليًا (دون Commit/Push/PR/Merge/Deploy)
+
+- **الحالة عند البدء:** فرع `arena/c7bb6a66-nasr-realestate-github-io` عند `2cf2e416608c5972a4143083eb1041e65bde8041`؛ الدستور النافذ `MASTER_AGENT_CONSTITUTION.md` الإصدار 1.4؛ مرشح الدستور 1.5 والاختباران المرافقان معدّلة محليًا بعد المرحلة 9 (الخيار أ) مع 4 ملفات موثيقة سابقًا (`AGENTS.md`، `docs/README.md`، `docs/CRM_DATA_GOVERNANCE.md`، `docs/PROACTIVE_INTAKE_RUNBOOK.md`)؛ حصر المالك الجلسة في إعداد الدستور الجديد دون نشر عقارات.
+- **ما أُنجز:** بتفويض المالك الصريح باختيار **المسار (2)** (قرار `D-08`):
+  1. عولجت البنود الأمنية والتشغيلية المحلية: إزالة رمز الدخول النصي من `my-desk/README.md:58`، إضافة استبعاد `- my-desk` في `_config.yml` من بناء Jekyll لـPages (مع التنبيه لأثر ذلك على `offer.html` وعلنية تاريخ Git `D-07`)، تعطيل التشغيل التلقائي (`cron: '0 4 * * *'` و`push`) في `.github/workflows/desk-digest.yml` ليبقى `workflow_dispatch` يدويًا فقط.
+  2. وُئم الكود المحلي مع قرار `D-03` و`D-06`: تحديث `_worker/crm-chat-intel.js` (منع تخزين النص الخام تلقائيًا بما فيه `unmatched_review`؛ الاستثناء يتطلب `rawRetained=true` وسببًا مكتوبًا) وتحديث `scripts/crm/intake-triage.mjs` (تصحيح وصف المسارات الخمسة وإظهار `raw_retained: false`).
+  3. وُحدت الوثائق المتعارضة والمتقادمة: `docs/CRM_DATA_GOVERNANCE.md`، `docs/LISTING_PUBLISH_RUNBOOK.md`، `AGENTS.md`، `docs/README.md`، `docs/PROACTIVE_INTAKE_RUNBOOK.md`، `docs/os/{DECISIONS,ISSUES,PROGRESS,CAPABILITY_REGISTRY,SESSION_HANDOFF}.md`.
+  4. حُدّث مرشح الدستور 1.5 (`docs/MASTER_AGENT_CONSTITUTION_1_5_CANDIDATE.md`) والاختبارات الحارسة (`constitution-entrypoint.test.mjs`، `intake-triage-constitution.test.mjs`، `desk-privacy-scope.test.mjs`) لتطابق الواقع الجديد مع بقاء دستور 1.4 نافذًا و`1.4 §15-1..§15-12` محفوظة.
+- **ما بقي:** مراجعة المالك النهائية للتعديلات المحلية؛ ثم قرار صريح مستقل لكل خطوة تالية (Commit/Push/PR/Merge، اعتماد وتفعيل دستور 1.5 ليحل محل 1.4، مسار مستقل لبيانات D1 الحي و`raw_retained` SQL، قرار `D-07` لخصوصية مستودع Git وتاريخه ومسار `offer.html` عند النشر).
+- **قرارات مفتوحة:** اعتماد وتفعيل دستور 1.5 رسميًا؛ تفويض Commit/Push/PR/Merge؛ معالجة `I22` (D1/Worker الحي) و`I23` (`D-07` علنية Git وأثر `my-desk/` على `offer.html`) و`I24` (المسارات التاريخية الغائبة).
+- **الخطوة التالية الدقيقة:** عرض تقرير التحقق والمراجعة للمالك وانتظار أمره الصريح قبل أي Commit أو Push أو PR أو Merge أو Deploy أو تعديل إضافي.
+- **أدلة:** فحوص `node --test` المستهدفة والشاملة وفحص الأسرار و`git diff --check` المسجلة في تقرير الجلسة (`2026-12-24`).
+
+## جلسة 2026-12-24 — التفعيل المحلي للدستور 1.5 والجاهزية للنشر الحي (دون Commit/Push/PR/Merge/Deploy)
+
+- **الحالة عند البدء:** فرع `arena/c7bb6a66-nasr-realestate-github-io` عند `2cf2e416608c5972a4143083eb1041e65bde8041` (مطابق لـ`origin/master`)؛ دستور 1.4 نافذ محليًا وعلى `origin/master`، ومرشح 1.5 في `docs/MASTER_AGENT_CONSTITUTION_1_5_CANDIDATE.md`؛ أجرى الوكيل تدقيقًا حيًا كاملًا لـGitHub وPages وCI وعرض الفجوات والمخاطر الستة على المالك.
+- **ما أُنجز:** بتفويض المالك الصريح عبر بطاقة القرار (`ask_user` — قرارات `D-09` و`D-10` و`D-11` بتاريخ `2026-12-24`):
+  1. تفعيل الدستور `1.5` محليًا في `MASTER_AGENT_CONSTITUTION.md` كدستور نافذ وسارٍ (حفظًا حرفيًا لـ`1.4 §15-1..§15-12` بما فيها `§15-3`، وتصحيح خطأ مطبعي «عند عدم الانطباق» في ملحق أ، وتحديث حالة السريان والبوابات وقراري `D-10` و`D-11`).
+  2. أرشفة نص `1.4` كاملًا وحرفيًا في `docs/MASTER_AGENT_CONSTITUTION_1_4_ARCHIVE.md` بحالة `متقاعدة`، وحذف ملف المسودة المكرر `docs/MASTER_AGENT_CONSTITUTION_1_5_CANDIDATE.md`.
+  3. توحيد كل المراجع المترابطة في تعديل واحد متسق: `AGENTS.md`، `docs/README.md`، `docs/CRM_DATA_GOVERNANCE.md`، `docs/LISTING_PUBLISH_RUNBOOK.md`، `docs/PROACTIVE_INTAKE_RUNBOOK.md`، `docs/CUSTOMER_SERVICE_RUNBOOK.md`، `docs/os/{UNIT_1_IDENTITY,DECISIONS,ISSUES,PROGRESS,CAPABILITY_REGISTRY,SESSION_HANDOFF}.md`، `scripts/crm/intake-triage.mjs`، وإضافة `my-desk` إلى قائمة حظر Pages في `scripts/package-pages-artifact.sh` و`.github/workflows/candidate-site-build.yml`.
+  4. تحديث الاختبارات الحارسة (`constitution-entrypoint.test.mjs` و`intake-triage-constitution.test.mjs`) لتعمل وتحرس الدستور `1.5` النافذ في الجذر بمقارنة حرفية مباشرة مع أرشيف `1.4`، وتسجيل القرارات `D-09` و`D-10` و`D-11` والفجوة `I25`.
+- **ما بقي:** قرار المالك النهائي الصريح للنشر الحي في `master` (`Commit/Push/PR/Merge` + فحص `candidate-site-build.yml` على GitHub Actions + التحقق بعد الدمج)؛ وتبقى المسارات المستقلة (`I22` D1/Worker الحي، و`I23` حسم `offer.html` و`my-desk/` قبل أي تشغيل `deploy.yml`، و`I24`/`I25`) خارج هذا التغيير.
+- **قرارات مفتوحة:** القرار النهائي الصريح للنشر الحي في `master`؛ حسم `offer.html` و`my-desk/` قبل تشغيل `deploy.yml` (`D-10`)؛ مسار `I22` لبيانات D1 الحي.
+- **الخطوة التالية الدقيقة:** إبلاغ المالك بالجاهزية الكاملة للنشر الحي في `master` وانتظار قراره النهائي الصريح قبل أي Commit أو Push أو PR أو Merge أو Deploy.
+- **أدلة:** نتائج الاختبارات وفحص الأسرار و`git diff --check` وتطابق SHA-256 للملفات المحمية المثبتة في تقرير الجاهزية (`2026-12-24`).

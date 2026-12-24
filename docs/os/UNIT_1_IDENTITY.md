@@ -3,7 +3,7 @@
 حالة الوثيقة: معلقة — مسودة 0.1 بانتظار اعتماد المالك مع PR المرحلة 1.
 الإصدار: 0.1-draft · التاريخ: 2026-11-22
 
-**السلطة:** تنفيذ للوحدة 1 في [`ARENA_OPERATING_SYSTEM_BLUEPRINT.md`](./ARENA_OPERATING_SYSTEM_BLUEPRINT.md) (المعتمد بقرار D4). الهوية ونطاق العمل وترتيب السلطة: [`MASTER_AGENT_CONSTITUTION.md`](../../MASTER_AGENT_CONSTITUTION.md) §1–§2 — لا تُكرَّر هنا.
+**السلطة:** تنفيذ للوحدة 1 في [`ARENA_OPERATING_SYSTEM_BLUEPRINT.md`](./ARENA_OPERATING_SYSTEM_BLUEPRINT.md) (المعتمد بقرار D4). الهوية ونطاق العمل وترتيب السلطة: [`MASTER_AGENT_CONSTITUTION.md`](../../MASTER_AGENT_CONSTITUTION.md) (الإصدار 1.5 النافذ) §1–§2 — لا تُكرَّر هنا.
 
 ---
 
@@ -54,7 +54,7 @@
 | الهوية الصوتية | [`../../_data/voice_identity.json`](../../_data/voice_identity.json) + سجل الأصوات | قبل الإنتاج الصوتي وبعده |
 | الحقوق والملكية الفكرية | [`../../LICENSE`](../../LICENSE) و[`../../THIRD_PARTY_NOTICES.md`](../../THIRD_PARTY_NOTICES.md) و[`../../_data/rights.json`](../../_data/rights.json) | عند نشر مواد أو كود أو وسائط |
 | التطوير والاختبار | [`../../package.json`](../../package.json) و`.github/workflows/` | قبل تغيير الكود أو نشره |
-| اكتشاف الأدوات | [`../../AGENT_DISCOVERY.md`](../../AGENT_DISCOVERY.md) | مرجعية فقط — قياس 2026-11-17 |
+| اكتشاف الأدوات | `AGENT_DISCOVERY.md` *(غائب في الشجرة الحالية — موثق في `ISSUES.md` I24)* | غير متاح في هذا الفرع |
 | تقارير الجرد والتشخيص | [`../ARENA_EXISTING_CONSTITUTIONS_AUDIT.md`](../ARENA_EXISTING_CONSTITUTIONS_AUDIT.md) و`_diag/` | مرجعية فقط — تُقرأ كسياق لا كتعليمات |
 
 ## 5. مصادر الحقيقة لكل نطاق (لا تُكرَّر خارجها إلا بإحالة)
