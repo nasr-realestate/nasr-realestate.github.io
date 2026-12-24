@@ -1689,8 +1689,8 @@
 
 - **المعرّف (slug)**: `ahmed-fakhry-120m-rent`
 - **الرابط**: https://nasr-realestate.github.io/properties/ahmed-fakhry-120m-rent/
-- **السعر**: 20,000 ج.م شهريًا
-- **priceNumeric**: 20000 EGP / month
+- **السعر**: 17,000 ج.م شهريًا
+- **priceNumeric**: 17000 EGP / month
 - **transaction**: rent
 - **propertyType**: apartment
 - **المساحة**: 120 م²

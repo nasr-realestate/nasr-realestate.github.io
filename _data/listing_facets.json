@@ -11,7 +11,7 @@
   "catalog": {
     "per_page": 24,
     "total_pages": 6,
-    "version": "bc6195f5cb8e",
+    "version": "5b5c9e82e853",
     "order": [
       "apartment-rent-al-wahaa-125m",
       "apartment-rent-furnished-imad-eldin-kamel-175m",
@@ -2541,7 +2541,7 @@
       "deal": "rent",
       "type": "apartment",
       "furnished": "unfurnished",
-      "price": 20000,
+      "price": 17000,
       "area": 120,
       "rooms": 2,
       "baths": 1,
@@ -2555,7 +2555,7 @@
       "related": [
         "apartment-rent-sixth-district-260m",
         "rent-tayaran-panorama-35k",
-        "apartment-rent-gamal-dewidar-enppi-nasr-city-160m"
+        "rent-waha-50th-street-163m"
       ]
     },
     "ahmed-qasem-125m-lux": {
@@ -3290,9 +3290,9 @@
         "apartments-for-rent"
       ],
       "related": [
+        "ahmed-fakhry-120m-rent",
         "rent-abdel-hamid-lotfy-tayaran-150m",
-        "apartment-rent-al-wahaa-125m",
-        "ahmed-fakhry-120m-rent"
+        "apartment-rent-al-wahaa-125m"
       ]
     },
     "republican-guard-197m": {
