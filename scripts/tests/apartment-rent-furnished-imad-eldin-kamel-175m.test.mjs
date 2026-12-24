@@ -82,7 +82,7 @@ test('فيديو العقار MP4 يستخدم اللقطات الأربع وا�
   assert.ok(video.includes(Buffer.from('avc1')));
   assert.ok(video.includes(Buffer.from('mp4a')));
   const facets = json('_data/listing_facets.json');
-  assert.equal(facets.catalog.order[0], SLUG);
+  assert.equal(facets.catalog.order[1], SLUG);
   assert.deepEqual(facets.listings[SLUG].video_images, PHOTOS);
   assert.equal(facets.listings[SLUG].video, `/${VIDEO}?v=${hash(video).slice(0, 8)}`);
   const api = json(`api/properties/${SLUG}.json`).property;

@@ -1,6 +1,6 @@
 {
   "schema_version": "3.0",
-  "generated_at": "2026-12-22T13:10:07.104Z",
+  "generated_at": "2026-12-24T22:51:17.995Z",
   "rights": {
     "policy_version": "1.0",
     "updated_at": "2026-11-12",
@@ -27,21 +27,21 @@
     "scope_note": "تسري هذه السياسة على الأعمال الأصلية التي يملكها صاحب المشروع فقط. وتظل حقوق المكتبات والخطوط والأيقونات والمواد المرخّصة والوقائع العقارية وأصول العقارات وصورها لأصحابها الأصليين، ولا ينشئ هذا التوثيق ملكية لحقوق الغير أو سندًا لملكية عقار.",
     "citation": "سمسار طلبك — طارق طنطاوي، مع رابط الصفحة الأصلية"
   },
-  "total_count": 137,
+  "total_count": 138,
   "scope": {
     "name": "مدينة نصر",
-    "in_nasr_city": 125,
+    "in_nasr_city": 126,
     "out_of_nasr_city": 12
   },
   "base_url": "https://nasr-realestate.github.io",
   "facets": {
-    "total": 137,
+    "total": 138,
     "by_transaction": {
       "sale": 110,
-      "rent": 27
+      "rent": 28
     },
     "by_property_type": {
-      "apartment": 107,
+      "apartment": 108,
       "shop": 12,
       "office": 10,
       "villa": 7,
@@ -79,6 +79,7 @@
       "المنطقة العاشرة": 1,
       "الواحة": 1,
       "امتداد النادي الأهلي": 1,
+      "حي الواحة": 1,
       "خلف مصر للطيران": 1,
       "شارع أحمد الزمر": 1,
       "شارع أحمد فؤاد نسيم": 1,
@@ -115,7 +116,7 @@
       "هليوبوليس": 1
     },
     "by_finish": {
-      "سوبر لوكس": 7,
+      "سوبر لوكس": 8,
       "تشطيب جيد": 4,
       "نصف تشطيب": 4,
       "الترا سوبر لوكس": 3,
@@ -224,11 +225,11 @@
     },
     "by_furnished": {
       "furnished": 25,
-      "unfurnished": 6
+      "unfurnished": 7
     },
     "price_by_type": {
       "apartment": {
-        "count": 107,
+        "count": 108,
         "sale": {
           "min": 1100000,
           "max": 13000000,
@@ -239,7 +240,7 @@
           "min": 9000,
           "max": 35000,
           "median": 25000,
-          "count": 18
+          "count": 19
         }
       },
       "clinic": {
@@ -308,10 +309,46 @@
       "min": 9000,
       "max": 70000,
       "median": 25000,
-      "count": 27
+      "count": 28
     }
   },
   "properties": [
+    {
+      "id": "al-wahaa-125m",
+      "slug": "apartment-rent-al-wahaa-125m",
+      "title": "شقة 125م للإيجار بحي الواحة مدينة نصر",
+      "metaTitle": "شقة 125م للإيجار في حي الواحة مدينة نصر | 12,000 ج.م شهريًا",
+      "url": "https://nasr-realestate.github.io/properties/apartment-rent-al-wahaa-125m/",
+      "path": "/properties/apartment-rent-al-wahaa-125m/",
+      "transaction": "rent",
+      "propertyType": "apartment",
+      "category": "apartments-rent",
+      "location": "حي الواحة – بجوار كافتريا السرايا – مدينة نصر",
+      "zone": "حي الواحة",
+      "price": "12,000 ج.م / شهرياً",
+      "priceNumeric": 12000,
+      "priceIsMonthly": true,
+      "currency": "EGP",
+      "area": "125 متر مربع",
+      "areaNumeric": 125,
+      "rooms": "3 غرف + ريسبشن قطعتين",
+      "roomsNumeric": 3,
+      "baths": "1 حمام",
+      "bathsNumeric": 1,
+      "floor": "الدور العاشر (وليس الأخير)",
+      "finish": "سوبر لوكس",
+      "furnished": "unfurnished",
+      "description": "شقة 125م للإيجار بحي الواحة مدينة نصر، بجوار كافتريا السرايا. 3 غرف وريسبشن قطعتين وحمام ومطبخ، تشطيب سوبر لوكس، الدور العاشر. الإيجار 12,000 ج.م شهريًا بعقد سنتين قابل للتجديد، والأفضلية لأسرة.",
+      "image": "https://nasr-realestate.github.io/assets/img/properties/apartment-rent-al-wahaa-125m.webp",
+      "imageFile": "apartment-rent-al-wahaa-125m.webp",
+      "audioFile": "/assets/audio/properties/apartment-rent-al-wahaa-125m.mp3",
+      "status": "available",
+      "last_confirmed_at": null,
+      "availability_status": "needs_confirmation",
+      "date": "2026-12-24T00:00:00.000Z",
+      "datePosted": "2026-12-24",
+      "scope": "city"
+    },
     {
       "id": "apartment-rent-furnished-imad-eldin-kamel-175m",
       "slug": "apartment-rent-furnished-imad-eldin-kamel-175m",

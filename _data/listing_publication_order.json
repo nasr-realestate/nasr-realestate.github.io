@@ -1,6 +1,7 @@
 {
   "_comment": "Reviewed display order for in-area listings. Insert each new listing at the top of its transaction segment; when sale and rent entries for the same unit are published together, keep the rent entry first and sale directly after it. Never infer publication order from front-matter date or filename. build-listing-facets fails if any in-area listing is missing, duplicated, or out of scope.",
   "order": [
+    "apartment-rent-al-wahaa-125m",
     "apartment-rent-furnished-imad-eldin-kamel-175m",
     "apartment-sale-furnished-imad-eldin-kamel-175m",
     "apartment-sale-seventh-district-nabawi-el-mohandes-110m",

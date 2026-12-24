@@ -33,6 +33,7 @@ test('آخر العروض المنشورة أولًا؛ الترتيب المر�
   assert.match(fs.readFileSync(path.join(ROOT, '.github/workflows/deploy.yml'), 'utf8'),
     /node scripts\/build-listing-facets\.mjs --check/, 'لا تنشر Pages قائمة ناقصة أو قديمة');
   const recent = [
+    'apartment-rent-al-wahaa-125m',
     'apartment-rent-furnished-imad-eldin-kamel-175m',
     'apartment-sale-furnished-imad-eldin-kamel-175m',
     'apartment-sale-seventh-district-nabawi-el-mohandes-110m',
@@ -54,7 +55,7 @@ test('آخر العروض المنشورة أولًا؛ الترتيب المر�
     'تاريخ وحدة النشر الجديدة يميّزها عن اليوم المتعادل');
   /* أُدرج عرض البيع للشقة الجديدة بعد إعلان إيجارها، فتزاح المجموعة الأقدم خانة
      واحدة؛ تبقى عروض اليوم المتعادل مرتبة وفق سجل النشر المراجع. */
-  assert.ok(recent.slice(11).every((slug) => facets.listings[slug].date === '2026-11-23'),
+  assert.ok(recent.slice(12).every((slug) => facets.listings[slug].date === '2026-11-23'),
     'تاريخ اليوم المتعادل لا يصلح لإثبات ترتيب النشر');
 });
 
