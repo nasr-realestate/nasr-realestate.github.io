@@ -2,17 +2,18 @@
   "_comment": "مولّد آليًا — لا تعدّله يدويًا. node scripts/build-listing-facets.mjs",
   "min_listings_for_index": 6,
   "totals": {
-    "all": 137,
-    "in_area": 125,
+    "all": 138,
+    "in_area": 126,
     "out_of_area": 12,
     "in_area_sale": 101,
-    "in_area_rent": 24
+    "in_area_rent": 25
   },
   "catalog": {
     "per_page": 24,
     "total_pages": 6,
-    "version": "08baba598dcb",
+    "version": "bc6195f5cb8e",
     "order": [
+      "apartment-rent-al-wahaa-125m",
       "apartment-rent-furnished-imad-eldin-kamel-175m",
       "apartment-sale-furnished-imad-eldin-kamel-175m",
       "apartment-sale-seventh-district-nabawi-el-mohandes-110m",
@@ -175,16 +176,16 @@
       }
     },
     "apartments-for-rent": {
-      "count": 16,
+      "count": 17,
       "indexable": true,
       "sale": 0,
-      "rent": 16,
+      "rent": 17,
       "by_type": {
-        "apartment": 16
+        "apartment": 17
       },
       "sale_price": null,
       "rent_price": {
-        "min": 13000,
+        "min": 12000,
         "max": 35000
       },
       "area": {
@@ -820,9 +821,9 @@
       "image": "/assets/img/properties/Lavida-Compound-Pool-View.webp",
       "segments": [],
       "related": [
+        "apartment-rent-al-wahaa-125m",
         "rent-abdel-hamid-lotfy-tayaran-150m",
-        "rent-waha-50th-street-163m",
-        "ahmed-fakhry-120m-rent"
+        "rent-waha-50th-street-163m"
       ]
     },
     "genena-mall-186m-office-residence": {
@@ -1342,7 +1343,7 @@
       "related": [
         "police-towers-rent-280m",
         "rent-tayaran-panorama-35k",
-        "rent-waha-50th-street-163m"
+        "apartment-rent-al-wahaa-125m"
       ]
     },
     "apartment-sale-egyptair-nasr-city-125m-furnished": {
@@ -2393,6 +2394,29 @@
         "apartment-sale-al-hayat-towers-nasr-city-162m"
       ]
     },
+    "apartment-rent-al-wahaa-125m": {
+      "id": "al-wahaa-125m",
+      "in_area": true,
+      "out_of_area_reasons": [],
+      "deal": "rent",
+      "type": "apartment",
+      "furnished": "unfurnished",
+      "price": 12000,
+      "area": 125,
+      "rooms": 3,
+      "baths": 1,
+      "date": "2026-12-24",
+      "card_image": "/assets/img/properties/cards/apartment-rent-al-wahaa-125m.webp",
+      "image": "/assets/img/properties/apartment-rent-al-wahaa-125m.webp",
+      "segments": [
+        "apartments-for-rent"
+      ],
+      "related": [
+        "rent-abdel-hamid-lotfy-tayaran-150m",
+        "rent-waha-50th-street-163m",
+        "ahmed-fakhry-120m-rent"
+      ]
+    },
     "admin-hq-enppi": {
       "id": "admin-hq-enppi",
       "in_area": true,
@@ -3267,8 +3291,8 @@
       ],
       "related": [
         "rent-abdel-hamid-lotfy-tayaran-150m",
-        "ahmed-fakhry-120m-rent",
-        "apartment-rent-gamal-dewidar-enppi-nasr-city-160m"
+        "apartment-rent-al-wahaa-125m",
+        "ahmed-fakhry-120m-rent"
       ]
     },
     "republican-guard-197m": {

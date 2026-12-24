@@ -74,8 +74,8 @@ test('يدخل فهرس شقق البيع مع بقاء فيديو العرض ف
   assert.ok(listing.segments.includes('apartments-for-sale'));
   assert.equal(listing.video, undefined);
   assert.equal(listing.video_images, undefined);
-  assert.equal(facets.catalog.order[0], RENT_ID);
-  assert.equal(facets.catalog.order[1], ID);
+  assert.equal(facets.catalog.order[1], RENT_ID);
+  assert.equal(facets.catalog.order[2], ID);
   const api = JSON.parse(text(`api/properties/${ID}.json`)).property;
   assert.equal(api.transaction, 'sale');
   assert.equal(api.priceNumeric, 5_000_000);

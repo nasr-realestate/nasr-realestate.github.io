@@ -90,7 +90,7 @@
               "type": "string"
             },
             "description": "معرّف الوحدة",
-            "example": "apartment-rent-furnished-imad-eldin-kamel-175m"
+            "example": "apartment-rent-al-wahaa-125m"
           }
         ],
         "responses": {

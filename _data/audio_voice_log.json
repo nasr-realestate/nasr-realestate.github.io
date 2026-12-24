@@ -41,19 +41,19 @@
       "scope": "script.cta.requestCanonicalVariants"
     }
   ],
-  "measuredAt": "2026-12-21",
+  "measuredAt": "2026-12-25",
   "measurementTool": "scripts/audio/measure_voice_identity.py",
   "totals": {
-    "audioFiles": 154,
-    "linkedToPublishedPages": 150,
+    "audioFiles": 155,
+    "linkedToPublishedPages": 151,
     "retiredOrphans": 4,
     "ownerChosenReference": 1,
-    "producedUnderSpec": 150,
+    "producedUnderSpec": 151,
     "legacyGrandfathered": 1,
     "byClassification": {
       "reference": 1,
       "clear-difference": 28,
-      "compatible-with-reference": 115,
+      "compatible-with-reference": 116,
       "possible-deviation-review": 10
     }
   },
@@ -5894,6 +5894,41 @@
       "replacesPublishedFile": false,
       "originalSha256BeforeReplacement": null,
       "note": "صياغة معدلة حسب تصحيح المالك؛ لا يتضمن التسجيل المصطلح المستبعد."
+    },
+    {
+      "slug": "apartment-rent-al-wahaa-125m",
+      "audioFile": "assets/audio/properties/apartment-rent-al-wahaa-125m.mp3",
+      "propertySource": "_properties/2026-12-24-apartment-rent-al-wahaa-125m.md",
+      "origin": "produced-under-spec",
+      "productionSession": "unified-pipeline (2026-12-24) — جلسة الاستقبال لعرض حي الواحة",
+      "producedAt": "2026-12-25",
+      "engine": "Arena built-in TTS",
+      "voiceId": "voice-06",
+      "voiceIdScope": "session-local",
+      "voiceIdPersistent": false,
+      "auditionRounds": 7,
+      "auditionLanguage": "ar-EG",
+      "auditionTextSource": "assets/audio/properties/apartment-sale-helmy-abdel-aaty-seraj-mall-230m.mp3",
+      "speakerCosineToReference": 0.943,
+      "sameVoiceBandMin": 0.9116,
+      "sameVoiceBandP5": 0.9351,
+      "classification": "compatible-with-reference",
+      "approval": "owner-in-session",
+      "approvalReason": null,
+      "ownerOverride": false,
+      "ownerOverrideReason": null,
+      "ownerOverrideApprovedBy": null,
+      "identityLimit": null,
+      "durationSeconds": 28.368,
+      "durationLabel": "29 ثانية",
+      "bytes": 115664,
+      "sha256": "abb476b3c7133ca6700ae9242d4c5bd1fe8c5661248e4b32774467b6769aaff8",
+      "script": "بتفكر في شقة مية وخمسة وعشرين متر في مدينة نصر؟ في حي الواحة، بجوار كافتريا السرايا. الدور العاشر وليس الأخير، والعمارة فيها أسانسيرين. تلات غرف نوم، ريسبشن قطعتين، وحمّام ومطبخ. الإيجار اتناشر ألف جنيه شهريًا. تشطيب سوبر لوكس، وعداد كهرباء وغاز وفايبر. لو عجبك، كلمني دلوقتي على واتساب سمسار طلبك ونحدد معاينة.",
+      "words": 52,
+      "linkedToPublishedPage": true,
+      "replacesPublishedFile": false,
+      "originalSha256BeforeReplacement": null,
+      "note": "صوت اختاره المالك في جلسة 2026-12-24 بعد 7 جولات معاينة؛ بصمة 0.943 فوق حد «نفس الصوت» 0.9351 — نشر تلقائي."
     }
   ]
 }
