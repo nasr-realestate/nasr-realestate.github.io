@@ -8,7 +8,7 @@
 //   يكتبها المالك بنفسه في workflow_dispatch (بلا مراجعة آلية — بقراره) ·
 //   معرّفات UUID داخل ملفات البنية (Cloudflare account في الـworkflow) وضوابط
 //   الاختبار المُعلَنة — لذلك يُفحص UUID على ملفات البيانات فقط.
-import { readFileSync, readdirSync } from "node:fs";
+import { readFileSync, readdirSync, statSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -33,8 +33,27 @@ const dataFiles = [
   "scripts/tests/fixtures/desk-brief-old.json",
   "scripts/tests/fixtures/desk-brief-new.json",
 ];
+function walkMarkdown(dir, out = []) {
+  for (const name of readdirSync(dir)) {
+    const full = `${dir}/${name}`;
+    if (statSync(full).isDirectory()) walkMarkdown(full, out);
+    else if (name.endsWith(".md")) out.push(full);
+  }
+  return out;
+}
+
+const docFilesForPinScan = [
+  "my-desk/README.md",
+  "AGENTS.md",
+  "MASTER_AGENT_CONSTITUTION.md",
+  "README.md",
+  ...walkMarkdown("docs"),
+].filter(f => {
+  try { return statSync(f).isFile(); } catch { return false; }
+});
 const allFiles = [...dataFiles, ".github/workflows/desk-digest.yml",
-  ...readdirSync("scripts/tests").filter(f => f.endsWith(".mjs")).map(f => `scripts/tests/${f}`)];
+  ...readdirSync("scripts/tests").filter(f => f.endsWith(".mjs")).map(f => `scripts/tests/${f}`),
+  ...docFilesForPinScan];
 
 test("privacy scope: brief + reports + agent-log + fixtures contain no forbidden data", () => {
   for (const f of dataFiles){
@@ -68,7 +87,7 @@ test("privacy scope: notification text is structured-only and git publishes allo
   }
 });
 
-test("privacy scope: the real PIN never appears in any test file (derived, never printed)", () => {
+test("privacy scope: the real PIN never appears in any test file or Markdown doc (derived, never printed)", () => {
   const deskSrc = read("my-desk/desk.js");
   const hash = (deskSrc.match(/PIN_HASH\s*=\s*"([0-9a-f]{64})"/) || [])[1];
   assert.ok(hash, "PIN_HASH missing from desk.js");
