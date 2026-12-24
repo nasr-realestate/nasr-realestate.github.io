@@ -1,0 +1,21 @@
+{
+  "schema": 1,
+  "generated_at": "2026-12-24T11:11:47.764Z",
+  "day": "2026-12-24",
+  "stats": {
+    "clients": 102,
+    "properties": 137,
+    "conversations_today": 0,
+    "messages_today": 0
+  },
+  "headline": "لا محادثات بعد اليوم — الصفحة تُحدَّث وحدها",
+  "cards": [],
+  "metrics": {
+    "offers_today": 0,
+    "requests_today": 0,
+    "followups_due_week": 0,
+    "deals_open": 0,
+    "deals_value": 0,
+    "owner_decisions_today": 0
+  }
+}
