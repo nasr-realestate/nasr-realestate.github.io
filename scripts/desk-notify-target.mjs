@@ -26,9 +26,10 @@ const DESK_BASE = "https://nasr-realestate.github.io/my-desk/";
 /* الوجهة الشخصية (طلب المالك2026-12-06): ضغطة الإشعار تفتح صفحة رسالة
    عصرية خفيفة (صورة + بطاقة + أزرار بنصوصها) — لا مكتبي بفلاتره وبحثه.
    offer.html تقرأ البطاقة من المصدر العام المستقل assets/data/offer-cards.json
-   عبر ?c=<id> (وبدون معرّف = آخرها) — القرار I23 (2026-12-25): لا تُنشر my-desk/،
-   والبطاقات الداخلية غير الموسومة "public": true في agent-log لا تظهر في offer.html
-   (هبوط آمن على حالة الانتهاء) حتى يُحسم مسار إشعارات داخلي منفصل. */
+   عبر ?c=<id> (وبدون معرّف = آخرها) — القراران I23+I20 (2026-12-25): لا تُنشر my-desk/،
+   والبطاقات الداخلية غير الموسومة "public": true لا تظهر في offer.html — لذلك
+   إشعارها لا يحمل رابطًا عميقًا ?c= أبدًا ويهبط على الصفحة العامة بلا معرّف،
+   والرابط العميق محفوظ للبطاقات العامة الموسومة فقط (isPublicCard). */
 const OFFER_BASE = "https://nasr-realestate.github.io/offer.html";
 
 /* حمايا شاشة القفل: أي تسلسل10+ رقم (موبالي مصري/دولي) + بريد — تُمحى ولا
@@ -80,6 +81,12 @@ function deepLink(id){
 }
 
 const GENERAL_URL = OFFER_BASE;
+
+/* بطاقة عامة فقط تستحق رابطًا عميقًا — وسم صارم true كما في build-offer-cards
+   (I20): غياب الوسم أو أي قيمة غير true تعني داخليًا ⇒ بلا ?c= أبدًا. */
+function isPublicCard(card){
+  return !!(card && card.public === true);
+}
 
 /* حقول المحتوى التي تعني «عملًا جديدًا» (مطابقة لبوابة التغيير PR8 داخل المقارنة) */
 const CONTENT_FIELDS = ["text", "tone", "cat", "priority", "status", "due", "link", "owner"];
@@ -144,7 +151,8 @@ function buildPayload(oldBrief, newBrief){
   }
   const id = String(card.id);
   return { result: "target", id, title: notifyTitle(card),
-    snippet: buildSnippet(card.text), url: deepLink(id) };
+    snippet: buildSnippet(card.text),
+    url: isPublicCard(card) ? deepLink(id) : GENERAL_URL };
 }
 
 /* اختيار بطاقة بمعرّفها صراحة — «إرسال الإشعار من البطاقة نفسها» بعد
@@ -158,7 +166,8 @@ function buildPayloadForCard(brief, id){
   if (!card) return null;
   const cid = String(card.id);
   return { result: "target", id: cid, title: notifyTitle(card),
-    snippet: buildSnippet(card.text), url: deepLink(cid) };
+    snippet: buildSnippet(card.text),
+    url: isPublicCard(card) ? deepLink(cid) : GENERAL_URL };
 }
 
 /* ── CLI ── */
@@ -195,4 +204,4 @@ if (isMain && process.argv[2] === "--classify-create"){
 
 export { DESK_BASE, GENERAL_URL, maskPrivate, buildSnippet, notifyTitle, deepLink,
   pickTargetCard, cardChanged, parseCreateResponse, buildPayload,
-  pickCardById, buildPayloadForCard };
+  pickCardById, buildPayloadForCard, isPublicCard };

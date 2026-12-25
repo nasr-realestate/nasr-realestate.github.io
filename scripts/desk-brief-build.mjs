@@ -72,6 +72,7 @@ function buildCard(entry, nowMs, seen) {
   }
   if (OWNERS.includes(entry.owner)) card.owner = entry.owner;
   if (entry.status === "active" || entry.status === "done") card.status = entry.status;
+  if (entry.public === true) card.public = true; /* وسم النشر العام (I23/I20) — غيابه يعني داخلي */
   if (entry.link && /^https?:\/\//.test(String(entry.link))) card.link = String(entry.link);
   const cat = String(entry.cat || "").trim();
   if (cat && cat.toLowerCase() !== "private") card.cat = cat.slice(0, 40);

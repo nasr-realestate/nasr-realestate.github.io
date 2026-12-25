@@ -82,9 +82,12 @@ test("offer: no search box, no filters, no dense prose chrome", () => {
 
 /* ──6. الاتساق: الـworkflow والسكربت يوجّهان للصفحة نفسها ── */
 test("notification destination: workflow and target script agree on offer.html", () => {
-  assert.match(wf, /base_url="https:\/\/nasr-realestate\.github\.io\/offer\.html"/,
+  assert.match(wf, /url="https:\/\/nasr-realestate\.github\.io\/offer\.html"/,
     "workflow must land notifications on the personal page");
-  assert.match(wf, /\?c=\$\{card_id\}/, "workflow must pass the validated card id");
+  /* I20 (2026-12-25): الوجهة من الحمولة وحدها — الرابط العميق للبطاقة العامة
+     فقط، ولا بناء ?c= في الـworkflow نفسه */
+  assert.match(wf, /announce_url=\$\(printf '%s' "\$target" \| jq -r '\.url \/\/ empty'\)/,
+    "workflow must take the click url from the payload itself (I20)");
   assert.match(nt, /OFFER_BASE = "https:\/\/nasr-realestate\.github\.io\/offer\.html"/,
     "target script must build offer.html links");
   assert.ok(!nt.includes("#card-"), "old desk-hash deep links must be gone from the notify script");
