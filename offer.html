@@ -75,11 +75,11 @@ permalink: /offer.html
       <span>سمسار طلبك · مدينة نصر</span>
     </div>
   </div>
-  <a class="back-link" href="my-desk/">← المكتبة</a>
+  <a class="back-link" href="./">← الصفحة الرئيسية</a>
 </header>
 <main class="page-shell">
   <div id="app" class="state loading" aria-live="polite" aria-busy="true">جارٍ فتح التفاصيل…</div>
-  <noscript><div class="state"><p class="msg">يلزم تفعيل JavaScript لفتح تفاصيل البطاقة.</p><a class="library-link" href="my-desk/">العودة إلى المكتبة</a></div></noscript>
+  <noscript><div class="state"><p class="msg">يلزم تفعيل JavaScript لفتح تفاصيل البطاقة.</p><a class="library-link" href="./">العودة إلى الصفحة الرئيسية</a></div></noscript>
 </main>
 <script>
 (function(){
@@ -134,7 +134,7 @@ permalink: /offer.html
     app.replaceChildren();
     app.innerHTML = '<p class="msg">' + esc(title) + '</p>' +
       (message ? '<p class="sub">' + esc(message) + '</p>' : "") +
-      (ended ? '<a class="library-link" href="my-desk/">العودة إلى مكتبة البطاقات</a>' : "");
+      (ended ? '<a class="library-link" href="./">العودة إلى الصفحة الرئيسية</a>' : "");
   }
   function renderCard(card){
     var category = String(card.cat || "فرصة");
@@ -171,7 +171,7 @@ permalink: /offer.html
       facts + '<p class="body">' + esc(summary) + '</p>' +
       '<div class="acts">' + actions + '</div>' +
       (wa ? '<p class="whatsapp-note">الضغط يفتح واتساب؛ لن تُرسل الرسالة إلا بعد تأكيدك هناك.</p>' : "") +
-      '<a class="library-link" href="my-desk/">كل البطاقات في المكتبة</a>' +
+      '<a class="library-link" href="./">كل العروض والطلبات في الصفحة الرئيسية</a>' +
       '</article>';
   }
   function renderEnded(){
@@ -186,7 +186,7 @@ permalink: /offer.html
     app.innerHTML = '<p class="msg">تعذّر فتح التفاصيل الآن.</p>' +
       '<p class="sub">حاول مرة أخرى بعد قليل.</p>' +
       '<button class="retry" id="retryOffer" type="button">إعادة المحاولة</button>' +
-      '<a class="library-link" href="my-desk/">العودة إلى مكتبة البطاقات</a>';
+      '<a class="library-link" href="./">العودة إلى الصفحة الرئيسية</a>';
     document.getElementById("retryOffer").addEventListener("click", boot);
   }
   function boot(){
@@ -197,7 +197,7 @@ permalink: /offer.html
     app.className = "state loading";
     app.setAttribute("aria-busy", "true");
     app.textContent = "جارٍ فتح التفاصيل…";
-    fetch("my-desk/brief.json?cb=" + Date.now(), { cache:"no-cache" })
+    fetch("assets/data/offer-cards.json?cb=" + Date.now(), { cache:"no-cache" })
       .then(function(response){ if (!response.ok) throw new Error(response.status); return response.json(); })
       .then(function(brief){
         var cards = brief && Array.isArray(brief.cards) ? brief.cards : [];

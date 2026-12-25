@@ -276,7 +276,8 @@ exclude:
   # 2026-12-24 (المسار 2 للدستور 1.5): استبعاد my-desk/ من بناء Jekyll لـPages حتى لا
   # تُنشر ملفات المكتب (بما فيها README.md وagent-log.jsonl وreports/) ضمن الموقع العام.
   # تنبيهان صريحان: (1) استبعاد Pages لا يمحو وجود المجلد في مستودع GitHub العام أو تاريخ Git،
-  # (2) صفحة offer.html تجلب my-desk/brief.json؛ فعند النشر ستحتاج قرارًا مستقلًا بشأنها.
+  # (2) صفحة offer.html تجلب المصدر العام المستقل assets/data/offer-cards.json
+  #     (قرار I23 وتعديل D-10 بتاريخ 2026-12-25)؛ لا تجلب my-desk/brief.json أبدًا.
   - my-desk
   - vendor
   - Gemfile

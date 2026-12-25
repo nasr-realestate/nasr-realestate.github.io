@@ -29,10 +29,11 @@ jobs:
           bundler-cache: false
       - name: Install Jekyll dependencies
         run: bundle install --jobs 4 --retry 2
-      - name: Check listing order and voice assets
+      - name: Check listing order and voice and public offer source
         run: |
           node scripts/build-listing-facets.mjs --check
           node scripts/audio/verify-voice-identity.mjs
+          node scripts/build-offer-cards.mjs --check
       - name: Build candidate site locally on the runner
         env:
           JEKYLL_ENV: production
@@ -63,4 +64,4 @@ jobs:
           bash scripts/package-pages-artifact.sh _site "$RUNNER_TEMP/artifact.tar"
       - name: Run focused site and deployment-contract tests
         if: always()
-        run: node --test scripts/tests/front-matter.test.mjs scripts/tests/listing-facets.test.mjs scripts/tests/sitemaps.test.mjs scripts/tests/internal-docs-not-published.test.mjs scripts/tests/deploy-workflow.test.mjs scripts/tests/catalog-search.test.mjs scripts/tests/seventh-district-nabawi-110m.test.mjs
+        run: node --test scripts/tests/front-matter.test.mjs scripts/tests/listing-facets.test.mjs scripts/tests/sitemaps.test.mjs scripts/tests/internal-docs-not-published.test.mjs scripts/tests/deploy-workflow.test.mjs scripts/tests/catalog-search.test.mjs scripts/tests/seventh-district-nabawi-110m.test.mjs scripts/tests/offer-public-source.test.mjs
