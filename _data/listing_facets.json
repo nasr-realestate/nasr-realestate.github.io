@@ -11,7 +11,7 @@
   "catalog": {
     "per_page": 24,
     "total_pages": 6,
-    "version": "8947d9688f02",
+    "version": "e8876bb67a4e",
     "order": [
       "apartment-rent-furnished-makram-ebid-30k",
       "apartment-rent-al-wahaa-125m",
@@ -2430,7 +2430,7 @@
       "rooms": 2,
       "baths": 2,
       "date": "2026-12-25",
-      "card_image": "/assets/img/properties/apartment-rent-furnished-makram-ebid-30k.webp",
+      "card_image": "/assets/img/properties/cards/apartment-rent-furnished-makram-ebid-30k.webp",
       "image": "/assets/img/properties/apartment-rent-furnished-makram-ebid-30k.webp",
       "segments": [
         "apartments-for-rent",
