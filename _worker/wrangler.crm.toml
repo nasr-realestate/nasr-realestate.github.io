@@ -10,7 +10,8 @@
 # `wrangler d1 migrations apply`; hence no migrations_dir here.
 
 name = "nasr-crm-api-test"
-main = "_worker/crm-chat-intel-entry.js"
+# wrangler resolves `main` relative to this config file's directory (_worker/).
+main = "crm-chat-intel-entry.js"
 compatibility_date = "2024-11-01"
 
 [[d1_databases]]
