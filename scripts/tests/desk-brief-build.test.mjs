@@ -140,10 +140,20 @@ test("optional title/facts pass source → card; absent or broken stays absent",
   const plain = buildBrief({ entries: [entry({ cat: "عرض" })], ...BASE, nowISO: NOW });
   assert.equal(plain.cards[0].title, undefined, "legacy card must stay title-less");
   assert.equal(plain.cards[0].facts, undefined, "legacy card must stay fact-less");
-  /* حقائق ناقصة تُفلتر ولا تُمرَّر ناقصة */
+/* حقائق ناقصة تُفلتر ولا تُمرَّر ناقصة */
   const broken = buildBrief({
     entries: [entry({ facts: [{ label: "ناقصة القيمة" }, { value: "بلا عنوان" }] })],
     ...BASE, nowISO: NOW,
   });
   assert.equal(broken.cards[0].facts, undefined, "incomplete facts must be dropped, not passed");
+});
+
+test("public flag: passes through only when strictly true (I20)", () => {
+  const pub = buildBrief({ entries: [entry({ public: true })], ...BASE, nowISO: NOW });
+  assert.equal(pub.cards[0].public, true, "explicit opt-in must reach the brief card");
+  const plain = buildBrief({ entries: [entry({})], ...BASE, nowISO: NOW });
+  assert.equal(plain.cards[0].public, undefined, "no opt-in must stay internal (absent)");
+  const truthy = buildBrief({ entries: [entry({ public: 1 })], ...BASE, nowISO: NOW });
+  assert.equal(truthy.cards[0].public, undefined, "truthy non-boolean must not publish");
+  assert.deepEqual(validateBrief(pub), [], "public card must stay schema-valid");
 });

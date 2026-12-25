@@ -24,7 +24,9 @@ test("target: new card (not first) wins — id+snippet+link come together", () =
   const p = buildPayload(oldB, newB);
   assert.equal(p.result, "target");
   assert.equal(p.id, "a-2026-12-05-brandnew", "must pick the NEW card even when it is not first");
-  assert.equal(p.url, deepLink(p.id), "link must come from the same targetCard");
+  /* البطاقة b داخلية (بلا وسم public) ⇒ بلا رابط عميق ?c= — بوابة I20؛
+     الرابط العميق للبطاقة العامة فقط (اختبار I20 أدناه) */
+  assert.equal(p.url, GENERAL_URL, "internal target card must land on the general page");
   assert.ok(p.snippet.startsWith("نص بطاقة جديدة"), "snippet must come from the same targetCard");
   assert.equal(p.title, notifyTitle(b), "title must come from the same targetCard");
 });
@@ -123,6 +125,23 @@ test("deepLink: validated id only — otherwise the general offer page", () => {
   assert.equal(GENERAL_URL, "https://nasr-realestate.github.io/offer.html");
 });
 
+test("I20: internal card never gets a deep link — public card keeps it", () => {
+  const internalOld = { cards: [card("a-2026-12-01-old")] };
+  const internalNew = card("a-2026-12-05-internal",
+    { text: "ملاحظة داخلية للفريق فقط", cat: "إداري" });
+  const p1 = buildPayload(internalOld, { cards: [internalNew] });
+  assert.equal(p1.result, "target");
+  assert.equal(p1.url, GENERAL_URL, "internal card must land on the general offer page");
+  assert.ok(!p1.url.includes("?c="), "no deep link for a non-public card");
+  const pubNew = card("a-2026-12-05-public",
+    { text: "عرض عام للعملاء", cat: "عرض", public: true });
+  const p2 = buildPayload(internalOld, { cards: [pubNew] });
+  assert.equal(p2.url, deepLink(p2.id), "public card keeps its deep link");
+  const brief = { cards: [card("a-2026-12-07-in", { text: "داخلي صريح" })] };
+  const p3 = buildPayloadForCard(brief, "a-2026-12-07-in");
+  assert.equal(p3.url, GENERAL_URL, "card-mode internal card must stay general too");
+});
+
 /* ──4. تصنيف استجابة الإرسال: لا نجاح صامت ── */
 test("classify: id=created only; errors/no-id/recipients=0 are explicit states", () => {
   assert.equal(parseCreateResponse({ id: "n-1", recipients: 5 }).result, "created");
@@ -146,17 +165,19 @@ test("workflow: target script wired end-to-end; honest results; gate kept", () =
   assert.match(wf, /cp my-desk\/brief\.json \/tmp\/brief-old\.json/, "old brief must be captured before rebuild");
   /* تحديث بقرار المالك2026-12-06 («النقر يؤدي إلى البطاقة… أنا موافق»):
      قرار #373 يبقى: التغيير الآلي يرتبط بالبطاقة المتغيّرة وحدها (target script).
-     ما أُضيف: رسالة التنبيه/الاختبار اليدوية بلا هدف (url بلا ?c=) ترتبط بآخر
-     بطاقة عبر حارس واحد — النقر لا يسقط أبدًا على صفحة بلا بطاقة. */
+     I20 (2026-12-25): الرابط يُقرأ من الحمولة وحدها — البطاقة العامة فقط
+     تحمل الرابط العميق؛ الداخلية واليدوية بلا هدف تهبطان على الصفحة العامة
+     التي تعرض آخر بطاقة عامة، وبلا احتياطي cards[0] — مع بقاء حارس التحقق
+     من المعرّف في bash قبل قبول أي رابط عميق. */
   assert.ok(!/target=\$\(jq[^\n]*cards\[0\]/.test(wf),
     "cards[0] must still never choose the auto-change target (PR373)");
-  assert.ok(wf.includes('if [[ "$url" != *"?c="* ]]; then'),
-    "card fallback must run only when no validated deep-link is set");
-  assert.match(wf, /cards\[0\]\.id \/\/ empty/,
-    "manual notify/test sends must fall back to the latest card (owner: tap → card)");
+  assert.match(wf, /announce_url=\$\(printf '%s' "\$target" \| jq -r '\.url \/\/ empty'\)/,
+    "click url must come from the payload itself — single source (I20)");
+  assert.ok(!/cards\[0\]\.id/.test(wf),
+    "no cards[0] fallback may synthesize a deep link (I20)");
   assert.match(wf, /web_url:\$url, data:\{url:\$url\}/, "web_url and data.url must share the validated url");
-  assert.match(wf, /\?c=\$\{card_id\}/, "offer-page deep-link suffix must stay validated in bash");
-  assert.match(wf, /base_url="https:\/\/nasr-realestate\.github\.io\/offer\.html"/,
+  assert.match(wf, /\^\[a-z0-9\]\[a-z0-9-\]\{0,62\}/, "bash guard must still validate any deep-link id");
+  assert.match(wf, /url="https:\/\/nasr-realestate\.github\.io\/offer\.html"/,
     "notification must land on the personal offer page — not the filtered desk");
   assert.match(wf, /steps\.commit\.outputs\.changed == '1' && inputs\.publish == true && inputs\.approval == 'REVIEWED_AND_APPROVED'/,
     "automatic push must require reviewed publication approval");
@@ -289,8 +310,9 @@ test("deep-link: hash routing runs only after unlock+load; id validated; desk ro
 
 /* ── إرسال من البطاقة نفسها — بعد استقرارها (طلب المالك2026-12-07) ── */
 test("card mode: payload built from the named card — never a neighbour", () => {
+  /* البطاقة المستهدفة عامة ⇒ تحتفظ برابطها العميق (I20)؛ الداخلية بلا ?c= */
   const a = card("a-2026-12-07-ab363698",
-    { text: "طلب عاجل: شقة تصلح مكتب إداري أول عباس العقاد", cat: "طلب", priority: "urgent" });
+    { text: "طلب عاجل: شقة تصلح مكتب إداري أول عباس العقاد", cat: "طلب", priority: "urgent", public: true });
   const b = card("a-2026-12-07-other");
   const brief = { cards: [b, a] };
   const p = buildPayloadForCard(brief, "a-2026-12-07-ab363698");
@@ -322,6 +344,11 @@ test("workflow: notify waits for the live page (owner rule 2026-12-07) and can t
     "must wait until the live brief carries the same content");
   assert.match(wf, /الإشعار مُلغى حتى لا يسبق بطاقته/,
     "timeout must cancel the send — never send before the card settles");
+  /* بوابة I20: الرابط العميق للبطاقة العامة فقط — لا ?c= لبطاقة داخلية */
+  assert.match(wf, /announce_url=.*public/,
+    "announce_url must derive from the payload itself (internal stays general)");
+  assert.doesNotMatch(wf, /offer\.html\?c=/,
+    "workflow must not build a deep link itself — single source is buildPayload");
   // إرسال موجّه من البطاقة نفسها عبر card_id
   assert.match(wf, /card_id:/, "card_id dispatch input missing");
   assert.match(wf, /desk-notify-target\.mjs --card "\$CARD_ID" my-desk\/brief\.json/,
