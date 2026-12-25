@@ -119,7 +119,15 @@ jobs:
           rm -f "$settings_tmp"
 
           # ── Deploy ──
-          "$wrangler_bin" deploy --config _worker/wrangler.crm.toml 2>&1 | tail -n 20
+          deploy_log="$(mktemp)"
+          if ! "$wrangler_bin" deploy --config _worker/wrangler.crm.toml > "$deploy_log" 2>&1; then
+            echo '::error::wrangler deploy failed; tail of wrangler output follows in this log.'
+            tail -n 15 "$deploy_log"
+            rm -f "$deploy_log"
+            exit 1
+          fi
+          tail -n 20 "$deploy_log"
+          rm -f "$deploy_log"
 
           # ── Verify binding via API ──
           verify_tmp="$(mktemp)"
