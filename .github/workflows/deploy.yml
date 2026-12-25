@@ -53,6 +53,8 @@ jobs:
         run: |
           node scripts/build-listing-facets.mjs --check
           node scripts/audio/verify-voice-identity.mjs
+      - name: Verify public offer source
+        run: node scripts/build-offer-cards.mjs --check
       - name: Build and validate the reviewed site
         env:
           JEKYLL_ENV: production

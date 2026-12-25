@@ -30,11 +30,12 @@ test("offer: owner photo + personal identity, no system chrome", () => {
 
 /* ──2. المصدر والصفحة: brief عبر ?c=؛ بلا معامل = الأحدث؛ تالف/مفقود/منتهي = صراحة ── */
 test("offer: deep link by ?c=, latest only when param absent, explicit ended state", () => {
-  assert.match(page, /my-desk\/brief\.json/, "must load the card source");
+  assert.match(page, /assets\/data\/offer-cards\.json/, "must load the independent public card source (I23)");
+  assert.doesNotMatch(page, /my-desk\//, "public page must never reference internal my-desk");
   assert.match(page, /URLSearchParams/, "must read the ?c= id param");
   assert.match(page, /ID_RE\.test/, "id must be validated before use");
   assert.match(page, /انتهت هذه البطاقة أو لم تعد متاحة/, "ended-state message missing");
-  assert.match(page, /العودة إلى مكتبة البطاقات/, "ended state must offer a clear path back");
+  assert.match(page, /العودة إلى الصفحة الرئيسية/, "ended state must offer a clear path back");
   assert.doesNotMatch(page, /افتح أحدث البطاقة/, "ended state must not imply an unsupported latest-card order");
   const boot = page.slice(page.indexOf("function boot"));
   assert.match(boot, /if\s*\(!hasParam\)/,
@@ -61,7 +62,7 @@ test("offer: one content-suited primary step; WhatsApp secondary and card-linked
   assert.match(page, /شوف تفاصيل العرض/, "content-suited primary label for offers missing");
   assert.match(page, /شوف تفاصيل الطلب/, "content-suited primary label for requests missing");
   assert.match(page, /اسألني عنها/, "natural secondary WhatsApp ask label missing");
-  assert.match(page, /كل البطاقات في المكتبة/, "library link missing");
+  assert.match(page, /كل العروض والطلبات في الصفحة الرئيسية/, "home link missing");
   /* كل زر = نص واضح داخله — لا أيقونة مبهمة وحدها */
   assert.ok(!/<button[^>]*>\s*<\/button>/.test(page), "empty-label button found");
   /* زر الطيّ أُزيل: النص يظهر كاملًا مباشرة — أخفّ للهاتف */
