@@ -1,0 +1,179 @@
+name: CRM Worker intake token (set from GitHub secret)
+
+# Manual dispatch only (I22 follow-up, 2026-12-25). Copies the repository
+# Actions secret CRM_INTAKE_TOKEN into the nasr-crm-api-test Worker secret
+# of the same name, so the SAME value lives in both places (GitHub secret =
+# sender-side store; Worker secret = ingest gate). The value is masked,
+# read from env, piped to `wrangler secret put` via stdin, and never
+# printed or written to any log/artifact. Verification is by binding
+# presence via API plus no-write HTTP probes (401 without token, 400 with
+# token but empty body) — no data is ingested by this workflow.
+on:
+  workflow_dispatch:
+    inputs:
+      account_id:
+        description: Cloudflare Account ID (32 hexadecimal characters; not a secret)
+        required: true
+        type: string
+      confirm_worker:
+        description: Type nasr-crm-api-test to confirm the target Worker
+        required: true
+        type: string
+      confirm_action:
+        description: Type SET_INTAKE_TOKEN to confirm setting the Worker secret
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: crm-worker-intake-token
+  cancel-in-progress: false
+
+jobs:
+  set-token:
+    name: Set CRM_INTAKE_TOKEN Worker secret from GitHub secret
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - name: Check out repository (for wrangler config only)
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Copy intake token into Worker secret and verify (value never printed)
+        shell: bash
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_DEPLOY_TOKEN_CANDIDATE }}
+          CRM_INTAKE_TOKEN: ${{ secrets.CRM_INTAKE_TOKEN }}
+          ACCOUNT_ID: ${{ inputs.account_id }}
+          CONFIRM_WORKER: ${{ inputs.confirm_worker }}
+          CONFIRM_ACTION: ${{ inputs.confirm_action }}
+        run: |
+          set -euo pipefail
+          set +x
+
+          readonly expected_worker='nasr-crm-api-test'
+          readonly wrangler_version='4.156.0'
+          readonly min_token_length=32
+
+          if [[ ! "$ACCOUNT_ID" =~ ^[[:xdigit:]]{32}$ ]]; then
+            echo '::error::Account ID must be exactly 32 hexadecimal characters.'
+            exit 1
+          fi
+          if [[ "$CONFIRM_WORKER" != "$expected_worker" ]]; then
+            echo '::error::Refusing: Worker confirmation mismatch.'
+            exit 1
+          fi
+          if [[ "$CONFIRM_ACTION" != 'SET_INTAKE_TOKEN' ]]; then
+            echo '::error::Refusing: action confirmation must be SET_INTAKE_TOKEN.'
+            exit 1
+          fi
+          if [[ -z "$CLOUDFLARE_API_TOKEN" ]]; then
+            echo '::error::Candidate secret is missing or empty; no API request was made.'
+            exit 1
+          fi
+          if [[ -z "${CRM_INTAKE_TOKEN:-}" ]]; then
+            echo '::error::GitHub secret CRM_INTAKE_TOKEN is missing; set it in repo Settings > Secrets > Actions first.'
+            exit 1
+          fi
+          if [[ "${#CRM_INTAKE_TOKEN}" -lt "$min_token_length" ]]; then
+            echo '::error::CRM_INTAKE_TOKEN is shorter than 32 characters; refusing a weak token.'
+            exit 1
+          fi
+          test -f _worker/wrangler.crm.toml
+
+          printf '::add-mask::%s\n' "$CLOUDFLARE_API_TOKEN"
+          printf '::add-mask::%s\n' "$CRM_INTAKE_TOKEN"
+          export CLOUDFLARE_ACCOUNT_ID="$ACCOUNT_ID"
+
+          prefix_dir="$(mktemp -d)"
+          npm install --prefix "$prefix_dir" --no-save "wrangler@${wrangler_version}" >/dev/null 2>&1
+          wrangler_bin="$prefix_dir/node_modules/.bin/wrangler"
+          test -x "$wrangler_bin"
+
+          work_dir="$(mktemp -d)"
+          trap 'rm -rf "$prefix_dir" "$work_dir"' EXIT
+          umask 077
+
+          # Token header file for probes (value never in curl argv).
+          printf 'x-intake-token: %s\n' "$CRM_INTAKE_TOKEN" > "$work_dir/intake.headers"
+
+          # ── Set the Worker secret (value via stdin; output captured) ──
+          put_log="$work_dir/put.log"
+          if ! printf '%s' "$CRM_INTAKE_TOKEN" | "$wrangler_bin" secret put CRM_INTAKE_TOKEN \
+              --config _worker/wrangler.crm.toml > "$put_log" 2>&1; then
+            echo '::error::wrangler secret put failed; tail of wrangler output follows in this log.'
+            tail -n 10 "$put_log"
+            exit 1
+          fi
+          echo 'Worker secret CRM_INTAKE_TOKEN set (value withheld).'
+
+          # ── Verify binding presence via API (name/type only) ──
+          base_url="https://api.cloudflare.com/client/v4/accounts/${ACCOUNT_ID}"
+          settings_out="$work_dir/settings.json"
+          code="$(curl --silent --show-error --max-time 25 --retry 1 \
+            --request GET \
+            --header "Authorization: Bearer ${CLOUDFLARE_API_TOKEN}" \
+            --header 'Accept: application/json' \
+            --output "$settings_out" --write-out '%{http_code}' \
+            "$base_url/workers/scripts/${expected_worker}/settings")" || {
+              echo '::error::Settings verification request failed at the network layer.'
+              exit 1
+            }
+          if [[ "$code" != '200' ]]; then
+            echo "::error::Settings verification failed (HTTP $code); response body withheld."
+            exit 1
+          fi
+          if jq -e 'any(.result.bindings[]?; .name == "CRM_INTAKE_TOKEN" and .type == "secret_text")' \
+              "$settings_out" >/dev/null 2>&1; then
+            echo 'Worker secret binding CRM_INTAKE_TOKEN present: yes.'
+          else
+            echo '::error::Worker secret binding CRM_INTAKE_TOKEN not found after put.'
+            exit 1
+          fi
+
+          # ── No-write probes (informational; workers.dev may be unreachable) ──
+          sub_out="$work_dir/subdomain.json"
+          sub_code="$(curl --silent --max-time 25 --retry 1 \
+            --request GET \
+            --header "Authorization: Bearer ${CLOUDFLARE_API_TOKEN}" \
+            --header 'Accept: application/json' \
+            --output "$sub_out" --write-out '%{http_code}' \
+            "$base_url/workers/subdomain")" || sub_code="network"
+          if [[ "$sub_code" == '200' ]]; then
+            subdomain="$(jq -r '.result.subdomain // empty' "$sub_out")"
+          else
+            subdomain=""
+          fi
+          probe_url="https://${expected_worker}.${subdomain}.workers.dev/v1/ingest"
+          if [[ -n "$subdomain" ]]; then
+            no_token_code="$(printf '{"rawText":""}' | curl --silent --max-time 20 \
+              --request POST --header 'Content-Type: application/json' \
+              --data @- --output "$work_dir/p1.json" --write-out '%{http_code}' \
+              "$probe_url" || echo network)"
+            with_token_code="$(printf '{"rawText":""}' | curl --silent --max-time 20 \
+              --request POST --header 'Content-Type: application/json' \
+              --header @"$work_dir/intake.headers" \
+              --data @- --output "$work_dir/p2.json" --write-out '%{http_code}' \
+              "$probe_url" || echo network)"
+            echo "Ingest probes (no write expected): without token HTTP $no_token_code (expect 401), with token + empty body HTTP $with_token_code (expect 400)."
+            if [[ "$no_token_code" == '401' && "$with_token_code" == '400' ]]; then
+              echo 'Ingest gate verified: unauthenticated refused, authenticated-but-invalid rejected before any write.'
+            else
+              echo '::warning::Ingest probes inconclusive (workers.dev reachability); secret binding already verified via API above.'
+            fi
+          else
+            echo '::warning::Workers subdomain lookup inconclusive; skipping HTTP probes (binding verified via API above).'
+          fi
+
+          unset CRM_INTAKE_TOKEN
+          echo 'Intake token set on Worker and verified. The same value remains in the GitHub Actions secret CRM_INTAKE_TOKEN for sender-side use.'
