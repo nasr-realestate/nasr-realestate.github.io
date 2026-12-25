@@ -1301,8 +1301,9 @@ export async function upsertConversationAndAnalyze(db, {
         id, conversation_uid, contact_id, opportunity_id, source_type, source_ref,
         chat_title, peer_sender_name, match_status, match_method, review_reason,
         raw_text, raw_sha256, message_count, first_message_at, last_message_at,
-        parse_warnings_json, analyzed_at, analyzed_rule_version, created_at, updated_at
-      ) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`,
+        parse_warnings_json, analyzed_at, analyzed_rule_version, created_at, updated_at,
+        raw_retained
+      ) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`,
     ).bind(
       convId,
       uid,
@@ -1325,6 +1326,7 @@ export async function upsertConversationAndAnalyze(db, {
       CURRENT_RULE_VERSION,
       nowIso,
       nowIso,
+      effectiveRawRetained ? 1 : 0,
     ).run();
   } else {
     await db.prepare(
@@ -1333,7 +1335,7 @@ export async function upsertConversationAndAnalyze(db, {
         chat_title = ?, peer_sender_name = ?, match_status = ?, match_method = COALESCE(NULLIF(?, ''), match_method),
         review_reason = ?, raw_text = ?, raw_sha256 = ?, message_count = ?,
         first_message_at = ?, last_message_at = ?, parse_warnings_json = ?,
-        analyzed_at = ?, analyzed_rule_version = ?, updated_at = ?
+        analyzed_at = ?, analyzed_rule_version = ?, updated_at = ?, raw_retained = ?
        WHERE id = ?`,
     ).bind(
       resolvedContactId,
@@ -1353,6 +1355,7 @@ export async function upsertConversationAndAnalyze(db, {
       nowIso,
       CURRENT_RULE_VERSION,
       nowIso,
+      effectiveRawRetained ? 1 : 0,
       convId,
     ).run();
   }

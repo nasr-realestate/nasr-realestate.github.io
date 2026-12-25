@@ -1,0 +1,168 @@
+name: CRM Worker deploy (nasr-crm-api-test)
+
+# Manual dispatch only (I22 live path, 2026-12-25). Deploys exactly the
+# Worker named in _worker/wrangler.crm.toml (nasr-crm-api-test) from the
+# entry in that config, then verifies the D1 binding via the API and probes
+# the health route. Refuses any other Worker name; never touches the
+# properties sync Worker or nasr-market-db.
+on:
+  workflow_dispatch:
+    inputs:
+      account_id:
+        description: Cloudflare Account ID (32 hexadecimal characters; not a secret)
+        required: true
+        type: string
+      confirm_worker:
+        description: Type nasr-crm-api-test to confirm the deploy target
+        required: true
+        type: string
+      confirm_action:
+        description: Type DEPLOY to confirm deploying the CRM Worker
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: crm-worker-deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: Deploy nasr-crm-api-test and verify binding
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Deploy CRM Worker and verify
+        shell: bash
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_DEPLOY_TOKEN_CANDIDATE }}
+          ACCOUNT_ID: ${{ inputs.account_id }}
+          CONFIRM_WORKER: ${{ inputs.confirm_worker }}
+          CONFIRM_ACTION: ${{ inputs.confirm_action }}
+        run: |
+          set -euo pipefail
+          set +x
+
+          readonly expected_worker='nasr-crm-api-test'
+          readonly expected_db_id='760079c6-85f9-4a30-aa19-9a66f95d421a'
+          readonly wrangler_version='4.156.0'
+
+          if [[ ! "$ACCOUNT_ID" =~ ^[[:xdigit:]]{32}$ ]]; then
+            echo '::error::Account ID must be exactly 32 hexadecimal characters.'
+            exit 1
+          fi
+          if [[ "$CONFIRM_WORKER" != "$expected_worker" ]]; then
+            echo '::error::Refusing deploy: Worker confirmation mismatch.'
+            exit 1
+          fi
+          if [[ "$CONFIRM_ACTION" != 'DEPLOY' ]]; then
+            echo '::error::Refusing deploy: action confirmation must be DEPLOY.'
+            exit 1
+          fi
+          if [[ -z "$CLOUDFLARE_API_TOKEN" ]]; then
+            echo '::error::Candidate secret is missing or empty; no API request was made.'
+            exit 1
+          fi
+          test -f _worker/wrangler.crm.toml
+          test -f _worker/crm-chat-intel-entry.js
+
+          printf '::add-mask::%s\n' "$CLOUDFLARE_API_TOKEN"
+
+          export CLOUDFLARE_ACCOUNT_ID="$ACCOUNT_ID"
+
+          # Install the pinned wrangler alongside the harness versions used
+          # for the 2026 local D1 rehearsals (docs/CRM_PHASE2_*).
+          prefix_dir="$(mktemp -d)"
+          npm install --prefix "$prefix_dir" --no-save "wrangler@${wrangler_version}" >/dev/null 2>&1
+          wrangler_bin="$prefix_dir/node_modules/.bin/wrangler"
+          test -x "$wrangler_bin"
+
+          base_url="https://api.cloudflare.com/client/v4/accounts/${ACCOUNT_ID}"
+
+          api_get() {
+            # $1 label, $2 path, $3 outfile ; echoes HTTP code (never fails script)
+            local label="$1" path="$2" out="$3" code
+            code="$(curl --silent --show-error --max-time 25 --retry 1 \
+              --request GET \
+              --header "Authorization: Bearer ${CLOUDFLARE_API_TOKEN}" \
+              --header 'Accept: application/json' \
+              --output "$out" --write-out '%{http_code}' \
+              "$base_url/$path")" || { echo "network"; return 1; }
+            printf '%s' "$code"
+          }
+
+          # Pre-flight: report whether the Worker already exists (create vs update).
+          settings_tmp="$(mktemp)"
+          pre_code="$(api_get 'Worker settings (pre)' "workers/scripts/${expected_worker}/settings" "$settings_tmp" || true)"
+          if [[ "$pre_code" == '200' ]]; then
+            echo 'Existing nasr-crm-api-test Worker found; deploy will update it.'
+          elif [[ "$pre_code" == '404' ]]; then
+            echo 'No existing nasr-crm-api-test Worker; deploy will create it.'
+          else
+            echo "::error::Pre-flight settings read failed (HTTP ${pre_code:-network}); refusing deploy."
+            exit 1
+          fi
+          rm -f "$settings_tmp"
+
+          # ── Deploy ──
+          "$wrangler_bin" deploy --config _worker/wrangler.crm.toml 2>&1 | tail -n 20
+
+          # ── Verify binding via API ──
+          verify_tmp="$(mktemp)"
+          verify_code="$(api_get 'Worker settings (verify)' "workers/scripts/${expected_worker}/settings" "$verify_tmp" || true)"
+          if [[ "$verify_code" != '200' ]]; then
+            echo "::error::Post-deploy settings read failed (HTTP ${verify_code:-network})."
+            exit 1
+          fi
+          if jq -e --arg db "$expected_db_id" '
+            any(.result.bindings[]?;
+              .type == "d1" and .name == "DB" and ((.id // .database_id) == $db))
+          ' "$verify_tmp" >/dev/null 2>&1; then
+            echo 'Worker D1 binding matches nasr-crm-test-db-v2: yes.'
+          else
+            echo '::error::Worker D1 binding does not match nasr-crm-test-db-v2 after deploy.'
+            exit 1
+          fi
+          dep_tmp="$(mktemp)"
+          dep_code="$(api_get 'Deployments list' "workers/scripts/${expected_worker}/deployments?per_page=1" "$dep_tmp" || true)"
+          if [[ "$dep_code" == '200' ]] && jq -e '.success == true' "$dep_tmp" >/dev/null 2>&1; then
+            echo 'Deployments list readable after deploy: yes.'
+          else
+            echo '::warning::Deployments list check inconclusive (binding already verified above).'
+          fi
+          rm -f "$verify_tmp" "$dep_tmp"
+
+          # ── Health probe (informational; workers.dev may be disabled) ──
+          sub_tmp="$(mktemp)"
+          sub_code="$(api_get 'Workers subdomain' 'workers/subdomain' "$sub_tmp" || true)"
+          if [[ "$sub_code" == '200' ]]; then
+            subdomain="$(jq -r '.result.subdomain // empty' "$sub_tmp")"
+            if [[ -n "$subdomain" ]]; then
+              health_code="$(curl --silent --max-time 20 --output "$sub_tmp.health" --write-out '%{http_code}' \
+                "https://${expected_worker}.${subdomain}.workers.dev/" || echo network)"
+              if [[ "$health_code" == '200' ]] && jq -e '.service == "nasr-crm-api-test"' "$sub_tmp.health" >/dev/null 2>&1; then
+                echo 'Health route verified over workers.dev: yes.'
+              else
+                echo '::warning::Health route probe inconclusive (deploy + binding already verified via API).'
+              fi
+            fi
+          else
+            echo '::warning::Workers subdomain lookup inconclusive; skipping health probe.'
+          fi
+          rm -f "$sub_tmp" "$sub_tmp.health"
+
+          echo 'CRM Worker deploy completed and verified.'

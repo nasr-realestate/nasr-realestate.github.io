@@ -1,0 +1,180 @@
+name: CRM D1 migrate 0008 (raw_retained)
+
+# Manual dispatch only (I22 live path, 2026-12-25). Applies exactly the
+# statements in _worker/migrations/0008_crm_conversations_raw_retained.sql
+# to nasr-crm-test-db-v2 — nothing else. Pre-flight refuses to run unless
+# crm_conversations.review_reason exists and raw_retained is still absent;
+# post-flight verifies counts. Never touches nasr-market-db.
+on:
+  workflow_dispatch:
+    inputs:
+      account_id:
+        description: Cloudflare Account ID (32 hexadecimal characters; not a secret)
+        required: true
+        type: string
+      confirm_database:
+        description: Type nasr-crm-test-db-v2 to confirm the migration target
+        required: true
+        type: string
+      confirm_action:
+        description: Type APPLY_0008 to confirm applying migration 0008
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: crm-d1-migrate-0008
+  cancel-in-progress: false
+
+jobs:
+  migrate:
+    name: Apply migration 0008 to CRM test D1
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - name: Check out repository (for the migration file only)
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Apply migration 0008 with pre-flight and verification
+        shell: bash
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_DEPLOY_TOKEN_CANDIDATE }}
+          ACCOUNT_ID: ${{ inputs.account_id }}
+          CONFIRM_DATABASE: ${{ inputs.confirm_database }}
+          CONFIRM_ACTION: ${{ inputs.confirm_action }}
+          MIGRATION_FILE: _worker/migrations/0008_crm_conversations_raw_retained.sql
+        run: |
+          set -euo pipefail
+          set +x
+
+          readonly expected_database_name='nasr-crm-test-db-v2'
+          readonly expected_database_id='760079c6-85f9-4a30-aa19-9a66f95d421a'
+
+          if [[ ! "$ACCOUNT_ID" =~ ^[[:xdigit:]]{32}$ ]]; then
+            echo '::error::Account ID must be exactly 32 hexadecimal characters.'
+            exit 1
+          fi
+          if [[ "$CONFIRM_DATABASE" != "$expected_database_name" ]]; then
+            echo '::error::Refusing migration: database confirmation mismatch.'
+            exit 1
+          fi
+          if [[ "$CONFIRM_ACTION" != 'APPLY_0008' ]]; then
+            echo '::error::Refusing migration: action confirmation must be APPLY_0008.'
+            exit 1
+          fi
+          if [[ -z "$CLOUDFLARE_API_TOKEN" ]]; then
+            echo '::error::Candidate secret is missing or empty; no API request was made.'
+            exit 1
+          fi
+          test -f "$MIGRATION_FILE"
+
+          printf '::add-mask::%s\n' "$CLOUDFLARE_API_TOKEN"
+          umask 077
+          tmp_dir="$(mktemp -d)"
+          trap 'rm -rf "$tmp_dir"' EXIT
+          printf 'Authorization: Bearer %s\nAccept: application/json\n' \
+            "$CLOUDFLARE_API_TOKEN" > "$tmp_dir/headers"
+          unset CLOUDFLARE_API_TOKEN
+
+          query_url="https://api.cloudflare.com/client/v4/accounts/${ACCOUNT_ID}/d1/database/${expected_database_id}/query"
+          export MIGRATION_FILE QUERY_URL="$query_url" HEADERS_FILE="$tmp_dir/headers"
+
+          api_query() {
+            local label="$1" sql="$2" out="$3" code
+            jq -n --arg sql "$sql" '{sql: $sql}' > "$tmp_dir/req.json"
+            code="$(curl --silent --show-error --max-time 25 --retry 1 \
+              --request POST \
+              --header "@$tmp_dir/headers" \
+              --header 'Content-Type: application/json' \
+              --data @"$tmp_dir/req.json" \
+              --output "$out" --write-out '%{http_code}' \
+              "$query_url")" || {
+                echo "::error::$label query failed at the network layer; response body withheld."
+                return 1
+              }
+            if [[ "$code" != '200' ]]; then
+              echo "::error::$label query failed (HTTP $code); response body withheld."
+              return 1
+            fi
+            if ! jq -e '.success == true' "$out" >/dev/null 2>&1; then
+              echo "::error::$label returned an unsuccessful API result; response body withheld."
+              return 1
+            fi
+          }
+          rows_of() { jq -c '.result[0].results // []' "$1"; }
+
+          # ── Pre-flight: schema shape must match migration assumptions ──
+          api_query 'preflight pragma' "PRAGMA table_info(crm_conversations)" "$tmp_dir/pre.json"
+          pre_cols="$(rows_of "$tmp_dir/pre.json" | jq -r '.[].name')"
+          if ! printf '%s\n' "$pre_cols" | grep -qx 'review_reason'; then
+            echo '::error::Pre-flight failed: crm_conversations.review_reason missing; aborting before any write.'
+            exit 1
+          fi
+          if printf '%s\n' "$pre_cols" | grep -qx 'raw_retained'; then
+            echo '::error::Pre-flight failed: raw_retained already exists (migration already applied?); aborting.'
+            exit 1
+          fi
+          api_query 'preflight counts' \
+            "SELECT COUNT(*) AS total, COALESCE(SUM(CASE WHEN review_reason LIKE '[raw_retained=true]%' THEN 1 ELSE 0 END), 0) AS retained_prefix FROM crm_conversations" \
+            "$tmp_dir/preagg.json"
+          pre_total="$(rows_of "$tmp_dir/preagg.json" | jq -r '.[0].total')"
+          pre_retained="$(rows_of "$tmp_dir/preagg.json" | jq -r '.[0].retained_prefix')"
+          echo "Pre-flight snapshot (counts only): total=$pre_total retained_prefix=$pre_retained"
+
+          # ── Apply: execute exactly the statements from the repo file ──
+          python3 <<'PYEOF'
+          import json, os, pathlib, urllib.request, urllib.error
+          headers = {}
+          for line in pathlib.Path(os.environ["HEADERS_FILE"]).read_text().splitlines():
+              key, _, value = line.partition(": ")
+              headers[key.strip()] = value.strip()
+          raw = pathlib.Path(os.environ["MIGRATION_FILE"]).read_text()
+          body_lines = [ln for ln in raw.splitlines() if not ln.strip().startswith("--")]
+          statements = [s.strip() for s in "\n".join(body_lines).split(";") if s.strip()]
+          if len(statements) != 2:
+              raise SystemExit(f"expected exactly 2 statements in migration file, found {len(statements)}; refusing")
+          for i, stmt in enumerate(statements, 1):
+              data = json.dumps({"sql": stmt}).encode()
+              req = urllib.request.Request(
+                  os.environ["QUERY_URL"], data=data, method="POST",
+                  headers={**headers, "Content-Type": "application/json"})
+              try:
+                  with urllib.request.urlopen(req, timeout=60) as resp:
+                      payload = json.loads(resp.read().decode())
+              except urllib.error.HTTPError as exc:
+                  raise SystemExit(f"statement {i} failed with HTTP {exc.code}; aborting")
+              except Exception as exc:
+                  raise SystemExit(f"statement {i} failed ({type(exc).__name__}); aborting")
+              if not payload.get("success"):
+                  raise SystemExit(f"statement {i} returned unsuccessful result; aborting")
+              print(f"statement {i} ok")
+          PYEOF
+
+          # ── Post-flight verification (counts only) ──
+          api_query 'postflight pragma' "PRAGMA table_info(crm_conversations)" "$tmp_dir/post.json"
+          post_cols="$(rows_of "$tmp_dir/post.json" | jq -r '.[].name')"
+          if ! printf '%s\n' "$post_cols" | grep -qx 'raw_retained'; then
+            echo '::error::Post-flight failed: raw_retained column not present after apply.'
+            exit 1
+          fi
+          api_query 'postflight counts' \
+            "SELECT COUNT(*) AS total, COALESCE(SUM(raw_retained), 0) AS retained_ones FROM crm_conversations" \
+            "$tmp_dir/postagg.json"
+          post_total="$(rows_of "$tmp_dir/postagg.json" | jq -r '.[0].total')"
+          post_retained="$(rows_of "$tmp_dir/postagg.json" | jq -r '.[0].retained_ones')"
+          echo "Post-flight snapshot (counts only): total=$post_total retained_ones=$post_retained"
+          if [[ "$post_total" != "$pre_total" ]]; then
+            echo '::error::Post-flight failed: conversation row total changed during migration.'
+            exit 1
+          fi
+          if [[ "$post_retained" != "$pre_retained" ]]; then
+            echo '::error::Post-flight failed: raw_retained=1 count does not match the pre-flight retained-prefix count.'
+            exit 1
+          fi
+          echo 'Migration 0008 applied and verified on nasr-crm-test-db-v2.'
