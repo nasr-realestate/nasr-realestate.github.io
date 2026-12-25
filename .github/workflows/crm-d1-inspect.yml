@@ -1,0 +1,159 @@
+name: CRM D1 schema inspect (read-only)
+
+# Manual dispatch only (I22 live path, 2026-12-25). Reads SCHEMA METADATA ONLY
+# from nasr-crm-test-db-v2: table names, column definitions, row COUNTS, and
+# two aggregate counters on crm_conversations. It never selects row content,
+# never writes, and refuses any database other than the named CRM test DB.
+on:
+  workflow_dispatch:
+    inputs:
+      account_id:
+        description: Cloudflare Account ID (32 hexadecimal characters; not a secret)
+        required: true
+        type: string
+      confirm_database:
+        description: Type nasr-crm-test-db-v2 to confirm the read target
+        required: true
+        type: string
+
+permissions: {}
+
+concurrency:
+  group: crm-d1-inspect
+  cancel-in-progress: false
+
+jobs:
+  inspect:
+    name: Inspect CRM test D1 schema (metadata only)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions: {}
+    steps:
+      - name: Read schema metadata via D1 query API (no row content)
+        shell: bash
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_DEPLOY_TOKEN_CANDIDATE }}
+          ACCOUNT_ID: ${{ inputs.account_id }}
+          CONFIRM_DATABASE: ${{ inputs.confirm_database }}
+        run: |
+          set -euo pipefail
+          set +x
+
+          readonly expected_database_name='nasr-crm-test-db-v2'
+          readonly expected_database_id='760079c6-85f9-4a30-aa19-9a66f95d421a'
+
+          if [[ ! "$ACCOUNT_ID" =~ ^[[:xdigit:]]{32}$ ]]; then
+            echo '::error::Account ID must be exactly 32 hexadecimal characters.'
+            exit 1
+          fi
+          if [[ "$CONFIRM_DATABASE" != "$expected_database_name" ]]; then
+            echo '::error::Refusing inspection: confirmation does not match nasr-crm-test-db-v2.'
+            exit 1
+          fi
+          if [[ -z "$CLOUDFLARE_API_TOKEN" ]]; then
+            echo '::error::Candidate secret is missing or empty; no API request was made.'
+            exit 1
+          fi
+
+          printf '::add-mask::%s\n' "$CLOUDFLARE_API_TOKEN"
+          umask 077
+          tmp_dir="$(mktemp -d)"
+          trap 'rm -rf "$tmp_dir"' EXIT
+          printf 'Authorization: Bearer %s\nAccept: application/json\n' \
+            "$CLOUDFLARE_API_TOKEN" > "$tmp_dir/headers"
+          unset CLOUDFLARE_API_TOKEN
+
+          base_url="https://api.cloudflare.com/client/v4/accounts/${ACCOUNT_ID}/d1/database/${expected_database_id}"
+          schema_out="$GITHUB_WORKSPACE/crm-d1-schema.json"
+
+          api_query() {
+            local label="$1" sql="$2" out="$3" code
+            jq -n --arg sql "$sql" '{sql: $sql}' > "$tmp_dir/req.json"
+            code="$(curl --silent --show-error --max-time 25 --retry 1 \
+              --request POST \
+              --header "@$tmp_dir/headers" \
+              --header 'Content-Type: application/json' \
+              --data @"$tmp_dir/req.json" \
+              --output "$out" --write-out '%{http_code}' \
+              "$base_url/query")" || {
+                echo "::error::$label query failed at the network layer; response body withheld."
+                return 1
+              }
+            if [[ "$code" != '200' ]]; then
+              echo "::error::$label query failed (HTTP $code); response body withheld."
+              return 1
+            fi
+            if ! jq -e '.success == true' "$out" >/dev/null 2>&1; then
+              echo "::error::$label returned an unsuccessful API result; response body withheld."
+              return 1
+            fi
+          }
+
+          rows_of() { jq -c '.result[0].results // []' "$1"; }
+
+          api_query 'table list' \
+            "SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%' ORDER BY name" \
+            "$tmp_dir/tables.json"
+          table_names="$(rows_of "$tmp_dir/tables.json" | jq -r '.[].name')"
+          echo "Tables present:"
+          printf '%s\n' "$table_names" | sed 's/^/  - /'
+
+          printf '{"database":"%s","database_id":"%s","tables":{}}' \
+            "$expected_database_name" "$expected_database_id" > "$schema_out"
+
+          for tbl in crm_conversations crm_conversation_messages crm_conversation_insights \
+                     crm_opportunities crm_smart_alerts crm_contacts crm_activities \
+                     crm_drive_file_registry _cf_D1_MIGRATIONS; do
+            if ! printf '%s\n' "$table_names" | grep -qx "$tbl"; then
+              continue
+            fi
+            api_query "schema $tbl" "PRAGMA table_info($tbl)" "$tmp_dir/pragma.json"
+            api_query "count $tbl" "SELECT COUNT(*) AS n FROM $tbl" "$tmp_dir/count.json"
+            cols="$(rows_of "$tmp_dir/pragma.json")"
+            n="$(rows_of "$tmp_dir/count.json" | jq -r '.[0].n // 0')"
+            jq --arg tbl "$tbl" --argjson cols "$cols" --arg n "$n" \
+              '.tables[$tbl] = {columns: $cols, row_count: ($n | tonumber)}' \
+              "$schema_out" > "$tmp_dir/schema.next" && mv "$tmp_dir/schema.next" "$schema_out"
+            col_names="$(printf '%s' "$cols" | jq -r '[.[].name] | join(", ")')"
+            echo "  $tbl: rows=$n"
+            echo "    columns: $col_names"
+          done
+
+          if printf '%s\n' "$table_names" | grep -qx 'crm_conversations'; then
+            conv_cols="$(jq -r '.tables.crm_conversations.columns[]?.name' "$schema_out")"
+            if printf '%s\n' "$conv_cols" | grep -qx 'review_reason'; then
+              api_query 'conversation aggregates' \
+                "SELECT COUNT(*) AS total, COALESCE(SUM(CASE WHEN review_reason LIKE '[raw_retained=true]%' THEN 1 ELSE 0 END), 0) AS retained_prefix FROM crm_conversations" \
+                "$tmp_dir/agg.json"
+              agg="$(rows_of "$tmp_dir/agg.json")"
+              jq --argjson agg "$agg" '.tables.crm_conversations.aggregates = $agg[0]' \
+                "$schema_out" > "$tmp_dir/schema.next" && mv "$tmp_dir/schema.next" "$schema_out"
+              echo "crm_conversations aggregates (counts only): $agg"
+            else
+              echo '::error::crm_conversations has no review_reason column; aggregates skipped.'
+            fi
+          fi
+
+          if printf '%s\n' "$table_names" | grep -qx '_cf_D1_MIGRATIONS'; then
+            if api_query 'migration ledger' \
+              "SELECT name FROM _cf_D1_MIGRATIONS ORDER BY id" "$tmp_dir/mig.json"; then
+              mig_names="$(rows_of "$tmp_dir/mig.json" | jq -r '[.[].name] | join(", ")')"
+              jq --arg names "$mig_names" '.d1_migrations = $names' \
+                "$schema_out" > "$tmp_dir/schema.next" && mv "$tmp_dir/schema.next" "$schema_out"
+              echo "Recorded D1 migrations: $mig_names"
+            else
+              echo '::warning::Migration ledger present but unreadable with expected shape; see artifact.'
+            fi
+          else
+            echo 'No _cf_D1_MIGRATIONS ledger table present.'
+          fi
+
+          echo 'Schema metadata written to artifact crm-d1-schema (metadata only, no row content).'
+
+      - name: Upload schema metadata artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: crm-d1-schema
+          path: crm-d1-schema.json
+          retention-days: 30
+          if-no-files-found: error
