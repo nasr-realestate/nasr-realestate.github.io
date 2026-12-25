@@ -219,10 +219,10 @@ test('القيم المجهولة: لا تطابق فلترًا رقميًا و�
 
 test('البحث والفلترة الافتراضية يبدآن بآخر عرض منشور من الترتيب المراجع', () => {
   const latest = facets.catalog.order[0];
-  assert.equal(latest, 'apartment-rent-al-wahaa-125m');
+  assert.equal(latest, 'apartment-rent-furnished-makram-ebid-30k');
   assert.equal(run('', {}, 'newest')[0].u, `/properties/${latest}/`);
   // أول النتائج أحدث شقة منشورة في الترتيب المراجع
-  assert.equal(run('شقة للايجار', {}, 'newest')[0].u, '/properties/apartment-rent-al-wahaa-125m/');
+  assert.equal(run('شقة للايجار', {}, 'newest')[0].u, '/properties/apartment-rent-furnished-makram-ebid-30k/');
 });
 
 test('لا تسرّب خارج النطاق: بيانات البحث والمعرض لعقارات مدينة نصر فقط', () => {

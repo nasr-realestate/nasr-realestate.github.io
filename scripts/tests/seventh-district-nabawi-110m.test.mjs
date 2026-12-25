@@ -62,7 +62,7 @@ test('الصورة المرفقة هي الصورة الوحيدة وتوجد م
 
 test('الفهارس والـAPI تعرض السعر والمواصفات نفسها مع توافر غير مؤكد', () => {
   const facets = JSON.parse(text('_data/listing_facets.json'));
-  assert.equal(facets.catalog.order[3], SLUG);
+  assert.equal(facets.catalog.order[4], SLUG);
   assert.equal(facets.listings[SLUG].price, 2_500_000);
   assert.equal(facets.listings[SLUG].area, 110);
   assert.equal(facets.listings[SLUG].rooms, 3);
