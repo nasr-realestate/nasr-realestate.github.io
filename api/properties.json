@@ -1,6 +1,6 @@
 {
   "schema_version": "3.0",
-  "generated_at": "2026-12-24T23:29:12.999Z",
+  "generated_at": "2026-12-25T19:10:17.130Z",
   "rights": {
     "policy_version": "1.0",
     "updated_at": "2026-11-12",
@@ -27,28 +27,28 @@
     "scope_note": "تسري هذه السياسة على الأعمال الأصلية التي يملكها صاحب المشروع فقط. وتظل حقوق المكتبات والخطوط والأيقونات والمواد المرخّصة والوقائع العقارية وأصول العقارات وصورها لأصحابها الأصليين، ولا ينشئ هذا التوثيق ملكية لحقوق الغير أو سندًا لملكية عقار.",
     "citation": "سمسار طلبك — طارق طنطاوي، مع رابط الصفحة الأصلية"
   },
-  "total_count": 138,
+  "total_count": 139,
   "scope": {
     "name": "مدينة نصر",
-    "in_nasr_city": 126,
+    "in_nasr_city": 127,
     "out_of_nasr_city": 12
   },
   "base_url": "https://nasr-realestate.github.io",
   "facets": {
-    "total": 138,
+    "total": 139,
     "by_transaction": {
       "sale": 110,
-      "rent": 28
+      "rent": 29
     },
     "by_property_type": {
-      "apartment": 108,
+      "apartment": 109,
       "shop": 12,
       "office": 10,
       "villa": 7,
       "clinic": 1
     },
     "by_zone": {
-      "مكرم عبيد": 11,
+      "مكرم عبيد": 12,
       "عباس العقاد": 9,
       "مصطفى النحاس": 9,
       "المنطقة السادسة": 8,
@@ -210,6 +210,7 @@
       "مساحة ضخمة بفيو مفتوح": 1,
       "مستويان — رخام فاخر وباركيه مسمار ومطبخ أرو عمرو حلمي": 1,
       "مفروش (فندقي فاخر)": 1,
+      "مفروشة بالكامل": 1,
       "مفروشة بالكامل (جاهزة للسكن)": 1,
       "مكيف ومجهز بالأجهزة": 1,
       "ممتاز (مساحة تعادل شقتين)": 1,
@@ -224,12 +225,12 @@
       "يحتاج توضيب (فرصة للتخصيص)": 1
     },
     "by_furnished": {
-      "furnished": 25,
+      "furnished": 26,
       "unfurnished": 7
     },
     "price_by_type": {
       "apartment": {
-        "count": 108,
+        "count": 109,
         "sale": {
           "min": 1100000,
           "max": 13000000,
@@ -240,7 +241,7 @@
           "min": 9000,
           "max": 35000,
           "median": 25000,
-          "count": 19
+          "count": 20
         }
       },
       "clinic": {
@@ -309,10 +310,46 @@
       "min": 9000,
       "max": 70000,
       "median": 25000,
-      "count": 28
+      "count": 29
     }
   },
   "properties": [
+    {
+      "id": "makram-ebid-furnished-30k",
+      "slug": "apartment-rent-furnished-makram-ebid-30k",
+      "title": "شقة مفروشة بالكامل للإيجار بشارع مكرم عبيد مدينة نصر",
+      "metaTitle": "شقة مفروشة بالكامل للإيجار في مكرم عبيد مدينة نصر | 30,000 ج.م شهريًا",
+      "url": "https://nasr-realestate.github.io/properties/apartment-rent-furnished-makram-ebid-30k/",
+      "path": "/properties/apartment-rent-furnished-makram-ebid-30k/",
+      "transaction": "rent",
+      "propertyType": "apartment",
+      "category": "apartments-rent",
+      "location": "80 شارع مكرم عبيد – مدينة نصر",
+      "zone": "مكرم عبيد",
+      "price": "30,000 ج.م / شهرياً (قابل للتفاوض عند الجدية)",
+      "priceNumeric": 30000,
+      "priceIsMonthly": true,
+      "currency": "EGP",
+      "area": "",
+      "areaNumeric": null,
+      "rooms": "2 غرفة نوم (منهم ماستر بحمام ودريسنج)",
+      "roomsNumeric": 2,
+      "baths": "2 حمام (رئيسي + ماستر)",
+      "bathsNumeric": 2,
+      "floor": "الدور العاشر",
+      "finish": "مفروشة بالكامل",
+      "furnished": "furnished",
+      "description": "شقة مفروشة بالكامل للإيجار في 80 شارع مكرم عبيد بمدينة نصر. غرفتا نوم إحداهما ماستر بحمام ودريسنج، وريسبشن مفتوح على مطبخ أمريكان، الدور العاشر، 3 تكييفات و2 أسانسير. الإيجار 30,000 ج.م شهريًا قابل للتفاوض عند الجدية، تأمين شهرين وبعقد لا يقل عن سنة.",
+      "image": "https://nasr-realestate.github.io/assets/img/properties/apartment-rent-furnished-makram-ebid-30k.webp",
+      "imageFile": "apartment-rent-furnished-makram-ebid-30k.webp",
+      "audioFile": "/assets/audio/properties/apartment-rent-furnished-makram-ebid-30k.mp3",
+      "status": "available",
+      "last_confirmed_at": null,
+      "availability_status": "needs_confirmation",
+      "date": "2026-12-25T00:00:00.000Z",
+      "datePosted": "2026-12-25",
+      "scope": "city"
+    },
     {
       "id": "al-wahaa-125m",
       "slug": "apartment-rent-al-wahaa-125m",

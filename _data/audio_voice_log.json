@@ -44,15 +44,15 @@
   "measuredAt": "2026-12-25",
   "measurementTool": "scripts/audio/measure_voice_identity.py",
   "totals": {
-    "audioFiles": 155,
-    "linkedToPublishedPages": 151,
+    "audioFiles": 156,
+    "linkedToPublishedPages": 152,
     "retiredOrphans": 4,
     "ownerChosenReference": 1,
-    "producedUnderSpec": 151,
+    "producedUnderSpec": 152,
     "legacyGrandfathered": 1,
     "byClassification": {
       "reference": 1,
-      "clear-difference": 28,
+      "clear-difference": 29,
       "compatible-with-reference": 116,
       "possible-deviation-review": 10
     }
@@ -5929,6 +5929,41 @@
       "replacesPublishedFile": true,
       "originalSha256BeforeReplacement": "fa450b349476a91c1104bda7eee1fe091b2d2d25d153cd4373feafc0049a76bd",
       "note": "أمر المالك: الإيجار اتفق على 17,000 جنيه شهريًا بدل 20,000 — أعيد توليد الصوت بنفس الهوية المختارة صوتيًا وبنص مطابق للسعر الجديد، والاستبدال بأثر موثَّق (بصمة الأصل في سجل الاستبدال)."
+    },
+    {
+      "slug": "apartment-rent-furnished-makram-ebid-30k",
+      "audioFile": "assets/audio/properties/apartment-rent-furnished-makram-ebid-30k.mp3",
+      "propertySource": "_properties/2026-12-25-apartment-rent-furnished-makram-ebid-30k.md",
+      "origin": "produced-under-spec",
+      "productionSession": "unified-pipeline (2026-12-25)",
+      "producedAt": "2026-12-25",
+      "engine": "Arena built-in TTS",
+      "voiceId": "voice-14",
+      "voiceIdScope": "session-local",
+      "voiceIdPersistent": false,
+      "auditionRounds": 2,
+      "auditionLanguage": "ar-EG",
+      "auditionTextSource": "assets/audio/properties/apartment-sale-helmy-abdel-aaty-seraj-mall-230m.mp3",
+      "speakerCosineToReference": 0.8747,
+      "sameVoiceBandMin": 0.9116,
+      "sameVoiceBandP5": 0.9351,
+      "classification": "clear-difference",
+      "approval": "owner-override",
+      "approvalReason": "موافقة المالك الصريحة في الجلسة بعد الاستماع (battle 14) على نشر هذا الإعلان بصوت voice-14 رغم وقوع تشابهه المقاس 0.8747 تحت حد الهوية 0.9116؛ بديل الجولة الثانية voice-15 قِيس 0.8193 ورُفض لوقوعه تحت الحد غير المقبول 0.83",
+      "ownerOverride": true,
+      "ownerOverrideReason": "موافقة المالك الصريحة في الجلسة بعد الاستماع (battle 14) على نشر هذا الإعلان بصوت voice-14 رغم وقوع تشابهه المقاس 0.8747 تحت حد الهوية 0.9116؛ بديل الجولة الثانية voice-15 قِيس 0.8193 ورُفض لوقوعه تحت الحد غير المقبول 0.83",
+      "ownerOverrideApprovedBy": "مالك المشروع",
+      "identityLimit": "إعادة إنتاج صوت المرجع نفسه مستحيلة تقنيًا بالمحرك الحالي. أفضل متاح = معاينة بشرية في كل جلسة + قياس موضوعي + توثيق.",
+      "durationSeconds": 26.688,
+      "durationLabel": "27 ثانية",
+      "bytes": 109000,
+      "sha256": "890ec2f9c4f0086ef8ac46aeb32f65acb7db53f7763824abaa9976c0907a22f0",
+      "script": "بتدور على شقة مفروشة للإيجار في مكرم عبيد بمدينة نصر؟ اتنين غرف نوم، منهم غرفة ماستر بحمّام خاص ودريسنج، وريسبشن مفتوح على مطبخ أمريكان. الدور العاشر، والعمارة فيها أسانسيرين. الإيجار تلاتين ألف جنيه شهريًا، قابل للتفاوض عند الجدية، بتأمين شهرين وبعقد لا يقل عن سنة. لو عجبك، كلمني دلوقتي على واتساب سمسار طلبك ونحدد معاينة.",
+      "words": 55,
+      "linkedToPublishedPage": true,
+      "replacesPublishedFile": false,
+      "originalSha256BeforeReplacement": null,
+      "note": null
     }
   ]
 }

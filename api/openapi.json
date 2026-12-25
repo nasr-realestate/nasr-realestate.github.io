@@ -90,7 +90,7 @@
               "type": "string"
             },
             "description": "معرّف الوحدة",
-            "example": "apartment-rent-al-wahaa-125m"
+            "example": "apartment-rent-furnished-makram-ebid-30k"
           }
         ],
         "responses": {

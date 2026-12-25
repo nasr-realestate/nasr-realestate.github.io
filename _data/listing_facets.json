@@ -2,17 +2,18 @@
   "_comment": "مولّد آليًا — لا تعدّله يدويًا. node scripts/build-listing-facets.mjs",
   "min_listings_for_index": 6,
   "totals": {
-    "all": 138,
-    "in_area": 126,
+    "all": 139,
+    "in_area": 127,
     "out_of_area": 12,
     "in_area_sale": 101,
-    "in_area_rent": 25
+    "in_area_rent": 26
   },
   "catalog": {
     "per_page": 24,
     "total_pages": 6,
-    "version": "5b5c9e82e853",
+    "version": "8947d9688f02",
     "order": [
+      "apartment-rent-furnished-makram-ebid-30k",
       "apartment-rent-al-wahaa-125m",
       "apartment-rent-furnished-imad-eldin-kamel-175m",
       "apartment-sale-furnished-imad-eldin-kamel-175m",
@@ -176,12 +177,12 @@
       }
     },
     "apartments-for-rent": {
-      "count": 17,
+      "count": 18,
       "indexable": true,
       "sale": 0,
-      "rent": 17,
+      "rent": 18,
       "by_type": {
-        "apartment": 17
+        "apartment": 18
       },
       "sale_price": null,
       "rent_price": {
@@ -217,12 +218,12 @@
       }
     },
     "makram-ebeid": {
-      "count": 13,
+      "count": 14,
       "indexable": true,
       "sale": 11,
-      "rent": 2,
+      "rent": 3,
       "by_type": {
-        "apartment": 10,
+        "apartment": 11,
         "office": 1,
         "shop": 2
       },
@@ -702,9 +703,9 @@
         "abbas-el-akkad"
       ],
       "related": [
+        "apartment-rent-furnished-makram-ebid-30k",
         "degla-landmark-122m-rent",
-        "apartment-rent-furnished-mostafa-nahas-33k",
-        "apartment-rent-sixth-district-260m"
+        "apartment-rent-furnished-mostafa-nahas-33k"
       ]
     },
     "golden-square-garden-156m": {
@@ -2417,6 +2418,30 @@
         "ahmed-fakhry-120m-rent"
       ]
     },
+    "apartment-rent-furnished-makram-ebid-30k": {
+      "id": "makram-ebid-furnished-30k",
+      "in_area": true,
+      "out_of_area_reasons": [],
+      "deal": "rent",
+      "type": "apartment",
+      "furnished": "furnished",
+      "price": 30000,
+      "area": null,
+      "rooms": 2,
+      "baths": 2,
+      "date": "2026-12-25",
+      "card_image": "/assets/img/properties/apartment-rent-furnished-makram-ebid-30k.webp",
+      "image": "/assets/img/properties/apartment-rent-furnished-makram-ebid-30k.webp",
+      "segments": [
+        "apartments-for-rent",
+        "makram-ebeid"
+      ],
+      "related": [
+        "rent-furnished-batrawy-30k",
+        "degla-landmark-122m-rent",
+        "apartment-rent-furnished-mostafa-nahas-33k"
+      ]
+    },
     "admin-hq-enppi": {
       "id": "admin-hq-enppi",
       "in_area": true,
@@ -2718,9 +2743,9 @@
         "apartments-for-rent"
       ],
       "related": [
+        "apartment-rent-furnished-makram-ebid-30k",
         "rent-furnished-batrawy-30k",
-        "apartment-rent-furnished-mostafa-nahas-33k",
-        "apartment-rent-sixth-district-260m"
+        "apartment-rent-furnished-mostafa-nahas-33k"
       ]
     },
     "duplex-safarat-invest-220m": {
