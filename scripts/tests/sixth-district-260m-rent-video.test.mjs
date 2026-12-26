@@ -33,7 +33,7 @@ test('المنطقة السادسة 260م: الإعلان نخبة والإتا�
 
   const property = normalizeProperty(data, SLUG);
   assert.equal(property.transaction, 'rent');
-  assert.equal(property.priceNumeric, 35_000);
+  assert.equal(property.priceNumeric, 30_000);
   assert.equal(property.priceIsMonthly, true);
   assert.equal(property.status, 'needs_confirmation');
   assert.equal(property.availability_status, 'needs_confirmation');
@@ -57,8 +57,8 @@ test('المنطقة السادسة 260م: خمس لقطات صحيحة بالت
   assert.deepEqual(data.video_images.split(',').map((name) => name.trim()), PHOTOS);
   assert.match(data.image_note, /الصور الخمس التُقطت قبل تجديد/);
   assert.equal(data.video_disclaimer, 'تنويه: الصور قبل التجديد');
-  assert.equal(data.video_price_text, '35,000 ج.م شهريًا');
-  assert.equal(data.video_price_note, 'قابل للتفاوض البسيط');
+  assert.equal(data.video_price_text, '30,000 ج.م شهريًا');
+  assert.equal(data.video_price_note, 'مفروش · ستة أشهر أو سنة');
   assert.equal(data.video_title_text, 'إيجار قانون جديد · المنطقة السادسة · مدينة نصر');
   assert.equal(data.video_contact_text, 'للتواصل، افتح صفحة العقار');
 

@@ -11,7 +11,7 @@
   "catalog": {
     "per_page": 24,
     "total_pages": 6,
-    "version": "e8876bb67a4e",
+    "version": "ec99f12843c1",
     "order": [
       "apartment-rent-furnished-makram-ebid-30k",
       "apartment-rent-al-wahaa-125m",
@@ -704,8 +704,8 @@
       ],
       "related": [
         "apartment-rent-furnished-makram-ebid-30k",
-        "degla-landmark-122m-rent",
-        "apartment-rent-furnished-mostafa-nahas-33k"
+        "apartment-rent-sixth-district-260m",
+        "degla-landmark-122m-rent"
       ]
     },
     "golden-square-garden-156m": {
@@ -1458,9 +1458,9 @@
         "apartments-for-rent"
       ],
       "related": [
-        "apartment-rent-sixth-district-260m",
         "furnished-apartment-rent-hayat-compound-safarat-200m",
-        "obour-buildings-rent-47"
+        "obour-buildings-rent-47",
+        "rent-tayaran-panorama-35k"
       ]
     },
     "furnished-apartment-rent-hayat-compound-safarat-200m": {
@@ -1483,8 +1483,8 @@
       ],
       "related": [
         "police-towers-rent-280m",
-        "apartment-rent-sixth-district-260m",
-        "luxury-apartment-rent-al-azhar-street-nasr-city-200m"
+        "luxury-apartment-rent-al-azhar-street-nasr-city-200m",
+        "obour-buildings-rent-47"
       ]
     },
     "apartment-sale-helmy-abdel-aaty-seraj-mall-230m": {
@@ -2017,8 +2017,8 @@
       ],
       "related": [
         "apartment-rent-mostafa-nahas-main-25k",
-        "apartment-rent-sixth-district-260m",
-        "furnished-apartment-rent-hayat-compound-safarat-200m"
+        "furnished-apartment-rent-hayat-compound-safarat-200m",
+        "luxury-apartment-rent-al-azhar-street-nasr-city-200m"
       ]
     },
     "ibrahim-nawar-180m-furnished": {
@@ -2134,8 +2134,8 @@
       "out_of_area_reasons": [],
       "deal": "rent",
       "type": "apartment",
-      "furnished": "unfurnished",
-      "price": 35000,
+      "furnished": "furnished",
+      "price": 30000,
       "area": 260,
       "rooms": 3,
       "baths": 2,
@@ -2147,7 +2147,7 @@
         "sixth-district"
       ],
       "elite": true,
-      "video": "/assets/video/properties/apartment-rent-sixth-district-260m.mp4?v=0445d7f6",
+      "video": "/assets/video/properties/apartment-rent-sixth-district-260m.mp4?v=2c7fe193",
       "video_images": [
         "sixth-district-260m.webp",
         "sixth-district-260m-kitchen.webp",
@@ -2158,7 +2158,7 @@
       "related": [
         "rent-tayaran-panorama-35k",
         "ahmed-fakhry-120m-rent",
-        "furnished-apartment-rent-hayat-compound-safarat-200m"
+        "apartment-rent-furnished-makram-ebid-30k"
       ]
     },
     "apartment-sale-lusaka-ahmed-fakhry-230m": {
@@ -2437,9 +2437,9 @@
         "makram-ebeid"
       ],
       "related": [
+        "apartment-rent-sixth-district-260m",
         "rent-furnished-batrawy-30k",
-        "degla-landmark-122m-rent",
-        "apartment-rent-furnished-mostafa-nahas-33k"
+        "degla-landmark-122m-rent"
       ]
     },
     "admin-hq-enppi": {
@@ -2744,8 +2744,8 @@
       ],
       "related": [
         "apartment-rent-furnished-makram-ebid-30k",
-        "rent-furnished-batrawy-30k",
-        "apartment-rent-furnished-mostafa-nahas-33k"
+        "apartment-rent-sixth-district-260m",
+        "rent-furnished-batrawy-30k"
       ]
     },
     "duplex-safarat-invest-220m": {
@@ -3267,9 +3267,9 @@
         "apartments-for-rent"
       ],
       "related": [
-        "apartment-rent-sixth-district-260m",
         "furnished-apartment-rent-hayat-compound-safarat-200m",
-        "luxury-apartment-rent-al-azhar-street-nasr-city-200m"
+        "luxury-apartment-rent-al-azhar-street-nasr-city-200m",
+        "rent-tayaran-panorama-35k"
       ]
     },
     "rent-tayaran-panorama-35k": {

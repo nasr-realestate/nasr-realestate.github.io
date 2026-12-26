@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "generated_at": "2026-12-25T19:19:49.832Z",
+  "generated_at": "2026-12-26T11:11:20.797Z",
   "rights": {
     "policy_version": "1.0",
     "updated_at": "2026-11-12",
@@ -168,7 +168,7 @@
       "tx": "rent",
       "pt": "apartment",
       "z": "المنطقة السادسة",
-      "p": 35000,
+      "p": 30000,
       "a": 260,
       "r": 3
     },

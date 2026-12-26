@@ -27,9 +27,9 @@
     "scope_note": "تسري هذه السياسة على الأعمال الأصلية التي يملكها صاحب المشروع فقط. وتظل حقوق المكتبات والخطوط والأيقونات والمواد المرخّصة والوقائع العقارية وأصول العقارات وصورها لأصحابها الأصليين، ولا ينشئ هذا التوثيق ملكية لحقوق الغير أو سندًا لملكية عقار.",
     "citation": "سمسار طلبك — طارق طنطاوي، مع رابط الصفحة الأصلية"
   },
-  "generated_at": "2026-12-25T19:19:49.724Z",
+  "generated_at": "2026-12-26T11:11:20.710Z",
   "total_count": 139,
-  "last_updated": "2026-12-25",
+  "last_updated": "2026-12-26",
   "endpoints": {
     "site": "https://nasr-realestate.github.io",
     "properties_page": "https://nasr-realestate.github.io/properties/",
@@ -231,8 +231,8 @@
       "يحتاج توضيب (فرصة للتخصيص)": 1
     },
     "by_furnished": {
-      "furnished": 26,
-      "unfurnished": 7
+      "furnished": 27,
+      "unfurnished": 6
     },
     "price_by_type": {
       "apartment": {
@@ -678,14 +678,14 @@
       "url": "https://nasr-realestate.github.io/properties/apartment-rent-sixth-district-260m/",
       "slug": "apartment-rent-sixth-district-260m",
       "source_path": "_properties/2026-11-30-apartment-rent-sixth-district-260m.md",
-      "source_sha256": "1674358d427ed277e1f667c574688cbfdfea79aa246c069ae68dcaff36121512",
+      "source_sha256": "8284f7c6376064248416faac75dc5984c8226c3d77566bf48183958d7518b20f",
       "transaction": "rent",
       "propertyType": "apartment",
       "category": "apartments-rent",
       "location": "المنطقة السادسة - مدينة نصر (قرب حديقة الطفل وسيتي ستارز)",
       "zone": "المنطقة السادسة",
-      "price": "35,000 ج.م شهريًا (قابل للتفاوض البسيط)",
-      "priceNumeric": 35000,
+      "price": "30,000 ج.م شهريًا (مفروش، قابل للتفاوض البسيط)",
+      "priceNumeric": 30000,
       "area": "260 مترًا مربعًا",
       "areaNumeric": 260,
       "rooms": "3 غرف كبيرة + ليفنج",
@@ -695,11 +695,11 @@
       "floor": "الدور الأول",
       "finish": "سوبر لوكس",
       "finishing": "سوبر لوكس",
-      "furnished": "unfurnished",
-      "description": "شقة 260م² للإيجار قانون جديد بالمنطقة السادسة بمدينة نصر قرب حديقة الطفل وسيتي ستارز. 3 غرف كبيرة وليفنج، ريسبشن 3 قطع، حمامان ومطبخ كبير؛ الدور الأول، سوبر لوكس وغير مفروشة. 35,000 جنيه شهريًا مع تفاوض بسيط، عقد سنة قابل للتجديد وتأمين شهر، والأفضلية لأسرة. الصور قبل التجديد؛ يُرجى التحقق من التوافر الحالي عند الاستفسار.",
+      "furnished": "furnished",
+      "description": "شقة 260م² مفروشة للإيجار قانون جديد بالمنطقة السادسة بمدينة نصر قرب حديقة الطفل وسيتي ستارز. 3 غرف كبيرة وليفنج، ريسبشن 3 قطع، حمامان ومطبخ كبير؛ الدور الأول، سوبر لوكس. 30,000 جنيه شهريًا مع تفاوض بسيط، لمدة ستة أشهر أو سنة وتأمين شهر، والأفضلية لأسرة. الصور قبل التجديد؛ يُرجى التحقق من التوافر الحالي عند الاستفسار.",
       "image": "https://nasr-realestate.github.io/assets/img/properties/sixth-district-260m.webp",
       "date": "2026-11-30T00:00:00.000Z",
-      "meta_title": "شقة 260م للإيجار في المنطقة السادسة بمدينة نصر | 35,000 ج.م",
+      "meta_title": "شقة 260م مفروشة للإيجار في المنطقة السادسة بمدينة نصر | 30,000 ج.م",
       "availability_status": "needs_confirmation",
       "last_confirmed_at": null,
       "scope": "city"
