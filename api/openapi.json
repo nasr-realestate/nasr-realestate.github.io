@@ -90,7 +90,7 @@
               "type": "string"
             },
             "description": "معرّف الوحدة",
-            "example": "apartment-sale-hassan-elmaamoun-171m"
+            "example": "apartment-sale-abbas-elakkad-300m"
           }
         ],
         "responses": {
