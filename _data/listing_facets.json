@@ -2,17 +2,18 @@
   "_comment": "مولّد آليًا — لا تعدّله يدويًا. node scripts/build-listing-facets.mjs",
   "min_listings_for_index": 6,
   "totals": {
-    "all": 139,
-    "in_area": 127,
+    "all": 140,
+    "in_area": 128,
     "out_of_area": 12,
-    "in_area_sale": 101,
+    "in_area_sale": 102,
     "in_area_rent": 26
   },
   "catalog": {
     "per_page": 24,
     "total_pages": 6,
-    "version": "ec99f12843c1",
+    "version": "4eacd1e43535",
     "order": [
+      "apartment-sale-hassan-elmaamoun-171m",
       "apartment-rent-furnished-makram-ebid-30k",
       "apartment-rent-al-wahaa-125m",
       "apartment-rent-furnished-imad-eldin-kamel-175m",
@@ -158,12 +159,12 @@
   ],
   "segments": {
     "apartments-for-sale": {
-      "count": 87,
+      "count": 88,
       "indexable": true,
-      "sale": 87,
+      "sale": 88,
       "rent": 0,
       "by_type": {
-        "apartment": 84,
+        "apartment": 85,
         "villa": 3
       },
       "sale_price": {
@@ -775,9 +776,9 @@
         "apartments-for-sale"
       ],
       "related": [
+        "apartment-sale-hassan-elmaamoun-171m",
         "apartment-sale-furnished-imad-eldin-kamel-175m",
-        "apartment-sale-seventh-district-nabawi-el-mohandes-110m",
-        "apartment-sale-ninth-district-mostafa-nahas-170m"
+        "apartment-sale-seventh-district-nabawi-el-mohandes-110m"
       ]
     },
     "shop-abbas-elakkad-60m-jan26": {
@@ -1057,9 +1058,9 @@
       "image": "/assets/img/properties/El-Shams-Club-Heliopolis-160m.webp",
       "segments": [],
       "related": [
+        "apartment-sale-hassan-elmaamoun-171m",
         "apartment-sale-international-park-al-sharq-225m",
-        "gamal-eldin-afifi-220m",
-        "apartment-sale-hassan-hassanein-heikal-200m"
+        "gamal-eldin-afifi-220m"
       ]
     },
     "kabul-st-makram-ebeid-260m": {
@@ -1577,8 +1578,8 @@
       ],
       "related": [
         "gamal-eldin-afifi-220m",
-        "apartment-sale-international-park-al-sharq-225m",
-        "koresh-hassanein-heikal-220m"
+        "apartment-sale-hassan-elmaamoun-171m",
+        "apartment-sale-international-park-al-sharq-225m"
       ]
     },
     "apartment-sale-bashar-ibn-burd-makram-ebeid-190m": {
@@ -1623,9 +1624,9 @@
         "apartments-for-sale"
       ],
       "related": [
+        "apartment-sale-hassan-elmaamoun-171m",
         "apartment-sale-furnished-imad-eldin-kamel-175m",
-        "apartment-sale-seventh-district-nabawi-el-mohandes-110m",
-        "apartment-sale-ninth-district-mostafa-nahas-170m"
+        "apartment-sale-seventh-district-nabawi-el-mohandes-110m"
       ]
     },
     "apartment-sale-moussa-el-kazem-nasr-city-280m": {
@@ -1701,9 +1702,9 @@
         "apartments-for-sale"
       ],
       "related": [
+        "apartment-sale-hassan-elmaamoun-171m",
         "gamal-eldin-afifi-220m",
-        "apartment-sale-hassan-hassanein-heikal-200m",
-        "apartment-sale-golden-square-243m"
+        "apartment-sale-hassan-hassanein-heikal-200m"
       ]
     },
     "apartment-sale-golden-square-243m": {
@@ -1924,8 +1925,8 @@
       ],
       "related": [
         "apartment-sale-hassan-hassanein-heikal-200m",
-        "apartment-sale-international-park-al-sharq-225m",
-        "koresh-hassanein-heikal-220m"
+        "apartment-sale-hassan-elmaamoun-171m",
+        "apartment-sale-international-park-al-sharq-225m"
       ]
     },
     "muqrafi-hassan-maamoun-150m": {
@@ -2440,6 +2441,37 @@
         "apartment-rent-sixth-district-260m",
         "rent-furnished-batrawy-30k",
         "degla-landmark-122m-rent"
+      ]
+    },
+    "apartment-sale-hassan-elmaamoun-171m": {
+      "id": "hassan-elmaamoun-171m",
+      "in_area": true,
+      "out_of_area_reasons": [],
+      "deal": "sale",
+      "type": "apartment",
+      "furnished": "furnished",
+      "price": 6500000,
+      "area": 171,
+      "rooms": 3,
+      "baths": 2,
+      "date": "2026-12-28",
+      "card_image": "/assets/img/properties/cards/hassan-elmaamoun-171m.webp",
+      "image": "/assets/img/properties/hassan-elmaamoun-171m.webp",
+      "segments": [
+        "apartments-for-sale"
+      ],
+      "video": "/assets/video/properties/apartment-sale-hassan-elmaamoun-171m.mp4?v=d4b526fb",
+      "video_images": [
+        "hassan-elmaamoun-171m.webp",
+        "hassan-elmaamoun-171m-kitchen.webp",
+        "hassan-elmaamoun-171m-dining.webp",
+        "hassan-elmaamoun-171m-bedroom.webp",
+        "hassan-elmaamoun-171m-bathroom.webp"
+      ],
+      "related": [
+        "apartment-sale-international-park-al-sharq-225m",
+        "gamal-eldin-afifi-220m",
+        "apartment-sale-hassan-hassanein-heikal-200m"
       ]
     },
     "admin-hq-enppi": {

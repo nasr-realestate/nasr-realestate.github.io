@@ -27,9 +27,9 @@
     "scope_note": "تسري هذه السياسة على الأعمال الأصلية التي يملكها صاحب المشروع فقط. وتظل حقوق المكتبات والخطوط والأيقونات والمواد المرخّصة والوقائع العقارية وأصول العقارات وصورها لأصحابها الأصليين، ولا ينشئ هذا التوثيق ملكية لحقوق الغير أو سندًا لملكية عقار.",
     "citation": "سمسار طلبك — طارق طنطاوي، مع رابط الصفحة الأصلية"
   },
-  "generated_at": "2026-12-26T11:11:20.710Z",
-  "total_count": 139,
-  "last_updated": "2026-12-26",
+  "generated_at": "2026-12-28T20:12:48.518Z",
+  "total_count": 140,
+  "last_updated": "2026-12-28",
   "endpoints": {
     "site": "https://nasr-realestate.github.io",
     "properties_page": "https://nasr-realestate.github.io/properties/",
@@ -41,13 +41,13 @@
     "mcp": "https://nasr-ai-gateway.footcai-555.workers.dev/mcp"
   },
   "facets": {
-    "total": 139,
+    "total": 140,
     "by_transaction": {
-      "sale": 110,
+      "sale": 111,
       "rent": 29
     },
     "by_property_type": {
-      "apartment": 109,
+      "apartment": 110,
       "shop": 12,
       "office": 10,
       "villa": 7,
@@ -58,8 +58,8 @@
       "عباس العقاد": 9,
       "مصطفى النحاس": 9,
       "المنطقة السادسة": 8,
+      "حسن المأمون": 8,
       "الحي السابع": 7,
-      "حسن المأمون": 7,
       "شارع الطيران": 6,
       "المنطقة الأولى": 5,
       "المنطقة التاسعة": 5,
@@ -130,6 +130,7 @@
       "تشطيب كامل (سوبر لوكس)": 2,
       "أرضيات بورسلين": 1,
       "أرضيات بورسلين (وفق البيانات المرسلة)": 1,
+      "ألترا سوبر لوكس": 1,
       "ألترا سوبر لوكس — أرضيات رخام": 1,
       "ألترا سوبر لوكس (تصميم هندسي)": 1,
       "ألترا سوبر لوكس (رخام وباركيه)": 1,
@@ -231,17 +232,17 @@
       "يحتاج توضيب (فرصة للتخصيص)": 1
     },
     "by_furnished": {
-      "furnished": 27,
+      "furnished": 28,
       "unfurnished": 6
     },
     "price_by_type": {
       "apartment": {
-        "count": 109,
+        "count": 110,
         "sale": {
           "min": 1100000,
           "max": 13000000,
           "median": 5000000,
-          "count": 87
+          "count": 88
         },
         "rent": {
           "min": 9000,
@@ -309,8 +310,8 @@
     "overall_sale_price": {
       "min": 1100000,
       "max": 120000000,
-      "median": 5450000,
-      "count": 106
+      "median": 5500000,
+      "count": 107
     },
     "overall_rent_price": {
       "min": 9000,
@@ -320,6 +321,38 @@
     }
   },
   "properties": [
+    {
+      "id": "hassan-elmaamoun-171m",
+      "title": "شقة 171م فاخرة للبيع على شارع حسن المأمون الرئيسي – مدينة نصر",
+      "url": "https://nasr-realestate.github.io/properties/apartment-sale-hassan-elmaamoun-171m/",
+      "slug": "apartment-sale-hassan-elmaamoun-171m",
+      "source_path": "_properties/2026-12-28-apartment-sale-hassan-elmaamoun-171m.md",
+      "source_sha256": "2b8693f70931ecc83481e68a3251b5b81fbefb3ca4ef14dfa08222ec737e81a4",
+      "transaction": "sale",
+      "propertyType": "apartment",
+      "category": "apartments",
+      "location": "شارع حسن المأمون الرئيسي – عمارات الشرارة – مدينة نصر",
+      "zone": "حسن المأمون",
+      "price": "6,500,000 ج.م (شامل المطبخ والتكييفات والفرش)",
+      "priceNumeric": 6500000,
+      "area": "171 مترًا مربعًا صافي",
+      "areaNumeric": 171,
+      "rooms": "3 غرف نوم",
+      "roomsNumeric": 3,
+      "baths": "حمامان",
+      "bathsNumeric": 2,
+      "floor": "الدور الخامس (يوجد أسانسير)",
+      "finish": "ألترا سوبر لوكس",
+      "finishing": "ألترا سوبر لوكس",
+      "furnished": "furnished",
+      "description": "شقة 171م² صافية للبيع بعمارات الشرارة على شارع حسن المأمون الرئيسي بمدينة نصر. 3 غرف نوم وحمامان، الدور الخامس بأسانسير، بحرية بانوراما مطلة بالكامل على الشارع الرئيسي، وجميع العدادات جاهزة ومركبة. السعر 6,500,000 جنيه شامل المطبخ والتكييفات والفرش الظاهر في الصور بالاتفاق، مع عزل حراري ومائي على السطح بسمك 25 سم.",
+      "image": "https://nasr-realestate.github.io/assets/img/properties/hassan-elmaamoun-171m.webp",
+      "date": "2026-12-28T00:00:00.000Z",
+      "meta_title": "شقة 171م للبيع على حسن المأمون الرئيسي بمدينة نصر | 6,500,000 ج.م",
+      "availability_status": "needs_confirmation",
+      "last_confirmed_at": null,
+      "scope": "city"
+    },
     {
       "id": "makram-ebid-furnished-30k",
       "title": "شقة مفروشة بالكامل للإيجار بشارع مكرم عبيد مدينة نصر",

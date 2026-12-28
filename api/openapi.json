@@ -90,7 +90,7 @@
               "type": "string"
             },
             "description": "معرّف الوحدة",
-            "example": "apartment-rent-furnished-makram-ebid-30k"
+            "example": "apartment-sale-hassan-elmaamoun-171m"
           }
         ],
         "responses": {
