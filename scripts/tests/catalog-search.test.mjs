@@ -219,7 +219,7 @@ test('القيم المجهولة: لا تطابق فلترًا رقميًا و�
 
 test('البحث والفلترة الافتراضية يبدآن بآخر عرض منشور من الترتيب المراجع', () => {
   const latest = facets.catalog.order[0];
-  assert.equal(latest, 'apartment-sale-hassan-elmaamoun-171m');
+  assert.equal(latest, 'apartment-sale-abbas-elakkad-300m');
   assert.equal(run('', {}, 'newest')[0].u, `/properties/${latest}/`);
   // أول النتائج أحدث شقة منشورة في الترتيب المراجع
   assert.equal(run('شقة للايجار', {}, 'newest')[0].u, '/properties/apartment-rent-furnished-makram-ebid-30k/');

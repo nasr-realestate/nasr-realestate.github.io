@@ -2,17 +2,18 @@
   "_comment": "مولّد آليًا — لا تعدّله يدويًا. node scripts/build-listing-facets.mjs",
   "min_listings_for_index": 6,
   "totals": {
-    "all": 140,
-    "in_area": 128,
+    "all": 141,
+    "in_area": 129,
     "out_of_area": 12,
-    "in_area_sale": 102,
+    "in_area_sale": 103,
     "in_area_rent": 26
   },
   "catalog": {
     "per_page": 24,
     "total_pages": 6,
-    "version": "4eacd1e43535",
+    "version": "29eba112d2d9",
     "order": [
+      "apartment-sale-abbas-elakkad-300m",
       "apartment-sale-hassan-elmaamoun-171m",
       "apartment-rent-furnished-makram-ebid-30k",
       "apartment-rent-al-wahaa-125m",
@@ -159,12 +160,12 @@
   ],
   "segments": {
     "apartments-for-sale": {
-      "count": 88,
+      "count": 89,
       "indexable": true,
-      "sale": 88,
+      "sale": 89,
       "rent": 0,
       "by_type": {
-        "apartment": 85,
+        "apartment": 86,
         "villa": 3
       },
       "sale_price": {
@@ -242,12 +243,12 @@
       }
     },
     "abbas-el-akkad": {
-      "count": 10,
+      "count": 11,
       "indexable": true,
-      "sale": 7,
+      "sale": 8,
       "rent": 3,
       "by_type": {
-        "apartment": 6,
+        "apartment": 7,
         "office": 2,
         "shop": 2
       },
@@ -261,7 +262,7 @@
       },
       "area": {
         "min": 60,
-        "max": 220
+        "max": 300
       }
     },
     "seventh-district": {
@@ -754,8 +755,8 @@
       "video": "/assets/video/preview/abbas-elakkad-220m-2026.mp4?v=3ad18007",
       "related": [
         "apartment-sale-abbas-elakkad-refaai-200m-roi",
-        "mohie-eldin-abbas-akkad-4rooms",
-        "republican-guard-197m"
+        "apartment-sale-abbas-elakkad-300m",
+        "mohie-eldin-abbas-akkad-4rooms"
       ]
     },
     "shinzo-abe-262m-4th-floor": {
@@ -776,9 +777,9 @@
         "apartments-for-sale"
       ],
       "related": [
+        "apartment-sale-abbas-elakkad-300m",
         "apartment-sale-hassan-elmaamoun-171m",
-        "apartment-sale-furnished-imad-eldin-kamel-175m",
-        "apartment-sale-seventh-district-nabawi-el-mohandes-110m"
+        "apartment-sale-furnished-imad-eldin-kamel-175m"
       ]
     },
     "shop-abbas-elakkad-60m-jan26": {
@@ -1624,9 +1625,9 @@
         "apartments-for-sale"
       ],
       "related": [
+        "apartment-sale-abbas-elakkad-300m",
         "apartment-sale-hassan-elmaamoun-171m",
-        "apartment-sale-furnished-imad-eldin-kamel-175m",
-        "apartment-sale-seventh-district-nabawi-el-mohandes-110m"
+        "apartment-sale-furnished-imad-eldin-kamel-175m"
       ]
     },
     "apartment-sale-moussa-el-kazem-nasr-city-280m": {
@@ -1783,8 +1784,8 @@
       ],
       "related": [
         "sanhoori-luxury-250m",
-        "ibrahim-nawar-180m-furnished",
-        "abbas-elakkad-220m-2026"
+        "apartment-sale-abbas-elakkad-300m",
+        "ibrahim-nawar-180m-furnished"
       ]
     },
     "apartment-sale-ahmed-zomor-260m": {
@@ -2441,6 +2442,39 @@
         "apartment-rent-sixth-district-260m",
         "rent-furnished-batrawy-30k",
         "degla-landmark-122m-rent"
+      ]
+    },
+    "apartment-sale-abbas-elakkad-300m": {
+      "id": "abbas-elakkad-300m",
+      "in_area": true,
+      "out_of_area_reasons": [],
+      "deal": "sale",
+      "type": "apartment",
+      "furnished": null,
+      "price": 11000000,
+      "area": 300,
+      "rooms": 4,
+      "baths": 3,
+      "date": "2026-12-28",
+      "card_image": "/assets/img/properties/cards/abbas-elakkad-300m.webp",
+      "image": "/assets/img/properties/abbas-elakkad-300m.webp",
+      "segments": [
+        "apartments-for-sale",
+        "abbas-el-akkad"
+      ],
+      "elite": true,
+      "video": "/assets/video/properties/apartment-sale-abbas-elakkad-300m.mp4?v=5d5d4ab8",
+      "video_images": [
+        "abbas-elakkad-300m.webp",
+        "abbas-elakkad-300m-interior.webp",
+        "abbas-elakkad-300m-corridor.webp",
+        "abbas-elakkad-300m-hallway.webp",
+        "abbas-elakkad-300m-balcony.webp"
+      ],
+      "related": [
+        "abbas-elakkad-220m-2026",
+        "apartment-sale-abbas-elakkad-refaai-200m-roi",
+        "mohie-eldin-abbas-akkad-4rooms"
       ]
     },
     "apartment-sale-hassan-elmaamoun-171m": {
@@ -3444,8 +3478,8 @@
       "video": "/assets/video/preview/sanhoori-luxury-250m.mp4?v=3460c7bb",
       "related": [
         "apartment-sale-mahmoud-elbadry-8th-district-380m",
-        "ibrahim-nawar-180m-furnished",
-        "abbas-elakkad-220m-2026"
+        "apartment-sale-abbas-elakkad-300m",
+        "ibrahim-nawar-180m-furnished"
       ]
     },
     "shaka-nour-deen": {
